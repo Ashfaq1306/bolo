@@ -46,9 +46,13 @@ class BoloApp extends ConsumerWidget {
 
 /// Shown only if the local database can't be opened. The file is kept as it
 /// is (never wiped automatically), docs/13 § 9.
+///
+/// It still checks for a newer APK: if a release itself breaks the database
+/// (as 1.1.1 did), the fixed version must be able to reach the phone.
 class DatabaseErrorApp extends StatelessWidget {
-  const DatabaseErrorApp({super.key, required this.locale});
+  const DatabaseErrorApp({super.key, required this.locale, this.updater});
   final Locale locale;
+  final AppUpdater? updater;
 
   @override
   Widget build(BuildContext context) {
@@ -63,18 +67,56 @@ class DatabaseErrorApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.error_outline_rounded, size: 48),
-                const SizedBox(height: 12),
-                Text(AppLocalizations.of(context).dbOpenFailed, textAlign: TextAlign.center),
-              ]),
-            ),
-          ),
+      home: _DatabaseErrorScreen(updater: updater ?? RemoteConfigAppUpdater()),
+    );
+  }
+}
+
+class _DatabaseErrorScreen extends StatefulWidget {
+  const _DatabaseErrorScreen({required this.updater});
+  final AppUpdater updater;
+
+  @override
+  State<_DatabaseErrorScreen> createState() => _DatabaseErrorScreenState();
+}
+
+class _DatabaseErrorScreenState extends State<_DatabaseErrorScreen> {
+  AppUpdate? _update;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  Future<void> _check() async {
+    final update = await widget.updater.check();
+    if (!mounted || update == null) return;
+    setState(() => _update = update);
+    await showUpdateDialog(context, widget.updater, update);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final update = _update;
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.error_outline_rounded, size: 48),
+            const SizedBox(height: 12),
+            Text(l.dbOpenFailed, textAlign: TextAlign.center),
+            if (update != null) ...[
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: () => showUpdateDialog(context, widget.updater, update),
+                icon: const Icon(Icons.system_update_rounded),
+                label: Text(l.updateNow),
+              ),
+            ],
+          ]),
         ),
       ),
     );
