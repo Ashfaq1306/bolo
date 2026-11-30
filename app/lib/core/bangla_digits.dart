@@ -30,6 +30,13 @@ String toBanglaDigits(String input) {
   return buffer.toString();
 }
 
+/// Writes য়, ড়, ঢ় in one form (the Unicode NFC one: letter + nukta), so text
+/// from any keyboard or recognizer matches the parsers' patterns.
+String normalizeBangla(String input) => input
+    .replaceAll('য়', 'য়')
+    .replaceAll('ড়', 'ড়')
+    .replaceAll('ঢ়', 'ঢ়');
+
 /// Returns digits in the script that matches the UI language.
 String localDigits(String input, String languageCode) =>
     languageCode == 'bn' ? toBanglaDigits(input) : input;

@@ -359,7 +359,7 @@
   "allowButton": "Allow",
   "allowedLabel": "On",
   "handsFreeLimits": "Works while the phone is on (screen off or locked is fine), not when it is switched off. Uses a little more battery and shows a permanent notification. After restarting the phone, open Bolo once.",
-  "assistantCanDo": "Try: \"{name}, call Ammu\", \"play Arijit Singh\", \"open YouTube\", \"remind me in 10 minutes to drink water\".",
+  "assistantCanDo": "Try: \"{name}, call Ammu\", \"torch jalao\", \"alarm at 6 am\", \"message Ammu on WhatsApp\", \"battery koto?\", \"10 minute er timer\", \"open YouTube\".",
   "@assistantCanDo": {
     "placeholders": {
       "name": {
@@ -390,5 +390,42 @@
   },
   "migrationCacheOnly": "Some items will finish moving when you're online.",
   "migrationFailed": "Couldn't finish moving your earlier data. Bolo will try again; nothing was deleted.",
-  "dbOpenFailed": "Bolo couldn't open its data on this phone. Nothing was deleted. Please close the app and open it again."
+  "dbOpenFailed": "Bolo couldn't open its data on this phone. Nothing was deleted. Please close the app and open it again.",
+  "yes": "Yes",
+  "no": "No",
+  "contactWhich": "Which contact?",
+  "contactNoMatch": "I couldn't find \"{name}\". Pick a contact or type it below.",
+  "@contactNoMatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "typeEmail": "Or type an email address",
+  "skipEmailAddress": "Continue without an address",
+  "rememberChoice": "Remember: \"{alias}\" means this contact",
+  "@rememberChoice": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "emailDraftTitle": "Email draft",
+  "emailDraftNote": "Bolo wrote this draft on your phone (no AI). Check it: it opens in your email app, and nothing is sent until you tap Send there.",
+  "emailTo": "To",
+  "emailSubject": "Subject",
+  "emailBody": "Message",
+  "openInEmailApp": "Open in email app",
+  "sayYesOrNo": "Listening… say yes or no",
+  "memoryTitle": "Memory",
+  "memoryEmpty": "Nothing remembered yet. Say \"when I say Mom, I mean…\" to teach Bolo who someone is.",
+  "memoryHint": "Stored only on this phone. Bolo uses it to find the right contact.",
+  "memoryForget": "Forget",
+  "memoryClear": "Forget everything",
+  "defaultAssistantTitle": "Default assistant",
+  "defaultAssistantOn": "Bolo is this phone's assistant: long-press Home (or use the assistant gesture) to open it.",
+  "defaultAssistantOff": "Make Bolo open when you long-press Home or use the assistant gesture.",
+  "defaultAssistantSet": "Set up"
 }

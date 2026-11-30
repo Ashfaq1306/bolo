@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings_card.dart';
+import '../assistant/memory/memory_card.dart';
 import '../command/capture_controller.dart';
 import '../command/confirmation_sheet.dart';
 import '../migration/guest_migration.dart';
@@ -90,6 +91,8 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         const AssistantSettingsCard(),
+        const SizedBox(height: 12),
+        const MemoryCard(),
         const SizedBox(height: 12),
         const VoiceCheckCard(),
         const SizedBox(height: 12),

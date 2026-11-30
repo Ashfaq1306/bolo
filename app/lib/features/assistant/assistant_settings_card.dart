@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
 import 'assistant_settings.dart';
+import 'tools/tool_providers.dart';
 
 /// Settings → Assistant: the assistant's name (= wake word), hands-free mode,
 /// sensitivity, and the two Android switches that let Bolo appear by itself.
@@ -20,6 +21,9 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
   bool _checking = false;
   bool _overApps = true;
   bool _fullScreen = true;
+
+  /// Null when Android has no assistant role (older versions).
+  bool? _isAssistant;
 
   @override
   void initState() {
@@ -45,10 +49,12 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
     final device = ref.read(deviceBridgeProvider);
     final over = await device.canAppearOverApps();
     final full = await device.canUseFullScreen();
+    final role = await ref.read(toolBridgeProvider).invoke('assistantRole');
     if (mounted) {
       setState(() {
         _overApps = over;
         _fullScreen = full;
+        _isAssistant = role is Map && role['available'] == true ? role['held'] == true : null;
       });
     }
   }
@@ -175,6 +181,19 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
           ),
           const SizedBox(height: 8),
           Text(l.handsFreeLimits, style: theme.textTheme.bodySmall),
+        ],
+        // Long-press Home / the assistant gesture opens Bolo. Android only
+        // lets the user choose this in its own settings screen.
+        if (_isAssistant != null) ...[
+          _AccessRow(
+            icon: Icons.assistant_rounded,
+            label: l.defaultAssistantTitle,
+            allowed: _isAssistant!,
+            onAllow: () async => ref.read(toolBridgeProvider).invoke('openAssistantSettings'),
+            allowText: l.defaultAssistantSet,
+            allowedText: l.allowedLabel,
+          ),
+          Text(_isAssistant! ? l.defaultAssistantOn : l.defaultAssistantOff, style: theme.textTheme.bodySmall),
         ],
         const SizedBox(height: 8),
         Text(l.assistantCanDo(shown), style: theme.textTheme.bodySmall),

@@ -638,7 +638,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String assistantCanDo(String name) {
-    return 'বলে দেখুন: \"$name, আম্মুকে ফোন দাও\", \"আরিজিত সিং এর গান বাজাও\", \"YouTube খোলো\", \"১০ মিনিট পরে পানি খেতে মনে করিয়ে দিও\"।';
+    return 'বলে দেখুন: \"$name, আম্মুকে কল দাও\", \"টর্চ জ্বালাও\", \"সকাল ৬টায় এলার্ম দাও\", \"আম্মুকে WhatsApp-এ মেসেজ দাও\", \"ব্যাটারি কত?\", \"১০ মিনিটের টাইমার\", \"ইউটিউব খোলো\"।';
   }
 
   @override
@@ -703,4 +703,82 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get dbOpenFailed =>
       'বলো এই ফোনে তার তথ্য খুলতে পারেনি। কিছুই মুছে ফেলা হয়নি। অ্যাপটি বন্ধ করে আবার খুলুন।';
+
+  @override
+  String get yes => 'হ্যাঁ';
+
+  @override
+  String get no => 'না';
+
+  @override
+  String get contactWhich => 'কোন কন্টাক্ট?';
+
+  @override
+  String contactNoMatch(String name) {
+    return '\"$name\" খুঁজে পাইনি। একটা কন্টাক্ট বেছে নিন বা নিচে লিখুন।';
+  }
+
+  @override
+  String get typeEmail => 'অথবা ইমেইল ঠিকানা লিখুন';
+
+  @override
+  String get skipEmailAddress => 'ঠিকানা ছাড়াই এগোন';
+
+  @override
+  String rememberChoice(String alias) {
+    return 'মনে রাখো: \"$alias\" মানে এই কন্টাক্ট';
+  }
+
+  @override
+  String get emailDraftTitle => 'ইমেইলের খসড়া';
+
+  @override
+  String get emailDraftNote =>
+      'খসড়াটি বলো ফোনেই লিখেছে (AI নয়)। দেখে নিন: এটা আপনার ইমেইল অ্যাপে খুলবে, আর সেখানে Send না চাপলে কিছুই যাবে না।';
+
+  @override
+  String get emailTo => 'প্রাপক';
+
+  @override
+  String get emailSubject => 'বিষয়';
+
+  @override
+  String get emailBody => 'লেখা';
+
+  @override
+  String get openInEmailApp => 'ইমেইল অ্যাপে খুলুন';
+
+  @override
+  String get sayYesOrNo => 'শুনছি… হ্যাঁ বা না বলুন';
+
+  @override
+  String get memoryTitle => 'মনে রাখা';
+
+  @override
+  String get memoryEmpty =>
+      'এখনো কিছু মনে রাখা হয়নি। \"আমি মা বললে … বুঝবে\" বলে বলো-কে শিখিয়ে দিন কে কে।';
+
+  @override
+  String get memoryHint =>
+      'শুধু এই ফোনে রাখা থাকে। সঠিক কন্টাক্ট খুঁজতে বলো এটা ব্যবহার করে।';
+
+  @override
+  String get memoryForget => 'ভুলে যাও';
+
+  @override
+  String get memoryClear => 'সব ভুলে যাও';
+
+  @override
+  String get defaultAssistantTitle => 'ডিফল্ট অ্যাসিস্ট্যান্ট';
+
+  @override
+  String get defaultAssistantOn =>
+      'বলো এই ফোনের অ্যাসিস্ট্যান্ট: Home বাটন চেপে ধরে (বা অ্যাসিস্ট্যান্ট জেসচারে) খুলুন।';
+
+  @override
+  String get defaultAssistantOff =>
+      'Home বাটন চেপে ধরলে (বা অ্যাসিস্ট্যান্ট জেসচারে) বলো খুলবে, এমন সেট করুন।';
+
+  @override
+  String get defaultAssistantSet => 'সেট করুন';
 }

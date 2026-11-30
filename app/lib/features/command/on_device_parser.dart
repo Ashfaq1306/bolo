@@ -12,7 +12,8 @@ import '../../core/dhaka_time.dart';
 ///
 /// It returns the same JSON shape as the server (functions/src/parse/validate.ts)
 /// so it plugs into `ParsedCommand.fromServer`.
-Map<String, dynamic> parseOnDevice(String raw, DateTime now) {
+Map<String, dynamic> parseOnDevice(String input, DateTime now) {
+  final raw = normalizeBangla(input);
   final text = toAsciiDigits(raw).toLowerCase().replaceAll(RegExp(r'(?<=\d),(?=\d)'), '');
   final today = DhakaTime.toDhaka(now);
 
@@ -100,7 +101,7 @@ Map<String, dynamic> parseOnDevice(String raw, DateTime now) {
   }
 
   // "10 minute pore", "in 2 hours", "আধা ঘণ্টা পরে": relative to now.
-  final rel = _relativeMinutes(text);
+  final rel = relativeMinutes(text);
   if (rel != null && (intent == 'create_reminder' || intent == 'create_task')) {
     final at = today.add(Duration(minutes: rel));
     date = DhakaTime.isoDate(at);
@@ -124,7 +125,7 @@ Map<String, dynamic> parseOnDevice(String raw, DateTime now) {
   }
   if (intent == 'add_expense') date ??= dayOffset(0);
 
-  final language = RegExp(r'[ঀ-৿]').hasMatch(raw) ? 'bn' : (RegExp(r'[a-z]').hasMatch(text) && !_looksBanglish(text) ? 'en' : 'mixed');
+  final language = _language(raw, text);
 
   return {
     'intent': intent,
@@ -329,8 +330,24 @@ String _appName(String raw) {
   return t.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 
+/// 'bn' (Bangla script), 'mixed' (Banglish) or 'en'.
+String _language(String raw, String text) =>
+    RegExp(r'[ঀ-৿]').hasMatch(raw) ? 'bn' : (RegExp(r'[a-z]').hasMatch(text) && !_looksBanglish(text) ? 'en' : 'mixed');
+
+/// The language Bolo should answer in: 'en' for English, otherwise 'bn'
+/// (Bangla script and Banglish both get a Bangla reply).
+String replyLanguage(String raw) {
+  final text = toAsciiDigits(raw).toLowerCase();
+  return _language(raw, text) == 'en' ? 'en' : 'bn';
+}
+
+/// True when the text names a clock time ("8 tay", "৮টায়", "7:30 pm", "6 am").
+bool mentionsClockTime(String raw) => RegExp(
+      r'(?<![\d.])(\d{1,2})(?:[:.](\d{2}))?\s*(?:tay|tai|tar|ta(?!ka)|টায়|টায়|টার|টা(?!কা)|am(?![a-z])|pm(?![a-z])|baje|বাজে|o.?clock)',
+    ).hasMatch(toAsciiDigits(raw).toLowerCase());
+
 /// "10 minute pore" / "in 2 hours" / "১০ মিনিট পরে" / "adha ghonta pore" -> minutes.
-int? _relativeMinutes(String text) {
+int? relativeMinutes(String text) {
   if (RegExp(r'(adha|half an?) (ghonta|hour)|আধা ঘণ্টা').hasMatch(text)) return 30;
   final m = RegExp(r'(in\s+)?(\d{1,3})\s*(minutes|minute|mins|min|মিনিট|ghonta|hours|hour|hrs|hr|ঘণ্টা)\s*(pore|por|later|পরে|পর)?')
       .firstMatch(text);
@@ -341,5 +358,6 @@ int? _relativeMinutes(String text) {
 }
 
 bool _looksBanglish(String text) => RegExp(
-      r'(^|[^a-z])(ami|amar|amake|taka|kal|aaj|ajke|hobe|korte|dite|khoroch|kinlam|dilam|pabo|mone|koriye|dio|ta|tay|ke|er|kache|sokal|bikal|rat)([^a-z]|$)',
+      r'(^|[^a-z])(ami|amar|amake|taka|kal|aaj|ajke|hobe|korte|dite|khoroch|kinlam|dilam|pabo|mone|koriye|dio|ta|tay|ke|er|kache|sokal|bikal|rat'
+      r'|koro|kor|dao|daw|kholo|khulo|jalao|nibhao|barao|komao|bajao|chalao|thamao|shunao|bolo|lekho|likho|pathao|koto|koyta|baje|ache|ase|baki|hocche|kivabe|jabo|tolo|ekta|akta|bondho|chalu|tumi|kemon|ki|e|te)([^a-z]|$)',
     ).hasMatch(text);
