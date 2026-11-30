@@ -2,14 +2,14 @@
     "parameters":  {
                        "latest_build_code":  {
                                                  "defaultValue":  {
-                                                                      "value":  "4"
+                                                                      "value":  "5"
                                                                   },
                                                  "valueType":  "NUMBER",
                                                  "description":  "Build number (the +N in pubspec version) of the newest APK on GitHub Releases. Apps with a lower build number show \u0027Update available\u0027. Set by scripts/release.ps1."
                                              },
                        "latest_version_name":  {
                                                    "defaultValue":  {
-                                                                        "value":  "1.1.2"
+                                                                        "value":  "1.2.0"
                                                                     },
                                                    "valueType":  "STRING",
                                                    "description":  "Human-readable version shown in the update dialog."
@@ -30,14 +30,14 @@
                                    },
                        "update_notes_bn":  {
                                                "defaultValue":  {
-                                                                    "value":  "১.১.১ আপডেটের পর বলো না খোলার সমস্যা ঠিক করা হয়েছে। আপনার তথ্য নিরাপদ আছে।"
+                                                                    "value":  "নতুন: ইন্টারনেট ছাড়াই ফোনের কাজ (টর্চ, ভলিউম, সাইলেন্ট, ব্যাটারি, এলার্ম, টাইমার, Wi-Fi, রাস্তা, সার্চ, ক্যামেরা, গান থামানো); আগে জিজ্ঞেস করে WhatsApp, SMS ও ইমেইল তৈরি; বলো এখন প্রশ্ন করে বুঝে নেয় আর কন্টাক্ট মনে রাখে।"
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (Bangla)."
                                            },
                        "update_notes_en":  {
                                                "defaultValue":  {
-                                                                    "value":  "Fixes Bolo not opening after the 1.1.1 update. Your records are safe."
+                                                                    "value":  "New: phone actions that work offline (flashlight, volume, silent, battery, alarms, timers, Wi-Fi panel, directions, search, camera, music controls); WhatsApp, SMS and email drafts that ask you first; Bolo asks follow-up questions and remembers your contacts."
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (English)."
