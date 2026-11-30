@@ -11,6 +11,7 @@ import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_actions.dart';
 import '../assistant/assistant_settings.dart';
+import '../assistant/tools/run_tool.dart';
 import '../command/capture_controller.dart';
 import '../command/confirmation_sheet.dart';
 import '../command/parsed_command.dart';
@@ -88,6 +89,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     // Open the confirmation card once per new proposal, and say it out loud.
     ref.listen(captureControllerProvider, (prev, next) {
+      // A phone action recognised on the phone (or an answer to Bolo's question).
+      if (next.toolCall != null && next.toolSerial != prev?.toolSerial) {
+        runTool(context, ref, next.toolCall!);
+        return;
+      }
       if (next.proposal != null && next.proposalSerial != prev?.proposalSerial) {
         final proposal = next.proposal!;
         if (proposal.intent == CommandIntent.querySummary) {
@@ -121,7 +127,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       CapturePhase.listening => FaceExpression.listening,
       CapturePhase.thinking => FaceExpression.thinking,
     };
+    final question = pendingQuestionText(capture);
     final status = switch (capture.phase) {
+      CapturePhase.listening when question != null && capture.transcript.isEmpty => question,
+      CapturePhase.idle when question != null => question,
       CapturePhase.listening => capture.transcript.isEmpty ? l.listening : capture.transcript,
       CapturePhase.thinking => l.thinking,
       CapturePhase.idle => capture.message != CaptureMessage.none ? _message(l, capture.message) : l.tapToSpeak(name),

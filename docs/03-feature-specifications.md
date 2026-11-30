@@ -201,9 +201,16 @@ Bolo asks for **purpose-specific** access only, at the moment of use, and prefer
 | **Play music / open apps** | none (standard intents; launcher apps visible via `<queries>`) | | ✅ v1.1 |
 | **Hands-free wake word ("Bolo")** | `FOREGROUND_SERVICE_MICROPHONE` + permanent notification | only when the user switches it on in Settings | ✅ v1.1 |
 | **Appear when called** | `USE_FULL_SCREEN_INTENT`, `SYSTEM_ALERT_WINDOW` (user grants in Android settings) | from the hands-free card | ✅ v1.1 |
+| **Phone actions (v1.2)**: flashlight, media volume, battery/storage, media buttons, open settings panels, directions, web search, camera, new-contact form | none (official APIs and intents) | when asked | ✅ v1.2, see [CAPABILITY_MATRIX.md](../CAPABILITY_MATRIX.md) |
+| **Alarms and timers in the Clock app (v1.2)** | `SET_ALARM` (normal, granted at install) | | ✅ v1.2 |
+| **Silent mode (v1.2)** | `ACCESS_NOTIFICATION_POLICY` (normal) + the user turns on "Do Not Disturb access" in Android settings | first "phone silent koro" | ✅ v1.2 |
+| **WhatsApp / SMS / email drafts (v1.2)** | none: the message opens in that app and the **user taps Send** | | ✅ v1.2 |
 | Calendar | none (calendar app intent) | | ✅ |
 | Camera (receipts) | none (camera app intent) | | ✅ |
 | **SMS (bKash/Nagad transaction SMS)** | `READ_SMS` is a Google Play *restricted* permission | | ❌ Not added. Needs a separate Play policy review |
+| Sending SMS/WhatsApp/email without the user's tap | `SEND_SMS` (restricted), no public WhatsApp send API, Gmail API needs OAuth | | ❌ Not added; messages are prepared, the user sends |
+| Reading WhatsApp notifications / replying from them | Notification access (user-granted) | | ⏳ Planned (IMPLEMENTATION_PLAN.md, step 3) |
+| Money transfers, passwords, OTPs | — | | ❌ Never: Bolo refuses (`sensitive_request`) |
 | Call logs, location, files/photos, accessibility service, "all access" | restricted, or no product purpose | | ❌ Will not be added |
 
 ### Hands-free wake word (F19)

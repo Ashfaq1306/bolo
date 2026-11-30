@@ -7,65 +7,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../command/on_device_parser.dart';
 import '../command/parsed_command.dart';
 import '../voice/face_mood.dart';
 import '../voice/orb_face.dart';
 import 'assistant_settings.dart';
 import 'device_bridge.dart';
+import 'memory/contact_aliases.dart';
+import 'tools/run_tool.dart';
+import 'tools/tool_catalog.dart';
+import 'tools/tool_executor.dart';
+import 'tools/tool_providers.dart';
+import 'tools/tool_types.dart';
 
-/// Runs a phone action the user asked for: call someone, play music, open an app.
-///
-/// Over the lock screen Bolo first asks the user to unlock (so nobody can use
-/// a locked phone to call contacts or open apps).
-Future<void> runAssistantAction(BuildContext context, WidgetRef ref, ParsedCommand c) async {
-  final l = AppLocalizations.of(context);
-  final lang = ref.read(localeProvider).languageCode;
-  final device = ref.read(deviceBridgeProvider);
-  final mood = ref.read(faceMoodProvider.notifier);
-  final session = ref.read(wakeSessionProvider.notifier);
-  Future<void> say(String text) async {
-    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(text, languageCode: lang);
-  }
-
-  session.touch();
-  if (await device.isLocked() && !await device.requestUnlock()) {
-    mood.flash(FaceExpression.confused);
-    await say(l.needUnlock);
-    return;
-  }
-
-  switch (c.intent) {
-    case CommandIntent.playMedia:
-      mood.flash(FaceExpression.happy);
-      await say(l.speakPlay(c.title));
-      final how = await device.playMedia(c.title);
-      if (how == 'none') {
-        mood.flash(FaceExpression.confused);
-        await say(l.playFailed);
-      }
-      await session.end();
-    case CommandIntent.openApp:
-      final opened = await device.openApp(c.title);
-      if (opened == null) {
-        mood.flash(FaceExpression.confused);
-        await say(l.appNotFound(c.title));
-      } else {
-        mood.flash(FaceExpression.happy);
-        await session.end();
-      }
-    case CommandIntent.callContact:
-      if (!context.mounted) return;
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        useSafeArea: true,
-        builder: (_) => CallSheet(person: c.person),
-      );
-      await session.end();
-    default:
-      break;
-  }
+/// Runs a call / play / open proposal that came from the AI (or the record
+/// parser) through the same tool layer as local commands, so validation,
+/// unlock, confirmation and honest results are identical.
+Future<void> runAssistantAction(BuildContext context, WidgetRef ref, ParsedCommand c) {
+  final lang = c.transcript.isEmpty ? ref.read(localeProvider).languageCode : replyLanguage(c.transcript);
+  final call = switch (c.intent) {
+    CommandIntent.callContact => ToolCall(Tools.call, {'person': c.person}, lang: lang, transcript: c.transcript),
+    CommandIntent.playMedia => ToolCall(Tools.playMedia, {'query': c.title}, lang: lang, transcript: c.transcript),
+    _ => ToolCall(Tools.openApp, {'name': c.title}, lang: lang, transcript: c.transcript),
+  };
+  return runTool(context, ref, call);
 }
 
 /// A person/number the user might mean.
@@ -75,16 +40,14 @@ class CallCandidate {
   final String number;
 }
 
-/// Family words people say instead of a contact name.
-const _aliases = <String, List<String>>{
-  'mom': ['Ammu', 'Amma', 'Ma', 'Maa', 'Mom', 'Mother', 'আম্মু', 'আম্মা', 'মা'],
-  'dad': ['Abbu', 'Abba', 'Baba', 'Dad', 'Father', 'আব্বু', 'আব্বা', 'বাবা'],
-};
-
+/// Names to search the contacts for: the word itself, then its family
+/// synonyms ("ammu" -> Amma, Mom, মা…).
 List<String> searchTermsFor(String person) {
   final p = person.trim().toLowerCase();
-  for (final group in _aliases.values) {
-    if (group.any((a) => a.toLowerCase() == p)) return [person.trim(), ...group.where((a) => a.toLowerCase() != p)];
+  for (final group in familyWords.values) {
+    if (group.contains(p)) {
+      return [person.trim(), ...group.where((a) => a != p && RegExp(r'^[a-z]').hasMatch(a)).map((a) => a[0].toUpperCase() + a.substring(1)), ...group.where((a) => a != p && !RegExp(r'^[a-z]').hasMatch(a))];
+    }
   }
   return [person.trim()];
 }
@@ -131,6 +94,13 @@ class _CallSheetState extends ConsumerState<CallSheet> {
       _askByVoice();
       return;
     }
+    // Who the user taught Bolo this word means ("Mom" = this contact).
+    final known = ref.read(contactAliasStoreProvider).find(person);
+    if (known?.phone != null) {
+      setState(() => _candidates = [CallCandidate(known!.name, known.phone!)]);
+      _askByVoice();
+      return;
+    }
     final status = await FlutterContacts.permissions.request(PermissionType.read);
     if (status != PermissionStatus.granted && status != PermissionStatus.limited) {
       setState(() {
@@ -168,6 +138,8 @@ class _CallSheetState extends ConsumerState<CallSheet> {
     final l = AppLocalizations.of(context);
     final lang = ref.read(localeProvider).languageCode;
     await ref.read(voiceReplyProvider).speak(l.callConfirmQuestion(c.name), languageCode: lang);
+    // Don't ask for the microphone just to hear "yes": the buttons work too.
+    if (!mounted || !await ref.read(deviceBridgeProvider).hasPermission('microphone')) return;
     if (!mounted) return;
     final speech = ref.read(speechServiceProvider);
     if (!await speech.init()) return;
@@ -177,7 +149,7 @@ class _CallSheetState extends ConsumerState<CallSheet> {
       if (RegExp(r'\b(na|no|nah|thak|cancel|stop)\b|না|থাক|বাদ').hasMatch(text)) {
         _sub?.cancel();
         speech.cancel();
-        if (mounted) Navigator.pop(context);
+        if (mounted) Navigator.pop(context, CallResult.cancelled);
       } else if (RegExp(r'\b(ha|haa|hya|hyan|yes|yeah|ok|okay|koro|call|di|dao)\b|হ্যাঁ|হা|জি|করো|কল|দাও').hasMatch(text)) {
         _sub?.cancel();
         speech.cancel();
@@ -206,8 +178,14 @@ class _CallSheetState extends ConsumerState<CallSheet> {
     ref.read(faceMoodProvider.notifier).flash(outcome == CallOutcome.failed || outcome == CallOutcome.invalid
         ? FaceExpression.confused
         : FaceExpression.happy);
-    if (outcome == CallOutcome.dialer) messenger.showSnackBar(SnackBar(content: Text(l.callDialerNote)));
-    if (mounted) Navigator.pop(context);
+    if (outcome == CallOutcome.dialer) messenger.showSnackBar(SnackBar(content: Text(l.callDialerNote), persist: false));
+    if (mounted) {
+      Navigator.pop(context, switch (outcome) {
+        CallOutcome.called => CallResult.called,
+        CallOutcome.dialer => CallResult.dialer,
+        _ => CallResult.failed,
+      });
+    }
   }
 
   Future<void> _pickFromContacts() async {

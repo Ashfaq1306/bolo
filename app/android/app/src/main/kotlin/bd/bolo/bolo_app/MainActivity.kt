@@ -50,6 +50,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private var channel: MethodChannel? = null
+    private val tools by lazy { DeviceTools(this) }
     private var pendingWake = false
     private var pendingPermission: MethodChannel.Result? = null
     private var wakeSessionOverLock = false
@@ -117,6 +118,12 @@ class MainActivity : FlutterActivity() {
 
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {
         try {
+            if (tools.handles(call.method)) {
+                @Suppress("UNCHECKED_CAST")
+                val args = (call.arguments as? Map<String, Any?>) ?: emptyMap()
+                result.success(tools.call(call.method, args))
+                return
+            }
             when (call.method) {
                 "consumeWake" -> {
                     val had = pendingWake
@@ -133,7 +140,9 @@ class MainActivity : FlutterActivity() {
                 "requestPermission" -> requestPermission(call.argument<String>("name") ?: "", result)
                 "hasPermission" -> result.success(hasPermission(call.argument<String>("name") ?: ""))
                 "callNumber" -> result.success(callNumber(call.argument<String>("number") ?: ""))
-                "playMedia" -> result.success(playMedia(call.argument<String>("query") ?: ""))
+                "playMedia" -> result.success(
+                    playMedia(call.argument<String>("query") ?: "", call.argument<Boolean>("youtube") == true),
+                )
                 "openApp" -> result.success(openApp(call.argument<String>("name") ?: ""))
                 "wakeStart" -> {
                     val i = WakeWordService.intent(this, WakeWordService.ACTION_START)
@@ -257,12 +266,12 @@ class MainActivity : FlutterActivity() {
      * through Android's standard play-from-search intent; falls back to a
      * YouTube search.
      */
-    private fun playMedia(query: String): String {
+    private fun playMedia(query: String, youtubeOnly: Boolean = false): String {
         val search = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
             .putExtra(SearchManager.QUERY, query)
             .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (query.isNotBlank() && search.resolveActivity(packageManager) != null) {
+        if (!youtubeOnly && query.isNotBlank() && search.resolveActivity(packageManager) != null) {
             try {
                 startActivity(search)
                 return "player"

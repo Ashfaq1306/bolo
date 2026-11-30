@@ -460,7 +460,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicePowersBody =>
-      'Bolo only uses what you ask for: contacts are searched on the phone when you ask it to call someone (names are never uploaded), calls need your confirmation, music and apps open in their own apps, receipts are read on the phone and the photo is deleted. The only background access is the optional \"Bolo\" listener, which runs on the phone and shows a notification while on.';
+      'Bolo only uses what you ask for. Phone actions (flashlight, volume, alarms, timers, battery, directions…) are understood on the phone itself and never sent anywhere. Contacts are searched on the phone; calls, SMS, WhatsApp and email always ask you first, and messages are only prepared: you tap Send in that app. Money transfers, passwords and OTPs are never handled. The only background access is the optional \"Bolo\" listener, which runs on the phone and shows a notification while it is on.';
 
   @override
   String get updateTitle => 'Update available';
@@ -642,7 +642,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String assistantCanDo(String name) {
-    return 'Try: \"$name, call Ammu\", \"play Arijit Singh\", \"open YouTube\", \"remind me in 10 minutes to drink water\".';
+    return 'Try: \"$name, call Ammu\", \"torch jalao\", \"alarm at 6 am\", \"message Ammu on WhatsApp\", \"battery koto?\", \"10 minute er timer\", \"open YouTube\".';
   }
 
   @override
@@ -708,4 +708,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dbOpenFailed =>
       'Bolo couldn\'t open its data on this phone. Nothing was deleted. Please close the app and open it again.';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get contactWhich => 'Which contact?';
+
+  @override
+  String contactNoMatch(String name) {
+    return 'I couldn\'t find \"$name\". Pick a contact or type it below.';
+  }
+
+  @override
+  String get typeEmail => 'Or type an email address';
+
+  @override
+  String get skipEmailAddress => 'Continue without an address';
+
+  @override
+  String rememberChoice(String alias) {
+    return 'Remember: \"$alias\" means this contact';
+  }
+
+  @override
+  String get emailDraftTitle => 'Email draft';
+
+  @override
+  String get emailDraftNote =>
+      'Bolo wrote this draft on your phone (no AI). Check it: it opens in your email app, and nothing is sent until you tap Send there.';
+
+  @override
+  String get emailTo => 'To';
+
+  @override
+  String get emailSubject => 'Subject';
+
+  @override
+  String get emailBody => 'Message';
+
+  @override
+  String get openInEmailApp => 'Open in email app';
+
+  @override
+  String get sayYesOrNo => 'Listening… say yes or no';
+
+  @override
+  String get memoryTitle => 'Memory';
+
+  @override
+  String get memoryEmpty =>
+      'Nothing remembered yet. Say \"when I say Mom, I mean…\" to teach Bolo who someone is.';
+
+  @override
+  String get memoryHint =>
+      'Stored only on this phone. Bolo uses it to find the right contact.';
+
+  @override
+  String get memoryForget => 'Forget';
+
+  @override
+  String get memoryClear => 'Forget everything';
+
+  @override
+  String get defaultAssistantTitle => 'Default assistant';
+
+  @override
+  String get defaultAssistantOn =>
+      'Bolo is this phone\'s assistant: long-press Home (or use the assistant gesture) to open it.';
+
+  @override
+  String get defaultAssistantOff =>
+      'Make Bolo open when you long-press Home or use the assistant gesture.';
+
+  @override
+  String get defaultAssistantSet => 'Set up';
 }

@@ -1,0 +1,215 @@
+import 'tool_types.dart';
+
+/// Every action Bolo can take on the phone. The same list is the contract
+/// for the AI later (it may only propose these tools, with these arguments).
+/// Keep CAPABILITY_MATRIX.md in sync when you add or change a tool.
+abstract final class Tools {
+  static const flashlight = 'flashlight';
+  static const volume = 'volume';
+  static const ringerMode = 'ringer_mode';
+  static const deviceStatus = 'device_status';
+  static const timeDate = 'time_date';
+  static const calculate = 'calculate';
+  static const setAlarm = 'set_alarm';
+  static const setTimer = 'set_timer';
+  static const openSettings = 'open_settings';
+  static const navigate = 'navigate';
+  static const webSearch = 'web_search';
+  static const mediaControl = 'media_control';
+  static const openCamera = 'open_camera';
+  static const openApp = 'open_app';
+  static const playMedia = 'play_media';
+  static const call = 'call';
+  static const sendMessage = 'send_message';
+  static const sendEmail = 'send_email';
+  static const saveContact = 'save_contact';
+  static const rememberContact = 'remember_contact';
+
+  /// Money transfers, passwords, OTPs: recognised only so Bolo can say no.
+  static const sensitiveRequest = 'sensitive_request';
+}
+
+const settingsTargets = {
+  'wifi', 'internet', 'bluetooth', 'volume', 'sound', 'display', 'location', 'airplane', 'hotspot',
+  'battery_saver', 'nfc', 'dnd', 'assistant', 'app', 'settings',
+};
+
+const toolSpecs = <ToolSpec>[
+  ToolSpec(
+    id: Tools.flashlight,
+    description: 'Turn the flashlight (torch) on or off.',
+    risk: RiskLevel.low,
+    args: {'on': ArgSpec(ArgType.boolean, required: true)},
+  ),
+  ToolSpec(
+    id: Tools.volume,
+    description: 'Change the media volume.',
+    risk: RiskLevel.low,
+    args: {
+      'action': ArgSpec(ArgType.string, required: true, allowed: {'up', 'down', 'mute', 'unmute', 'max', 'set'}),
+      'percent': ArgSpec(ArgType.integer, min: 0, max: 100),
+    },
+  ),
+  ToolSpec(
+    id: Tools.ringerMode,
+    description: 'Switch the phone to silent, vibrate or normal ring.',
+    risk: RiskLevel.low,
+    args: {'mode': ArgSpec(ArgType.string, required: true, allowed: {'silent', 'vibrate', 'normal'})},
+    permissions: ['Do Not Disturb access (only for silent)'],
+  ),
+  ToolSpec(
+    id: Tools.deviceStatus,
+    description: 'Battery level and charging, or free storage.',
+    risk: RiskLevel.low,
+    args: {'what': ArgSpec(ArgType.string, required: true, allowed: {'battery', 'storage'})},
+  ),
+  ToolSpec(
+    id: Tools.timeDate,
+    description: 'Tell the time, date or day of the week.',
+    risk: RiskLevel.low,
+    args: {'what': ArgSpec(ArgType.string, required: true, allowed: {'time', 'date', 'day'})},
+  ),
+  ToolSpec(
+    id: Tools.calculate,
+    description: 'Simple arithmetic: + − × ÷ and percentages.',
+    risk: RiskLevel.low,
+    args: {'expression': ArgSpec(ArgType.string, required: true, maxLength: 80)},
+  ),
+  ToolSpec(
+    id: Tools.setAlarm,
+    description: 'Set an alarm in the Clock app for the next HH:MM.',
+    risk: RiskLevel.low,
+    args: {
+      'hour': ArgSpec(ArgType.integer, required: true, min: 0, max: 23),
+      'minute': ArgSpec(ArgType.integer, required: true, min: 0, max: 59),
+      'label': ArgSpec(ArgType.string, maxLength: 60),
+    },
+    permissions: ['SET_ALARM (normal, granted at install)'],
+  ),
+  ToolSpec(
+    id: Tools.setTimer,
+    description: 'Start a countdown timer in the Clock app.',
+    risk: RiskLevel.low,
+    args: {
+      'seconds': ArgSpec(ArgType.integer, required: true, min: 1, max: 86400),
+      'label': ArgSpec(ArgType.string, maxLength: 60),
+    },
+    permissions: ['SET_ALARM (normal, granted at install)'],
+  ),
+  ToolSpec(
+    id: Tools.openSettings,
+    description: 'Open a settings screen or quick panel (Android 10+ apps cannot switch Wi-Fi, Bluetooth, data or location themselves).',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {
+      'target': ArgSpec(ArgType.string, required: true, allowed: settingsTargets),
+      'state': ArgSpec(ArgType.string, allowed: {'on', 'off'}),
+    },
+  ),
+  ToolSpec(
+    id: Tools.navigate,
+    description: 'Directions to a place in Google Maps.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    needsInternet: true,
+    args: {'query': ArgSpec(ArgType.string, required: true, maxLength: 120)},
+  ),
+  ToolSpec(
+    id: Tools.webSearch,
+    description: 'Search the web.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    needsInternet: true,
+    args: {'query': ArgSpec(ArgType.string, required: true, maxLength: 200)},
+  ),
+  ToolSpec(
+    id: Tools.mediaControl,
+    description: 'Pause, resume, next or previous track in the app that is playing.',
+    risk: RiskLevel.low,
+    args: {'action': ArgSpec(ArgType.string, required: true, allowed: {'pause', 'play', 'next', 'previous'})},
+  ),
+  ToolSpec(
+    id: Tools.openCamera,
+    description: 'Open the camera for a photo or video.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {'video': ArgSpec(ArgType.boolean)},
+  ),
+  ToolSpec(
+    id: Tools.openApp,
+    description: 'Open an installed app by name.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {'name': ArgSpec(ArgType.string, required: true, maxLength: 60)},
+  ),
+  ToolSpec(
+    id: Tools.playMedia,
+    description: 'Play a song or artist in a music app, or search YouTube.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {
+      'query': ArgSpec(ArgType.string, maxLength: 120),
+      // "youtube e … chalao": search YouTube instead of asking music apps.
+      'where': ArgSpec(ArgType.string, allowed: {'youtube'}),
+    },
+  ),
+  ToolSpec(
+    id: Tools.call,
+    description: 'Phone a contact or number (always confirmed).',
+    risk: RiskLevel.communication,
+    confirm: ConfirmPolicy.always,
+    needsUnlock: true,
+    args: {'person': ArgSpec(ArgType.string, required: true, maxLength: 60)},
+    permissions: ['READ_CONTACTS', 'CALL_PHONE (otherwise the dialer opens)'],
+  ),
+  ToolSpec(
+    id: Tools.sendMessage,
+    description: 'Prepare a WhatsApp or SMS message to a contact; the user taps Send in that app.',
+    risk: RiskLevel.communication,
+    confirm: ConfirmPolicy.always,
+    needsUnlock: true,
+    args: {
+      'person': ArgSpec(ArgType.string, required: true, maxLength: 60),
+      'text': ArgSpec(ArgType.string, required: true, maxLength: 1000),
+      'channel': ArgSpec(ArgType.string, required: true, allowed: {'whatsapp', 'sms'}),
+    },
+    permissions: ['READ_CONTACTS'],
+  ),
+  ToolSpec(
+    id: Tools.sendEmail,
+    description: 'Draft an email for review; it opens in the email app where the user taps Send.',
+    risk: RiskLevel.communication,
+    confirm: ConfirmPolicy.always,
+    needsUnlock: true,
+    args: {
+      'recipient': ArgSpec(ArgType.string, required: true, maxLength: 80),
+      'about': ArgSpec(ArgType.string, required: true, maxLength: 1000),
+    },
+    permissions: ['READ_CONTACTS (to find the email address)'],
+  ),
+  ToolSpec(
+    id: Tools.saveContact,
+    description: 'Open the new-contact screen with the name and number filled in.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {
+      'name': ArgSpec(ArgType.string, maxLength: 60),
+      'phone': ArgSpec(ArgType.string, required: true, maxLength: 20),
+    },
+  ),
+  ToolSpec(
+    id: Tools.rememberContact,
+    description: 'Remember which contact a word like "Mom" means (user-controlled memory).',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {'alias': ArgSpec(ArgType.string, required: true, maxLength: 30)},
+    permissions: ['READ_CONTACTS'],
+  ),
+  ToolSpec(
+    id: Tools.sensitiveRequest,
+    description: 'Money transfers, passwords, OTPs. Never executed.',
+    risk: RiskLevel.sensitive,
+  ),
+];
+
+final toolRegistry = ToolRegistry(toolSpecs);

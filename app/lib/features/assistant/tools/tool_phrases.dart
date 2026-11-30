@@ -1,0 +1,139 @@
+import '../../../core/bangla_digits.dart';
+
+/// What Bolo says while using tools, in the language the user spoke.
+///
+/// These are templates filled with real results (the battery level Android
+/// reported, the volume read back after changing it…), never canned
+/// "success" lines: each one is chosen from the actual tool status.
+class ToolPhrases {
+  const ToolPhrases(this.lang);
+  final String lang;
+  bool get en => lang == 'en';
+  String n(Object v) => en ? '$v' : toBanglaDigits('$v');
+
+  // ---- questions for missing details ----
+  String ask(String toolId, String slot) => switch ((toolId, slot)) {
+        ('set_alarm', _) => en ? 'What time should I set the alarm for?' : 'কয়টায় এলার্ম দেব?',
+        ('set_timer', _) => en ? 'How long should the timer be?' : 'কতক্ষণের টাইমার দেব?',
+        ('send_message', 'person') => en ? 'Who should I message?' : 'কাকে মেসেজ পাঠাব?',
+        ('send_message', 'text') => en ? 'What should the message say?' : 'কী লিখব?',
+        ('send_message', 'channel') => en ? 'Should I send it on WhatsApp or by SMS?' : 'WhatsApp-এ পাঠাব, নাকি SMS-এ?',
+        ('send_email', 'recipient') => en ? 'Who is the email for?' : 'কাকে ইমেইল লিখব?',
+        ('send_email', 'about') => en ? 'What should the email say?' : 'ইমেইলে কী লিখব?',
+        ('call', _) => en ? 'Who should I call?' : 'কাকে কল করব?',
+        ('navigate', _) => en ? 'Where do you want to go?' : 'কোথায় যেতে চান?',
+        ('web_search', _) => en ? 'What should I search for?' : 'কী খুঁজব?',
+        ('open_app', _) => en ? 'Which app should I open?' : 'কোন অ্যাপ খুলব?',
+        ('save_contact', _) => en ? 'What is the number?' : 'নম্বরটা বলুন।',
+        ('remember_contact', _) => en ? 'Which word should I remember?' : 'কোন নামটা মনে রাখব?',
+        ('calculate', _) => en ? 'What should I calculate?' : 'কী হিসাব করব?',
+        _ => en ? 'Could you tell me a bit more?' : 'আরেকটু বলবেন?',
+      };
+  String get askAgain => en ? "Sorry, I didn't get that. " : 'দুঃখিত, বুঝতে পারিনি। ';
+  String get cancelled => en ? 'Okay, cancelled.' : 'ঠিক আছে, বাদ দিলাম।';
+  String get notUnderstood => en ? "Sorry, I can't do that yet." : 'দুঃখিত, এটা এখনো পারি না।';
+  String get busy => en ? 'That took too long, so I stopped. Nothing was repeated.' : 'অনেক সময় লাগছিল, তাই থামালাম। কিছু দুবার করা হয়নি।';
+  String get duplicate => en ? 'I just did that.' : 'এটা এইমাত্র করেছি।';
+  String get sensitive => en
+      ? "For your safety I don't send money, change passwords or handle OTPs. Please do that yourself in the app."
+      : 'নিরাপত্তার জন্য আমি টাকা পাঠানো, পাসওয়ার্ড বা OTP-র কাজ করি না। এগুলো নিজে অ্যাপ খুলে করুন।';
+  String get needUnlock => en ? 'Please unlock the phone first.' : 'আগে ফোনটা আনলক করুন।';
+
+  // ---- device ----
+  String torch(bool on) => en ? 'Flashlight ${on ? 'on' : 'off'}.' : (on ? 'টর্চ জ্বালালাম।' : 'টর্চ নিভিয়ে দিলাম।');
+  String get noTorch => en ? "This phone's flashlight isn't available." : 'এই ফোনে টর্চ ব্যবহার করা যাচ্ছে না।';
+  String get torchBusy => en ? 'The camera is busy, so the flashlight can\'t change now.' : 'ক্যামেরা এখন ব্যস্ত, তাই টর্চ বদলানো গেল না।';
+  String volume(int percent) => en ? 'Volume is now $percent%.' : 'ভলিউম এখন ${n(percent)}%।';
+  String get volumeBlocked => en ? 'Do Not Disturb is blocking volume changes.' : 'Do Not Disturb চালু থাকায় ভলিউম বদলানো গেল না।';
+  String ringer(String mode) => switch (mode) {
+        'silent' => en ? 'The phone is on silent.' : 'ফোন সাইলেন্ট করা হলো।',
+        'vibrate' => en ? 'The phone is on vibrate.' : 'ফোন ভাইব্রেট মোডে দিলাম।',
+        _ => en ? 'The ringer is back on.' : 'রিং আবার চালু করলাম।',
+      };
+  String get dndAccess => en
+      ? 'To switch to silent I need "Do Not Disturb access". I opened that setting: turn it on for Bolo.'
+      : 'সাইলেন্ট করতে "Do Not Disturb access" লাগবে। সেটিংটা খুলে দিলাম, বলো-র জন্য চালু করুন।';
+  String battery(int? level, bool charging, bool full) {
+    if (level == null) return en ? "I couldn't read the battery." : 'ব্যাটারির তথ্য পড়া গেল না।';
+    final state = full ? (en ? ', fully charged' : ', পুরো চার্জ') : charging ? (en ? ', charging' : ', চার্জ হচ্ছে') : '';
+    return en ? 'Battery is at $level%$state.' : 'ব্যাটারি ${n(level)}%$state।';
+  }
+
+  String storage(double freeGb, double totalGb) => en
+      ? '${freeGb.toStringAsFixed(1)} GB free of ${totalGb.toStringAsFixed(0)} GB.'
+      : 'ফোনে ${n(freeGb.toStringAsFixed(1))} GB জায়গা খালি আছে (মোট ${n(totalGb.toStringAsFixed(0))} GB)।';
+  String calc(String shown, String result) => en ? '$shown = $result' : '${n(shown)} = ${n(result)}';
+  String get calcFailed => en ? "I can't calculate that." : 'এই হিসাবটা করা গেল না।';
+
+  // ---- other apps ----
+  String alarm(String time) => en ? 'Alarm set in the Clock app for $time.' : 'ঘড়ি অ্যাপে $time-এ এলার্ম দেওয়া হলো।';
+  String timer(String length) => en ? 'Timer started for $length.' : 'টাইমার চালু করলাম: $length।';
+  String get noClock => en ? "There's no clock app that accepts alarms." : 'এলার্ম নেওয়ার মতো কোনো ঘড়ি অ্যাপ পাওয়া যায়নি।';
+  String duration(int seconds) {
+    final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60, s = seconds % 60;
+    final parts = <String>[
+      if (h > 0) en ? '$h hour${h > 1 ? 's' : ''}' : '${n(h)} ঘণ্টা',
+      if (m > 0) en ? '$m minute${m > 1 ? 's' : ''}' : '${n(m)} মিনিট',
+      if (s > 0) en ? '$s second${s > 1 ? 's' : ''}' : '${n(s)} সেকেন্ড',
+    ];
+    return parts.join(' ');
+  }
+
+  String settings(String target, String? state) {
+    final name = switch (target) {
+      'wifi' => 'Wi-Fi',
+      'bluetooth' => 'Bluetooth',
+      'internet' => en ? 'mobile data' : 'মোবাইল ডাটা',
+      'location' => en ? 'location' : 'লোকেশন',
+      'airplane' => en ? 'airplane mode' : 'এয়ারপ্লেন মোড',
+      'hotspot' => en ? 'hotspot' : 'হটস্পট',
+      'display' => en ? 'brightness' : 'ব্রাইটনেস',
+      'dnd' => 'Do Not Disturb',
+      'battery_saver' => en ? 'battery saver' : 'ব্যাটারি সেভার',
+      'assistant' => en ? 'default assistant' : 'ডিফল্ট অ্যাসিস্ট্যান্ট',
+      _ => en ? 'settings' : 'সেটিংস',
+    };
+    const toggles = {'wifi', 'bluetooth', 'internet', 'location', 'airplane', 'hotspot', 'nfc'};
+    if (state != null && toggles.contains(target)) {
+      return en
+          ? 'Android doesn\'t let apps switch $name ${state == 'on' ? 'on' : 'off'} directly, so I opened it for you.'
+          : 'Android-এ অ্যাপ নিজে $name ${state == 'on' ? 'চালু' : 'বন্ধ'} করতে পারে না, তাই খুলে দিলাম, এক চাপে করে নিন।';
+    }
+    return en ? 'Opened $name.' : '$name খুলে দিলাম।';
+  }
+
+  String navigate(String place) => en ? 'Showing the way to $place.' : 'ম্যাপে $place-এর রাস্তা দেখাচ্ছি।';
+  String search(String q) => en ? 'Searching for $q.' : '"$q" খুঁজছি।';
+  String get noApp => en ? "No app on this phone can do that." : 'এই কাজের জন্য ফোনে কোনো অ্যাপ নেই।';
+  String media(String action, {required bool verified}) => switch (action) {
+        'pause' => en ? 'Paused.' : 'থামিয়ে দিলাম।',
+        'play' => en ? 'Playing again.' : 'আবার চালালাম।',
+        'next' => en ? 'Next track.' : 'পরের গান।',
+        _ => en ? 'Previous track.' : 'আগের গান।',
+      };
+  String get nothingPlaying => en ? 'Nothing is playing right now.' : 'এখন কিছু বাজছে না।';
+  String get mediaNoEffect => en ? "The player didn't respond." : 'প্লেয়ার সাড়া দেয়নি।';
+  String camera(bool video) => en ? (video ? 'Opening the video camera.' : 'Opening the camera.') : (video ? 'ভিডিও ক্যামেরা খুলছি।' : 'ক্যামেরা খুলছি।');
+  String opened(String app) => en ? 'Opening $app.' : '$app খুলছি।';
+  String appNotFound(String app) => en ? "I couldn't find an app called $app." : '"$app" নামে কোনো অ্যাপ পাইনি।';
+  String play(String q) => q.isEmpty ? (en ? 'Playing music.' : 'গান চালাচ্ছি।') : (en ? 'Playing $q.' : '$q চালাচ্ছি।');
+  String get playFailed => en ? "I couldn't find anything to play it with." : 'চালানোর মতো কোনো অ্যাপ পাইনি।';
+
+  // ---- people ----
+  String get calling => en ? 'Calling.' : 'কল করছি।';
+  String get dialer => en ? "The number is in the dialer; tap call." : 'ডায়ালারে নম্বর দেওয়া আছে, কল বাটন চাপুন।';
+  String get callCancelled => en ? "Okay, I won't call." : 'ঠিক আছে, কল করলাম না।';
+  String confirmMessage(String name, String channel, String text) => en
+      ? 'Send "$text" to $name on ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'}?'
+      : '$name-কে ${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS-এ'} "$text" পাঠাব। ঠিক আছে?';
+  String messageReady(String channel) => en
+      ? 'The message is ready in ${channel == 'whatsapp' ? 'WhatsApp' : 'your SMS app'}. Tap Send there.'
+      : '${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS অ্যাপে'} লেখাটা তৈরি আছে, পাঠাতে Send চাপুন।';
+  String get noWhatsapp => en ? "WhatsApp isn't installed, so I used SMS." : 'এই ফোনে WhatsApp নেই, তাই SMS-এ দিচ্ছি।';
+  String get noNumber => en ? "That contact has no phone number." : 'এই কন্টাক্টে কোনো ফোন নম্বর নেই।';
+  String get emailReady => en ? 'The draft is open in your email app. Check it and tap Send.' : 'ইমেইল অ্যাপে খসড়া খোলা হলো, দেখে Send চাপুন।';
+  String get contactForm => en ? 'The new contact is filled in; tap Save.' : 'নতুন কন্টাক্টের পাতা পূরণ করে দিলাম, Save চাপুন।';
+  String remembered(String alias, String name) =>
+      en ? 'Got it: "$alias" means $name.' : 'মনে রাখলাম: "$alias" মানে $name।';
+  String get failed => en ? 'That didn\'t work.' : 'কাজটা হলো না।';
+}

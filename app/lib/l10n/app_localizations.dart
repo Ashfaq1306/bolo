@@ -923,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicePowersBody.
   ///
   /// In en, this message translates to:
-  /// **'Bolo only uses what you ask for: contacts are searched on the phone when you ask it to call someone (names are never uploaded), calls need your confirmation, music and apps open in their own apps, receipts are read on the phone and the photo is deleted. The only background access is the optional \"Bolo\" listener, which runs on the phone and shows a notification while on.'**
+  /// **'Bolo only uses what you ask for. Phone actions (flashlight, volume, alarms, timers, battery, directions…) are understood on the phone itself and never sent anywhere. Contacts are searched on the phone; calls, SMS, WhatsApp and email always ask you first, and messages are only prepared: you tap Send in that app. Money transfers, passwords and OTPs are never handled. The only background access is the optional \"Bolo\" listener, which runs on the phone and shows a notification while it is on.'**
   String get devicePowersBody;
 
   /// No description provided for @updateTitle.
@@ -1223,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantCanDo.
   ///
   /// In en, this message translates to:
-  /// **'Try: \"{name}, call Ammu\", \"play Arijit Singh\", \"open YouTube\", \"remind me in 10 minutes to drink water\".'**
+  /// **'Try: \"{name}, call Ammu\", \"torch jalao\", \"alarm at 6 am\", \"message Ammu on WhatsApp\", \"battery koto?\", \"10 minute er timer\", \"open YouTube\".'**
   String assistantCanDo(String name);
 
   /// No description provided for @micPermission.
@@ -1327,6 +1327,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bolo couldn\'t open its data on this phone. Nothing was deleted. Please close the app and open it again.'**
   String get dbOpenFailed;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @contactWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which contact?'**
+  String get contactWhich;
+
+  /// No description provided for @contactNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t find \"{name}\". Pick a contact or type it below.'**
+  String contactNoMatch(String name);
+
+  /// No description provided for @typeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type an email address'**
+  String get typeEmail;
+
+  /// No description provided for @skipEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an address'**
+  String get skipEmailAddress;
+
+  /// No description provided for @rememberChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember: \"{alias}\" means this contact'**
+  String rememberChoice(String alias);
+
+  /// No description provided for @emailDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email draft'**
+  String get emailDraftTitle;
+
+  /// No description provided for @emailDraftNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo wrote this draft on your phone (no AI). Check it: it opens in your email app, and nothing is sent until you tap Send there.'**
+  String get emailDraftNote;
+
+  /// No description provided for @emailTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get emailTo;
+
+  /// No description provided for @emailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get emailSubject;
+
+  /// No description provided for @emailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get emailBody;
+
+  /// No description provided for @openInEmailApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in email app'**
+  String get openInEmailApp;
+
+  /// No description provided for @sayYesOrNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening… say yes or no'**
+  String get sayYesOrNo;
+
+  /// No description provided for @memoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get memoryTitle;
+
+  /// No description provided for @memoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing remembered yet. Say \"when I say Mom, I mean…\" to teach Bolo who someone is.'**
+  String get memoryEmpty;
+
+  /// No description provided for @memoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored only on this phone. Bolo uses it to find the right contact.'**
+  String get memoryHint;
+
+  /// No description provided for @memoryForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get memoryForget;
+
+  /// No description provided for @memoryClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget everything'**
+  String get memoryClear;
+
+  /// No description provided for @defaultAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default assistant'**
+  String get defaultAssistantTitle;
+
+  /// No description provided for @defaultAssistantOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo is this phone\'s assistant: long-press Home (or use the assistant gesture) to open it.'**
+  String get defaultAssistantOn;
+
+  /// No description provided for @defaultAssistantOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Make Bolo open when you long-press Home or use the assistant gesture.'**
+  String get defaultAssistantOff;
+
+  /// No description provided for @defaultAssistantSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get defaultAssistantSet;
 }
 
 class _AppLocalizationsDelegate

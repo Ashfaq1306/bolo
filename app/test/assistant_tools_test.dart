@@ -1,0 +1,311 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bolo_app/core/dhaka_time.dart';
+import 'package:bolo_app/features/assistant/memory/contact_aliases.dart';
+import 'package:bolo_app/features/assistant/tools/assistant_router.dart';
+import 'package:bolo_app/features/assistant/tools/email_draft.dart';
+import 'package:bolo_app/features/assistant/tools/tool_bridge.dart';
+import 'package:bolo_app/features/assistant/tools/tool_catalog.dart';
+import 'package:bolo_app/features/assistant/tools/tool_executor.dart';
+import 'package:bolo_app/features/assistant/tools/tool_types.dart';
+import 'package:bolo_app/features/command/on_device_parser.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// 2026-11-30 10:00 in Dhaka.
+final _now = DateTime.utc(2026, 11, 30, 4, 0);
+
+class FakeUi implements ToolUi {
+  FakeUi({this.contact, this.confirmAnswer = true, this.emailEdit});
+  ContactChoice? contact;
+  bool confirmAnswer;
+  EmailDraft Function(EmailDraft)? emailEdit;
+  final asked = <String>[];
+  final picks = <String>[];
+  EmailDraft? shownDraft;
+
+  @override
+  Future<bool> confirm(String question, {required String lang}) async {
+    asked.add(question);
+    return confirmAnswer;
+  }
+
+  @override
+  Future<ContactChoice?> pickContact(String person, {required ContactKind kind, required String lang, bool choose = false}) async {
+    picks.add('$person/${kind.name}${choose ? '/choose' : ''}');
+    return contact;
+  }
+
+  @override
+  Future<EmailDraft?> reviewEmail(EmailDraft draft, {required String lang}) async {
+    shownDraft = draft;
+    return emailEdit == null ? null : emailEdit!(draft);
+  }
+
+  @override
+  Future<CallResult> placeCall(String person) async => CallResult.called;
+}
+
+/// Checks each case and prints the misses; returns the share that passed.
+double scoreDataset(String name, List<Map<String, dynamic>> cases) {
+  final failures = <String>[];
+  for (final c in cases) {
+    final text = c['text'] as String;
+    final expected = c['expect'] as String;
+    final call = routeCommand(text, _now);
+    String? problem;
+    if (expected.startsWith('tool:')) {
+      final id = expected.substring(5);
+      if (call == null) {
+        problem = 'no tool (record parser: ${parseOnDevice(text, _now)['intent']})';
+      } else if (call.id != id) {
+        problem = 'got ${call.id}';
+      } else {
+        for (final e in ((c['args'] as Map?) ?? const {}).entries) {
+          final got = call.args[e.key];
+          final want = e.value;
+          final same = want == null
+              ? got == null
+              : (want is String && got is String ? got.toLowerCase() == want.toLowerCase() : got == want);
+          if (!same) problem = '${e.key}: got $got, want $want';
+        }
+        for (final e in ((c['contains'] as Map?) ?? const {}).entries) {
+          final got = '${call.args[e.key] ?? ''}'.toLowerCase();
+          if (!got.contains('${e.value}'.toLowerCase())) problem = '${e.key}: "$got" lacks "${e.value}"';
+        }
+      }
+    } else if (call != null) {
+      problem = 'router took it as ${call.id}';
+    } else {
+      final intent = parseOnDevice(text, _now)['intent'];
+      final want = expected == 'none' ? 'unknown' : expected.substring(7);
+      if (intent != want) problem = 'record parser: $intent';
+    }
+    if (problem != null) failures.add('  "$text" -> $problem');
+  }
+  final passed = cases.length - failures.length;
+  // ignore: avoid_print
+  print('$name: $passed / ${cases.length} correct (${(passed * 100 / cases.length).toStringAsFixed(1)}%)\n${failures.join('\n')}');
+  return passed / cases.length;
+}
+
+/// First measured held-out score (regression guard, not a target).
+const heldOutFloor = 0.85; // 34 / 40 on 2026-11-30
+
+void main() {
+  setUpAll(DhakaTime.ensureInitialized);
+
+  group('command dataset (Bangla / Banglish / English)', () {
+    List<Map<String, dynamic>> load(String file) =>
+        ((jsonDecode(File(file).readAsStringSync()) as Map<String, dynamic>)['cases'] as List).cast<Map<String, dynamic>>();
+    final cases = load('test/fixtures/assistant_commands.json');
+
+    test('has at least 200 commands in all three styles', () {
+      expect(cases.length, greaterThanOrEqualTo(200));
+      final bangla = cases.where((c) => RegExp(r'[ঀ-৿]').hasMatch(c['text'] as String)).length;
+      expect(bangla, greaterThanOrEqualTo(40));
+    });
+
+    test('tuning set: router + record parser (failures are printed)', () {
+      expect(scoreDataset('Tuning set', cases), greaterThanOrEqualTo(0.95));
+    });
+
+    test('held-out set: phrasing the router was not tuned on', () {
+      // Regression guard at the first measured score; see PROGRESS.md.
+      expect(scoreDataset('Held-out set', load('test/fixtures/assistant_commands_heldout.json')), greaterThanOrEqualTo(heldOutFloor));
+    });
+  });
+
+  group('tool registry (typed, validated tool calls)', () {
+    test('rejects unknown tools, unknown arguments, wrong types and bad values', () {
+      expect(() => toolRegistry.validate(const ToolCall('format_phone', {})), throwsA(isA<ToolValidationError>()));
+      expect(() => toolRegistry.validate(const ToolCall(Tools.flashlight, {'on': 'yes'})), throwsA(isA<ToolValidationError>()));
+      expect(() => toolRegistry.validate(const ToolCall(Tools.flashlight, {'on': true, 'brightness': 3})), throwsA(isA<ToolValidationError>()));
+      expect(() => toolRegistry.validate(const ToolCall(Tools.volume, {'action': 'explode'})), throwsA(isA<ToolValidationError>()));
+      expect(() => toolRegistry.validate(const ToolCall(Tools.setAlarm, {'hour': 25, 'minute': 0})), throwsA(isA<ToolValidationError>()));
+      expect(() => toolRegistry.validate(const ToolCall(Tools.sendMessage, {'channel': 'telegram'})), throwsA(isA<ToolValidationError>()));
+    });
+
+    test('never executes sensitive requests', () {
+      expect(() => toolRegistry.validate(const ToolCall(Tools.sensitiveRequest, {})), throwsA(isA<ToolValidationError>()));
+    });
+
+    test('reports the first missing detail for the conversation to ask', () {
+      final c = toolRegistry.validate(const ToolCall(Tools.sendMessage, {'person': 'ammu'}));
+      expect(toolRegistry.missingArg(c), 'text');
+      expect(toolRegistry.missingArg(c.withArg('text', 'hi')), 'channel');
+      expect(toolRegistry.missingArg(c.withArg('text', 'hi').withArg('channel', 'sms')), isNull);
+    });
+
+    test('communication tools need unlock and confirmation; device tools do not', () {
+      for (final id in [Tools.call, Tools.sendMessage, Tools.sendEmail]) {
+        expect(toolRegistry[id]!.risk, RiskLevel.communication);
+        expect(toolRegistry[id]!.confirm, ConfirmPolicy.always);
+        expect(toolRegistry[id]!.needsUnlock, isTrue);
+      }
+      expect(toolRegistry[Tools.flashlight]!.needsUnlock, isFalse);
+    });
+  });
+
+  group('conversation slot filling', () {
+    test('the message flow from the brief', () {
+      final call = routeCommand('আম্মুকে একটা মেসেজ দাও', _now)!;
+      expect(call.id, Tools.sendMessage);
+      expect(call.lang, 'bn');
+      final withText = fillSlot(call, 'text', 'আমি বাসায় আসছি', _now);
+      expect(withText.str('text'), 'আমি বাসায় আসছি');
+      final withChannel = fillSlot(withText, 'channel', 'WhatsApp-এ', _now);
+      expect(withChannel.str('channel'), 'whatsapp');
+      expect(fillSlot(withText, 'channel', 'এসএমএস', _now).str('channel'), 'sms');
+    });
+
+    test('alarm and timer answers are parsed; nonsense leaves the slot empty', () {
+      final alarm = routeCommand('alarm set koro', _now)!;
+      expect(fillSlot(alarm, 'hour', 'sokal 7 tay', _now).integer('hour'), 7);
+      final timer = routeCommand('timer chalu koro', _now)!;
+      expect(fillSlot(timer, 'seconds', '১০ মিনিট', _now).integer('seconds'), 600);
+      expect(fillSlot(timer, 'seconds', 'kichu na', _now).integer('seconds'), isNull);
+    });
+
+    test('English commands get English replies, Banglish and Bangla get Bangla', () {
+      expect(routeCommand('turn on the flashlight', _now)!.lang, 'en');
+      expect(routeCommand('torch jalao', _now)!.lang, 'bn');
+      expect(routeCommand('টর্চ জ্বালাও', _now)!.lang, 'bn');
+    });
+  });
+
+  group('executor (what really happened)', () {
+    late ContactAliasStore aliases;
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      aliases = ContactAliasStore(await SharedPreferences.getInstance());
+    });
+
+    ToolExecutor executor(FakeToolBridge b) => ToolExecutor(bridge: b, aliases: aliases, clock: () => _now);
+
+    test('flashlight is reported done only after Android confirms the state', () async {
+      final b = FakeToolBridge({
+        'torch': (_) => {'status': 'done'},
+        'torchState': (_) => {'available': true, 'on': true},
+      });
+      final r = await executor(b).run(const ToolCall(Tools.flashlight, {'on': true}), FakeUi());
+      expect(r.status, ToolStatus.done);
+      expect(r.verified, isTrue);
+      expect(b.calls, ['torch:on=true', 'torchState']);
+
+      final stuck = FakeToolBridge({
+        'torch': (_) => {'status': 'done'},
+        'torchState': (_) => {'available': true, 'on': false},
+      });
+      final r2 = await executor(stuck).run(const ToolCall(Tools.flashlight, {'on': true}), FakeUi());
+      expect(r2.status, ToolStatus.failed);
+    });
+
+    test('volume speaks the level Android reports afterwards', () async {
+      final b = FakeToolBridge({'volume': (_) => {'status': 'done', 'percent': 60}});
+      final r = await executor(b).run(const ToolCall(Tools.volume, {'action': 'up'}, lang: 'bn'), FakeUi());
+      expect(r.message, contains('৬০'));
+      expect(r.verified, isTrue);
+    });
+
+    test('silent without Do Not Disturb access opens that setting and says so', () async {
+      final b = FakeToolBridge({'ringerMode': (_) => {'status': 'needs_access'}});
+      final r = await executor(b).run(const ToolCall(Tools.ringerMode, {'mode': 'silent'}), FakeUi());
+      expect(r.status, ToolStatus.needsUser);
+      expect(b.calls, contains('openSettings:target=dnd_access'));
+    });
+
+    test('WhatsApp message: confirmed, prepared with the international number, never auto-sent', () async {
+      final b = FakeToolBridge({'whatsappInstalled': (_) => true, 'composeWhatsapp': (_) => 'opened'});
+      final ui = FakeUi(contact: const ContactChoice(name: 'Ammu', phone: '01712-345678'));
+      final call = const ToolCall(Tools.sendMessage, {'person': 'আম্মু', 'text': 'আমি বাসায় আসছি', 'channel': 'whatsapp'});
+      final r = await executor(b).run(call, ui);
+      expect(ui.asked.single, contains('আমি বাসায় আসছি'));
+      expect(ui.asked.single, contains('WhatsApp'));
+      expect(b.calls.last, 'composeWhatsapp:number=8801712345678,body=আমি বাসায় আসছি');
+      expect(r.status, ToolStatus.handedOff); // the user taps Send in WhatsApp
+    });
+
+    test('saying no sends nothing', () async {
+      final b = FakeToolBridge({'whatsappInstalled': (_) => true, 'composeWhatsapp': (_) => 'opened'});
+      final ui = FakeUi(contact: const ContactChoice(name: 'Ammu', phone: '01712345678'), confirmAnswer: false);
+      final r = await executor(b).run(const ToolCall(Tools.sendMessage, {'person': 'ammu', 'text': 'hi', 'channel': 'whatsapp'}), ui);
+      expect(r.status, ToolStatus.cancelled);
+      expect(b.calls.where((c) => c.startsWith('compose')), isEmpty);
+    });
+
+    test('no WhatsApp on the phone: SMS, and the confirmation says so', () async {
+      final b = FakeToolBridge({'whatsappInstalled': (_) => false, 'composeSms': (_) => 'opened'});
+      final ex = executor(b);
+      final filled = await ex.autofill(const ToolCall(Tools.sendMessage, {'person': 'ammu', 'text': 'hi'}));
+      expect(filled.str('channel'), 'sms');
+      final ui = FakeUi(contact: const ContactChoice(name: 'Ammu', phone: '01712345678'));
+      await ex.run(const ToolCall(Tools.sendMessage, {'person': 'ammu', 'text': 'hi', 'channel': 'whatsapp'}), ui);
+      expect(ui.asked.single, contains('WhatsApp নেই'));
+      expect(b.calls.last, startsWith('composeSms:number=01712345678'));
+    });
+
+    test('the same call twice within seconds runs once', () async {
+      final b = FakeToolBridge({'setTimer': (_) => 'handed_off'});
+      final ex = executor(b);
+      const call = ToolCall(Tools.setTimer, {'seconds': 300});
+      expect((await ex.run(call, FakeUi())).status, ToolStatus.handedOff);
+      expect((await ex.run(call, FakeUi())).status, ToolStatus.cancelled);
+      expect(b.calls.where((c) => c.startsWith('setTimer')).length, 1);
+    });
+
+    test('email: drafted, reviewed by the user, opened in the email app', () async {
+      final b = FakeToolBridge({'composeEmail': (_) => 'opened'});
+      final ui = FakeUi(
+        contact: const ContactChoice(name: 'Dr. Karim', email: 'karim@uni.edu'),
+        emailEdit: (d) => d.copyWith(subject: 'Makeup quiz request'),
+      );
+      final r = await executor(b).run(
+        const ToolCall(Tools.sendEmail, {'recipient': 'professor', 'about': 'requesting a makeup quiz because I was sick yesterday'}, lang: 'en'),
+        ui,
+      );
+      expect(ui.shownDraft!.body, contains('I am writing to request a makeup quiz because I was sick yesterday.'));
+      expect(ui.shownDraft!.to, 'karim@uni.edu');
+      expect(b.calls.single, contains('subject=Makeup quiz request'));
+      expect(r.status, ToolStatus.handedOff);
+    });
+
+    test('sensitive requests are refused without touching the phone', () async {
+      final b = FakeToolBridge();
+      final r = await executor(b).run(const ToolCall(Tools.sensitiveRequest, {}), FakeUi());
+      expect(r.status, ToolStatus.unsupported);
+      expect(b.calls, isEmpty);
+    });
+
+    test('remember a contact for a word, then find it by a synonym', () async {
+      final ui = FakeUi(contact: const ContactChoice(name: 'Amma', phone: '01700000000'));
+      final r = await executor(FakeToolBridge()).run(const ToolCall(Tools.rememberContact, {'alias': 'mom'}), ui);
+      expect(r.status, ToolStatus.done);
+      expect(ui.picks.single, 'mom/phone/choose');
+      expect(aliases.find('Mom')?.phone, '01700000000');
+      expect(aliases.find('ammu')?.name, 'Amma'); // family synonym
+      await aliases.forget('mom');
+      expect(aliases.find('mom'), isNull);
+    });
+
+    test('calculator', () async {
+      final r = await executor(FakeToolBridge()).run(const ToolCall(Tools.calculate, {'expression': '15%200'}, lang: 'en'), FakeUi());
+      expect(r.message, endsWith('= 30'));
+      expect(evaluateExpression('10/0'), isNull);
+    });
+  });
+
+  test('WhatsApp numbers', () {
+    expect(whatsappDigits('01712345678'), '8801712345678');
+    expect(whatsappDigits('+880 1712-345678'), '8801712345678');
+    expect(whatsappDigits('00447911123456'), '447911123456');
+  });
+
+  test('Bangla email draft', () {
+    final d = composeEmailDraft(about: 'আজকে ক্লাস করতে পারব না', recipient: 'স্যার', lang: 'bn');
+    expect(d.body, startsWith('সম্মানিত স্যার'));
+    expect(d.body, contains('আজকে ক্লাস করতে পারব না।'));
+    expect(d.subject, 'আজকে ক্লাস করতে পারব না');
+  });
+}
