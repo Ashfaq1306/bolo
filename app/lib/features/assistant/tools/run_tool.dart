@@ -103,7 +103,9 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
     ToolStatus.done || ToolStatus.unsupported || ToolStatus.failed => true,
     _ => false,
   };
-  if (context.mounted && stayed && capture.lastSource == RecordSource.voice && ref.read(voiceRepliesProvider)) {
+  // "bye", "ok", "thanks": the user is done talking.
+  final goodbye = call.id == Tools.chat && const {'bye', 'ok', 'thanks'}.contains(call.str('kind'));
+  if (context.mounted && stayed && !goodbye && capture.lastSource == RecordSource.voice && ref.read(voiceRepliesProvider)) {
     await capture.toggleListening(followUp: true);
   } else {
     await session.end();

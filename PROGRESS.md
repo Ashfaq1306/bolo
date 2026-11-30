@@ -1,5 +1,38 @@
 # Progress
 
+## v1.2.1 (2026-12-01): fixes from testing 1.2.0 like a user
+
+1.2.0 was reported "not working properly". Testing the release build on the emulator as a fresh user (and a list of 72 everyday phrases) found these problems, now fixed:
+
+| Problem in 1.2.0 | Cause | Fix |
+|---|---|---|
+| Tapping the robot often ended in "কিছু শুনতে পাইনি" (didn't hear anything) | The speech plugin's 2.5 s pause timer starts when the mic opens, so anyone who paused before speaking was cut off (log: stopped 2.4 s after start) | No plugin pause timer; Bolo waits up to 8 s for the first word and stops 2.5 s after the last one (`speech_service.dart`) |
+| "hello", "tumi ke", "ki khobor", "thank you", "what can you do" opened an empty expense/reminder form saying "didn't understand" | Nothing handled small talk; everything unknown became a record card | New `chat` tool: Bolo answers (bn/en); "bye"/"ok"/"thanks" end the conversation |
+| Questions ("bangladesher rajdhani ki", "namaz er time koto") opened an empty form, or told the clock time | No fallback for questions; "time koto" matched the clock | Unknown questions are searched on Google; questions about prayer/train/match times are not read as the clock |
+| Other unknown sentences opened an empty form | — | "দুঃখিত, ঠিক বুঝতে পারিনি…" with examples; the form still opens when there is an amount, time or date |
+| "kal sokal 7 tay alarm dao" at 1:27 AM became a reminder for the day after | "kal" = tomorrow by the calendar | Before 5 AM, "kal" means the coming morning (alarms and reminders) |
+| "alarm bondho koro" asked "what time should I set the alarm for?" | Any "alarm" sentence set an alarm | Turning off / listing alarms opens the Clock app's alarm list (apps can't delete alarms) |
+| "ফেসবুক খোলো", "ইউটিউব খোলো" (Bangla speech) found no app | Android lists apps by English names | ~60 popular apps said in Bangla/Banglish are looked up by their English names |
+| Every search showed a "Complete action using Google / Chrome" chooser | The search intent matched several apps | The Google app is asked first; the chooser/browser only if it's missing |
+| "dhonnobad", "hello" were answered in English | Banglish small-talk words weren't recognised as Banglish | Banglish words added; short "hello"/"ok"/"thanks" are answered in the app's language |
+| "facebook e jao", "youtube e natok dekhao", "ekta selfie tulbo", "brightness barao", "2 joog 2 koto", "doodh kinte hobe", "kar kache koto taka pabo", "rahim ke whatsapp e bolo ami late" | Missing phrasings | Added |
+
+### Verified results
+
+- `flutter analyze`: no issues. `flutter test`: **139 passed**.
+- <a id="accuracy-121"></a>**Router accuracy**
+  - Tuning set: **277/277** (202 + 35 cases for this release's fixes + held-out set 1, which had been looked at, folded in).
+  - **Held-out set 2** (40 new phrasings written before running them, scored once, not tuned): **32/40 = 80%**. Misses: "aaj ki din" and "dhanmondi 27 jabo kivabe" (Google search instead), "amar pin number ta bolo", "biriyani ranna korar recipe", "tomake ke banaise", "onek dhonnobad tomake", "আচ্ছা ঠিক আছে", "shuvo shondha" ("didn't understand"). All fail safely (search or "didn't understand", never a wrong action). They stay unfixed until set 2 is folded in and set 3 is written.
+- **Android 17 emulator, release build installed over 1.2.0** (data kept, starts without errors):
+  - Tap the robot and stay silent: listening now lasts 5.3 s (Google's own no-speech limit) instead of being cut at 2.4 s.
+  - "hello" → "হ্যালো! আমি বলো। বলুন, কী করতে পারি?" · "tumi ke", "kemon acho", "dhonnobad", "ekta joke bolo", "what can you do" → spoken answers, no record card ✔
+  - "bangladesher rajdhani ki" → Google search opens directly (no "Complete action using" chooser) ✔ · "office er presentation" → "দুঃখিত, ঠিক বুঝতে পারিনি…" ✔
+  - "kal sokal 7 tay alarm dao" at 01:58 → "ঘড়ি অ্যাপে সকাল ৭:০০-এ এলার্ম দেওয়া হলো।" ✔ · "alarm bondho koro" → Clock alarm list ✔ · "brightness barao" → Display settings with the brightness slider ✔
+  - "youtube e natok dekhao" → YouTube results for "natok" ✔ · "facebook e jao" → "facebook নামে কোনো অ্যাপ পাইনি" (not installed on the emulator) ✔
+  - "doodh kinte hobe" → task card ✔ · "lunch 350" → expense card (amount kept) ✔
+  - Wake word switched on: tapping the robot still gets the microphone, and the wake listener resumes afterwards ✔
+- **Not verified here**: real Bangla speech (the emulator has no voice input), Bangla app names spoken on a phone (unit-tested), a phone with Facebook installed.
+
 ## v1.2.0 (2026-11-30): assistant tools, conversation, memory
 
 Branch `phase4-assistant-tools`; checkpoint tag before the work: `checkpoint/pre-phase4-assistant` (v1.1.2).

@@ -84,6 +84,8 @@ class DeviceTools(private val activity: Activity) {
             (args["hour"] as Number).toInt(), (args["minute"] as Number).toInt(), args["label"] as? String ?: "",
         )
         "setTimer" -> setTimer((args["seconds"] as Number).toInt(), args["label"] as? String ?: "")
+        // Apps can't delete or switch off the Clock app's alarms: show the list.
+        "showAlarms" -> start(Intent(AlarmClock.ACTION_SHOW_ALARMS))
         "openSettings" -> openSettings(args["target"] as? String ?: "")
         "navigate" -> navigate(args["query"] as? String ?: "")
         "webSearch" -> webSearch(args["query"] as? String ?: "")
@@ -272,6 +274,11 @@ class DeviceTools(private val activity: Activity) {
 
     private fun webSearch(query: String): String {
         if (query.isBlank()) return "invalid"
+        // The Google app first: with Chrome also installed, a plain search
+        // intent shows a "Complete action using" chooser every time.
+        val google = Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query)
+            .setPackage("com.google.android.googlequicksearchbox")
+        if (start(google) == "opened") return "search"
         if (start(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query)) == "opened") return "search"
         val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query)))
         return if (start(web) == "opened") "web" else "no_app"
@@ -346,7 +353,7 @@ class DeviceTools(private val activity: Activity) {
     companion object {
         private val METHODS = setOf(
             "torch", "torchState", "volume", "ringerMode", "deviceStatus", "musicActive", "mediaKey",
-            "setAlarm", "setTimer", "openSettings", "navigate", "webSearch", "openCamera",
+            "setAlarm", "setTimer", "showAlarms", "openSettings", "navigate", "webSearch", "openCamera",
             "composeSms", "whatsappInstalled", "composeWhatsapp", "composeEmail", "insertContact",
             "assistantRole", "openAssistantSettings",
         )

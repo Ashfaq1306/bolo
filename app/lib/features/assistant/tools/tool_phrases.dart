@@ -136,4 +136,49 @@ class ToolPhrases {
   String remembered(String alias, String name) =>
       en ? 'Got it: "$alias" means $name.' : 'মনে রাখলাম: "$alias" মানে $name।';
   String get failed => en ? 'That didn\'t work.' : 'কাজটা হলো না।';
+
+  // ---- talking ----
+  String alarmList({required bool off}) => off
+      ? (en
+          ? "Apps can't switch off the Clock app's alarms, so I opened the alarm list. Turn it off there."
+          : 'অ্যাপ নিজে ঘড়ির এলার্ম বন্ধ করতে পারে না, তাই এলার্মের তালিকা খুলে দিলাম। ওখান থেকে বন্ধ করুন।')
+      : (en ? 'Here are your alarms.' : 'আপনার এলার্মগুলো দেখাচ্ছি।');
+
+  /// Bolo's own answer for small talk. [now] picks a joke so they vary.
+  String chat(String kind, DateTime now) => switch (kind) {
+        'salam' => en ? 'Wa alaikum assalam! How can I help?' : 'ওয়ালাইকুম আসসালাম! বলুন, কী করতে পারি?',
+        'greeting' => en ? "Hello! I'm Bolo. How can I help?" : 'হ্যালো! আমি বলো। বলুন, কী করতে পারি?',
+        'how_are_you' => en ? "I'm doing well, thanks! How about you?" : 'আমি ভালো আছি, ধন্যবাদ! আপনি কেমন আছেন?',
+        'fine' => en ? 'Glad to hear it! What can I do for you?' : 'শুনে ভালো লাগল! বলুন, কী করতে পারি?',
+        'who' => en
+            ? "I'm Bolo, your Bangla voice assistant. Tell me your expenses and reminders, or ask me to call, message, play music, set alarms and more."
+            : 'আমি বলো, আপনার বাংলা ভয়েস অ্যাসিস্ট্যান্ট। খরচ, রিমাইন্ডার, কল, মেসেজ, গান, এলার্মসহ ফোনের অনেক কাজ মুখে বললেই করে দিই।',
+        'help' => en
+            ? "I can keep track of expenses and money you owe or are owed, set reminders and tasks, call and message people, play music and YouTube, set alarms and timers, turn on the torch, change the volume, show the way on the map and search Google. Try: 'rickshaw fare 50 taka' or 'call mom'."
+            : "আমি পারি: খরচ আর পাওনা-দেনার হিসাব, রিমাইন্ডার আর কাজের তালিকা, কল আর মেসেজ, গান আর ইউটিউব, এলার্ম-টাইমার, টর্চ, ভলিউম, ম্যাপে রাস্তা আর গুগলে খোঁজা। যেমন বলুন: 'রিকশা ভাড়া ৫০ টাকা' বা 'আম্মুকে কল দাও'।",
+        'thanks' => en ? "You're welcome! Just call me if you need anything." : 'আপনাকেও ধন্যবাদ! আর কিছু লাগলে বলবেন।',
+        'bye' => en ? 'Bye! Call me whenever you need me.' : 'আচ্ছা, পরে কথা হবে। দরকার হলে ডাকবেন!',
+        'ok' => en ? 'Okay.' : 'আচ্ছা।',
+        'compliment' => en ? "Thank you! That's lovely to hear." : 'ধন্যবাদ! শুনে খুব খুশি হলাম।',
+        'joke' => _jokes[now.minute % _jokes.length],
+        'bored' => en ? "Shall I play some music? Just say 'play a song'." : "একটা গান চালাই? বলুন 'গান চালাও'।",
+        'screenshot' => en
+            ? "I can't take screenshots yet. Press the power and volume-down buttons together."
+            : 'আমি এখনো স্ক্রিনশট নিতে পারি না। পাওয়ার আর ভলিউম-কমানোর বাটন একসাথে চাপুন।',
+        _ => en
+            ? "Sorry, I didn't understand. Try saying it another way, like 'rickshaw fare 50 taka' or 'call mom'."
+            : "দুঃখিত, ঠিক বুঝতে পারিনি। অন্যভাবে বলবেন? যেমন: 'রিকশা ভাড়া ৫০ টাকা' বা 'আম্মুকে কল দাও'।",
+      };
+
+  List<String> get _jokes => en
+      ? const [
+          'Why did the robot go on holiday? To recharge its batteries!',
+          'Why was the phone wearing glasses? It lost all its contacts!',
+          'I tried to write a joke about clocks, but it took too much time.',
+        ]
+      : const [
+          'রোবট কেন ছুটিতে গেল? ব্যাটারি রিচার্জ করতে!',
+          'ঘড়ি নিয়ে একটা কৌতুক বলতে চেয়েছিলাম, কিন্তু ওটার সময়ই হলো না!',
+          'মোবাইল কেন মন খারাপ করে বসে ছিল? কারণ ওর চার্জ একদম কম ছিল!',
+        ];
 }

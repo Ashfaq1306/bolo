@@ -24,10 +24,20 @@ abstract final class Tools {
   static const sendEmail = 'send_email';
   static const saveContact = 'save_contact';
   static const rememberContact = 'remember_contact';
+  static const showAlarms = 'show_alarms';
+
+  /// Hello, how are you, who are you, thanks, "I didn't understand"…: Bolo
+  /// answers itself; nothing on the phone changes.
+  static const chat = 'chat';
 
   /// Money transfers, passwords, OTPs: recognised only so Bolo can say no.
   static const sensitiveRequest = 'sensitive_request';
 }
+
+const chatKinds = {
+  'greeting', 'salam', 'how_are_you', 'fine', 'who', 'help', 'thanks', 'bye', 'ok', 'compliment', 'joke', 'bored',
+  'screenshot', 'unclear',
+};
 
 const settingsTargets = {
   'wifi', 'internet', 'bluetooth', 'volume', 'sound', 'display', 'location', 'airplane', 'hotspot',
@@ -204,6 +214,19 @@ const toolSpecs = <ToolSpec>[
     needsUnlock: true,
     args: {'alias': ArgSpec(ArgType.string, required: true, maxLength: 30)},
     permissions: ['READ_CONTACTS'],
+  ),
+  ToolSpec(
+    id: Tools.showAlarms,
+    description: "Open the Clock app's alarm list (to turn an alarm off or see them; apps can't delete alarms).",
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {'reason': ArgSpec(ArgType.string, allowed: {'off', 'show'})},
+  ),
+  ToolSpec(
+    id: Tools.chat,
+    description: 'A spoken reply only: greetings, how are you, who are you, help, thanks, a joke, or "I didn\'t understand".',
+    risk: RiskLevel.low,
+    args: {'kind': ArgSpec(ArgType.string, required: true, allowed: chatKinds)},
   ),
   ToolSpec(
     id: Tools.sensitiveRequest,

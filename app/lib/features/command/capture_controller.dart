@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../assistant/assistant_settings.dart';
 import '../assistant/tools/assistant_router.dart';
+import '../assistant/tools/tool_catalog.dart';
 import '../assistant/tools/tool_types.dart';
 import '../records/models.dart';
 import '../voice/speech_service.dart';
@@ -258,8 +259,13 @@ class CaptureController extends Notifier<CaptureState> {
       _runTool(filled, clean);
       return;
     }
-    final local = routeCommand(clean, ref.read(clockProvider)());
+    var local = routeCommand(clean, ref.read(clockProvider)());
     if (local != null) {
+      // "hello", "ok", "thanks" are said in Bangla conversation too: answer
+      // short small talk in the app's language, not by the alphabet used.
+      if (local.id == Tools.chat && local.lang == 'en' && clean.split(' ').length <= 3) {
+        local = ToolCall(local.id, local.args, lang: ref.read(localeProvider).languageCode, transcript: local.transcript);
+      }
       _runTool(local, clean);
       return;
     }
@@ -267,6 +273,15 @@ class CaptureController extends Notifier<CaptureState> {
     try {
       final locale = ref.read(localeProvider).languageCode;
       final proposal = await ref.read(commandServiceProvider).parse(clean, source: source, locale: locale);
+      if (proposal.intent == CommandIntent.unknown) {
+        // Not a record: a question goes to the web, chit-chat that slipped
+        // through gets "didn't understand" — not an empty record card.
+        final fallback = unknownFallback(clean);
+        if (fallback != null) {
+          _runTool(fallback, clean);
+          return;
+        }
+      }
       state = CaptureState(transcript: clean, proposal: proposal, proposalSerial: state.proposalSerial + 1);
     } on ParseException catch (e) {
       var message = switch (e.failure) {
