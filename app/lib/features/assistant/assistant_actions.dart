@@ -138,6 +138,8 @@ class _CallSheetState extends ConsumerState<CallSheet> {
     final l = AppLocalizations.of(context);
     final lang = ref.read(localeProvider).languageCode;
     await ref.read(voiceReplyProvider).speak(l.callConfirmQuestion(c.name), languageCode: lang);
+    // Don't ask for the microphone just to hear "yes": the buttons work too.
+    if (!mounted || !await ref.read(deviceBridgeProvider).hasPermission('microphone')) return;
     if (!mounted) return;
     final speech = ref.read(speechServiceProvider);
     if (!await speech.init()) return;

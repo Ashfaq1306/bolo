@@ -48,6 +48,14 @@ EmailDraft composeEmailDraft({required String about, required String recipient, 
       body: 'Dear $greet,\n\n$sentence\n\nThank you for your understanding.\n\nBest regards,\n',
     );
   }
+  if (!RegExp(r'[ঀ-৿]').hasMatch(topic)) {
+    // Banglish ("ami ajke ashte parbo na"): a Latin-script frame, the words kept as said.
+    return EmailDraft(
+      to: to,
+      subject: _limit(_capital(_firstClause(topic)), 70),
+      body: 'Dear ${salutationName(recipient, 'en')},\n\n${_capital(topic)}.\n\nThank you.\n',
+    );
+  }
   return EmailDraft(
     to: to,
     subject: _limit(_firstClause(topic), 70),

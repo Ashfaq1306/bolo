@@ -19,6 +19,8 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 - 🤖 **Cute robot face:** LED eyes in a glass visor that blink, follow your finger and turn into loading rings while thinking; headphone ears; an antenna that pulses while listening; and an LED equalizer mouth that moves with your voice
 - 🔊 **Talks back** in Bangla or English with the phone's own voice
 - 🤖 **A real phone assistant:** say "Bolo" (or your own name for it) even with the screen off or locked. It wakes up, asks "জি, বলুন", and can **call people** ("ammu ke phone dao", with confirmation), **play music** ("arijit singh er gaan bajao"), **open apps** ("youtube kholo"), and set reminders ("10 minute pore..."). The wake word runs **offline on the phone** (Vosk); nothing is recorded
+- 🛠️ **Phone actions, offline (v1.2):** "torch jalao", "volume komao", "phone silent koro", "battery koto?", "সকাল ৬টায় এলার্ম দাও", "10 minute er timer", "wifi on koro" (opens the panel), "dhanmondi kivabe jabo", "google e search koro…", "gaan thamao", "camera kholo", "save 017… as Karim". Understood **on the phone**, with the result checked against Android ([CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md))
+- 💬 **Messages and email that ask first:** "আম্মুকে একটা মেসেজ দাও" → "কী লিখব?" → "WhatsApp-এ পাঠাব, নাকি SMS-এ?" → "ঠিক আছে?" Then WhatsApp/SMS/email opens with the text and **you tap Send**. Bolo remembers who "Mom" is if you want (Settings → Memory). Money transfers, passwords and OTPs are always refused
 - 📅 **Calendar, 🧾 receipt scan:** a calendar intent and on-device text recognition (the photo is deleted right after)
 - 🧠 **Intent and field extraction** for reminders, tasks/deadlines, expenses, receivables/payables, settling, and summaries
 - ✅ **Confirmation card**: everything is editable, and **money is never saved without an explicit Confirm**
@@ -49,6 +51,8 @@ The script bumps the version, runs the tests, builds a signed APK, tags and push
 The release key lives **outside git** (`app/android/key.properties` points to it). Every update must be signed with the same key, so back it up in two places.
 
 ## Documentation
+
+- Assistant: [BOLO_ARCHITECTURE.md](BOLO_ARCHITECTURE.md) · [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md) · [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · [PROGRESS.md](PROGRESS.md)
 
 | # | Document |
 |---|---|

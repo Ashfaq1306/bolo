@@ -66,8 +66,8 @@ class ToolPhrases {
   String get calcFailed => en ? "I can't calculate that." : 'এই হিসাবটা করা গেল না।';
 
   // ---- other apps ----
-  String alarm(String time) => en ? 'Alarm set in the Clock app for $time.' : 'ঘড়িতে $time-এর এলার্ম দেওয়া হলো।';
-  String timer(String length) => en ? 'Timer started for $length.' : '$length-এর টাইমার চালু করলাম।';
+  String alarm(String time) => en ? 'Alarm set in the Clock app for $time.' : 'ঘড়ি অ্যাপে $time-এ এলার্ম দেওয়া হলো।';
+  String timer(String length) => en ? 'Timer started for $length.' : 'টাইমার চালু করলাম: $length।';
   String get noClock => en ? "There's no clock app that accepts alarms." : 'এলার্ম নেওয়ার মতো কোনো ঘড়ি অ্যাপ পাওয়া যায়নি।';
   String duration(int seconds) {
     final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60, s = seconds % 60;

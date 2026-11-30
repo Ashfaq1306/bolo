@@ -923,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicePowersBody.
   ///
   /// In en, this message translates to:
-  /// **'Bolo only uses what you ask for: contacts are searched on the phone when you ask it to call someone (names are never uploaded), calls need your confirmation, music and apps open in their own apps, receipts are read on the phone and the photo is deleted. The only background access is the optional \"Bolo\" listener, which runs on the phone and shows a notification while on.'**
+  /// **'Bolo only uses what you ask for. Phone actions (flashlight, volume, alarms, timers, battery, directions…) are understood on the phone itself and never sent anywhere. Contacts are searched on the phone; calls, SMS, WhatsApp and email always ask you first, and messages are only prepared: you tap Send in that app. Money transfers, passwords and OTPs are never handled. The only background access is the optional \"Bolo\" listener, which runs on the phone and shows a notification while it is on.'**
   String get devicePowersBody;
 
   /// No description provided for @updateTitle.

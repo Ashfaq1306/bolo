@@ -1,0 +1,89 @@
+# Bolo capability matrix
+
+What Bolo can really do on an Android phone, and how sure we are. Updated **2026-11-30 (v1.2.0)**.
+
+Status values (only these):
+
+| Mark | Meaning |
+|---|---|
+| ✅ **Tested** | Implemented and tested (unit tests and/or the Android 17 emulator, release build) |
+| 📱 **Needs phone** | Implemented, but it needs testing on a physical phone (real voice, real contacts, real WhatsApp…) |
+| 🟡 **Partial** | Works in a limited form (the limit is written next to it) |
+| ⛔ **Android blocks** | Android or Google Play doesn't allow normal apps to do this |
+| 🔑 **Needs authorization** | Needs an outside account, key or approval first |
+| ⏳ **Not yet** | Not implemented |
+
+"Tested on the emulator" means: a release (obfuscated, R8-shrunk) x86_64 build of v1.2.0, typed commands, results checked against Android's own state (`dumpsys`, the camera service log, the Clock app's scheduled alarms…). Typed commands were used because the emulator has no microphone input.
+
+## Voice, wake word, conversation
+
+| Capability | How | Status |
+|---|---|---|
+| Custom assistant name | Settings → সহকারী; checked against the offline model's vocabulary | ✅ Tested (name check) · 📱 real-voice detection |
+| Wake while the screen is off or locked | Vosk offline listener in a microphone foreground service (v1.1) | 📱 Needs phone (PC test with synthetic voices: 11/11 detected, 0/15 false alarms) |
+| "Hey Nova" / "Hello Nova" | The name is spotted inside the phrase ("hey", "hello" are in the grammar) | 📱 Needs phone |
+| Name typed in Bangla script (নোভা) | The model is English; type the name in English letters (Nova). Saying it in Bangla is the same sound | 🟡 Partial |
+| Arbitrary or Bangla-only wake words (enrollment) | Needs a Bangla keyword-spotting model; none suitable found yet | ⏳ Not yet |
+| Doesn't wake itself from its own voice | The wake listener pauses while Bolo listens or speaks | ✅ Tested (unit) |
+| Pause / stop listening | Notification "Stop" action; Settings switch; the mic is released | ✅ Tested |
+| Works after reboot / after force-stop | Android 15+ forbids starting a microphone service at boot; force-stop stops everything | ⛔ Android blocks (open Bolo once after a reboot) |
+| Phone fully powered off | — | ⛔ Impossible |
+| Default assistant (long-press Home / assist gesture) | `ACTION_ASSIST` activity; Settings row opens Android's "Default digital assistant" screen | ✅ Tested (Bolo is listed by Android; the user chooses it) |
+| Assistant overlay session over other apps (VoiceInteractionService) | — | ⏳ Not yet |
+| Bangla and English speech recognition | Android's recognizer (bn-BD / en-US, user's choice) | ✅ (v1.1) · 🟡 no automatic language switching yet |
+| Reply in the user's language | Bangla script and Banglish → Bangla reply; English → English | ✅ Tested |
+| Asks for missing details ("কী লিখব?") and uses the answer | Pending question in `CaptureController`; `fillSlot` | ✅ Tested (unit + emulator) |
+| Cancel ("থাক", "বাদ দাও", "cancel") / ask once more if unclear | | ✅ Tested (unit + emulator) |
+| Keeps listening for a follow-up after answering | Only while Bolo stays on screen; silence ends quietly | ✅ Tested (unit) · 📱 by voice |
+| Interrupt Bolo while it speaks | Tap the robot | ✅ (v1.1) |
+| Cloud / Whisper speech recognition | — | ⏳ Not yet |
+
+## Phone actions (tools)
+
+All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the offline router: **202/202** on the tuning set, **34/40 (85%)** on a held-out set it was never tuned on ([PROGRESS.md](PROGRESS.md#accuracy)).
+
+| Tool | Example | How | Status |
+|---|---|---|---|
+| Flashlight on/off | "torch jalao", "টর্চ বন্ধ করো" | `CameraManager.setTorchMode`; state read back from Android's torch callback | ✅ Tested |
+| Volume up / down / % / mute | "volume barao", "ভলিউম ৩০% করো" | `AudioManager`; level read back and spoken | ✅ Tested (Bolo said 33%, Android: 5/15) |
+| Silent / vibrate / normal | "phone silent koro" | `AudioManager.ringerMode`; silent needs "Do Not Disturb access", which Bolo opens for the user | ✅ Tested (access screen) · 📱 vibrate/normal |
+| Battery, charging, free storage | "battery koto ache", "storage koto baki" | `BatteryManager`, `StatFs` | ✅ Tested (matches `dumpsys`/`df`) |
+| Time, date, day | "koyta baje" | Dhaka time | ✅ Tested |
+| Calculator | "25 gun 4 koto", "15% of 200" | Local | ✅ Tested |
+| Alarm | "সকাল ৬টায় এলার্ম দাও" | Clock app (`ACTION_SET_ALARM`, no UI). Repeating or further-away alarms become Bolo reminders | ✅ Tested (Clock scheduled 06:00) |
+| Timer | "5 minute er timer" | Clock app (`ACTION_SET_TIMER`) | ✅ Tested (it rang) |
+| Wi-Fi, Bluetooth, data, location, airplane, hotspot, DND, brightness | "wifi on koro" | Opens the panel/screen; Android 10+ doesn't let apps switch these themselves | ✅ Tested (Wi-Fi panel) · ⛔ direct switching |
+| Directions | "dhanmondi kivabe jabo" | Google Maps navigation intent → geo: → web | ✅ Tested |
+| Web search / weather | "google e search koro …", "ajker weather" | Search intent; no weather provider configured | ✅ Tested · 🟡 weather = search |
+| Pause / resume / next / previous | "gaan thamao", "next song" | Media button events; pause/resume verified by "is music playing" | ✅ Tested ("nothing is playing") · 📱 with real playback |
+| Camera / video | "camera kholo", "video record koro" | Camera intents | ✅ Tested |
+| Open an app | "youtube kholo", "play store kholo" | Launcher search | ✅ Tested |
+| Play music | "arijit singh er gaan bajao", "youtube e natok chalao" | Music apps' play-from-search, or YouTube search | ✅ Tested (app chooser) |
+| Call | "ammu ke call dao" | Contacts on the phone + memory; confirmed by tap or voice; `CALL_PHONE` or the dialer | ✅ Tested (number, memory) · 📱 real contacts |
+| SMS | "rahim ke sms koro je …" | Messages app opens with the text; **the user taps Send** | ✅ Tested |
+| WhatsApp message | "আম্মুকে WhatsApp-এ মেসেজ দাও" | Asks what to write and where; WhatsApp chat opens with the text (click-to-chat link); **the user taps Send**. No WhatsApp → SMS, and Bolo says so | ✅ Tested (fallback) · 📱 with WhatsApp |
+| Send WhatsApp/SMS without the user's tap | — | No public WhatsApp API; `SEND_SMS` is Play-restricted | ⛔ Android/Play blocks |
+| Read WhatsApp messages aloud / reply from the notification | NotificationListenerService + RemoteInput (opt-in) | ⏳ Not yet (plan step 3) |
+| Email draft | "sir ke email lekho je …", "write an email to my professor requesting…" | Draft built on the phone (template, **no AI**), user edits it, then it opens in the email app; the user taps Send | ✅ Tested (Gmail opened) · 📱 with an email account |
+| AI-written emails, read/summarise Gmail | Needs the AI backend; Gmail API needs OAuth + Google verification | 🔑 Needs authorization |
+| Save a contact | "rahim er number 017… save koro" | New-contact form, pre-filled | ✅ Tested |
+| Remember who "Mom" is | "whenever I say mom, I mean…" or the "remember" box | On this phone only; Settings → Memory to see/delete | ✅ Tested |
+| Money transfers, passwords, OTPs | "bkash e 500 taka pathao" | Recognised only to refuse | ✅ Tested (refused) |
+| Reminders, tasks, expenses, ledger | (v1.0) | Drift database on the phone | ✅ (existing) |
+| Several tasks in one sentence ("remind me…, email…, and call…") | Needs the AI planner | ⏳ Not yet |
+| Explain / translate what's on screen | Assist context or MediaProjection, with consent | ⏳ Not yet |
+
+## Brain, AI, security
+
+| Capability | Status |
+|---|---|
+| Typed tool registry: every action declared with risk level, unlock rule, confirmation rule and argument schema; unknown or malformed calls rejected | ✅ Tested |
+| Offline deterministic router (Bangla, Banglish, English) | ✅ Tested (accuracy above) |
+| Communication tools need an unlocked phone and a confirmation | ✅ Tested |
+| Duplicate protection (same action within 4 s refused) and no retry after a timeout | ✅ Tested |
+| Results checked after acting where Android allows (torch, volume, ringer, media) | ✅ Tested |
+| AI (Claude) for complex sentences, drafting and multi-step plans | 🔑 Needs authorization: Blaze plan + API key + deploy approval (ADR-12). The app falls back to the on-phone parser |
+| Other AI providers (OpenAI-compatible, Gemini, on-device) | 🟡 One `CommandService` interface; only Claude is implemented |
+| Voice alone never authorises sensitive actions | ✅ (they are refused outright) |
+| Speaker recognition | ⏳ Not yet (and never enough on its own) |
+| Encrypted local database | 🟡 App-private storage; SQLCipher is an open decision (docs/11 § 11.4 #4) |

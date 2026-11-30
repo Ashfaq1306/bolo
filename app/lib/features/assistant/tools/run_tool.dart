@@ -225,9 +225,11 @@ class FlutterToolUi implements ToolUi {
 /// Listens up to 7 s for "yes"/"no" in Bangla, Banglish or English.
 /// True/false, or null when nothing clear was heard.
 Future<bool?> listenYesNo(WidgetRef ref) async {
+  final device = ref.read(deviceBridgeProvider);
+  // Never ask for the microphone just to hear "yes": someone who typed can tap.
+  if (!await device.hasPermission('microphone')) return null;
   final speech = ref.read(speechServiceProvider);
   if (!await speech.init()) return null;
-  final device = ref.read(deviceBridgeProvider);
   if (await device.wakeMicInUse()) await device.wakePause();
   final done = Completer<bool?>();
   void finish(bool? v) {
@@ -358,6 +360,12 @@ class _ContactPickerSheetState extends State<ContactPickerSheet> {
 
   void _done(ContactChoice c) => Navigator.pop(context, (c, _remember && !_isLiteral(widget.person)));
 
+  /// "rahim" -> "Rahim" for a name the user typed a number for.
+  String get _name {
+    final p = widget.person;
+    return RegExp(r'^[a-z]').hasMatch(p) ? p[0].toUpperCase() + p.substring(1) : p;
+  }
+
   bool _isLiteral(String s) => RegExp(r'^\+?[\d\s-]{6,}$|@').hasMatch(s);
 
   Future<void> _fromPhone() async {
@@ -413,15 +421,15 @@ class _ContactPickerSheetState extends State<ContactPickerSheet> {
             IconButton.filled(
               onPressed: () {
                 final v = _typed.text.trim();
-                if (_phone && RegExp(r'^\+?[\d\s-]{3,}$').hasMatch(v)) _done(ContactChoice(name: widget.person, phone: v));
-                if (!_phone && v.contains('@')) _done(ContactChoice(name: widget.person, email: v));
+                if (_phone && RegExp(r'^\+?[\d\s-]{3,}$').hasMatch(v)) _done(ContactChoice(name: _name, phone: v));
+                if (!_phone && v.contains('@')) _done(ContactChoice(name: _name, email: v));
               },
               icon: const Icon(Icons.check_rounded),
             ),
           ]),
           if (!_phone) ...[
             const SizedBox(height: 4),
-            TextButton(onPressed: () => _done(ContactChoice(name: widget.person)), child: Text(l.skipEmailAddress)),
+            TextButton(onPressed: () => _done(ContactChoice(name: _name)), child: Text(l.skipEmailAddress)),
           ],
           if (widget.person.isNotEmpty && !_isLiteral(widget.person))
             CheckboxListTile(
