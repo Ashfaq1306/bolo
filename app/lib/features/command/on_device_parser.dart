@@ -41,10 +41,12 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     intent = 'add_payable';
   } else if (amount != null && has(r'khoroch|খরচ|spent|spend|kinlam|কিনলাম|kinsi|কিনেছি|dilam|দিলাম|bill|বিল|recharge|রিচার্জ|vara|ভাড়া|paid|kharach')) {
     intent = 'add_expense';
-  } else if (has(r'korte hobe|করতে হবে|submit|deadline|task|jama dite|জমা দিতে|শেষ করতে|shesh korte|porte hobe|পড়তে হবে')) {
-    intent = 'create_task';
-  } else if (has(r'summary|hisab|হিসাব|koto khoroch|কত খরচ|ajke ki|আজকে কী|আজ কী')) {
+  } else if (has(r'summary|hisab|হিসাব|koto khoroch|কত খরচ|ajke ki|আজকে কী|আজ কী|koto (taka )?(pabo|dibo|debo|dite hobe|baki)|কত (টাকা )?(পাব|দেব|দিব|দিতে হবে|বাকি)')) {
+    // (before tasks: "kar kache koto taka dite hobe" is a question, not a to-do)
     intent = 'query_summary';
+  } else if (has(r'korte hobe|করতে হবে|submit|deadline|task|jama dite|জমা দিতে|শেষ করতে|shesh korte|porte hobe|পড়তে হবে|[a-z]{2,}te hobe|[ঀ-৿]{2,}তে হবে')) {
+    // "doodh kinte hobe", "ঔষধ আনতে হবে": "-te hobe" = something to do.
+    intent = 'create_task';
   } else if (amount != null && has(r'taka|টাকা|tk|৳')) {
     // "lunch 350 taka" with no verb: most likely an expense.
     intent = 'add_expense';
@@ -59,7 +61,9 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     date = dayOffset(2);
   } else if (has(r'(^|[^a-z])(kal|kalke|tomorrow)([^a-z]|$)|আগামীকাল|(?<![ঀ-৿])কাল')) {
     // "kal" means yesterday OR tomorrow. Money already spent -> yesterday.
-    date = intent == 'add_expense' ? dayOffset(-1) : dayOffset(1);
+    // After midnight and before 5 AM people haven't slept yet: "kal sokal"
+    // / "tomorrow morning" means the morning that is coming, i.e. today.
+    date = intent == 'add_expense' ? dayOffset(-1) : (today.hour < 5 ? dayOffset(0) : dayOffset(1));
   } else if (has(r'(^|[^a-z])(aaj|aj|ajke|aajke|today|tonight)([^a-z]|$)|আজ')) {
     date = dayOffset(0);
   }
@@ -288,10 +292,16 @@ String? _callee(String raw, String text) {
   final number = RegExp(r'(\+?\d[\d\s-]{5,}\d)').firstMatch(text);
   if (number != null) return number.group(1)!.replaceAll(RegExp(r'[\s-]'), '');
   final latin = [
-    RegExp(r'([a-z]+(?:\s[a-z]+)?)\s+(?:ke|k|re)\s+(?:call|kol|phone|fon|ring)'),
+    RegExp(r'([a-z]+(?:\s[a-z]+)?)\s+(?:ke|k|re)\s+(?:ekta\s+|akta\s+)?(?:call|kol|phone|fon|ring)'),
+    // "ammake ekta phone dao": "ke" written onto the name.
+    RegExp(r'(?:^|\s)([a-z]{3,}?)(?:ke|k)\s+(?:ekta\s+|akta\s+)?(?:call|kol|phone|fon|ring)'),
     RegExp(r'(?:call|ring|phone)\s+(?:to\s+)?([a-z]+(?:\s[a-z]+)?)'),
   ];
-  const notNames = {'koro', 'kor', 'dao', 'de', 'din', 'diye', 'daw', 'kore', 'dite', 'lagao', 'me', 'please', 'now', 'ekhon', 'ekta', 'akta'};
+  const notNames = {
+    'koro', 'kor', 'dao', 'de', 'din', 'diye', 'daw', 'kore', 'dite', 'lagao', 'me', 'please', 'now', 'ekhon', 'ekta', 'akta',
+    // "amake", "tomake", "apnake": me / you, not a name
+    'ama', 'toma', 'apna', 'tader', 'ta', 'o',
+  };
   for (final re in latin) {
     final m = re.firstMatch(text);
     final name = m?.group(1)?.split(' ').where((w) => !notNames.contains(w)).join(' ');
@@ -359,5 +369,6 @@ int? relativeMinutes(String text) {
 
 bool _looksBanglish(String text) => RegExp(
       r'(^|[^a-z])(ami|amar|amake|taka|kal|aaj|ajke|hobe|korte|dite|khoroch|kinlam|dilam|pabo|mone|koriye|dio|ta|tay|ke|er|kache|sokal|bikal|rat'
-      r'|koro|kor|dao|daw|kholo|khulo|jalao|nibhao|barao|komao|bajao|chalao|thamao|shunao|bolo|lekho|likho|pathao|koto|koyta|baje|ache|ase|baki|hocche|kivabe|jabo|tolo|ekta|akta|bondho|chalu|tumi|kemon|ki|e|te)([^a-z]|$)',
+      r'|koro|kor|dao|daw|kholo|khulo|jalao|nibhao|barao|komao|bajao|chalao|thamao|shunao|bolo|lekho|likho|pathao|koto|koyta|baje|ache|ase|baki|hocche|kivabe|jabo|tolo|ekta|akta|bondho|chalu|tumi|kemon|ki|e|te'
+      r'|dhonnobad|dhonyobad|dhonnyobad|donnobad|khobor|acho|achen|bhalo|valo|achi|accha|achha|thik|assalamu|alaikum|assalamualaikum|salam|apni|tomar|apnar|nam|naam|paro|shuvo|subho|allah|hafez|khoda)([^a-z]|$)',
     ).hasMatch(text);

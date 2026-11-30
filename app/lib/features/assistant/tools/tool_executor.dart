@@ -89,6 +89,15 @@ class ToolExecutor {
       case Tools.sensitiveRequest:
         return ToolResult(ToolStatus.unsupported, say.sensitive);
 
+      case Tools.chat:
+        final kind = c.str('kind')!;
+        return ToolResult(kind == 'unclear' ? ToolStatus.failed : ToolStatus.done, say.chat(kind, _clock()), verified: true);
+
+      case Tools.showAlarms:
+        final r = await _str('showAlarms');
+        if (r != 'opened') return ToolResult(ToolStatus.unsupported, say.noClock);
+        return ToolResult(ToolStatus.handedOff, say.alarmList(off: c.str('reason') != 'show'));
+
       case Tools.flashlight:
         final on = c.boolean('on') ?? true;
         final r = await _map('torch', {'on': on});
@@ -210,7 +219,8 @@ class ToolExecutor {
 
       case Tools.openApp:
         final name = c.str('name')!;
-        final label = await bridge.invoke('openApp', {'name': name});
+        // Android lists apps by their English names: "ইউটিউব" -> "youtube".
+        final label = await bridge.invoke('openApp', {'name': appLookupName(name)});
         if (label is! String) return ToolResult(ToolStatus.unsupported, say.appNotFound(name));
         return ToolResult(ToolStatus.handedOff, say.opened(label));
 

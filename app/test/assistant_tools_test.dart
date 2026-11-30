@@ -53,7 +53,11 @@ double scoreDataset(String name, List<Map<String, dynamic>> cases) {
   for (final c in cases) {
     final text = c['text'] as String;
     final expected = c['expect'] as String;
-    final call = routeCommand(text, _now);
+    // The whole offline path, as in CaptureController.submit: the router,
+    // then the record parser, then (when that says "unknown") the fallback
+    // that searches questions and answers "didn't understand".
+    var call = routeCommand(text, _now);
+    if (call == null && parseOnDevice(text, _now)['intent'] == 'unknown') call = unknownFallback(text);
     String? problem;
     if (expected.startsWith('tool:')) {
       final id = expected.substring(5);
@@ -90,8 +94,10 @@ double scoreDataset(String name, List<Map<String, dynamic>> cases) {
   return passed / cases.length;
 }
 
-/// First measured held-out score (regression guard, not a target).
-const heldOutFloor = 0.85; // 34 / 40 on 2026-11-30
+/// First measured score of the current held-out set (regression guard, not
+/// a target). Set 2 was written on 2026-12-01 after set 1 was folded into the
+/// tuning set; see PROGRESS.md.
+const heldOutFloor = 0.80; // set 2: 32 / 40 on 2026-12-01 (set 1 was 34 / 40 on 2026-11-30)
 
 void main() {
   setUpAll(DhakaTime.ensureInitialized);
@@ -173,6 +179,38 @@ void main() {
       expect(routeCommand('torch jalao', _now)!.lang, 'bn');
       expect(routeCommand('টর্চ জ্বালাও', _now)!.lang, 'bn');
     });
+
+    test('after midnight, "kal sokal" means the morning that is coming', () {
+      final lateNight = DateTime.utc(2026, 11, 30, 19, 27); // 01:27 Dhaka on 1 Dec
+      final alarm = routeCommand('kal sokal 7 tay alarm dao', lateNight)!;
+      expect(alarm.id, Tools.setAlarm);
+      expect([alarm.args['hour'], alarm.args['minute']], [7, 0]);
+      expect(parseOnDevice('kal 10 tay meeting mone koriye dio', lateNight)['date'], '2026-12-01');
+      // In the daytime "kal" is still tomorrow, and money spent "kal" is yesterday.
+      expect(parseOnDevice('kal 10 tay meeting mone koriye dio', _now)['date'], '2026-12-01');
+      expect(parseOnDevice('kal 200 taka khoroch holo', lateNight)['date'], '2026-11-30');
+    });
+
+    test('unknown input: questions are searched, chit-chat is not an empty record card', () {
+      expect(unknownFallback('bangladesher rajdhani ki')?.id, Tools.webSearch);
+      expect(unknownFallback('ঢাকার জনসংখ্যা কত')?.id, Tools.webSearch);
+      expect(unknownFallback('is it going to rain')?.id, Tools.webSearch);
+      final huh = unknownFallback('office er presentation');
+      expect(huh?.id, Tools.chat);
+      expect(huh?.args['kind'], 'unclear');
+      // Amounts or dates might be a record the parser missed: keep the card.
+      expect(unknownFallback('lunch 350'), isNull);
+      expect(unknownFallback('kal office'), isNull);
+    });
+
+    test('small talk only matches short, whole utterances', () {
+      expect(smallTalkKind('hello'), 'greeting');
+      expect(smallTalkKind('Hello Bolo!'), 'greeting');
+      expect(smallTalkKind('আসসালামু আলাইকুম'), 'salam');
+      expect(smallTalkKind('hello rahim ke call dao'), isNull);
+      expect(smallTalkKind('thanks rahim ke 500 taka dilam'), isNull);
+      expect(routeCommand('hello rahim ke call dao', _now)?.id, Tools.call);
+    });
   });
 
   group('executor (what really happened)', () {
@@ -200,6 +238,38 @@ void main() {
       });
       final r2 = await executor(stuck).run(const ToolCall(Tools.flashlight, {'on': true}), FakeUi());
       expect(r2.status, ToolStatus.failed);
+    });
+
+    test('small talk is answered by Bolo itself; "didn\'t understand" counts as a failure', () async {
+      final b = FakeToolBridge();
+      final hi = await executor(b).run(const ToolCall(Tools.chat, {'kind': 'greeting'}, lang: 'bn'), FakeUi());
+      expect(hi.status, ToolStatus.done);
+      expect(hi.message, contains('বলো'));
+      final huh = await executor(b).run(const ToolCall(Tools.chat, {'kind': 'unclear'}, lang: 'en'), FakeUi());
+      expect(huh.status, ToolStatus.failed);
+      expect(b.calls, isEmpty); // nothing on the phone changes
+    });
+
+    test('"alarm bondho koro" opens the alarm list (apps cannot delete alarms)', () async {
+      final b = FakeToolBridge({'showAlarms': (_) => 'opened'});
+      final r = await executor(b).run(const ToolCall(Tools.showAlarms, {'reason': 'off'}, lang: 'bn'), FakeUi());
+      expect(r.status, ToolStatus.handedOff);
+      expect(b.calls, ['showAlarms']);
+      final none = await executor(FakeToolBridge({'showAlarms': (_) => 'no_app'}))
+          .run(const ToolCall(Tools.showAlarms, {'reason': 'show'}), FakeUi());
+      expect(none.status, ToolStatus.unsupported);
+    });
+
+    test('apps said in Bangla are looked up by their English names', () async {
+      final b = FakeToolBridge({'openApp': (a) => a['name'] == 'youtube' ? 'YouTube' : null});
+      final r = await executor(b).run(const ToolCall(Tools.openApp, {'name': 'ইউটিউব'}, lang: 'bn'), FakeUi());
+      expect(b.calls, ['openApp:name=youtube']);
+      expect(r.status, ToolStatus.handedOff);
+      expect(r.message, contains('YouTube'));
+      // Unknown names go through unchanged.
+      final b2 = FakeToolBridge();
+      await executor(b2).run(const ToolCall(Tools.openApp, {'name': 'Bolo Notes'}), FakeUi());
+      expect(b2.calls, ['openApp:name=Bolo Notes']);
     });
 
     test('volume speaks the level Android reports afterwards', () async {

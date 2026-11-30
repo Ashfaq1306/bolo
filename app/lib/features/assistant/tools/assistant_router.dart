@@ -30,8 +30,20 @@ ToolCall? routeCommand(String raw, DateTime now) {
   final alias = _aliasToRemember(t);
   if (alias != null) return tool(Tools.rememberContact, {'alias': alias});
 
+  // ---- talking to Bolo: hello, how are you, who are you, thanks… ----
+  final talk = smallTalkKind(clean);
+  if (talk != null) return tool(Tools.chat, {'kind': talk});
+
   // ---- alarm / timer (before reminders: "alarm" used to mean a reminder) ----
   if (has(r'alarm|এলার্ম|অ্যালার্ম|অ্যালার্ম|এ্যালার্ম|এলাম দাও')) {
+    // "alarm bondho koro" / "cancel my alarm": apps can't delete the Clock
+    // app's alarms, so Bolo opens the alarm list.
+    if (has(r'(^|[^a-z])(bondho|bondo|off|cancel|delete|remove|muche|mucho|baad|stop|dismiss|kete)([^a-z]|$)|বন্ধ|অফ|বাতিল|মুছে|মুছো|বাদ দাও|কেটে')) {
+      return tool(Tools.showAlarms, {'reason': 'off'});
+    }
+    if (has(r'(^|[^a-z])(dekhao|show|list|koyta deya|koyta dewa)([^a-z]|$)|দেখাও|কয়টা দেওয়া|my alarms') && !mentionsClockTime(clean)) {
+      return tool(Tools.showAlarms, {'reason': 'show'});
+    }
     final alarm = _alarm(clean, t, now);
     if (alarm != null) return tool(Tools.setAlarm, {...alarm, 'label': 'Bolo'});
     // A date further away than the next HH:MM, or a repeating alarm: the
@@ -75,7 +87,7 @@ ToolCall? routeCommand(String raw, DateTime now) {
     if (pct != null && int.parse(pct.group(1)!) <= 100) {
       return tool(Tools.volume, {'action': 'set', 'percent': int.parse(pct.group(1)!)});
     }
-    if (has(r'barao|baraw|bariye|baran|baro|(^|[^a-z])up([^a-z]|$)|increase|raise|louder|joure|jore|বাড়াও|বাড়াও|বাড়িয়ে|বাড়িয়ে|বাড়া|জোরে')) {
+    if (has(r'barao|baraw|bariye|barai|barhao|baran|baro|(^|[^a-z])up([^a-z]|$)|increase|raise|louder|joure|jore|বাড়াও|বাড়াও|বাড়িয়ে|বাড়িয়ে|বাড়া|জোরে')) {
       return tool(Tools.volume, {'action': 'up'});
     }
     if (has(r'komao|kamao|komiye|(^|[^a-z])kom([^a-z]|$)|down|decrease|lower|quieter|aste|asthe|কমাও|কমিয়ে|আস্তে')) {
@@ -92,7 +104,10 @@ ToolCall? routeCommand(String raw, DateTime now) {
       has(r'koto|কত|free|baki|বাকি|left|available|ache|ase|আছে|khali|খালি|how much')) {
     return tool(Tools.deviceStatus, {'what': 'storage'});
   }
-  if (has(r'(koyta|koita|kotay|kota) baje|কয়টা বাজে|কয়টা বাজে|কটা বাজে|what time|time koto|somoy koto|সময় কত|এখন কয়টা')) {
+  // "namaz er time koto", "train kokhon": questions about something else's
+  // time go to the web, not the clock.
+  final otherTime = has(r'namaz|namaj|নামাজ|nama?z|prayer|azan|ajan|আজান|iftar|ইফতার|sehri|seheri|সেহরি|train|ট্রেন|bus|বাস|flight|ফ্লাইট|match|ম্যাচ|khela|খেলা|exam|পরীক্ষা|office|অফিস|class|ক্লাস|sunrise|sunset|surjo|সূর্য');
+  if (!otherTime && has(r'(koyta|koita|kotay|kota) baje|কয়টা বাজে|কয়টা বাজে|কটা বাজে|what time|time koto|somoy koto|সময় কত|এখন কয়টা')) {
     return tool(Tools.timeDate, {'what': 'time'});
   }
   if (has(r'tarikh|তারিখ|what(.s| is) (the |today.?s )?date|which date|today.?s date')) {
@@ -117,7 +132,7 @@ ToolCall? routeCommand(String raw, DateTime now) {
 
   // ---- camera ----
   if (has(r'camera|ক্যামেরা|ক্যামেরা') && has(r'kholo|khulo|open|chalu|খোলো|খুলো|চালু|অন') ||
-      has(r'(chobi|chhobi|ছবি|photo|picture|selfie|সেলফি).{0,15}(tolo|tulo|tule|তোলো|তুলো|তুলে|take|nao|নাও|uthao)|take a (photo|picture|selfie)')) {
+      has(r'(chobi|chhobi|ছবি|photo|picture|selfie|সেলফি).{0,15}(tolo|tulo|tule|tulbo|tulte|তোলো|তুলো|তুলে|তুলব|তুলবো|তুলতে|take|nao|নাও|uthao)|take a (photo|picture|selfie)')) {
     return tool(Tools.openCamera, {'video': false});
   }
   if (has(r'(video|ভিডিও).{0,10}(record|রেকর্ড|koro|করো)') && !has(r'gaan|song|গান|play|chalao|চালাও|youtube')) {
@@ -125,7 +140,7 @@ ToolCall? routeCommand(String raw, DateTime now) {
   }
 
   // ---- directions ----
-  if (has(r'navigat|direction|rasta|রাস্তা|niye (jao|cholo|chalo)|নিয়ে চলো|নিয়ে যাও|kivabe jabo|kibhabe jabo|kemne jabo|কিভাবে যাব|কীভাবে যাব|কেমনে যাব|how (do i|to|can i) (get|go) to|take me to|map e |ম্যাপে|on the map')) {
+  if (has(r'navigat|direction|rasta|রাস্তা|niye (jao|cholo|chalo)|নিয়ে চলো|নিয়ে যাও|kivabe jabo|kibhabe jabo|kemne jabo|কিভাবে যাব|কীভাবে যাব|কেমনে যাব|how (do i|to|can i) (get|go) to|take me to|(the )?way to |route to |map e |ম্যাপে|on the map')) {
     return tool(Tools.navigate, {'query': _strip(clean, _navigateWords)});
   }
 
@@ -141,7 +156,7 @@ ToolCall? routeCommand(String raw, DateTime now) {
   final whatsapp = has(r'whats ?app|watsapp|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|হোয়াটস অ্যাপ|হোয়াটসঅ্যাপ');
   final sms = has(r'(^|[^a-z])sms([^a-z]|$)|এসএমএস');
   final messageWord = has(r'(^|[^a-z])(message|msg|massage|text|sms)([^a-z]|$)|মেসেজ|ম্যাসেজ|মেসেজে|এসএমএস|টেক্সট');
-  final tellThat = has(r'(ke|k)\s+(bolo|janao|janiye dao)\s+(je|j)\s|কে\s*(বলো|জানাও|জানিয়ে দাও)\s*যে|^tell [a-z]+ (that|to)');
+  final tellThat = has(r'(ke|k)\s+((whatsapp|sms|message|msg|text) (e|a|te) )?(bolo|janao|janiye dao)\s+(je|j)\s|কে\s*((হোয়াটসঅ্যাপে|এসএমএসে|মেসেজে)\s*)?(বলো|জানাও|জানিয়ে দাও)\s*যে|^tell [a-z]+ (that|to)');
   if (tellThat ||
       (messageWord || whatsapp) &&
           has(r'(^|[^a-z])(dao|daw|pathao|patha|koro|send|lekho|likho|dite)([^a-z]|$)|দাও|দিন|পাঠাও|করো|লেখো|লিখে|^(send|text|message|whatsapp)\s|^(send|write) (a |an )?(message|text|whatsapp|sms)')) {
@@ -168,6 +183,22 @@ ToolCall? routeCommand(String raw, DateTime now) {
       q = 'weather $q'.trim();
     }
     return tool(Tools.webSearch, {'query': q});
+  }
+
+  // ---- "facebook e jao", "ইউটিউবে যাও": go to an app ----
+  final goTo = RegExp(r'^(?:amake\s+)?([a-z][a-z ]{0,18}?)\s*(?:e|te|a)\s+(?:jao|jaw|dhuko|dhoko|niye jao)$').firstMatch(t) ??
+      RegExp(r'^([ঀ-৿][ঀ-৿ ]{0,18}?)(?:ে|এ|তে)\s+(?:যাও|ঢোকো|নিয়ে যাও)$').firstMatch(clean);
+  if (goTo != null && knownAppName(goTo.group(1)!.trim()) != null) {
+    return tool(Tools.openApp, {'name': goTo.group(1)!.trim()});
+  }
+
+  // ---- "youtube e natok dekhao": show videos on YouTube ----
+  if (has(r'youtube|ইউটিউব') && has(r'(^|[^a-z])(dekhao|dekhabo|dekhte chai|dekhi|show)([^a-z]|$)|দেখাও|দেখতে চাই')) {
+    final q = _strip(clean, const [
+      r'(^|\s)(youtube|e|te|dekhao|dekhabo|dekhte|chai|dekhi|show|me|on|ekta|kichu|amake)(?=\s|$)',
+      r'(ইউটিউবে|ইউটিউব|দেখাও|দেখতে|চাই|একটা|কিছু|আমাকে)(?![ঀ-৿])',
+    ]);
+    return tool(Tools.playMedia, {'query': q, 'where': 'youtube'});
   }
 
   // ---- call / play / open: the existing on-device patterns ----
@@ -347,15 +378,15 @@ String? calcExpression(String t, {bool requireQuestion = true}) {
   final question = RegExp(r'koto|কত|what(.s| is)|calculate|hisab koro|হিসাব করো|=|equals|how much is').hasMatch(t);
   if (pct != null && question) return '${pct.group(1)}%${pct.group(2)}';
   if (pct2 != null && question) return '${pct2.group(2)}%${pct2.group(1)}';
-  final m = RegExp(r'(\d+(?:\.\d+)?)\s*(\+|plus|jog|যোগ|-|minus|biyog|বিয়োগ|বিয়োগ|x|\*|×|gun|goon|গুণ|times|into|multiplied by|/|÷|bhag|ভাগ|divided by)\s*(\d+(?:\.\d+)?)').firstMatch(t);
+  final m = RegExp(r'(\d+(?:\.\d+)?)\s*(\+|plus|jog|joog|jog korle|যোগ|-|minus|biyog|bijog|বিয়োগ|বিয়োগ|x|\*|×|gun|goon|gun korle|গুণ|times|into|multiplied by|/|÷|bhag|vag|ভাগ|divided by)\s*(\d+(?:\.\d+)?)').firstMatch(t);
   if (m == null) return null;
   final opWord = m.group(2)!;
   final wordOp = RegExp(r'[a-zঀ-৿]').hasMatch(opWord) && opWord != 'x';
   if (requireQuestion && !question && !wordOp) return null;
   final op = switch (opWord) {
-    '+' || 'plus' || 'jog' || 'যোগ' => '+',
-    '-' || 'minus' || 'biyog' || 'বিয়োগ' || 'বিয়োগ' => '-',
-    '/' || '÷' || 'bhag' || 'ভাগ' || 'divided by' => '/',
+    '+' || 'plus' || 'jog' || 'joog' || 'jog korle' || 'যোগ' => '+',
+    '-' || 'minus' || 'biyog' || 'bijog' || 'বিয়োগ' || 'বিয়োগ' => '-',
+    '/' || '÷' || 'bhag' || 'vag' || 'ভাগ' || 'divided by' => '/',
     _ => '*',
   };
   return '${m.group(1)}$op${m.group(3)}';
@@ -382,8 +413,8 @@ String? _mediaAction(String t) {
   if (RegExp('$media.{0,20}(thamao|thamaw|bondho|bondo|stop|pause|থামাও|থামান|বন্ধ)|^(pause|pause it)\$|^(pause|stop)( the| this)? (music|song|video|gaan)').hasMatch(t)) {
     return 'pause';
   }
-  if (RegExp('(next|porer|পরের|skip)\\s*$media|$media\\s*(skip|next)|^(next|skip)\$').hasMatch(t)) return 'next';
-  if (RegExp('(previous|ager|আগের|last)\\s*$media|^previous\$').hasMatch(t)) return 'previous';
+  if (RegExp('(next|porer|পরের|skip)\\s*(this |the |ei |এই )?$media|$media\\s*(ta |টা )?(skip|next)|^(next|skip)\$').hasMatch(t)) return 'next';
+  if (RegExp('(previous|ager|আগের|last)\\s*(the |ei |এই )?$media|^previous\$').hasMatch(t)) return 'previous';
   if (RegExp('$media.{0,15}(abar|আবার)\\s*(chalao|চালাও|shuru|শুরু)|^(resume|continue)( music| the music| song)?\$|resume (the )?(music|song)').hasMatch(t)) {
     return 'play';
   }
@@ -391,6 +422,12 @@ String? _mediaAction(String t) {
 }
 
 String? _settingsTarget(String t) {
+  // "brightness barao", "screen er alo komao": apps can't change it for the
+  // whole phone without a special permission, so the slider is opened.
+  if (RegExp(r'brightness|ব্রাইটনেস|উজ্জ্বলতা|(screen|skin|স্ক্রিন|display|ডিসপ্লে)\s*(er|r|এর|ের)?\s*(alo|আলো)').hasMatch(t) &&
+      RegExp(r'barao|bariye|komao|komiye|(^|[^a-z])(kom|beshi|up|down)([^a-z]|$)|increase|decrease|raise|lower|বাড়াও|বাড়িয়ে|কমাও|কমিয়ে|বেশি|কম').hasMatch(t)) {
+    return 'display';
+  }
   final verb = RegExp(r'(^|[^a-z])(on|off|chalu|bondho|bondo|kholo|khulo|open|setting|settings|turn|switch|enable|disable|connect)([^a-z]|$)|অন|অফ|চালু|বন্ধ|খোলো|খুলো|সেটিং|কানেক্ট').hasMatch(t);
   if (!verb) return null;
   const map = <String, String>{
@@ -414,7 +451,7 @@ String? _settingsTarget(String t) {
 }
 
 const _navigateWords = [
-  r'(^|\s)(navigate|navigation|directions?|to|the|how (do i|to|can i) (get|go)|take me|show( me)?|on the map|map e|google maps?|please)(?=\s|$)',
+  r'(^|\s)(navigate|navigation|directions?|to|the|way|route|how (do i|to|can i) (get|go)|take me|show( me)?|on the map|map e|google maps?|please)(?=\s|$)',
   r'(^|\s)(kivabe|kibhabe|kemne|kibabe|jabo|jaabo|rasta|dekhao|niye|jao|cholo|chalo|er|r|e)(?=\s|$)',
   r'(কিভাবে|কীভাবে|কেমনে|যাব|যাবো|রাস্তা|দেখাও|নিয়ে|চলো|যাও|ম্যাপে|ম্যাপ)(?![ঀ-৿])',
   r'(^|\s)(এর)(?=\s|$)',
@@ -459,9 +496,12 @@ String? recipientIn(String raw) {
   return name == null || name.isEmpty ? null : name;
 }
 
-/// The message itself: what comes after "je"/"যে"/"that"/"saying"/":".
+/// The message itself: what comes after "je"/"যে"/"that"/"saying"/":", or
+/// after "rahim ke bolo …" when there is no "je".
 String? _messageText(String raw) {
-  final m = RegExp(r'(?:^|\s)(?:je|j|ye|that|saying|bolo je|likho je)\s+(.+)$|(?:যে|:)\s*(.+)$', caseSensitive: false).firstMatch(raw.trim());
+  final s = raw.trim();
+  final m = RegExp(r'(?:^|\s)(?:je|j|ye|that|saying|bolo je|likho je)\s+(.+)$|(?:যে|:)\s*(.+)$', caseSensitive: false).firstMatch(s) ??
+      RegExp(r'\s(?:ke|k)\s+(?:bolo|janao|likho|lekho)\s+(.+)$|কে\s+(?:বলো|জানাও|লেখো|লিখো)\s+(.+)$', caseSensitive: false).firstMatch(s);
   final text = (m?.group(1) ?? m?.group(2))?.trim();
   return text == null || text.isEmpty ? null : text;
 }
@@ -487,3 +527,123 @@ String? _contactName(String raw) {
   if (n == null || n.isEmpty) return null;
   return RegExp(r'^[a-z]').hasMatch(n) ? n[0].toUpperCase() + n.substring(1) : n;
 }
+
+// ---------------------------------------------------------------------------
+// Talking to Bolo, questions, and things Bolo didn't understand.
+
+/// What kind of small talk [raw] is ("hello", "kemon acho", "tumi ke",
+/// "dhonnobad"…), or null when it is a request. Only short, whole
+/// utterances count, so "hello, rahim ke call dao" is still a call.
+String? smallTalkKind(String raw) {
+  final t = toAsciiDigits(normalizeBangla(raw))
+      .toLowerCase()
+      .replaceAll(RegExp(r'[!?.,।;:"“”()]+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (t.isEmpty) return null;
+  final words = t.split(' ').length;
+  bool whole(String p) => RegExp('^(?:$p)\$').hasMatch(t);
+  bool within(String p, int maxWords) => words <= maxWords && RegExp(p).hasMatch(t);
+  // An optional name/word after a greeting: "hello bolo", "hi robi".
+  const tail = r'(?: \S+)?';
+
+  if (within(r'screen ?shot|স্ক্রিনশট|স্ক্রিন শট', 6)) return 'screenshot';
+  if (whole('(?:assalamu ?alaikum|assalamualaikum|asalamualaikum|assalamu alaykum|salamualaikum|salam|salaam|আসসালামু ?আলাইকুম|আস্সালামু আলাইকুম|সালাম)$tail')) {
+    return 'salam';
+  }
+  if (within(r'kemon (?:acho|achen|aso|asen|achis|aco)|ki (?:khobor|khbr|obostha|abostha)|how are (?:you|u)|how r u|how.re you|what.?s up|wassup|কেমন আছ|কেমন আছেন|কেমন আছো|কী খবর|কি খবর|কী অবস্থা|কি অবস্থা', 6)) {
+    return 'how_are_you';
+  }
+  if (whole('(?:hi+|hello+|helo|hallo|hey|hey there|yo|good (?:morning|afternoon|evening)|shuvo sokal|subho sokal|adab|namaskar|nomoskar|হাই|হ্যালো|হেলো|আদাব|নমস্কার|শুভ সকাল|শুভ সন্ধ্যা)$tail')) {
+    return 'greeting';
+  }
+  if (within(r'(?:tumi|apni|tui) ke$|(?:tomar|apnar|tor) (?:nam|naam)|who are you|what.?s your name|what is your name|^your name|তুমি কে|আপনি কে|তুই কে|(?:তোমার|আপনার|তোর) নাম', 6)) {
+    return 'who';
+  }
+  if (within(r'ki ki (?:korte )?paro|ki korte paro|ki ki paro|ki ki koro|what can you do|what do you do|how can you help|^help(?: me)?$|কী কী (?:করতে )?পার|কি কি (?:করতে )?পার|কী করতে পার|কি করতে পার|সাহায্য কর', 8)) {
+    return 'help';
+  }
+  if (whole(r'(?:thanks?|thank (?:you|u)(?: so much| very much)?|thx|ty|dhonnobad|dhonyobad|dhonnyobad|donnobad|dhanyavad|shukriya|sukriya|jazakallah(?: khair)?|ধন্যবাদ|শুকরিয়া|জাযাকাল্লাহ)(?: \S+){0,2}')) {
+    return 'thanks';
+  }
+  if (whole(r'(?:bye(?: bye)?|goodbye|good bye|good night|allah hafez|allah hafiz|khoda hafez|khoda hafiz|tata|see you|pore kotha hobe|বিদায়|আল্লাহ হাফেজ|খোদা হাফেজ|বাই|শুভ রাত্রি|পরে কথা হবে)(?: \S+)?')) {
+    return 'bye';
+  }
+  if (whole(r'(?:ami |আমি )?(?:o |ও )?(?:bhalo|valo|bhalo achi|valo achi|bhalo asi|valo asi|alhamdulillah(?: bhalo achi)?|fine|i.?m (?:fine|good|ok|okay|great)|good|great|ভালো|ভালো আছি|আলহামদুলিল্লাহ(?: ভালো আছি)?)(?: \S+){0,2}')) {
+    return 'fine';
+  }
+  if (whole(r'(?:ok|okay|okey|oke|accha|achha|acha|thik ache|thik ase|hmm+|hm|ji|jee|আচ্ছা|ঠিক আছে|হুম+|জি|ওকে)')) return 'ok';
+  if (within(r'tumi (?:khub )?(?:bhalo|valo|darun|smart)|you are (?:good|great|awesome|amazing|the best|smart)|good job|well done|bhalo kaj|valo kaj|i love you|love you|তুমি (?:খুব )?(?:ভালো|দারুণ)|ভালোবাসি|দারুণ কাজ', 6)) {
+    return 'compliment';
+  }
+  if (within(r'joke|jokes|koutuk|kautuk|কৌতুক|জোকস|জোক|hashao|hasao|হাসাও|make me laugh|funny', 6)) return 'joke';
+  if (within(r'boring|bore lag|bored|mon kharap|mon valo nei|mon bhalo nei|মন খারাপ|বোরিং|বিরক্ত লাগ', 6)) return 'bored';
+  return null;
+}
+
+/// True when [raw] asks something (a question for the web, not a command).
+bool looksLikeQuestion(String raw) {
+  final clean = normalizeBangla(raw).trim();
+  if (clean.contains('?') || clean.contains('？')) return true;
+  final t = toAsciiDigits(clean).toLowerCase();
+  return RegExp(
+    r'(^|\s)(ki|kii|keno|kno|kivabe|kibhabe|kibabe|kemne|kothay|kotha|kobe|kokhon|koto|kototuku|kon|konta|kemon|kara|kader|kake|kar|naki)(\s|$)|\ske$'
+    r'|^(what|who|whom|whose|why|how|when|where|which|is|are|was|were|does|did|can|could|will|would|should|tell me|explain|define)\s|meaning of'
+    r'|(?<![ঀ-৿])(কী|কি|কেন|কীভাবে|কিভাবে|কেমনে|কোথায়|কবে|কখন|কত|কতটুকু|কোন|কোনটা|কেমন|কারা|কাদের|কাকে|কার|নাকি)(?![ঀ-৿])|\sকে$',
+  ).hasMatch(t);
+}
+
+/// What Bolo does when nothing understood [raw] (the record parser and the
+/// AI both said "unknown"): a question is searched on the web; something
+/// with no amount, time or date gets "I didn't understand" instead of an
+/// empty record card. Null keeps the card (the user picks the type).
+ToolCall? unknownFallback(String raw) {
+  final clean = normalizeBangla(raw).trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (clean.isEmpty) return null;
+  final lang = replyLanguage(clean);
+  if (looksLikeQuestion(clean)) {
+    return ToolCall(Tools.webSearch, {'query': clean.length > 200 ? clean.substring(0, 200) : clean}, lang: lang, transcript: clean);
+  }
+  final t = toAsciiDigits(clean).toLowerCase();
+  final recordLike = RegExp(r'\d|taka|টাকা|৳|(^|[^a-z])(tk|aj|aaj|ajke|kal|porshu|sokal|bikal|rat|today|tomorrow)([^a-z]|$)|আজ|কাল|পরশু|সকাল|বিকাল|রাত').hasMatch(t);
+  if (recordLike) return null;
+  return ToolCall(Tools.chat, {'kind': 'unclear'}, lang: lang, transcript: clean);
+}
+
+/// Popular apps by the names people say, in Bangla or Banglish, mapped to
+/// the English name Android lists them under ("ফেসবুক" -> "facebook").
+const _appNames = <String, String>{
+  'facebook': 'facebook', 'fb': 'facebook', 'ফেসবুক': 'facebook', 'ফেইসবুক': 'facebook',
+  'youtube': 'youtube', 'yt': 'youtube', 'ইউটিউব': 'youtube',
+  'whatsapp': 'whatsapp', 'whats app': 'whatsapp', 'হোয়াটসঅ্যাপ': 'whatsapp', 'হোয়াটস অ্যাপ': 'whatsapp',
+  'messenger': 'messenger', 'ম্যাসেঞ্জার': 'messenger', 'মেসেঞ্জার': 'messenger',
+  'instagram': 'instagram', 'insta': 'instagram', 'ইনস্টাগ্রাম': 'instagram', 'ইন্সটাগ্রাম': 'instagram',
+  'imo': 'imo', 'ইমো': 'imo', 'tiktok': 'tiktok', 'tik tok': 'tiktok', 'টিকটক': 'tiktok',
+  'telegram': 'telegram', 'টেলিগ্রাম': 'telegram', 'viber': 'viber', 'ভাইবার': 'viber',
+  'gmail': 'gmail', 'জিমেইল': 'gmail', 'chrome': 'chrome', 'ক্রোম': 'chrome', 'google': 'google', 'গুগল': 'google',
+  'maps': 'maps', 'map': 'maps', 'google maps': 'maps', 'ম্যাপ': 'maps', 'ম্যাপস': 'maps',
+  'play store': 'play store', 'playstore': 'play store', 'প্লে স্টোর': 'play store', 'প্লেস্টোর': 'play store',
+  'calculator': 'calculator', 'ক্যালকুলেটর': 'calculator', 'calendar': 'calendar', 'ক্যালেন্ডার': 'calendar',
+  'clock': 'clock', 'ghori': 'clock', 'ঘড়ি': 'clock', 'camera': 'camera', 'ক্যামেরা': 'camera',
+  'gallery': 'gallery', 'গ্যালারি': 'gallery', 'photos': 'photos', 'ফটো': 'photos',
+  'settings': 'settings', 'setting': 'settings', 'সেটিংস': 'settings', 'contacts': 'contacts', 'কন্টাক্ট': 'contacts',
+  'messages': 'messages', 'files': 'files', 'ফাইল': 'files',
+  'bkash': 'bkash', 'বিকাশ': 'bkash', 'nagad': 'nagad', 'নগদ': 'nagad', 'rocket': 'rocket', 'রকেট': 'rocket',
+  'daraz': 'daraz', 'দারাজ': 'daraz', 'pathao': 'pathao', 'পাঠাও': 'pathao', 'uber': 'uber', 'উবার': 'uber',
+  'foodpanda': 'foodpanda', 'food panda': 'foodpanda', 'ফুডপান্ডা': 'foodpanda', 'spotify': 'spotify', 'স্পটিফাই': 'spotify',
+  'netflix': 'netflix', 'নেটফ্লিক্স': 'netflix', 'twitter': 'twitter', 'টুইটার': 'twitter', 'linkedin': 'linkedin', 'লিংকডইন': 'linkedin',
+  'snapchat': 'snapchat', 'স্ন্যাপচ্যাট': 'snapchat', 'zoom': 'zoom', 'জুম': 'zoom', 'meet': 'meet', 'google meet': 'meet',
+  'drive': 'drive', 'ড্রাইভ': 'drive', 'keep': 'keep', 'notes': 'notes', 'নোট': 'notes', 'truecaller': 'truecaller', 'ট্রুকলার': 'truecaller',
+  'shareit': 'shareit', 'capcut': 'capcut', 'ক্যাপকাট': 'capcut', 'ludo': 'ludo', 'লুডু': 'ludo', 'লুডো': 'ludo',
+  'free fire': 'free fire', 'ফ্রি ফায়ার': 'free fire', 'pubg': 'pubg', 'পাবজি': 'pubg',
+};
+
+/// The English app name for a spoken one, or null when it isn't a known app.
+String? knownAppName(String name) {
+  final n = normalizeBangla(name).toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
+  return _appNames[n];
+}
+
+/// The name to look up among installed apps: the English name for popular
+/// apps said in Bangla ("ইউটিউব" -> "youtube"), otherwise the name as said.
+String appLookupName(String name) => knownAppName(name) ?? name.trim();

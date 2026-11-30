@@ -30,7 +30,9 @@ Status values (only these):
 | Phone fully powered off | — | ⛔ Impossible |
 | Default assistant (long-press Home / assist gesture) | `ACTION_ASSIST` activity; Settings row opens Android's "Default digital assistant" screen | ✅ Tested (Bolo is listed by Android; the user chooses it) |
 | Assistant overlay session over other apps (VoiceInteractionService) | — | ⏳ Not yet |
-| Bangla and English speech recognition | Android's recognizer (bn-BD / en-US, user's choice) | ✅ (v1.1) · 🟡 no automatic language switching yet |
+| Bangla and English speech recognition | Android's recognizer (bn-BD / en-US, user's choice). Since v1.2.1 Bolo waits up to 8 s for the first word (it gave up after 2.5 s before) and stops 2.5 s after the last word | ✅ (v1.1) · 📱 timing with a real voice · 🟡 no automatic language switching yet |
+| Small talk: hello, salam, how are you, who are you, what can you do, thanks, bye, a joke | Answered on the phone (`chat` tool), in the user's language; no empty record card | ✅ Tested (unit + emulator) |
+| Questions Bolo can't answer itself ("bangladesher rajdhani ki", "namaz er time koto") | Searched on Google (web search tool) when nothing else understood them; other unclear sentences get "didn't understand" with examples | ✅ Tested (unit + emulator) · 🔑 real answers need the AI |
 | Reply in the user's language | Bangla script and Banglish → Bangla reply; English → English | ✅ Tested |
 | Asks for missing details ("কী লিখব?") and uses the answer | Pending question in `CaptureController`; `fillSlot` | ✅ Tested (unit + emulator) |
 | Cancel ("থাক", "বাদ দাও", "cancel") / ask once more if unclear | | ✅ Tested (unit + emulator) |
@@ -50,14 +52,15 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Battery, charging, free storage | "battery koto ache", "storage koto baki" | `BatteryManager`, `StatFs` | ✅ Tested (matches `dumpsys`/`df`) |
 | Time, date, day | "koyta baje" | Dhaka time | ✅ Tested |
 | Calculator | "25 gun 4 koto", "15% of 200" | Local | ✅ Tested |
-| Alarm | "সকাল ৬টায় এলার্ম দাও" | Clock app (`ACTION_SET_ALARM`, no UI). Repeating or further-away alarms become Bolo reminders | ✅ Tested (Clock scheduled 06:00) |
+| Alarm | "সকাল ৬টায় এলার্ম দাও" | Clock app (`ACTION_SET_ALARM`, no UI). Repeating or further-away alarms become Bolo reminders. After midnight, "kal sokal" means the coming morning | ✅ Tested (Clock scheduled 06:00) |
+| Turn off / see alarms | "alarm bondho koro" | Apps can't delete the Clock app's alarms: Bolo opens the alarm list (`ACTION_SHOW_ALARMS`) | ✅ Tested (unit + emulator) · ⛔ switching it off directly |
 | Timer | "5 minute er timer" | Clock app (`ACTION_SET_TIMER`) | ✅ Tested (it rang) |
 | Wi-Fi, Bluetooth, data, location, airplane, hotspot, DND, brightness | "wifi on koro" | Opens the panel/screen; Android 10+ doesn't let apps switch these themselves | ✅ Tested (Wi-Fi panel) · ⛔ direct switching |
 | Directions | "dhanmondi kivabe jabo" | Google Maps navigation intent → geo: → web | ✅ Tested |
 | Web search / weather | "google e search koro …", "ajker weather" | Search intent; no weather provider configured | ✅ Tested · 🟡 weather = search |
 | Pause / resume / next / previous | "gaan thamao", "next song" | Media button events; pause/resume verified by "is music playing" | ✅ Tested ("nothing is playing") · 📱 with real playback |
 | Camera / video | "camera kholo", "video record koro" | Camera intents | ✅ Tested |
-| Open an app | "youtube kholo", "play store kholo" | Launcher search | ✅ Tested |
+| Open an app | "youtube kholo", "ফেসবুক খোলো", "facebook e jao" | Launcher search; ~60 popular apps said in Bangla are looked up by their English names (Android lists apps in English) | ✅ Tested |
 | Play music | "arijit singh er gaan bajao", "youtube e natok chalao" | Music apps' play-from-search, or YouTube search | ✅ Tested (app chooser) |
 | Call | "ammu ke call dao" | Contacts on the phone + memory; confirmed by tap or voice; `CALL_PHONE` or the dialer | ✅ Tested (number, memory) · 📱 real contacts |
 | SMS | "rahim ke sms koro je …" | Messages app opens with the text; **the user taps Send** | ✅ Tested |

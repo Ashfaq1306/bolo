@@ -15,11 +15,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _CountingCommandService implements CommandService {
+  _CountingCommandService({this.unknown = false});
+
+  /// Answer "unknown" (like the AI / parser when nothing matched).
+  final bool unknown;
   final texts = <String>[];
   @override
   Future<ParsedCommand> parse(String text, {required RecordSource source, required String locale}) async {
     texts.add(text);
-    return ParsedCommand(intent: CommandIntent.addExpense, transcript: text);
+    return ParsedCommand(intent: unknown ? CommandIntent.unknown : CommandIntent.addExpense, transcript: text);
   }
 }
 
@@ -57,10 +61,10 @@ class _ScriptedSpeech implements SpeechService {
 
 final _now = DateTime.utc(2026, 11, 30, 4, 0);
 
-Future<(ProviderContainer, _CountingCommandService)> _container({List<SpeechState> speech = const []}) async {
+Future<(ProviderContainer, _CountingCommandService)> _container({List<SpeechState> speech = const [], bool unknown = false}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
-  final commands = _CountingCommandService();
+  final commands = _CountingCommandService(unknown: unknown);
   final c = ProviderContainer(overrides: [
     sharedPreferencesProvider.overrideWithValue(prefs),
     commandServiceProvider.overrideWithValue(commands),
@@ -95,6 +99,41 @@ void main() {
     await c.read(captureControllerProvider.notifier).submit('lunch e 350 taka khoroch', source: RecordSource.text);
     expect(commands.texts, ['lunch e 350 taka khoroch']);
     expect(c.read(captureControllerProvider).toolCall, isNull);
+  });
+
+  test('hello gets an answer, not an empty record card', () async {
+    final (c, commands) = await _container();
+    await c.read(captureControllerProvider.notifier).submit('hello', source: RecordSource.voice);
+    final s = c.read(captureControllerProvider);
+    expect(s.toolCall?.id, Tools.chat);
+    expect(s.toolCall?.lang, 'bn'); // short "hello": the app's language (Bangla)
+    expect(s.proposal, isNull);
+    expect(commands.texts, isEmpty);
+
+    await c.read(captureControllerProvider.notifier).submit('what can you do for me', source: RecordSource.voice);
+    expect(c.read(captureControllerProvider).toolCall?.lang, 'en'); // a real English sentence
+    await c.read(captureControllerProvider.notifier).submit('dhonnobad', source: RecordSource.voice);
+    expect(c.read(captureControllerProvider).toolCall?.lang, 'bn'); // Banglish
+  });
+
+  test('when nothing understood it, a question is searched and chit-chat gets "didn\'t understand"', () async {
+    final (c, commands) = await _container(unknown: true);
+    final ctl = c.read(captureControllerProvider.notifier);
+    await ctl.submit('bangladesher rajdhani ki', source: RecordSource.voice);
+    var s = c.read(captureControllerProvider);
+    expect(s.toolCall?.id, Tools.webSearch);
+    expect(s.proposalSerial, 0); // no card
+
+    await ctl.submit('office er presentation', source: RecordSource.voice);
+    s = c.read(captureControllerProvider);
+    expect(s.toolCall?.id, Tools.chat);
+    expect(s.toolCall?.args['kind'], 'unclear');
+
+    // Something with an amount may be a record: the card still opens.
+    await ctl.submit('lunch 350', source: RecordSource.text);
+    s = c.read(captureControllerProvider);
+    expect(s.proposalSerial, 1);
+    expect(commands.texts, hasLength(3));
   });
 
   test('a question is answered by the next thing the user says', () async {

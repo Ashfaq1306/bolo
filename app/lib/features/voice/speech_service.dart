@@ -222,6 +222,8 @@ class PlatformSpeechService implements SpeechService {
     }
     final locale = pickLocale(localeId, await localeIds());
     _maxLevel = 0;
+    _heardWords = false;
+    _lastChange = DateTime.now();
     _emit(const SpeechState(listening: true));
     try {
       await _stt.listen(
@@ -234,9 +236,13 @@ class PlatformSpeechService implements SpeechService {
           listenMode: ListenMode.dictation,
           // Hard cap per utterance (cost & runaway protection, docs/03 § F1).
           listenFor: const Duration(seconds: 30),
-          pauseFor: const Duration(milliseconds: 2500),
+          // No pauseFor: the plugin's pause timer starts counting the moment
+          // the mic opens, so with 2.5 s anyone who paused to think before
+          // speaking got "I didn't hear anything" (v1.2.0). The recognizer
+          // finds the end of speech itself; [_watchSilence] is the safety net.
         ),
       );
+      _watchSilence();
     } catch (e) {
       // ListenFailedException etc. Without this the orb stayed "listening".
       _lastError = 'listen: ${e.runtimeType}';
@@ -246,7 +252,35 @@ class PlatformSpeechService implements SpeechService {
   }
 
   void _onResult(SpeechRecognitionResult r) {
+    if (r.recognizedWords != _state.text) _lastChange = DateTime.now();
+    if (r.recognizedWords.trim().isNotEmpty) _heardWords = true;
+    if (r.finalResult) _silenceTimer?.cancel();
     _emit(_state.copyWith(text: r.recognizedWords, isFinal: r.finalResult, listening: !r.finalResult));
+  }
+
+  /// How long Bolo waits for the first word, and for more words after the
+  /// user stops. Recognizers that keep listening after speech (some phones
+  /// run in continuous mode) are stopped here, which delivers what was heard.
+  static const firstWordWait = Duration(seconds: 8);
+  static const afterSpeechWait = Duration(milliseconds: 2500);
+
+  Timer? _silenceTimer;
+  DateTime _lastChange = DateTime.now();
+  bool _heardWords = false;
+
+  void _watchSilence() {
+    _silenceTimer?.cancel();
+    _silenceTimer = Timer.periodic(const Duration(milliseconds: 250), (t) {
+      if (!_stt.isListening) {
+        t.cancel();
+        return;
+      }
+      final quiet = DateTime.now().difference(_lastChange);
+      if (quiet >= (_heardWords ? afterSpeechWait : firstWordWait)) {
+        t.cancel();
+        _stt.stop();
+      }
+    });
   }
 
   /// Android reports roughly -2..10 dB; map to 0..1 for the orb.
@@ -270,10 +304,14 @@ class PlatformSpeechService implements SpeechService {
   }
 
   @override
-  Future<void> stop() => _stt.stop();
+  Future<void> stop() {
+    _silenceTimer?.cancel();
+    return _stt.stop();
+  }
 
   @override
   Future<void> cancel() async {
+    _silenceTimer?.cancel();
     await _stt.cancel();
     _emit(const SpeechState());
   }
@@ -292,6 +330,7 @@ class PlatformSpeechService implements SpeechService {
 
   @override
   void dispose() {
+    _silenceTimer?.cancel();
     _controller.close();
   }
 }
