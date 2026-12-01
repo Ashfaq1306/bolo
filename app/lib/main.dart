@@ -15,6 +15,7 @@ import 'data/device_identity.dart';
 import 'features/inbox/inbox_store.dart';
 import 'features/migration/guest_migration.dart';
 import 'features/reminders/reminder_scheduler.dart';
+import 'features/settings/language_defaults.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -45,20 +46,32 @@ Future<void> main() async {
   await initializeDateFormatting('en');
 
   final prefs = await SharedPreferences.getInstance();
+  // Read before anything writes a preference: no saved preference at all
+  // (and, below, no device identity) means a brand-new install.
+  final prefsWereEmpty = prefs.getKeys().isEmpty;
   final scheduler = LocalReminderScheduler();
   await scheduler.init();
 
   // Open the local database. Works offline from the very first launch.
   final db = BoloDatabase.open();
   final DeviceIdentity identity;
+  final bool hadDeviceIdentity;
   try {
+    hadDeviceIdentity = (await db.meta(MetaKeys.deviceId)) != null;
     identity = await DeviceIdentity.load(db);
   } catch (e) {
     // Never wipe the file: show a message and keep the data for recovery.
     debugPrint('Database open failed: ${e.runtimeType}');
-    runApp(DatabaseErrorApp(locale: Locale(prefs.getString(LocaleNotifier.prefsKey) ?? 'bn')));
+    runApp(DatabaseErrorApp(locale: Locale(LocaleNotifier.sanitize(prefs.getString(LocaleNotifier.prefsKey)))));
     return;
   }
+
+  // Speaking-language default for new installs; existing users keep theirs.
+  await LanguageDefaults.apply(
+    prefs,
+    freshInstall: prefsWereEmpty && !hadDeviceIdentity,
+    deviceLanguage: WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+  );
 
   // The signed-in Firebase user is restored from the phone (no network).
   final initialUser = await FirebaseAuth.instance
