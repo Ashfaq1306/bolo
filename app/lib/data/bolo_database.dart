@@ -123,6 +123,16 @@ class LedgerEntries extends Table with RecordColumns {
   TextColumn get source => text()();
 }
 
+/// Plain notes (Plan v2, schema 2, docs/16 § 16.10). Kept on this phone for
+/// every user, including registered accounts: they have no Firestore copy
+/// until registered sync (Phase 2) adds one. Deleting sets [deletedAt].
+@TableIndex(name: 'notes_owner_updated', columns: {#ownerScope, #deletedAt, #updatedAt})
+@DataClassName('NoteRow')
+class Notes extends Table with RecordColumns {
+  TextColumn get body => text()();
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+}
+
 /// Captures that could not be understood yet (usually offline). Never synced.
 @TableIndex(name: 'inbox_owner_time', columns: {#ownerScope, #createdAt})
 @DataClassName('InboxRow')
@@ -184,6 +194,7 @@ class MigrationItems extends Table {
   Tasks,
   Expenses,
   LedgerEntries,
+  Notes,
   InboxItems,
   AppMeta,
   MigrationRuns,
@@ -195,14 +206,21 @@ class BoloDatabase extends _$BoloDatabase {
   /// Opens `bolo.sqlite` in the app's private documents folder.
   factory BoloDatabase.open() => BoloDatabase(driftDatabase(name: 'bolo'));
 
+  /// 1: Phase 1 records. 2: notes (Plan v2).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
-        // Future versions: add `from < N` steps here, each with a test.
-        onUpgrade: (m, from, to) async {},
+        // Each `from < N` step only adds; existing rows are never touched.
+        // Tested from the exact v1 SQL (test/fixtures/schema_v1.sql).
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(notes);
+            await m.createIndex(notesOwnerUpdated);
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },

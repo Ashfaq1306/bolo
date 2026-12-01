@@ -16,6 +16,13 @@ abstract class RecordsRepository {
   Stream<List<Expense>> watchExpensesSince(DateTime since);
   Stream<List<LedgerEntry>> watchOpenLedger();
 
+  /// Finished tasks, most recently finished first, at most [limit]
+  /// (Plan → Completed, docs/16 § 16.10).
+  Stream<List<TaskItem>> watchCompletedTasks({int limit = 100});
+
+  /// Reminders marked done, most recent first, at most [limit].
+  Stream<List<Reminder>> watchDoneReminders({int limit = 100});
+
   /// A new unique id. Generated locally, so it works offline.
   String newId(String collection);
 
@@ -28,6 +35,15 @@ abstract class RecordsRepository {
   Future<void> setTaskDone(String id, bool done);
   Future<void> settleLedgerEntry(String id);
   Future<void> delete(String collection, String id);
+}
+
+/// Newest finish first; tasks without a finish time (old data) last.
+int _byCompletedDesc(TaskItem a, TaskItem b) {
+  final ac = a.completedAt, bc = b.completedAt;
+  if (ac == null && bc == null) return a.title.compareTo(b.title);
+  if (ac == null) return 1;
+  if (bc == null) return -1;
+  return bc.compareTo(ac);
 }
 
 class Collections {
@@ -111,6 +127,21 @@ class FirestoreRecordsRepository implements RecordsRepository {
       .snapshots()
       .map((s) => s.docs.map((d) => ledgerFromFirestore(d.id, d.data())).toList()
         ..sort((a, b) => a.person.toLowerCase().compareTo(b.person.toLowerCase())));
+
+  @override
+  Stream<List<TaskItem>> watchCompletedTasks({int limit = 100}) => _col(Collections.tasks)
+      .where('status', isEqualTo: 'done')
+      .snapshots()
+      .map((s) => (s.docs.map((d) => taskFromFirestore(d.id, d.data())).toList()..sort(_byCompletedDesc)).take(limit).toList());
+
+  @override
+  Stream<List<Reminder>> watchDoneReminders({int limit = 100}) => _col(Collections.reminders)
+      .where('status', isEqualTo: 'done')
+      .snapshots()
+      .map((s) => (s.docs.map((d) => reminderFromFirestore(d.id, d.data())).toList()
+            ..sort((a, b) => b.remindAt.compareTo(a.remindAt)))
+          .take(limit)
+          .toList());
 
   @override
   Future<void> saveReminder(Reminder r, {bool isNew = true}) async =>

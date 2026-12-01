@@ -18,6 +18,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _now = DateTime.utc(2026, 11, 30, 4, 0);
 
 class FakeUi implements ToolUi {
+  // Plan v2 note tools (not used by these tests).
+  @override
+  Future<String?> reviewNote(String text, {required String lang}) async => null;
+  @override
+  Future<bool> openNotes() async => false;
+
   FakeUi({this.contact, this.confirmAnswer = true, this.emailEdit});
   ContactChoice? contact;
   bool confirmAnswer;
@@ -143,6 +149,7 @@ const heldOut4Floor = 1.0; // 54 / 54 on 2026-12-01 (bn 18/18, en 18/18, banglis
 const debtDevFloor = 1.0; // 45 / 45 (tuned on)
 
 const heldOut5Floor = 1.0; // 45 / 45 on 2026-12-01 (bn 15/15, en 15/15, banglish 15/15); same author as the rules: an upper bound
+const heldOut6Floor = 1.0; // 36 / 36 on 2026-12-02 (bn 12/12, en 12/12, banglish 12/12); same author as the rules: an upper bound
 const heldOut3Floor = 0.84; // 44 / 52 on 2026-12-01 (bn 16/18, en 13/16, banglish 15/18)
 
 void main() {
@@ -201,6 +208,18 @@ void main() {
         scoreDataset('Held-out set 5 [$style]', all.where((c) => c['lang'] == style).toList());
       }
       expect(total, greaterThanOrEqualTo(heldOut5Floor));
+    });
+
+    test('held-out set 6 (Plan v2: plan the day, notes), per style and group: written before tuning, scored once', () {
+      final all = load('test/fixtures/assistant_commands_heldout6.json');
+      final total = scoreDataset('Held-out set 6 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 6 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      for (final group in {for (final c in all) c['group'] as String}) {
+        scoreDataset('Held-out set 6 <$group>', all.where((c) => c['group'] == group).toList());
+      }
+      expect(total, greaterThanOrEqualTo(heldOut6Floor));
     });
 
     test('held-out set: phrasing the router was not tuned on', () {

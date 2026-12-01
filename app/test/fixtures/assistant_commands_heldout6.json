@@ -1,0 +1,302 @@
+{
+  "_about": "Held-out set 6 (Plan v2: planning the day, notes by voice), written 2026-12-02 BEFORE any router or parser change for these features and before the add_note/show_notes tools existed. 36 typed transcripts, 12 per style ('lang': bn = Bangla script, en = English, banglish = Bangla in Latin letters). Groups: plan_day (today's plan from the user's own records: query_records what=today_plan), add_note (tool add_note; 'contains' = words the note text must keep), show_notes (open the notes), negative (sentences that mention notes/notebooks but are a reminder or an expense and must stay so). Written by the same author as the rules, so the score is an upper bound. Scored once; never tuned on or edited (CLAUDE.md).",
+  "cases": [
+    {
+      "text": "আজকের দিনটা একটু গুছিয়ে দাও",
+      "lang": "bn",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "আমার আজকের পরিকল্পনা কী",
+      "lang": "bn",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "আজ সারাদিন কী কী করতে হবে বলো তো",
+      "lang": "bn",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "দিনের প্ল্যানটা বলো",
+      "lang": "bn",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "আজ আমার শিডিউল কী",
+      "lang": "bn",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "নোট করো, গ্যাসের বিল আসবে বৃহস্পতিবার",
+      "lang": "bn",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "গ্যাসের বিল"
+      }
+    },
+    {
+      "text": "একটা নোট লিখে রাখো যে আলমারির চাবি ড্রয়ারে",
+      "lang": "bn",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "চাবি"
+      }
+    },
+    {
+      "text": "নোট নাও: দর্জির দোকান নিউ মার্কেটের তিন তলায়",
+      "lang": "bn",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "দর্জি"
+      }
+    },
+    {
+      "text": "আমার নোটে যোগ করো ডাক্তার বলেছে দিনে দুই লিটার পানি",
+      "lang": "bn",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "পানি"
+      }
+    },
+    {
+      "text": "আমার নোটগুলো দেখাও",
+      "lang": "bn",
+      "group": "show_notes",
+      "expect": "tool:show_notes"
+    },
+    {
+      "text": "কাল সকাল ৯টায় ক্লাসের নোট জমা দেওয়ার কথা মনে করিয়ে দিও",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "নোটবুক কিনতে ৮০ টাকা খরচ হলো",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:add_expense"
+    },
+    {
+      "text": "Plan my day",
+      "lang": "en",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "Can you help me organise my day?",
+      "lang": "en",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "What does my day look like?",
+      "lang": "en",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "Give me my plan for today",
+      "lang": "en",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "What should I get done today?",
+      "lang": "en",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "Take a note: the plumber comes on Saturday",
+      "lang": "en",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "plumber"
+      }
+    },
+    {
+      "text": "Note that my passport expires in March",
+      "lang": "en",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "passport"
+      }
+    },
+    {
+      "text": "Write this down, Rafi's birthday is on the 12th",
+      "lang": "en",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "birthday"
+      }
+    },
+    {
+      "text": "Add to my notes: buy a phone charger",
+      "lang": "en",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "charger"
+      }
+    },
+    {
+      "text": "Show me my notes",
+      "lang": "en",
+      "group": "show_notes",
+      "expect": "tool:show_notes"
+    },
+    {
+      "text": "Remind me to print my lecture notes tomorrow at 8",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "Notebook 120 taka",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:add_expense"
+    },
+    {
+      "text": "aajker plan ta bolo",
+      "lang": "banglish",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "amar din ta guchiye dao",
+      "lang": "banglish",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "aaj sharadin ki ki korte hobe",
+      "lang": "banglish",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "ajke amar schedule ki",
+      "lang": "banglish",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "aaj ki ki korbo bolo to",
+      "lang": "banglish",
+      "group": "plan_day",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "today_plan"
+      }
+    },
+    {
+      "text": "note koro, bike er service next mashe",
+      "lang": "banglish",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "bike"
+      }
+    },
+    {
+      "text": "ekta note likhe rakho je chabi ammur kache",
+      "lang": "banglish",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "chabi"
+      }
+    },
+    {
+      "text": "note nao: dorji er dokan new market e",
+      "lang": "banglish",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "dorji"
+      }
+    },
+    {
+      "text": "amar note e add koro baba r osudh shesh",
+      "lang": "banglish",
+      "group": "add_note",
+      "expect": "tool:add_note",
+      "contains": {
+        "text": "osudh"
+      }
+    },
+    {
+      "text": "amar note gula dekhao",
+      "lang": "banglish",
+      "group": "show_notes",
+      "expect": "tool:show_notes"
+    },
+    {
+      "text": "kal 10 tay notes jama dite hobe mone koriye dio",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "khata kolom 150 taka khoroch",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:add_expense"
+    }
+  ]
+}

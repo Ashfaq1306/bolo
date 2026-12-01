@@ -1046,7 +1046,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get featureDailyPlannerDesc =>
-      'ঘণ্টা ধরে দিনের পরিকল্পনা। আপাতত বলোকে \"আজ কী কী কাজ আছে?\" জিজ্ঞেস করলে আপনার আসল রিমাইন্ডার ও কাজ শোনাবে।';
+      'এক নজরে আজ: কী সময় পার হয়ে গেছে, আজ কখন কী আছে সময় ধরে, আর যেকোনো সময়ের কাজ। শুধু আপনার নিজের রিমাইন্ডার ও কাজ থেকে। বলোকে \"আমার দিনটা সাজিয়ে দাও\" বললেও হবে।';
 
   @override
   String get featureCalendarName => 'ক্যালেন্ডার';
@@ -1059,7 +1059,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featureNotesName => 'নোট';
 
   @override
-  String get featureNotesDesc => 'মুখে বা লিখে ছোট নোট, এই ফোনেই থাকবে।';
+  String get featureNotesDesc =>
+      'ছোট নোট লিখুন, দরকারিগুলো উপরে রাখুন, খুঁজে নিন; অথবা বলুন \"নোট করো: …\", সেভ করার আগে দেখে নেবেন। শুধু এই ফোনে থাকে।';
 
   @override
   String get featureRoutinesName => 'রুটিন';
@@ -1084,7 +1085,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get featureCompletedName => 'শেষ হওয়া কাজ';
 
   @override
-  String get featureCompletedDesc => 'শেষ করা কাজ ও রিমাইন্ডারের তালিকা।';
+  String get featureCompletedDesc =>
+      'যে কাজ আর রিমাইন্ডার শেষ করেছেন, নতুনগুলো আগে। শেষ করা কাজ আবার বাকি করা যায়।';
 
   @override
   String get featureExpensesName => 'খরচ';
@@ -1489,4 +1491,92 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get featureHelpDesc =>
       'নির্দেশিকা আর টিমের সাথে যোগাযোগের উপায়। আপাতত বলোকে জিজ্ঞেস করুন \"তুমি কী কী পারো?\"';
+
+  @override
+  String get plannerToday => 'আজ';
+
+  @override
+  String get plannerAnytime => 'যেকোনো সময়';
+
+  @override
+  String get plannerEmpty =>
+      'আজকের জন্য কিছু নেই। একটা কাজ বা রিমাইন্ডার যোগ করুন, অথবা বলোকে বলুন।';
+
+  @override
+  String get plannerHighPriority => 'জরুরি';
+
+  @override
+  String get notesNew => 'নতুন নোট';
+
+  @override
+  String get notesEdit => 'নোট বদলান';
+
+  @override
+  String get notesHint => 'নোট লিখুন…';
+
+  @override
+  String get notesEmpty => 'এখনো কোনো নোট নেই। লিখতে + চাপুন।';
+
+  @override
+  String get notesSearch => 'নোট খুঁজুন';
+
+  @override
+  String get notesNoMatch => 'মেলে এমন কোনো নোট নেই।';
+
+  @override
+  String get notesPin => 'উপরে রাখুন';
+
+  @override
+  String get notesUnpin => 'উপর থেকে সরান';
+
+  @override
+  String get notesPinned => 'উপরে রাখা';
+
+  @override
+  String get notesDeleteConfirm => 'নোটটা মুছে ফেলবেন?';
+
+  @override
+  String get notesDeleted => 'নোট মুছে ফেলা হয়েছে';
+
+  @override
+  String get notesLocalOnly =>
+      'নোট শুধু এই ফোনে থাকে। কোথাও ব্যাকআপ বা সিঙ্ক হয় না।';
+
+  @override
+  String get notesDiscardTitle => 'পরিবর্তনগুলো বাদ দেবেন?';
+
+  @override
+  String get notesDiscard => 'বাদ দিন';
+
+  @override
+  String get notesKeepEditing => 'লিখতে থাকুন';
+
+  @override
+  String get completedTasks => 'শেষ করা কাজ';
+
+  @override
+  String get completedReminders => 'শেষ হওয়া রিমাইন্ডার';
+
+  @override
+  String get completedEmpty =>
+      'এখনো কিছু শেষ হয়নি। যে কাজ আর রিমাইন্ডারে টিক দেবেন, সেগুলো এখানে দেখাবে।';
+
+  @override
+  String get completedRestore => 'আবার বাকি করুন';
+
+  @override
+  String get completedRestored => 'কাজের তালিকায় ফিরিয়ে আনা হলো';
+
+  @override
+  String get completedShowingLatest => 'সর্বশেষ ১০০টি দেখানো হচ্ছে।';
+
+  @override
+  String plannerTomorrow(String count) {
+    return 'কাল: $countটি পরিকল্পনা';
+  }
+
+  @override
+  String completedOn(String date) {
+    return 'শেষ হয়েছে $date';
+  }
 }

@@ -58,6 +58,12 @@ class _LockBridge extends FakeDeviceBridge {
 }
 
 class _NoUi implements ToolUi {
+  // Plan v2 note tools (not used by these tests).
+  @override
+  Future<String?> reviewNote(String text, {required String lang}) async => null;
+  @override
+  Future<bool> openNotes() async => false;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

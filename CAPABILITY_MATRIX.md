@@ -16,9 +16,9 @@ Status values (only these):
 "Tested on the emulator" means: a release (obfuscated, R8-shrunk) x86_64 build of v1.2.0, typed commands, results checked against Android's own state (`dumpsys`, the camera service log, the Clock app's scheduled alarms…). Typed commands were used because the emulator has no microphone input.
 
 
-## Product areas (branch `feature/complete-assistant-shell`, unreleased)
+## Product areas (on main since PR #7; Plan v2 on branch `feature/plan-v2`; unreleased)
 
-The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (21 available, 2 need setup, 44 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
+The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (24 available, 2 need setup, 41 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02-plan-v2), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
 
 | Capability | How | Status |
 |---|---|---|
@@ -26,6 +26,9 @@ The app now has five areas: Home, Plan, Finance, Explore, You. Every capability 
 | Status pages for unbuilt capabilities (Coming soon / Needs setup) | `FeatureInfoScreen`, from the registry | ✅ Tested |
 | "Try asking" suggestions on Home | fill the type box; checked against the real pipeline | ✅ Tested |
 | "Summarize this PDF", "translate…", "help me prepare for my exam", "make a budget" | Bolo says it's planned and points to Explore (fallback path only) | ✅ Tested |
+| Daily planner, Notes, Completed (Plan v2) | Plan tab tools; local records; notes on this phone only | ✅ Tested (unit + widget) · 📱 phone check pending |
+| "Plan my day" / "আমার দিনটা সাজিয়ে দাও" / "aajker plan ta bolo" | today's plan from local records (`query_records`) | ✅ Tested (held-out set 6: 15/15) |
+| "Take a note: …" / "নোট করো …" / "note koro …", "show my notes" | `add_note` (review sheet, saved only on Save, unlock needed), `show_notes` | ✅ Tested (held-out set 6: 15/15) · 📱 phone check pending |
 | "What do I have today?" (English, this exact phrasing) | Router doesn't recognise it; offered as a web search. "What's my plan for today?" works | 🟡 Partial (router gap, not changed in this milestone) |
 
 ## Assistant features (v1.3.0)

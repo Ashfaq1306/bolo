@@ -1937,7 +1937,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureDailyPlannerDesc.
   ///
   /// In en, this message translates to:
-  /// **'Plan your day hour by hour. For now, ask Bolo \"What\'s my plan for today?\" to hear your real reminders and tasks.'**
+  /// **'Today at a glance: what\'s overdue, what rings or is due today in time order, and tasks for any time. Built only from your own reminders and tasks. You can also say \"Plan my day\".'**
   String get featureDailyPlannerDesc;
 
   /// No description provided for @featureCalendarName.
@@ -1961,7 +1961,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureNotesDesc.
   ///
   /// In en, this message translates to:
-  /// **'Quick notes by voice or text, kept on this phone.'**
+  /// **'Write quick notes, pin the important ones and search them, or say \"Take a note: …\" and check it before it\'s saved. Kept only on this phone.'**
   String get featureNotesDesc;
 
   /// No description provided for @featureRoutinesName.
@@ -2009,7 +2009,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureCompletedDesc.
   ///
   /// In en, this message translates to:
-  /// **'A history of the tasks and reminders you\'ve finished.'**
+  /// **'The tasks and reminders you\'ve finished, newest first. A finished task can be moved back.'**
   String get featureCompletedDesc;
 
   /// No description provided for @featureExpensesName.
@@ -2737,6 +2737,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Guides and a way to contact the team. For now, ask Bolo \"What can you do?\"'**
   String get featureHelpDesc;
+
+  /// No description provided for @plannerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get plannerToday;
+
+  /// No description provided for @plannerAnytime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get plannerAnytime;
+
+  /// No description provided for @plannerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned for today. Add a task or a reminder, or just tell Bolo.'**
+  String get plannerEmpty;
+
+  /// No description provided for @plannerHighPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'High priority'**
+  String get plannerHighPriority;
+
+  /// No description provided for @notesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notesNew;
+
+  /// No description provided for @notesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEdit;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your note…'**
+  String get notesHint;
+
+  /// No description provided for @notesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Tap + to write one.'**
+  String get notesEmpty;
+
+  /// No description provided for @notesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes'**
+  String get notesSearch;
+
+  /// No description provided for @notesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match.'**
+  String get notesNoMatch;
+
+  /// No description provided for @notesPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to top'**
+  String get notesPin;
+
+  /// No description provided for @notesUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get notesUnpin;
+
+  /// No description provided for @notesPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get notesPinned;
+
+  /// No description provided for @notesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this note?'**
+  String get notesDeleteConfirm;
+
+  /// No description provided for @notesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted'**
+  String get notesDeleted;
+
+  /// No description provided for @notesLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes are kept only on this phone. They are not backed up or synced.'**
+  String get notesLocalOnly;
+
+  /// No description provided for @notesDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get notesDiscardTitle;
+
+  /// No description provided for @notesDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get notesDiscard;
+
+  /// No description provided for @notesKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get notesKeepEditing;
+
+  /// No description provided for @completedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished tasks'**
+  String get completedTasks;
+
+  /// No description provided for @completedReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Done reminders'**
+  String get completedReminders;
+
+  /// No description provided for @completedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing finished yet. Tasks and reminders you tick appear here.'**
+  String get completedEmpty;
+
+  /// No description provided for @completedRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as not done'**
+  String get completedRestore;
+
+  /// No description provided for @completedRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved back to your tasks'**
+  String get completedRestored;
+
+  /// No description provided for @completedShowingLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the latest 100.'**
+  String get completedShowingLatest;
+
+  /// No description provided for @plannerTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow: {count} planned'**
+  String plannerTomorrow(String count);
+
+  /// No description provided for @completedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished {date}'**
+  String completedOn(String date);
 }
 
 class _AppLocalizationsDelegate

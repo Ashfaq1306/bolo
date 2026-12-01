@@ -9,6 +9,7 @@ import '../unlock_gate.dart';
 import 'records_query.dart';
 import 'tool_bridge.dart';
 import 'tool_executor.dart';
+import '../../notes/notes_repository.dart';
 
 final toolBridgeProvider = Provider<ToolBridge>((ref) => ChannelToolBridge());
 
@@ -43,6 +44,8 @@ final toolExecutorProvider = Provider<ToolExecutor>(
     records: ref.watch(recordsReaderProvider),
     profile: ref.watch(userProfileStoreProvider),
     online: HttpOnlineAnswers(),
+    // Only text the user reviewed and saved in the note sheet arrives here.
+    saveNote: (text) async => await ref.read(notesRepositoryProvider).add(text) != null,
     unlockCheck: ref.watch(unlockCheckProvider),
     clock: ref.watch(clockProvider),
   ),

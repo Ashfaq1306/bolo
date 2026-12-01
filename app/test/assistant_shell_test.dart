@@ -92,13 +92,15 @@ void main() {
       for (final id in [
         FeatureId.tasks, FeatureId.reminders, FeatureId.expenses, FeatureId.debts,
         FeatureId.languages, FeatureId.speaking, FeatureId.calculations, FeatureId.emailAssist,
+        // Plan v2 (docs/16 § 16.10).
+        FeatureId.dailyPlanner, FeatureId.notes, FeatureId.completed,
       ]) {
         expect(featureById(id).status, FeatureStatus.available, reason: id.name);
       }
       for (final id in [
         FeatureId.income, FeatureId.budgets, FeatureId.savingsGoals, FeatureId.monthlyReports,
-        FeatureId.documentSummaries, FeatureId.pdfAssistant, FeatureId.translation, FeatureId.notes,
-        FeatureId.calendar, FeatureId.completed, FeatureId.plans, FeatureId.connectedServices, FeatureId.personality,
+        FeatureId.documentSummaries, FeatureId.pdfAssistant, FeatureId.translation,
+        FeatureId.calendar, FeatureId.routines, FeatureId.habits, FeatureId.goals, FeatureId.plans, FeatureId.connectedServices, FeatureId.personality,
       ]) {
         expect(featureById(id).status, isNot(FeatureStatus.available), reason: id.name);
       }

@@ -24,6 +24,7 @@ class ToolPhrases {
         ('set_timer', _) => en ? 'How long should the timer be?' : 'কতক্ষণের টাইমার দেব?',
         ('send_message', 'person') => en ? 'Who should I message?' : 'কাকে মেসেজ পাঠাব?',
         ('send_message', 'text') => en ? 'What should the message say?' : 'কী লিখব?',
+        ('add_note', _) => en ? 'What should I note down?' : 'কী নোট করব?',
         ('send_message', 'channel') => en ? 'Should I send it on WhatsApp or by SMS?' : 'WhatsApp-এ পাঠাব, নাকি SMS-এ?',
         ('send_email', 'recipient') => en ? 'Who is the email for?' : 'কাকে ইমেইল লিখব?',
         ('send_email', 'about') => en ? 'What should the email say?' : 'ইমেইলে কী লিখব?',
@@ -220,6 +221,10 @@ class ToolPhrases {
           : 'অ্যাপ নিজে ঘড়ির এলার্ম বন্ধ করতে পারে না, তাই এলার্মের তালিকা খুলে দিলাম। ওখান থেকে বন্ধ করুন।')
       : (en ? 'Here are your alarms.' : 'আপনার এলার্মগুলো দেখাচ্ছি।');
 
+  String get noteSaved => en ? 'Saved to your notes.' : 'নোটে রেখে দিলাম।';
+  String get noteNotSaved => en ? "Okay, I didn't save it." : 'ঠিক আছে, নোটটা রাখিনি।';
+  String get notesShown => en ? 'Here are your notes.' : 'এই যে আপনার নোটগুলো।';
+
   /// A request for a capability that is planned but not built ([feature] is
   /// a [FeatureId] name). Named in the reply language, never pretending.
   String planned(String? feature) {
@@ -250,8 +255,8 @@ class ToolPhrases {
             ? "I'm Bolo, your Bangla voice assistant. Tell me your expenses and reminders, or ask me to call, message, play music, set alarms and more."
             : 'আমি বলো, আপনার বাংলা ভয়েস অ্যাসিস্ট্যান্ট। খরচ, রিমাইন্ডার, কল, মেসেজ, গান, এলার্মসহ ফোনের অনেক কাজ মুখে বললেই করে দিই।',
         'help' => en
-            ? "I can keep track of expenses and money you owe or are owed, set reminders and tasks, give you a morning briefing, tell you the weather, answer 'who is…' questions from Wikipedia, call and message people, play music and YouTube, set alarms and timers, turn on the torch, change the volume and show the way on the map. Try: 'good morning', 'will it rain tomorrow?' or 'rickshaw fare 50 taka'."
-            : "আমি পারি: খরচ আর পাওনা-দেনার হিসাব, রিমাইন্ডার আর কাজের তালিকা, সকালের আপডেট, আবহাওয়া, উইকিপিডিয়া থেকে 'কে/কী' প্রশ্নের উত্তর, কল আর মেসেজ, গান আর ইউটিউব, এলার্ম-টাইমার, টর্চ, ভলিউম আর ম্যাপে রাস্তা। যেমন বলুন: 'শুভ সকাল', 'কাল কি বৃষ্টি হবে?' বা 'রিকশা ভাড়া ৫০ টাকা'।",
+            ? "I can keep track of expenses and money you owe or are owed, set reminders and tasks, plan your day, take notes, give you a morning briefing, tell you the weather, answer 'who is…' questions from Wikipedia, call and message people, play music and YouTube, set alarms and timers, turn on the torch, change the volume and show the way on the map. Try: 'good morning', 'will it rain tomorrow?' or 'rickshaw fare 50 taka'."
+            : "আমি পারি: খরচ আর পাওনা-দেনার হিসাব, রিমাইন্ডার আর কাজের তালিকা, দিনের পরিকল্পনা, নোট, সকালের আপডেট, আবহাওয়া, উইকিপিডিয়া থেকে 'কে/কী' প্রশ্নের উত্তর, কল আর মেসেজ, গান আর ইউটিউব, এলার্ম-টাইমার, টর্চ, ভলিউম আর ম্যাপে রাস্তা। যেমন বলুন: 'শুভ সকাল', 'কাল কি বৃষ্টি হবে?' বা 'রিকশা ভাড়া ৫০ টাকা'।",
         'thanks' => en ? "You're welcome! Just call me if you need anything." : 'আপনাকেও ধন্যবাদ! আর কিছু লাগলে বলবেন।',
         'bye' => _night(now) || goodNight
             ? (en ? 'Good night${_to(name)}! Sleep well. Call me whenever you need me.' : 'শুভ রাত্রি${_to(name)}! ভালো ঘুম হোক। দরকার হলে ডাকবেন।')

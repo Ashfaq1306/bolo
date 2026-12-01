@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
+import 'feature_pages.dart';
 import 'feature_registry.dart';
 import 'feature_text.dart';
 
@@ -52,13 +53,19 @@ class FeatureStatusBadge extends StatelessWidget {
 }
 
 /// Opens a capability the one way its registry entry allows:
-/// - available/beta with a tab → that tab (the real feature);
+/// - available with a page of its own → that page;
+/// - available with a tab → that tab (the real feature);
 /// - everything else → its info page (what it is, its status, and, for
 ///   capabilities used by asking, an example and "Ask Bolo").
 /// Never a silent no-op.
 void openFeature(BuildContext context, WidgetRef ref, BoloFeature f) {
   if (f.status == FeatureStatus.available && f.opensDirectly) {
-    goToTab(context, ref, f.destination.tab!);
+    final page = featurePage(f.id);
+    if (page != null) {
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: page));
+    } else {
+      goToTab(context, ref, f.destination.tab!);
+    }
     return;
   }
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FeatureInfoScreen(feature: f)));
@@ -93,6 +100,46 @@ class FeatureListTile extends ConsumerWidget {
       ]),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: () => openFeature(context, ref, feature),
+    );
+  }
+}
+
+/// The top of Plan, Finance and You: the tab's own tools (working screens,
+/// e.g. Daily planner, Notes, Completed), then what's coming.
+class TabHeader extends StatelessWidget {
+  const TabHeader(this.group, {super.key});
+  final FeatureGroup group;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        FeatureTools(group),
+        UpcomingFeatureStrip(group),
+      ]);
+}
+
+/// Shortcut buttons to the working screens of [group] (no status badge:
+/// they work). Wraps onto more lines on small phones and with large text.
+class FeatureTools extends ConsumerWidget {
+  const FeatureTools(this.group, {super.key});
+  final FeatureGroup group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final tools = toolsIn(group);
+    if (tools.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final f in tools)
+          FilledButton.tonalIcon(
+            key: ValueKey('tool-${f.key}'),
+            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => openFeature(context, ref, f),
+            icon: Icon(f.icon),
+            label: Text(featureName(l, f.id)),
+          ),
+      ]),
     );
   }
 }

@@ -33,6 +33,12 @@ abstract class ToolUi {
   /// Shows the email draft for editing. Null = cancelled.
   Future<EmailDraft?> reviewEmail(EmailDraft draft, {required String lang});
 
+  /// Shows a note's text for editing before it's saved. Null = cancelled.
+  Future<String?> reviewNote(String text, {required String lang});
+
+  /// Opens Plan → Notes. False when it couldn't be shown.
+  Future<bool> openNotes();
+
   /// The call sheet: search, confirm (voice or tap), call.
   Future<CallResult> placeCall(String person);
 }
@@ -51,6 +57,7 @@ class ToolExecutor {
     this.records,
     this.profile,
     this.online,
+    this.saveNote,
     Random? random,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
@@ -70,6 +77,10 @@ class ToolExecutor {
 
   final ToolBridge bridge;
   final ContactAliasStore aliases;
+
+  /// Saves a note the user reviewed (and only that). Null in builds/tests
+  /// without notes. Returns false when nothing was saved.
+  final Future<bool> Function(String text)? saveNote;
 
   /// Read-only access to the user's records for [Tools.queryRecords]. The
   /// executor can only read through this; it never gets the repository.
@@ -111,7 +122,7 @@ class ToolExecutor {
     // So do the ones that may ask for consent first; their network calls
     // have their own timeouts (online_answers.dart).
     final interactive = spec.risk == RiskLevel.communication ||
-        const {Tools.rememberContact, Tools.userName, Tools.weather, Tools.lookup, Tools.briefing}.contains(call.id);
+        const {Tools.rememberContact, Tools.userName, Tools.weather, Tools.lookup, Tools.briefing, Tools.addNote}.contains(call.id);
     try {
       final run = _run(call, ui, say);
       return interactive ? await run : await run.timeout(spec.timeout);
@@ -385,6 +396,19 @@ class ToolExecutor {
         final r = await _str('insertContact', {'name': c.str('name') ?? '', 'phone': c.str('phone')!, 'email': ''});
         if (r != 'opened') return ToolResult(ToolStatus.unsupported, say.noApp);
         return ToolResult(ToolStatus.handedOff, say.contactForm);
+
+      case Tools.addNote:
+        final save = saveNote;
+        if (save == null) return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+        // Bolo only proposes the text; the user's Save writes it.
+        final reviewed = (await ui.reviewNote(c.str('text')!, lang: c.lang))?.trim();
+        if (reviewed == null || reviewed.isEmpty) return ToolResult(ToolStatus.cancelled, say.noteNotSaved);
+        if (!await save(reviewed)) return ToolResult(ToolStatus.failed, say.noteNotSaved);
+        return ToolResult(ToolStatus.done, say.noteSaved, verified: true);
+
+      case Tools.showNotes:
+        final shown = await ui.openNotes();
+        return shown ? ToolResult(ToolStatus.done, say.notesShown, verified: true) : ToolResult(ToolStatus.failed, say.notUnderstood);
 
       case Tools.rememberContact:
         final alias = c.str('alias')!;
