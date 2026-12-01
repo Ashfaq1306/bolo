@@ -879,4 +879,614 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get onlineAnswersHint =>
       'আবহাওয়া Open-Meteo থেকে (শুধু শহরের নাম যায়) আর ছোট উত্তর উইকিপিডিয়া থেকে (শুধু প্রশ্নের বিষয়টা যায়)। আর কিছুই ফোন থেকে যায় না। বন্ধ থাকলে ইন্টারনেটে যাওয়ার আগে বলো জিজ্ঞেস করবে।';
+
+  @override
+  String get navHome => 'হোম';
+
+  @override
+  String get navPlan => 'পরিকল্পনা';
+
+  @override
+  String get navFinance => 'টাকা';
+
+  @override
+  String get navExplore => 'এক্সপ্লোর';
+
+  @override
+  String get navYou => 'আপনি';
+
+  @override
+  String get statusAvailable => 'চালু আছে';
+
+  @override
+  String get statusBeta => 'বেটা';
+
+  @override
+  String get statusComingSoon => 'শিগগির আসছে';
+
+  @override
+  String get statusRequiresSetup => 'চালু করতে হবে';
+
+  @override
+  String get statusUnavailable => 'পাওয়া যাবে না';
+
+  @override
+  String get statusExplainAvailable => 'এটা এখনই কাজ করে।';
+
+  @override
+  String get statusExplainBeta =>
+      'এটা কাজ করে, তবে এখনো পরীক্ষামূলক। ভরসা করার আগে ফলাফল দেখে নিন।';
+
+  @override
+  String get statusExplainComingSoon =>
+      'এটা পরিকল্পনায় আছে, এখনো কাজ করে না। এর জন্য কিছু চালু করা হয়নি, আর এর কারণে আপনার কোনো তথ্য কোথাও পাঠানো হয় না।';
+
+  @override
+  String get statusExplainRequiresSetup =>
+      'কিছু একটা চালু করলে তবেই এটা কাজ করবে।';
+
+  @override
+  String get statusExplainUnavailable =>
+      'এই ফোনে বা বলোর এই ভার্সনে এটা পাওয়া যাবে না।';
+
+  @override
+  String get setupOnlineAnswers =>
+      'আপনি → আপনি আর বলো থেকে অনলাইন উত্তর চালু করুন। শুধু শহরের নাম বা প্রশ্নের বিষয় পাঠানো হয়; আপনার হিসাব, কন্টাক্ট বা আগের কথা কখনো নয়।';
+
+  @override
+  String get featureOpen => 'খুলুন';
+
+  @override
+  String get featureOpenSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get featureAskBolo => 'বলোকে বলুন';
+
+  @override
+  String get featureTrySaying => 'বলে দেখুন';
+
+  @override
+  String get featurePermissionsTitle => 'যে অনুমতি লাগবে';
+
+  @override
+  String get featurePermissionsNote =>
+      'ফিচারটা প্রথমবার ব্যবহার করার সময়ই শুধু বলো এগুলো চাইবে, এখানে দেখানোর কারণে নয়।';
+
+  @override
+  String get permMicrophone => 'মাইক্রোফোন';
+
+  @override
+  String get permNotifications => 'নোটিফিকেশন';
+
+  @override
+  String get permContacts => 'কন্টাক্ট';
+
+  @override
+  String get permCamera => 'ক্যামেরা';
+
+  @override
+  String get permCalendar => 'ক্যালেন্ডার';
+
+  @override
+  String get permFiles => 'ফাইল';
+
+  @override
+  String get groupPlan => 'পরিকল্পনা';
+
+  @override
+  String get groupFinance => 'টাকা-পয়সা';
+
+  @override
+  String get groupKnowledge => 'জ্ঞান ও ডকুমেন্ট';
+
+  @override
+  String get groupCommunication => 'যোগাযোগ';
+
+  @override
+  String get groupEveryday => 'প্রতিদিনের সাহায্য';
+
+  @override
+  String get groupLearning => 'শেখা ও নিজেকে গড়া';
+
+  @override
+  String get groupBusiness => 'কাজ ও ব্যবসা';
+
+  @override
+  String get groupYou => 'আপনি';
+
+  @override
+  String get comingToBolo => 'বলোতে আসছে';
+
+  @override
+  String get exploreIntro =>
+      'বলো এখন কী পারে, আর কী আসছে। \'শিগগির আসছে\' লেখা জিনিসগুলো এখনো কাজ করে না।';
+
+  @override
+  String get homeTryAsking => 'জিজ্ঞেস করে দেখুন';
+
+  @override
+  String get homeSuggestToday => 'আজ কী কী কাজ আছে?';
+
+  @override
+  String get homeSuggestSpent => 'এই মাসে কত খরচ হয়েছে?';
+
+  @override
+  String get homeSuggestExpense => 'রিকশা ভাড়া ৫০ টাকা';
+
+  @override
+  String get homeSuggestRemind =>
+      'কাল সকাল ১০টায় করিমকে ফোন করতে মনে করিয়ে দিও';
+
+  @override
+  String get homeExploreLink => 'বলো কী কী পারে দেখুন';
+
+  @override
+  String get featureTasksName => 'কাজের তালিকা';
+
+  @override
+  String get featureTasksDesc =>
+      'মুখে বলে বা হাতে লিখে কাজ যোগ করুন, শেষ তারিখসহ; শেষ হলে টিক দিন।';
+
+  @override
+  String get featureRemindersName => 'রিমাইন্ডার';
+
+  @override
+  String get featureRemindersDesc =>
+      'একবার, প্রতিদিন বা প্রতি সপ্তাহের রিমাইন্ডার; ইন্টারনেট ছাড়াও এই ফোনে বাজবে।';
+
+  @override
+  String get featureUpcomingName => 'সামনে যা আছে';
+
+  @override
+  String get featureUpcomingDesc =>
+      'বাকি থাকা রিমাইন্ডার ও কাজ, কোনটার সময় পার হয়ে গেছে তাসহ।';
+
+  @override
+  String get featureDailyPlannerName => 'দিনের পরিকল্পনা';
+
+  @override
+  String get featureDailyPlannerDesc =>
+      'ঘণ্টা ধরে দিনের পরিকল্পনা। আপাতত বলোকে \"আজ কী কী কাজ আছে?\" জিজ্ঞেস করলে আপনার আসল রিমাইন্ডার ও কাজ শোনাবে।';
+
+  @override
+  String get featureCalendarName => 'ক্যালেন্ডার';
+
+  @override
+  String get featureCalendarDesc =>
+      'রিমাইন্ডার ও কাজ ক্যালেন্ডারে দেখা। আপাতত রিমাইন্ডারের কার্ড থেকে ফোনের ক্যালেন্ডারেও যোগ করা যায়।';
+
+  @override
+  String get featureNotesName => 'নোট';
+
+  @override
+  String get featureNotesDesc => 'মুখে বা লিখে ছোট নোট, এই ফোনেই থাকবে।';
+
+  @override
+  String get featureRoutinesName => 'রুটিন';
+
+  @override
+  String get featureRoutinesDesc =>
+      'নিয়মিত করা কয়েকটা কাজ একসাথে, যেমন সকালের রুটিন।';
+
+  @override
+  String get featureHabitsName => 'অভ্যাস';
+
+  @override
+  String get featureHabitsDesc => 'যে অভ্যাস গড়তে চান, দিনে দিনে তার হিসাব।';
+
+  @override
+  String get featureGoalsName => 'লক্ষ্য';
+
+  @override
+  String get featureGoalsDesc => 'নিজের লক্ষ্য ঠিক করে ছোট ছোট ধাপে ভাগ করা।';
+
+  @override
+  String get featureCompletedName => 'শেষ হওয়া কাজ';
+
+  @override
+  String get featureCompletedDesc => 'শেষ করা কাজ ও রিমাইন্ডারের তালিকা।';
+
+  @override
+  String get featureExpensesName => 'খরচ';
+
+  @override
+  String get featureExpensesDesc =>
+      'কী খরচ করলেন বলুন বা লিখুন। বলো একটা কার্ড দেখায়, আপনি নিশ্চিত করলে তবেই রাখে।';
+
+  @override
+  String get featureDebtsName => 'পাওনা-দেনা';
+
+  @override
+  String get featureDebtsDesc =>
+      'কার কাছে আপনি পাবেন আর কাকে আপনি দেবেন। বলো কখনো আন্দাজে দিক ঠিক করে না: অস্পষ্ট হলে আপনিই বেছে নেন।';
+
+  @override
+  String get featureFinanceOverviewName => 'সারসংক্ষেপ';
+
+  @override
+  String get featureFinanceOverviewDesc =>
+      'এ মাসের খরচ আর পাওনা-দেনা, আপনার নিজের হিসাব থেকে।';
+
+  @override
+  String get featureSpendingCategoriesName => 'খরচের ধরন';
+
+  @override
+  String get featureSpendingCategoriesDesc => 'এ মাসের খরচ, ধরন অনুযায়ী।';
+
+  @override
+  String get featureIncomeName => 'আয়';
+
+  @override
+  String get featureIncomeDesc =>
+      'যে টাকা পান তা লিখে রাখা। এখনো তৈরি হয়নি: বলো এখন শুধু খরচ আর পাওনা-দেনা রাখে।';
+
+  @override
+  String get featureRepaymentsName => 'কিস্তিতে শোধ';
+
+  @override
+  String get featureRepaymentsDesc =>
+      'ধারের কিছু অংশ শোধের হিসাব। আপাতত পুরো ধার শোধ হয়েছে বলে চিহ্ন দিতে পারেন।';
+
+  @override
+  String get featureBudgetsName => 'বাজেট';
+
+  @override
+  String get featureBudgetsDesc =>
+      'প্রতিটি খরচের ধরনে মাসিক সীমা ঠিক করে দেখা কত বাকি।';
+
+  @override
+  String get featureSavingsGoalsName => 'সঞ্চয়ের লক্ষ্য';
+
+  @override
+  String get featureSavingsGoalsDesc =>
+      'কোনো কিছুর জন্য টাকা জমানো আর অগ্রগতি দেখা।';
+
+  @override
+  String get featureMonthlyReportsName => 'মাসিক রিপোর্ট';
+
+  @override
+  String get featureMonthlyReportsDesc =>
+      'প্রতি মাসের হিসাবের সারাংশ, পরে দেখার জন্য।';
+
+  @override
+  String get featureFinanceInsightsName => 'খরচের ধারা';
+
+  @override
+  String get featureFinanceInsightsDesc =>
+      'আপনার খরচের ধরন-ধারণ, এই ফোনেই হিসাব করে।';
+
+  @override
+  String get featureKnowledgeBaseName => 'নোট ও জ্ঞানভাণ্ডার';
+
+  @override
+  String get featureKnowledgeBaseDesc =>
+      'যা জানছেন তা এক জায়গায় গুছিয়ে রাখা।';
+
+  @override
+  String get featureDocumentStorageName => 'ডকুমেন্ট';
+
+  @override
+  String get featureDocumentStorageDesc => 'দরকারি ডকুমেন্ট বলোতে রাখা।';
+
+  @override
+  String get featureDocumentSummariesName => 'ডকুমেন্টের সারাংশ';
+
+  @override
+  String get featureDocumentSummariesDesc =>
+      'লম্বা ডকুমেন্টের ছোট সারাংশ। এর জন্য একটা AI সার্ভিস লাগবে, যা যুক্ত করা হয়নি।';
+
+  @override
+  String get featureDocumentQaName => 'ডকুমেন্ট থেকে প্রশ্নোত্তর';
+
+  @override
+  String get featureDocumentQaDesc =>
+      'আপনার বেছে নেওয়া ডকুমেন্ট থেকে প্রশ্নের উত্তর।';
+
+  @override
+  String get featurePdfAssistantName => 'PDF সহায়তা';
+
+  @override
+  String get featurePdfAssistantDesc => 'PDF পড়া, খোঁজা আর বোঝা।';
+
+  @override
+  String get featureFileOrganizationName => 'ফাইল গোছানো';
+
+  @override
+  String get featureFileOrganizationDesc => 'ফাইল সাজানো আর আবার খুঁজে পাওয়া।';
+
+  @override
+  String get featureReadingListsName => 'পড়ার তালিকা';
+
+  @override
+  String get featureReadingListsDesc => 'পরে পড়ার জন্য রেখে দেওয়া।';
+
+  @override
+  String get featureEmailAssistName => 'ইমেইল লেখা';
+
+  @override
+  String get featureEmailAssistDesc =>
+      'বলো ফোনেই একটা সাধারণ খসড়া লেখে। ইমেইল অ্যাপে খোলার আগে আপনি দেখে ঠিক করে নেন।';
+
+  @override
+  String get featureEmailAssistExample =>
+      'স্যারকে কালকের ক্লাস নিয়ে একটা ইমেইল লেখো';
+
+  @override
+  String get featureMessageDraftingName => 'মেসেজ';
+
+  @override
+  String get featureMessageDraftingDesc =>
+      'কাউকে কী লিখবেন বলুন। বলো WhatsApp বা SMS-এ লেখাটা খুলে দেয়, পাঠান আপনি।';
+
+  @override
+  String get featureMessageDraftingExample => 'করিমকে মেসেজ দাও আমি আসছি';
+
+  @override
+  String get featureContactShortcutsName => 'কল ও কন্টাক্ট';
+
+  @override
+  String get featureContactShortcutsDesc =>
+      'নাম বলে কল করুন, আর বলোকে শিখিয়ে দিন \"আম্মু\" কে।';
+
+  @override
+  String get featureContactShortcutsExample => 'আম্মুকে কল দাও';
+
+  @override
+  String get featureMeetingPrepName => 'মিটিংয়ের প্রস্তুতি';
+
+  @override
+  String get featureMeetingPrepDesc => 'মিটিংয়ের আগে আলোচ্যসূচি আর নোট।';
+
+  @override
+  String get featureCommunicationOrganizerName => 'যোগাযোগ গোছানো';
+
+  @override
+  String get featureCommunicationOrganizerDesc =>
+      'কাকে উত্তর দিতে হবে তার হিসাব রাখা।';
+
+  @override
+  String get featureCalculationsName => 'হিসাব-নিকাশ';
+
+  @override
+  String get featureCalculationsDesc => 'মুখে বলা ছোট হিসাব, ফোনেই করা।';
+
+  @override
+  String get featureCalculationsExample => '২৫০ গুণ ১২ কত?';
+
+  @override
+  String get featureWebResearchName => 'ওয়েবে খোঁজ';
+
+  @override
+  String get featureWebResearchDesc =>
+      'বলো আগে আপনাকে জিজ্ঞেস করে, তারপর ব্রাউজারে খোঁজ খুলে দেয়।';
+
+  @override
+  String get featureWebResearchExample => 'ঢাকা মেট্রোর সময়সূচি সার্চ করো';
+
+  @override
+  String get featureGeneralQuestionsName => 'ছোট প্রশ্নের উত্তর';
+
+  @override
+  String get featureGeneralQuestionsDesc =>
+      'উইকিপিডিয়া থেকে \"কে…\" আর \"কী…\" প্রশ্নের উত্তর। খোলামেলা কথোপকথনের জন্য AI সহকারী লাগবে, যা যুক্ত করা হয়নি।';
+
+  @override
+  String get featureGeneralQuestionsExample => 'রবীন্দ্রনাথ ঠাকুর কে?';
+
+  @override
+  String get featureWeatherName => 'আবহাওয়া';
+
+  @override
+  String get featureWeatherDesc =>
+      'আপনার শহরের আজ ও কালকের আবহাওয়া, Open-Meteo থেকে।';
+
+  @override
+  String get featureWeatherExample => 'কাল কি বৃষ্টি হবে?';
+
+  @override
+  String get featureTranslationName => 'অনুবাদ';
+
+  @override
+  String get featureTranslationDesc => 'বাংলা আর ইংরেজির মধ্যে অনুবাদ।';
+
+  @override
+  String get featureConversionsName => 'সময় ও একক রূপান্তর';
+
+  @override
+  String get featureConversionsDesc =>
+      'টাইম জোন, দৈর্ঘ্য, ওজনসহ নানা একক রূপান্তর।';
+
+  @override
+  String get featureLocalDiscoveryName => 'কাছাকাছি জায়গা';
+
+  @override
+  String get featureLocalDiscoveryDesc =>
+      'কাছের দোকান, ফার্মেসি আর সেবা খুঁজে পাওয়া।';
+
+  @override
+  String get featureTravelPlanningName => 'ভ্রমণ পরিকল্পনা';
+
+  @override
+  String get featureTravelPlanningDesc =>
+      'ভ্রমণ, পথ আর কী সাথে নেবেন তার পরিকল্পনা।';
+
+  @override
+  String get featureShoppingResearchName => 'কেনাকাটার খোঁজ';
+
+  @override
+  String get featureShoppingResearchDesc => 'কেনার আগে পণ্য আর দাম তুলনা।';
+
+  @override
+  String get featureStudyPlannerName => 'পড়ার পরিকল্পনা';
+
+  @override
+  String get featureStudyPlannerDesc => 'পরীক্ষার আগে পড়ার সময় ভাগ করা।';
+
+  @override
+  String get featureLearningGoalsName => 'শেখার লক্ষ্য';
+
+  @override
+  String get featureLearningGoalsDesc =>
+      'কী শিখতে চান ঠিক করে তার অগ্রগতি দেখা।';
+
+  @override
+  String get featureExplanationsName => 'সহজ ব্যাখ্যা';
+
+  @override
+  String get featureExplanationsDesc =>
+      'যেকোনো বিষয় ধাপে ধাপে সহজ করে বোঝানো।';
+
+  @override
+  String get featureLanguagePracticeName => 'ভাষা অনুশীলন';
+
+  @override
+  String get featureLanguagePracticeDesc =>
+      'বলোর সাথে ইংরেজি বা বাংলা বলার অনুশীলন।';
+
+  @override
+  String get featureReadingProgressName => 'পড়ার অগ্রগতি';
+
+  @override
+  String get featureReadingProgressDesc => 'যে বই পড়ছেন তার হিসাব রাখা।';
+
+  @override
+  String get featurePersonalGrowthName => 'নিজেকে গড়া';
+
+  @override
+  String get featurePersonalGrowthDesc =>
+      'যেমন মানুষ হতে চান, সেদিকে ছোট ছোট পদক্ষেপ।';
+
+  @override
+  String get featureBusinessOrganizerName => 'ব্যবসা গোছানো';
+
+  @override
+  String get featureBusinessOrganizerDesc =>
+      'কাজ আর ব্যবসার তথ্য গুছিয়ে রাখা।';
+
+  @override
+  String get featureMeetingNotesName => 'মিটিংয়ের নোট';
+
+  @override
+  String get featureMeetingNotesDesc => 'মিটিংয়ের নোট আর করণীয়।';
+
+  @override
+  String get featureProfessionalWritingName => 'অফিশিয়াল লেখা';
+
+  @override
+  String get featureProfessionalWritingDesc => 'চিঠি, আবেদনপত্র আর রিপোর্ট।';
+
+  @override
+  String get featureProjectPlanningName => 'প্রজেক্ট পরিকল্পনা';
+
+  @override
+  String get featureProjectPlanningDesc => 'প্রজেক্টকে ধাপ আর কাজে ভাগ করা।';
+
+  @override
+  String get featureWorkTasksName => 'অফিসের কাজ';
+
+  @override
+  String get featureWorkTasksDesc =>
+      'অফিসের কাজ ব্যক্তিগত কাজ থেকে আলাদা রাখা।';
+
+  @override
+  String get featureSmallBusinessName => 'ছোট ব্যবসার সহায়তা';
+
+  @override
+  String get featureSmallBusinessDesc =>
+      'ছোট দোকানের বিক্রি, মালপত্র আর ক্রেতার বাকি।';
+
+  @override
+  String get featureProfileName => 'প্রোফাইল';
+
+  @override
+  String get featureProfileDesc => 'আপনার নাম আর আবহাওয়ার শহর, এই ফোনেই রাখা।';
+
+  @override
+  String get featureLanguagesName => 'অ্যাপের ভাষা';
+
+  @override
+  String get featureLanguagesDesc => 'পুরো অ্যাপ বাংলায় না ইংরেজিতে।';
+
+  @override
+  String get featureSpeakingName => 'কথা বলা ও কণ্ঠ';
+
+  @override
+  String get featureSpeakingDesc =>
+      'আপনি কোন ভাষায় বলবেন, আর বলো জোরে উত্তর দেবে কি না।';
+
+  @override
+  String get featurePersonalizationName => 'সহকারীর নাম ও হ্যান্ডস-ফ্রি';
+
+  @override
+  String get featurePersonalizationDesc =>
+      'সহকারীর নাম বদলান, আর নাম ধরে ডেকে চালু করুন।';
+
+  @override
+  String get featureMemoryName => 'মনে রাখা';
+
+  @override
+  String get featureMemoryDesc =>
+      'আপনি বলোকে যা শিখিয়েছেন, যেমন \"আম্মু\" কে। এই ফোনেই থাকে, যখন খুশি মুছতে পারেন। দীর্ঘমেয়াদি AI মেমরি তৈরি হয়নি।';
+
+  @override
+  String get featureNotificationsName => 'নোটিফিকেশন';
+
+  @override
+  String get featureNotificationsDesc =>
+      'রিমাইন্ডারের এলার্ম আর দৈনিক সারাংশের সময়।';
+
+  @override
+  String get featureSecurityPrivacyName => 'গোপনীয়তা ও নিরাপত্তা';
+
+  @override
+  String get featureSecurityPrivacyDesc =>
+      'কী ফোনেই থাকে, আর লক করা স্ক্রিনে বলো কী করে।';
+
+  @override
+  String get featureAccountName => 'অ্যাকাউন্ট';
+
+  @override
+  String get featureAccountDesc =>
+      'অতিথি হিসেবে আপনার সব হিসাব শুধু এই ফোনে থাকে।';
+
+  @override
+  String get featureAboutName => 'বলো সম্পর্কে';
+
+  @override
+  String get featureAboutDesc => 'ভার্সন আর আপডেট।';
+
+  @override
+  String get featurePersonalityName => 'সহকারীর ধরন';
+
+  @override
+  String get featurePersonalityDesc =>
+      'বলো কীভাবে কথা বলবে: সংক্ষেপে না বিস্তারিত, আনুষ্ঠানিক না সহজভাবে।';
+
+  @override
+  String get featureConnectedServicesName => 'যুক্ত সেবা';
+
+  @override
+  String get featureConnectedServicesDesc =>
+      'আপনার অনুমতি নিয়েই ইমেইল বা ক্যালেন্ডারের মতো সেবা যুক্ত করা। এখন কিছুই যুক্ত নেই।';
+
+  @override
+  String get featurePlansName => 'প্ল্যান';
+
+  @override
+  String get featurePlansDesc =>
+      'বলো এখন বিনামূল্যে ব্যবহার করা যায়। প্ল্যান বা দাম এখনো ঠিক হয়নি।';
+
+  @override
+  String get featureDataManagementName => 'আপনার ডেটা';
+
+  @override
+  String get featureDataManagementDesc =>
+      'এক ধাপে সব হিসাব এক্সপোর্ট বা মুছে ফেলা।';
+
+  @override
+  String get featureHelpName => 'সাহায্য ও সহায়তা';
+
+  @override
+  String get featureHelpDesc =>
+      'নির্দেশিকা আর টিমের সাথে যোগাযোগের উপায়। আপাতত বলোকে জিজ্ঞেস করুন \"তুমি কী কী পারো?\"';
 }

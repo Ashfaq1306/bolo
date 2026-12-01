@@ -17,7 +17,13 @@ import '../update/update_prompt.dart';
 import '../voice/voice_check_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.title, this.header});
+
+  /// Shown as the app-bar title instead of the default (the shell's tab name).
+  final String? title;
+
+  /// Shown above the screen's own content (the shell's "Coming to Bolo" strip).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,8 +38,9 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l.settingsTitle), backgroundColor: Colors.transparent),
+      appBar: AppBar(title: Text(title ?? l.settingsTitle), backgroundColor: Colors.transparent),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+        ?header,
         DepthCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const LanguageSettings(),

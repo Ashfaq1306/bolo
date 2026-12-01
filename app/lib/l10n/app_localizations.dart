@@ -1627,6 +1627,1116 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weather from Open-Meteo (only the city is sent) and short answers from Wikipedia (only the question\'s topic is sent). Nothing else leaves the phone. Off: Bolo asks before going online.'**
   String get onlineAnswersHint;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navPlan;
+
+  /// No description provided for @navFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get navFinance;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get navExplore;
+
+  /// No description provided for @navYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get navYou;
+
+  /// No description provided for @statusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get statusAvailable;
+
+  /// No description provided for @statusBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta'**
+  String get statusBeta;
+
+  /// No description provided for @statusComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get statusComingSoon;
+
+  /// No description provided for @statusRequiresSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs setup'**
+  String get statusRequiresSetup;
+
+  /// No description provided for @statusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get statusUnavailable;
+
+  /// No description provided for @statusExplainAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This works today.'**
+  String get statusExplainAvailable;
+
+  /// No description provided for @statusExplainBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'This works, but it is still experimental. Check the result before you rely on it.'**
+  String get statusExplainBeta;
+
+  /// No description provided for @statusExplainComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'This is planned and doesn\'t work yet. Nothing has been set up for it, and nothing about you is sent anywhere because of it.'**
+  String get statusExplainComingSoon;
+
+  /// No description provided for @statusExplainRequiresSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'This works after you turn something on.'**
+  String get statusExplainRequiresSetup;
+
+  /// No description provided for @statusExplainUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t available on this phone or in this version of Bolo.'**
+  String get statusExplainUnavailable;
+
+  /// No description provided for @setupOnlineAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Online answers in You → You and Bolo. Only the city or the question\'s topic is sent, never your records, contacts or history.'**
+  String get setupOnlineAnswers;
+
+  /// No description provided for @featureOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get featureOpen;
+
+  /// No description provided for @featureOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get featureOpenSettings;
+
+  /// No description provided for @featureAskBolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Bolo'**
+  String get featureAskBolo;
+
+  /// No description provided for @featureTrySaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Try saying'**
+  String get featureTrySaying;
+
+  /// No description provided for @featurePermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions it will use'**
+  String get featurePermissionsTitle;
+
+  /// No description provided for @featurePermissionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo asks for these only when you first use the feature, never just because it\'s listed here.'**
+  String get featurePermissionsNote;
+
+  /// No description provided for @permMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get permMicrophone;
+
+  /// No description provided for @permNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get permNotifications;
+
+  /// No description provided for @permContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get permContacts;
+
+  /// No description provided for @permCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get permCamera;
+
+  /// No description provided for @permCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get permCalendar;
+
+  /// No description provided for @permFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get permFiles;
+
+  /// No description provided for @groupPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get groupPlan;
+
+  /// No description provided for @groupFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get groupFinance;
+
+  /// No description provided for @groupKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge and documents'**
+  String get groupKnowledge;
+
+  /// No description provided for @groupCommunication.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication'**
+  String get groupCommunication;
+
+  /// No description provided for @groupEveryday.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday help'**
+  String get groupEveryday;
+
+  /// No description provided for @groupLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning and growth'**
+  String get groupLearning;
+
+  /// No description provided for @groupBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Work and business'**
+  String get groupBusiness;
+
+  /// No description provided for @groupYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get groupYou;
+
+  /// No description provided for @comingToBolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming to Bolo'**
+  String get comingToBolo;
+
+  /// No description provided for @exploreIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'What Bolo can do today, and what\'s on the way. Items marked Coming soon don\'t work yet.'**
+  String get exploreIntro;
+
+  /// No description provided for @homeTryAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Try asking'**
+  String get homeTryAsking;
+
+  /// No description provided for @homeSuggestToday.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s my plan for today?'**
+  String get homeSuggestToday;
+
+  /// No description provided for @homeSuggestSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did I spend this month?'**
+  String get homeSuggestSpent;
+
+  /// No description provided for @homeSuggestExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Rickshaw fare 50 taka'**
+  String get homeSuggestExpense;
+
+  /// No description provided for @homeSuggestRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to call Karim tomorrow at 10 am'**
+  String get homeSuggestRemind;
+
+  /// No description provided for @homeExploreLink.
+  ///
+  /// In en, this message translates to:
+  /// **'See everything Bolo can do'**
+  String get homeExploreLink;
+
+  /// No description provided for @featureTasksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get featureTasksName;
+
+  /// No description provided for @featureTasksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tasks by voice or by hand, with due dates, and tick them off.'**
+  String get featureTasksDesc;
+
+  /// No description provided for @featureRemindersName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get featureRemindersName;
+
+  /// No description provided for @featureRemindersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time, daily or weekly reminders that ring on this phone, even offline.'**
+  String get featureRemindersDesc;
+
+  /// No description provided for @featureUpcomingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get featureUpcomingName;
+
+  /// No description provided for @featureUpcomingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your open reminders and tasks, including what\'s overdue.'**
+  String get featureUpcomingDesc;
+
+  /// No description provided for @featureDailyPlannerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily planner'**
+  String get featureDailyPlannerName;
+
+  /// No description provided for @featureDailyPlannerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your day hour by hour. For now, ask Bolo \"What\'s my plan for today?\" to hear your real reminders and tasks.'**
+  String get featureDailyPlannerDesc;
+
+  /// No description provided for @featureCalendarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get featureCalendarName;
+
+  /// No description provided for @featureCalendarDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See your reminders and tasks on a calendar. For now, a reminder card can also add it to your phone\'s calendar.'**
+  String get featureCalendarDesc;
+
+  /// No description provided for @featureNotesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get featureNotesName;
+
+  /// No description provided for @featureNotesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick notes by voice or text, kept on this phone.'**
+  String get featureNotesDesc;
+
+  /// No description provided for @featureRoutinesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get featureRoutinesName;
+
+  /// No description provided for @featureRoutinesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A set of steps you repeat, like a morning routine.'**
+  String get featureRoutinesDesc;
+
+  /// No description provided for @featureHabitsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Habits'**
+  String get featureHabitsName;
+
+  /// No description provided for @featureHabitsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the habits you want to build, day by day.'**
+  String get featureHabitsDesc;
+
+  /// No description provided for @featureGoalsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get featureGoalsName;
+
+  /// No description provided for @featureGoalsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set personal goals and break them into steps.'**
+  String get featureGoalsDesc;
+
+  /// No description provided for @featureCompletedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get featureCompletedName;
+
+  /// No description provided for @featureCompletedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A history of the tasks and reminders you\'ve finished.'**
+  String get featureCompletedDesc;
+
+  /// No description provided for @featureExpensesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get featureExpensesName;
+
+  /// No description provided for @featureExpensesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Say or type what you spent. Bolo shows a card and saves it only when you confirm.'**
+  String get featureExpensesDesc;
+
+  /// No description provided for @featureDebtsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts and dues'**
+  String get featureDebtsName;
+
+  /// No description provided for @featureDebtsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes you and whom you owe. Bolo never guesses the direction: when it\'s unclear, you choose.'**
+  String get featureDebtsDesc;
+
+  /// No description provided for @featureFinanceOverviewName.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get featureFinanceOverviewName;
+
+  /// No description provided for @featureFinanceOverviewDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s spending and your dues, from your own records.'**
+  String get featureFinanceOverviewDesc;
+
+  /// No description provided for @featureSpendingCategoriesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending categories'**
+  String get featureSpendingCategoriesName;
+
+  /// No description provided for @featureSpendingCategoriesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s spending, by category.'**
+  String get featureSpendingCategoriesDesc;
+
+  /// No description provided for @featureIncomeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get featureIncomeName;
+
+  /// No description provided for @featureIncomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the money you receive. Not built yet: Bolo keeps expenses and debts only.'**
+  String get featureIncomeDesc;
+
+  /// No description provided for @featureRepaymentsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Repayments'**
+  String get featureRepaymentsName;
+
+  /// No description provided for @featureRepaymentsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Record part-payments of a debt. For now, you can mark a debt as fully settled.'**
+  String get featureRepaymentsDesc;
+
+  /// No description provided for @featureBudgetsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get featureBudgetsName;
+
+  /// No description provided for @featureBudgetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly limit for each category and see how much is left.'**
+  String get featureBudgetsDesc;
+
+  /// No description provided for @featureSavingsGoalsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get featureSavingsGoalsName;
+
+  /// No description provided for @featureSavingsGoalsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save towards something and follow your progress.'**
+  String get featureSavingsGoalsDesc;
+
+  /// No description provided for @featureMonthlyReportsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly reports'**
+  String get featureMonthlyReportsName;
+
+  /// No description provided for @featureMonthlyReportsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary of each month to look back on.'**
+  String get featureMonthlyReportsDesc;
+
+  /// No description provided for @featureFinanceInsightsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get featureFinanceInsightsName;
+
+  /// No description provided for @featureFinanceInsightsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns in your spending, worked out on this phone.'**
+  String get featureFinanceInsightsDesc;
+
+  /// No description provided for @featureKnowledgeBaseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and knowledge'**
+  String get featureKnowledgeBaseName;
+
+  /// No description provided for @featureKnowledgeBaseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep what you learn organised in one place.'**
+  String get featureKnowledgeBaseDesc;
+
+  /// No description provided for @featureDocumentStorageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get featureDocumentStorageName;
+
+  /// No description provided for @featureDocumentStorageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep important documents in Bolo.'**
+  String get featureDocumentStorageDesc;
+
+  /// No description provided for @featureDocumentSummariesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Document summaries'**
+  String get featureDocumentSummariesName;
+
+  /// No description provided for @featureDocumentSummariesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Short summaries of long documents. This needs an AI service, which isn\'t connected.'**
+  String get featureDocumentSummariesDesc;
+
+  /// No description provided for @featureDocumentQaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your documents'**
+  String get featureDocumentQaName;
+
+  /// No description provided for @featureDocumentQaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers to your questions from a document you choose.'**
+  String get featureDocumentQaDesc;
+
+  /// No description provided for @featurePdfAssistantName.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF help'**
+  String get featurePdfAssistantName;
+
+  /// No description provided for @featurePdfAssistantDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Read, search and understand PDFs.'**
+  String get featurePdfAssistantDesc;
+
+  /// No description provided for @featureFileOrganizationName.
+  ///
+  /// In en, this message translates to:
+  /// **'File organisation'**
+  String get featureFileOrganizationName;
+
+  /// No description provided for @featureFileOrganizationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort your files and find them again.'**
+  String get featureFileOrganizationDesc;
+
+  /// No description provided for @featureReadingListsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading lists'**
+  String get featureReadingListsName;
+
+  /// No description provided for @featureReadingListsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save things to read later.'**
+  String get featureReadingListsDesc;
+
+  /// No description provided for @featureEmailAssistName.
+  ///
+  /// In en, this message translates to:
+  /// **'Email drafts'**
+  String get featureEmailAssistName;
+
+  /// No description provided for @featureEmailAssistDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo writes a simple first draft on the phone. You check and edit it before it opens in your email app.'**
+  String get featureEmailAssistDesc;
+
+  /// No description provided for @featureEmailAssistExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an email to my teacher about tomorrow\'s class'**
+  String get featureEmailAssistExample;
+
+  /// No description provided for @featureMessageDraftingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get featureMessageDraftingName;
+
+  /// No description provided for @featureMessageDraftingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Say a message for someone. Bolo opens WhatsApp or SMS with it, and you send it.'**
+  String get featureMessageDraftingDesc;
+
+  /// No description provided for @featureMessageDraftingExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Message Karim I\'m on my way'**
+  String get featureMessageDraftingExample;
+
+  /// No description provided for @featureContactShortcutsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls and contacts'**
+  String get featureContactShortcutsName;
+
+  /// No description provided for @featureContactShortcutsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Call people by name, and teach Bolo who \"Mom\" is.'**
+  String get featureContactShortcutsDesc;
+
+  /// No description provided for @featureContactShortcutsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Call mom'**
+  String get featureContactShortcutsExample;
+
+  /// No description provided for @featureMeetingPrepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting preparation'**
+  String get featureMeetingPrepName;
+
+  /// No description provided for @featureMeetingPrepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'An agenda and notes before a meeting.'**
+  String get featureMeetingPrepDesc;
+
+  /// No description provided for @featureCommunicationOrganizerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication hub'**
+  String get featureCommunicationOrganizerName;
+
+  /// No description provided for @featureCommunicationOrganizerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of who you need to reply to.'**
+  String get featureCommunicationOrganizerDesc;
+
+  /// No description provided for @featureCalculationsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculations'**
+  String get featureCalculationsName;
+
+  /// No description provided for @featureCalculationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sums by voice, worked out on the phone.'**
+  String get featureCalculationsDesc;
+
+  /// No description provided for @featureCalculationsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'What is 250 times 12?'**
+  String get featureCalculationsExample;
+
+  /// No description provided for @featureWebResearchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get featureWebResearchName;
+
+  /// No description provided for @featureWebResearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo asks you first, then opens the search in your browser.'**
+  String get featureWebResearchDesc;
+
+  /// No description provided for @featureWebResearchExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for Dhaka metro timings'**
+  String get featureWebResearchExample;
+
+  /// No description provided for @featureGeneralQuestionsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick answers'**
+  String get featureGeneralQuestionsName;
+
+  /// No description provided for @featureGeneralQuestionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Who is…\" and \"what is…\" answers from Wikipedia. Open conversation needs an AI assistant, which isn\'t connected.'**
+  String get featureGeneralQuestionsDesc;
+
+  /// No description provided for @featureGeneralQuestionsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is Rabindranath Tagore?'**
+  String get featureGeneralQuestionsExample;
+
+  /// No description provided for @featureWeatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get featureWeatherName;
+
+  /// No description provided for @featureWeatherDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s and tomorrow\'s weather for your city, from Open-Meteo.'**
+  String get featureWeatherDesc;
+
+  /// No description provided for @featureWeatherExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Will it rain tomorrow?'**
+  String get featureWeatherExample;
+
+  /// No description provided for @featureTranslationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get featureTranslationName;
+
+  /// No description provided for @featureTranslationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate between Bangla and English.'**
+  String get featureTranslationDesc;
+
+  /// No description provided for @featureConversionsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Time and unit conversions'**
+  String get featureConversionsName;
+
+  /// No description provided for @featureConversionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert time zones, lengths, weights and more.'**
+  String get featureConversionsDesc;
+
+  /// No description provided for @featureLocalDiscoveryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby places'**
+  String get featureLocalDiscoveryName;
+
+  /// No description provided for @featureLocalDiscoveryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Find shops, pharmacies and services near you.'**
+  String get featureLocalDiscoveryDesc;
+
+  /// No description provided for @featureTravelPlanningName.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel planning'**
+  String get featureTravelPlanningName;
+
+  /// No description provided for @featureTravelPlanningDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan trips, routes and what to pack.'**
+  String get featureTravelPlanningDesc;
+
+  /// No description provided for @featureShoppingResearchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping research'**
+  String get featureShoppingResearchName;
+
+  /// No description provided for @featureShoppingResearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare products and prices before you buy.'**
+  String get featureShoppingResearchDesc;
+
+  /// No description provided for @featureStudyPlannerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Study planner'**
+  String get featureStudyPlannerName;
+
+  /// No description provided for @featureStudyPlannerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your study time before exams.'**
+  String get featureStudyPlannerDesc;
+
+  /// No description provided for @featureLearningGoalsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning goals'**
+  String get featureLearningGoalsName;
+
+  /// No description provided for @featureLearningGoalsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you want to learn and track it.'**
+  String get featureLearningGoalsDesc;
+
+  /// No description provided for @featureExplanationsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanations'**
+  String get featureExplanationsName;
+
+  /// No description provided for @featureExplanationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics explained simply, step by step.'**
+  String get featureExplanationsDesc;
+
+  /// No description provided for @featureLanguagePracticeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Language practice'**
+  String get featureLanguagePracticeName;
+
+  /// No description provided for @featureLanguagePracticeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise speaking English or Bangla with Bolo.'**
+  String get featureLanguagePracticeDesc;
+
+  /// No description provided for @featureReadingProgressName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading progress'**
+  String get featureReadingProgressName;
+
+  /// No description provided for @featureReadingProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of the books you\'re reading.'**
+  String get featureReadingProgressDesc;
+
+  /// No description provided for @featurePersonalGrowthName.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal development'**
+  String get featurePersonalGrowthName;
+
+  /// No description provided for @featurePersonalGrowthDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Small steps towards the person you want to be.'**
+  String get featurePersonalGrowthDesc;
+
+  /// No description provided for @featureBusinessOrganizerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business organiser'**
+  String get featureBusinessOrganizerName;
+
+  /// No description provided for @featureBusinessOrganizerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your work and business details in order.'**
+  String get featureBusinessOrganizerDesc;
+
+  /// No description provided for @featureMeetingNotesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting notes'**
+  String get featureMeetingNotesName;
+
+  /// No description provided for @featureMeetingNotesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and action points from your meetings.'**
+  String get featureMeetingNotesDesc;
+
+  /// No description provided for @featureProfessionalWritingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional writing'**
+  String get featureProfessionalWritingName;
+
+  /// No description provided for @featureProfessionalWritingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, applications and reports.'**
+  String get featureProfessionalWritingDesc;
+
+  /// No description provided for @featureProjectPlanningName.
+  ///
+  /// In en, this message translates to:
+  /// **'Project planning'**
+  String get featureProjectPlanningName;
+
+  /// No description provided for @featureProjectPlanningDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Break projects into milestones and tasks.'**
+  String get featureProjectPlanningDesc;
+
+  /// No description provided for @featureWorkTasksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Work tasks'**
+  String get featureWorkTasksName;
+
+  /// No description provided for @featureWorkTasksDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep work tasks apart from personal ones.'**
+  String get featureWorkTasksDesc;
+
+  /// No description provided for @featureSmallBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Small-business help'**
+  String get featureSmallBusinessName;
+
+  /// No description provided for @featureSmallBusinessDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, stock and customer dues for small shops.'**
+  String get featureSmallBusinessDesc;
+
+  /// No description provided for @featureProfileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get featureProfileName;
+
+  /// No description provided for @featureProfileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and weather city, saved on this phone.'**
+  String get featureProfileDesc;
+
+  /// No description provided for @featureLanguagesName.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get featureLanguagesName;
+
+  /// No description provided for @featureLanguagesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla or English for the whole app.'**
+  String get featureLanguagesDesc;
+
+  /// No description provided for @featureSpeakingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking and voice'**
+  String get featureSpeakingName;
+
+  /// No description provided for @featureSpeakingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The language you speak in, and whether Bolo answers aloud.'**
+  String get featureSpeakingDesc;
+
+  /// No description provided for @featurePersonalizationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant name and hands-free'**
+  String get featurePersonalizationName;
+
+  /// No description provided for @featurePersonalizationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the assistant, and wake it by saying its name.'**
+  String get featurePersonalizationDesc;
+
+  /// No description provided for @featureMemoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get featureMemoryName;
+
+  /// No description provided for @featureMemoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What you taught Bolo, like who \"Mom\" is. Kept on this phone; delete it any time. Long-term AI memory is not built.'**
+  String get featureMemoryDesc;
+
+  /// No description provided for @featureNotificationsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get featureNotificationsName;
+
+  /// No description provided for @featureNotificationsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder alarms and the daily summary time.'**
+  String get featureNotificationsDesc;
+
+  /// No description provided for @featureSecurityPrivacyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and security'**
+  String get featureSecurityPrivacyName;
+
+  /// No description provided for @featureSecurityPrivacyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on the phone, and what Bolo does on a locked screen.'**
+  String get featureSecurityPrivacyDesc;
+
+  /// No description provided for @featureAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get featureAccountName;
+
+  /// No description provided for @featureAccountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'As a guest, your records live only on this phone.'**
+  String get featureAccountDesc;
+
+  /// No description provided for @featureAboutName.
+  ///
+  /// In en, this message translates to:
+  /// **'About Bolo'**
+  String get featureAboutName;
+
+  /// No description provided for @featureAboutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Version and updates.'**
+  String get featureAboutDesc;
+
+  /// No description provided for @featurePersonalityName.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant style'**
+  String get featurePersonalityName;
+
+  /// No description provided for @featurePersonalityDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how Bolo talks: brief or detailed, formal or casual.'**
+  String get featurePersonalityDesc;
+
+  /// No description provided for @featureConnectedServicesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected services'**
+  String get featureConnectedServicesName;
+
+  /// No description provided for @featureConnectedServicesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Link services like email or a calendar, only with your permission. Nothing is connected today.'**
+  String get featureConnectedServicesDesc;
+
+  /// No description provided for @featurePlansName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get featurePlansName;
+
+  /// No description provided for @featurePlansDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo is free to use. Plans and pricing haven\'t been decided.'**
+  String get featurePlansDesc;
+
+  /// No description provided for @featureDataManagementName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get featureDataManagementName;
+
+  /// No description provided for @featureDataManagementDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Export or delete all your records in one step.'**
+  String get featureDataManagementDesc;
+
+  /// No description provided for @featureHelpName.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and support'**
+  String get featureHelpName;
+
+  /// No description provided for @featureHelpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides and a way to contact the team. For now, ask Bolo \"What can you do?\"'**
+  String get featureHelpDesc;
 }
 
 class _AppLocalizationsDelegate

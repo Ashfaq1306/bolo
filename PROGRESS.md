@@ -1,5 +1,17 @@
 # Progress
 
+## Product shell (2026-12-02): branch `feature/complete-assistant-shell`, not released
+
+Bolo is now organised as one assistant with five areas: **Home, Plan, Finance, Explore, You** ([docs/16](docs/16-product-structure-and-capabilities.md)). Built on v1.3.0 (`origin/main` a4d4925).
+
+- **Kept as they were:** Home assistant, reminders and tasks (now the Plan tab), expenses and debts (Finance), all settings (You), the lock-screen view, the wake word, the pipeline and confirmation, guest local-only data.
+- **New:** a capability registry (67 entries: 21 available, 2 need setup, 44 coming soon), the Explore screen, a "Coming to Bolo" strip on Plan/Finance/You, honest status pages, "Try asking" suggestions on Home, a Home → Explore link, and "that's planned" answers for document summaries, PDFs, translation, study planning and budgets. Tabs are built only when first opened; Android back returns to Home first; wide screens get a navigation rail.
+- **Fixed on the way:** Tasks section headings overflowed at 2× text on a 320 dp screen.
+- **Found, not changed:** in English, "What do I have today?" isn't recognised (offered as a web search), although Bolo's own help text suggests it. Fixing it means changing the router, which should be done with a new held-out set first (CLAUDE.md). Home suggests "What's my plan for today?", which works.
+- **Not done (by design):** no new record types (income, notes…), no AI provider, no external services, no subscriptions, no Firebase, rules or schema changes.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **389 passed, 0 failed, 0 skipped** (354 before: +35 in `assistant_shell_test.dart`; no existing test or expectation changed; held-out sets untouched). `flutter build apk --debug`: built (`app-debug.apk`; existing Gradle/Kotlin plugin warnings only). Physical phone: not yet checked.
+
 ## v1.3.0 (2026-12-01): released — v1.3 work + assistant features ("make it advanced like Jarvis")
 
 Released at the founder's request ("it is not working perfectly, test it and make it advanced like Jarvis"). It contains everything in the two v1.3 sections below (teammate's PR #4) plus the features here. Details: [docs/14 § 14.19](docs/14-assistant-conversation-and-voice.md).

@@ -12,11 +12,15 @@ import 'core/theme.dart';
 import 'features/assistant/assistant_settings.dart';
 import 'features/assistant/conversation/conversation_context.dart';
 import 'features/command/capture_controller.dart';
+import 'features/explore/explore_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/migration/guest_migration.dart';
 import 'features/money/money_screen.dart';
 import 'features/settings/language_defaults.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/shell/app_shell.dart';
+import 'features/shell/feature_registry.dart';
+import 'features/shell/feature_widgets.dart';
 import 'features/tasks/tasks_screen.dart';
 import 'features/update/app_updater.dart';
 import 'features/update/update_prompt.dart';
@@ -132,7 +136,6 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserver {
-  int _index = 0;
   StreamSubscription<AppUpdate?>? _liveUpdates;
   int _shownUpdateBuild = 0;
   VoidCallback? _speakingListener;
@@ -212,7 +215,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     final l = AppLocalizations.of(context);
     final lang = ref.read(localeProvider).languageCode;
     Navigator.of(context).popUntil((r) => r.isFirst);
-    setState(() => _index = 0);
+    ref.read(shellTabProvider.notifier).select(ShellTab.home);
     ref.read(wakeSessionProvider.notifier).begin(locked: locked);
     if (locked) {
       // Whoever speaks to a locked phone must not reach the owner's earlier
@@ -329,23 +332,15 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     if (session.locked) {
       return const Scaffold(body: HomeScreen(privacy: true));
     }
-    return Scaffold(
-      body: IndexedStack(index: _index, children: const [
-        HomeScreen(),
-        TasksScreen(),
-        MoneyScreen(),
-        SettingsScreen(),
-      ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.graphic_eq_rounded), label: l.navToday),
-          NavigationDestination(icon: const Icon(Icons.checklist_rounded), label: l.navTasks),
-          NavigationDestination(icon: const Icon(Icons.account_balance_wallet_rounded), label: l.navMoney),
-          NavigationDestination(icon: const Icon(Icons.settings_rounded), label: l.navSettings),
-        ],
-      ),
-    );
+    // Home, Plan, Finance, Explore, You (docs/16). Plan, Finance and You are
+    // the existing Tasks, Money and Settings screens, unchanged, with the
+    // registry's "Coming to Bolo" strip above them.
+    return AppShell(pages: {
+      ShellTab.home: (_) => const HomeScreen(),
+      ShellTab.plan: (_) => TasksScreen(title: l.navPlan, header: const UpcomingFeatureStrip(FeatureGroup.plan)),
+      ShellTab.finance: (_) => MoneyScreen(title: l.navFinance, header: const UpcomingFeatureStrip(FeatureGroup.finance)),
+      ShellTab.explore: (_) => const ExploreScreen(),
+      ShellTab.you: (_) => SettingsScreen(title: l.navYou, header: const UpcomingFeatureStrip(FeatureGroup.you)),
+    });
   }
 }

@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme.dart';
+import '../../core/widgets/depth_card.dart';
+import '../../l10n/app_localizations.dart';
+import 'feature_registry.dart';
+import 'feature_text.dart';
+
+/// The primary destination on screen. Not persisted: Bolo always opens on Home.
+final shellTabProvider = NotifierProvider<ShellTabNotifier, ShellTab>(ShellTabNotifier.new);
+
+class ShellTabNotifier extends Notifier<ShellTab> {
+  @override
+  ShellTab build() => ShellTab.home;
+
+  void select(ShellTab tab) => state = tab;
+}
+
+/// The colour of each status, shared by every badge (paired with text, never
+/// colour alone).
+Color featureStatusColor(FeatureStatus s, ColorScheme scheme) => switch (s) {
+      FeatureStatus.available => BoloColors.receive,
+      FeatureStatus.beta => BoloColors.violet,
+      FeatureStatus.comingSoon => scheme.onSurfaceVariant,
+      FeatureStatus.requiresSetup => BoloColors.amber,
+      FeatureStatus.unavailable => scheme.error,
+    };
+
+/// A small status label ("Coming soon", "Needs setup"…).
+class FeatureStatusBadge extends StatelessWidget {
+  const FeatureStatusBadge(this.status, {super.key});
+  final FeatureStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final color = featureStatusColor(status, Theme.of(context).colorScheme);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.6)),
+        color: color.withValues(alpha: 0.12),
+      ),
+      child: Text(
+        featureStatusLabel(l, status),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// Opens a capability the one way its registry entry allows:
+/// - available/beta with a tab → that tab (the real feature);
+/// - everything else → its info page (what it is, its status, and, for
+///   capabilities used by asking, an example and "Ask Bolo").
+/// Never a silent no-op.
+void openFeature(BuildContext context, WidgetRef ref, BoloFeature f) {
+  if (f.status == FeatureStatus.available && f.opensDirectly) {
+    goToTab(context, ref, f.destination.tab!);
+    return;
+  }
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FeatureInfoScreen(feature: f)));
+}
+
+/// Shows [tab], closing any page pushed over the shell.
+void goToTab(BuildContext context, WidgetRef ref, ShellTab tab) {
+  Navigator.of(context).popUntil((r) => r.isFirst);
+  ref.read(shellTabProvider.notifier).select(tab);
+}
+
+/// One capability in a list (Explore, You).
+class FeatureListTile extends ConsumerWidget {
+  const FeatureListTile(this.feature, {super.key});
+  final BoloFeature feature;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final working = feature.status == FeatureStatus.available;
+    return ListTile(
+      key: ValueKey('feature-${feature.key}'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      leading: Icon(feature.icon, color: working ? scheme.primary : scheme.onSurfaceVariant),
+      title: Text(featureName(l, feature.id)),
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(featureDescription(l, feature.id), maxLines: 3, overflow: TextOverflow.ellipsis),
+        // Working features carry no badge: "Coming soon" never sits on
+        // something that works, and a list of "Available" is just noise.
+        if (!working) Padding(padding: const EdgeInsets.only(top: 6), child: FeatureStatusBadge(feature.status)),
+      ]),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => openFeature(context, ref, feature),
+    );
+  }
+}
+
+/// "Coming to Bolo" strip on a tab: the capabilities of [group] that aren't
+/// part of the tab's own (working) content yet. Scrolls sideways so it stays
+/// one row on small phones; grows in height with large text.
+class UpcomingFeatureStrip extends ConsumerWidget {
+  const UpcomingFeatureStrip(this.group, {super.key});
+  final FeatureGroup group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final features = upcomingIn(group);
+    if (features.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(l.comingToBolo, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ),
+      SingleChildScrollView(
+        key: ValueKey('upcoming-${group.name}'),
+        scrollDirection: Axis.horizontal,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final f in features)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: SizedBox(
+                width: 148,
+                child: DepthCard(
+                  key: ValueKey('feature-${f.key}'),
+                  padding: const EdgeInsets.all(12),
+                  onTap: () => openFeature(context, ref, f),
+                  child: Semantics(
+                    button: true,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(f.icon, size: 22, color: theme.colorScheme.onSurfaceVariant),
+                      const SizedBox(height: 8),
+                      Text(featureName(l, f.id), maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 6),
+                      FeatureStatusBadge(f.status),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 16),
+    ]);
+  }
+}
+
+/// The page for a capability that isn't opened directly: what it is, its
+/// honest status, and the one thing the user can do about it (if any).
+class FeatureInfoScreen extends ConsumerWidget {
+  const FeatureInfoScreen({super.key, required this.feature});
+  final BoloFeature feature;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final f = feature;
+    final example = featureExample(l, f.id);
+    final usable = f.status == FeatureStatus.available || f.status == FeatureStatus.beta;
+    final tab = f.destination.tab;
+
+    // The single action this page offers, derived from the registry.
+    final (String, IconData, ShellTab)? action = switch (f.status) {
+      FeatureStatus.requiresSetup => (l.featureOpenSettings, Icons.settings_rounded, ShellTab.you),
+      _ when usable && f.destination == FeatureDestination.assistant => (l.featureAskBolo, Icons.graphic_eq_rounded, ShellTab.home),
+      _ when usable && tab != null => (l.featureOpen, Icons.arrow_forward_rounded, tab),
+      _ => null,
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: Text(featureGroupName(l, f.group))),
+      body: SafeArea(
+        child: ListView(key: const ValueKey('featureInfo'), padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+          Icon(f.icon, size: 48, color: usable ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
+          const SizedBox(height: 16),
+          Text(featureName(l, f.id), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Align(alignment: AlignmentDirectional.centerStart, child: FeatureStatusBadge(f.status)),
+          const SizedBox(height: 16),
+          Text(featureDescription(l, f.id), style: theme.textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          Text(featureStatusExplanation(l, f.status), style: theme.textTheme.bodyMedium),
+          if (f.status == FeatureStatus.requiresSetup && f.setup != null) ...[
+            const SizedBox(height: 12),
+            Text(setupText(l, f.setup!), style: theme.textTheme.bodyMedium),
+          ],
+          if (example != null) ...[
+            const SizedBox(height: 20),
+            Text(l.featureTrySaying, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            DepthCard(
+              accent: BoloColors.teal,
+              padding: const EdgeInsets.all(14),
+              child: Text('"$example"', style: theme.textTheme.titleMedium),
+            ),
+          ],
+          if (f.permissions.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(l.featurePermissionsTitle, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 6),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final p in f.permissions) Chip(label: Text(permissionName(l, p))),
+            ]),
+            const SizedBox(height: 6),
+            Text(l.featurePermissionsNote, style: theme.textTheme.bodySmall),
+          ],
+          if (action != null) ...[
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              key: const ValueKey('featureAction'),
+              onPressed: () => goToTab(context, ref, action.$3),
+              icon: Icon(action.$2),
+              label: Text(action.$1),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+}

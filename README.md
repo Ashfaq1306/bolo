@@ -1,6 +1,8 @@
 # বলো Bolo
 
 **A Bangla-first voice-to-action personal assistant for Bangladesh.**
+
+The app is organised as one assistant with five areas: **Home** (talk to Bolo), **Plan**, **Finance**, **Explore** and **You**. Every capability shown in the app carries an honest status (available, needs setup, coming soon). Today 21 of the 67 listed capabilities work; the rest are clearly marked as planned ([docs/16](docs/16-product-structure-and-capabilities.md)).
 Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a reminder, task, expense, or money-owed record, checks it with you, and keeps working offline.
 
 > *"kal sokal 10 tay rent dite hobe mone koriye dio"* → ⏰ Reminder · Friday 21 Nov, 10:00 AM → **Save**
@@ -74,6 +76,7 @@ The release key lives **outside git** (`app/android/key.properties` points to it
 | 13 | [Phase 0 audit: guest data & migration design](docs/13-phase0-guest-data-audit.md) |
 | 14 | [Assistant: languages, voice, conversation, AI design](docs/14-assistant-conversation-and-voice.md) |
 | 15 | [Physical-device test checklist (v1.3)](docs/15-device-test-checklist.md) |
+| 16 | [Product structure, navigation and capability registry](docs/16-product-structure-and-capabilities.md) |
 | ADR | [Architecture decision records (ADR-10+)](docs/adr/README.md) |
 
 ## Getting started (developers)

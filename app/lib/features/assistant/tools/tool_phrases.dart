@@ -1,6 +1,11 @@
+import 'package:flutter/widgets.dart' show Locale;
+
 import '../../../core/bangla_calendar.dart';
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../shell/feature_registry.dart';
+import '../../shell/feature_text.dart';
 
 /// What Bolo says while using tools, in the language the user spoke.
 ///
@@ -214,6 +219,17 @@ class ToolPhrases {
           ? "Apps can't switch off the Clock app's alarms, so I opened the alarm list. Turn it off there."
           : 'অ্যাপ নিজে ঘড়ির এলার্ম বন্ধ করতে পারে না, তাই এলার্মের তালিকা খুলে দিলাম। ওখান থেকে বন্ধ করুন।')
       : (en ? 'Here are your alarms.' : 'আপনার এলার্মগুলো দেখাচ্ছি।');
+
+  /// A request for a capability that is planned but not built ([feature] is
+  /// a [FeatureId] name). Named in the reply language, never pretending.
+  String planned(String? feature) {
+    final id = FeatureId.values.where((f) => f.name == feature).firstOrNull;
+    final name = id == null ? null : featureName(lookupAppLocalizations(Locale(en ? 'en' : 'bn')), id);
+    if (name == null) return notUnderstood;
+    return en
+        ? "$name isn't available in Bolo yet. It's planned; you can see what's coming in Explore."
+        : '$name এখনো বলোতে নেই। এটা পরিকল্পনায় আছে; কী কী আসছে তা এক্সপ্লোরে দেখতে পারেন।';
+  }
 
   /// Bolo's own answer for small talk. [now] picks a joke so they vary.
   /// [name]: what the user asked Bolo to call them, if anything.

@@ -15,7 +15,13 @@ import '../records/models.dart';
 
 /// Expenses for the month plus the receivable/payable ledger.
 class MoneyScreen extends ConsumerWidget {
-  const MoneyScreen({super.key});
+  const MoneyScreen({super.key, this.title, this.header});
+
+  /// Shown as the app-bar title instead of the default (the shell's tab name).
+  final String? title;
+
+  /// Shown above the screen's own content (the shell's "Coming to Bolo" strip).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +42,7 @@ class MoneyScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(l.navMoney),
+        title: Text(title ?? l.navMoney),
         backgroundColor: Colors.transparent,
         actions: [
           IconButton(
@@ -53,6 +59,7 @@ class MoneyScreen extends ConsumerWidget {
         label: Text(l.addManually),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), children: [
+        ?header,
         DepthCard(
           accent: BoloColors.violet,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
