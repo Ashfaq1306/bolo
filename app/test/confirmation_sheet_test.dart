@@ -30,7 +30,7 @@ void main() {
       overrides: [
         clockProvider.overrideWithValue(() => now),
         reminderSchedulerProvider.overrideWithValue(scheduler),
-        commandSaverProvider.overrideWithValue(CommandSaver(repo: repo, scheduler: scheduler, now: () => now)),
+        commandSaverProvider.overrideWithValue(CommandSaver(repo: repo, scheduler: scheduler, now: () => now, unlockCheck: () async => true)),
         openLedgerProvider.overrideWith((ref) => Stream.value(const <LedgerEntry>[])),
       ],
       child: MaterialApp(

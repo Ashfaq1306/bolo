@@ -1,5 +1,6 @@
 import '../../core/dhaka_time.dart';
 import '../records/models.dart';
+import '../reminders/reminder_occurrence.dart';
 
 /// Today's overview, computed on the phone from the user's own records.
 /// No AI call, no cost, works offline (docs/03 § F9).
@@ -42,7 +43,8 @@ class DailySummary {
 
     final open = tasks.where((t) => !t.done).toList();
     return DailySummary(
-      remindersToday: reminders.where((r) => !r.done && isToday(r.remindAt)).toList(),
+      // Repeating reminders keep their first time in remindAt (F7).
+      remindersToday: reminders.where((r) => !r.done && occurrenceOn(r, now) != null).toList(),
       tasksDueOrOverdue: open.where((t) => t.dueAt != null && t.dueAt!.isBefore(end)).toList(),
       openTasks: open.length,
       spentTodayPoisha: monthExpenses

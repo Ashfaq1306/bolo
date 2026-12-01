@@ -93,7 +93,8 @@ class ChannelDeviceBridge implements DeviceBridge {
   Future<String?> openApp(String name) => _call<String>('openApp', {'name': name});
 
   @override
-  Future<bool> isLocked() async => await _call<bool>('isLocked') ?? false;
+  // Fail closed (docs/14 F3): if Android can't answer, treat the phone as locked.
+  Future<bool> isLocked() async => await _call<bool>('isLocked') ?? true;
   @override
   Future<bool> requestUnlock() async => await _call<bool>('requestUnlock') ?? false;
   @override
