@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../money/budgets_screen.dart';
 import '../money/monthly_report_screen.dart';
+import '../money/savings_screen.dart';
 import '../notes/notes_screen.dart';
 import '../plan/completed_screen.dart';
 import '../plan/daily_planner_screen.dart';
@@ -14,5 +16,7 @@ WidgetBuilder? featurePage(FeatureId id) => switch (id) {
       FeatureId.notes => (_) => const NotesScreen(),
       FeatureId.completed => (_) => const CompletedScreen(),
       FeatureId.monthlyReports => (_) => const MonthlyReportScreen(),
+      FeatureId.budgets => (_) => const BudgetsScreen(),
+      FeatureId.savingsGoals => (_) => const SavingsScreen(),
       _ => null,
     };

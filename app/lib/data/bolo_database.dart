@@ -168,6 +168,40 @@ class LedgerPayments extends Table with RecordColumns {
   BoolColumn get settled => boolean().withDefault(const Constant(false))();
 }
 
+/// A monthly spending limit (schema 4, docs/16 § 16.12): one per expense
+/// category (`ExpenseCategory.wire`), or `all` for total spending. The same
+/// limit applies every month; progress is this month's real expenses.
+/// On this phone for every user, like income.
+@TableIndex(name: 'budgets_owner_category', columns: {#ownerScope, #deletedAt, #category})
+@DataClassName('BudgetRow')
+class Budgets extends Table with RecordColumns {
+  TextColumn get category => text()();
+  IntColumn get limitMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+}
+
+/// Something the user is saving towards (schema 4). The amount saved is
+/// the sum of its [SavingsDeposits], never stored twice.
+@TableIndex(name: 'savings_goals_owner', columns: {#ownerScope, #deletedAt})
+@DataClassName('SavingsGoalRow')
+class SavingsGoals extends Table with RecordColumns {
+  TextColumn get name => text()();
+  IntColumn get targetMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+  IntColumn get deadline => integer().nullable()();
+}
+
+/// Money put into (positive) or taken out of (negative) a savings goal.
+/// Each one was confirmed by the user.
+@TableIndex(name: 'savings_deposits_owner_goal', columns: {#ownerScope, #goalId, #depositedAt})
+@DataClassName('SavingsDepositRow')
+class SavingsDeposits extends Table with RecordColumns {
+  TextColumn get goalId => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+  IntColumn get depositedAt => integer()();
+}
+
 /// Captures that could not be understood yet (usually offline). Never synced.
 @TableIndex(name: 'inbox_owner_time', columns: {#ownerScope, #createdAt})
 @DataClassName('InboxRow')
@@ -232,6 +266,9 @@ class MigrationItems extends Table {
   Notes,
   Incomes,
   LedgerPayments,
+  Budgets,
+  SavingsGoals,
+  SavingsDeposits,
   InboxItems,
   AppMeta,
   MigrationRuns,
@@ -243,15 +280,16 @@ class BoloDatabase extends _$BoloDatabase {
   /// Opens `bolo.sqlite` in the app's private documents folder.
   factory BoloDatabase.open() => BoloDatabase(driftDatabase(name: 'bolo'));
 
-  /// 1: Phase 1 records. 2: notes (Plan v2). 3: incomes, ledger payments (Finance v2).
+  /// 1: Phase 1 records. 2: notes (Plan v2). 3: incomes, ledger payments
+  /// (Finance v2). 4: budgets, savings goals and deposits.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         // Each `from < N` step only adds; existing rows are never touched.
-        // Tested from the exact v1 and v2 SQL (test/fixtures/schema_v*.sql).
+        // Tested from the exact SQL of every earlier version (test/fixtures/schema_v*.sql).
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(notes);
@@ -262,6 +300,14 @@ class BoloDatabase extends _$BoloDatabase {
             await m.createIndex(incomesOwnerTime);
             await m.createTable(ledgerPayments);
             await m.createIndex(ledgerPaymentsOwnerLedger);
+          }
+          if (from < 4) {
+            await m.createTable(budgets);
+            await m.createIndex(budgetsOwnerCategory);
+            await m.createTable(savingsGoals);
+            await m.createIndex(savingsGoalsOwner);
+            await m.createTable(savingsDeposits);
+            await m.createIndex(savingsDepositsOwnerGoal);
           }
         },
         beforeOpen: (details) async {

@@ -66,6 +66,14 @@ abstract final class Tools {
 
   /// Plan v2: "show my notes" opens Plan → Notes.
   static const showNotes = 'show_notes';
+
+  /// "set a food budget of 6000 taka" / "show my budgets": opens Budgets,
+  /// with the editor pre-filled when a category or amount was said. The
+  /// user's Save writes it.
+  static const showBudgets = 'show_budgets';
+
+  /// "show my savings goals" / "I want to save for a laptop": opens Savings.
+  static const showSavings = 'show_savings';
 }
 
 const chatKinds = {
@@ -336,6 +344,22 @@ const toolSpecs = <ToolSpec>[
   ToolSpec(
     id: Tools.showNotes,
     description: "Open the user's notes (Plan → Notes).",
+    risk: RiskLevel.low,
+    needsUnlock: true,
+  ),
+  ToolSpec(
+    id: Tools.showBudgets,
+    description: 'Open Finance → Budgets. With a category and/or a monthly amount in taka, the budget editor opens pre-filled; nothing is saved until the user taps Save.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {
+      'category': ArgSpec(ArgType.string, allowed: {'all', 'food', 'transport', 'bills', 'shopping', 'health', 'education', 'mobile_recharge', 'family', 'other'}),
+      'amount': ArgSpec(ArgType.integer, min: 1, max: 1000000000),
+    },
+  ),
+  ToolSpec(
+    id: Tools.showSavings,
+    description: 'Open Finance → Savings goals.',
     risk: RiskLevel.low,
     needsUnlock: true,
   ),

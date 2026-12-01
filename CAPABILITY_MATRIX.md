@@ -16,9 +16,9 @@ Status values (only these):
 "Tested on the emulator" means: a release (obfuscated, R8-shrunk) x86_64 build of v1.2.0, typed commands, results checked against Android's own state (`dumpsys`, the camera service log, the Clock app's scheduled alarms…). Typed commands were used because the emulator has no microphone input.
 
 
-## Product areas (shell PR #7 and Plan v2 PR #8 on main; Finance v2 on branch `feature/finance-v2`; unreleased)
+## Product areas (shell, Plan v2, Finance v2 on main; budgets and savings on branch `feature/budgets-savings`; unreleased)
 
-The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (27 available, 2 need setup, 38 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02-finance-v2), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
+The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (29 available, 2 need setup, 36 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02-budgets-and-savings), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
 
 | Capability | How | Status |
 |---|---|---|
@@ -33,6 +33,9 @@ The app now has five areas: Home, Plan, Finance, Explore, You. Every capability 
 | Part-payments of debts, payment history | card "amount paid back"; overpaying refused; history per debt | ✅ Tested (unit + widget) · 📱 phone check pending |
 | Monthly reports | last 12 months, computed on the phone | ✅ Tested (unit + widget) |
 | "How much did I earn this month?" | `query_records` `income_month` | ✅ Tested (held-out set 7: 6/6) |
+| Budgets (monthly limit per category or overall; near/over warning on Finance) | local `budgets`; progress from this month's expenses | ✅ Tested (unit + widget) · 📱 phone check pending |
+| Savings goals (put in / take out with Confirm, history) | local `savings_goals`, `savings_deposits` | ✅ Tested (unit + widget) · 📱 phone check pending |
+| "Set a food budget of 6000 taka", "am I over budget?", "I want to save for a laptop", "how much have I saved?" | `show_budgets` (pre-filled editor), `show_savings`, `query_records` budget/savings status | ✅ Tested (held-out set 8: 36/36) |
 | "Borrowed 5000 taka from Kamal" (no subject) | debt rules ask who owes whom (`add_ledger`) instead of "I owe Kamal" | 🟡 Partial (safe side; found by held-out set 7, not tuned) |
 | "What do I have today?" (English, this exact phrasing) | Router doesn't recognise it; offered as a web search. "What's my plan for today?" works | 🟡 Partial (router gap, not changed in this milestone) |
 

@@ -79,6 +79,10 @@ ToolCall? routeCommand(String raw, DateTime now) {
   // Reminders, tasks and money stay with the record parser.
   if (has(r'remind|reminder|mone kor|mone koriye|মনে কর|মনে করি|যেন ভুলে না|ভুলে না যাই')) return null;
 
+  // ---- budgets and savings goals: open the screen (pre-filled) ----
+  final money = budgetOrSavingsRequest(clean);
+  if (money != null) return tool(money.tool, money.args);
+
   // ---- notes (Plan v2): "take a note: …", "show my notes" ----
   final note = noteRequest(clean);
   if (note != null) {

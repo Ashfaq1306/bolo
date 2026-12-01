@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../records/models.dart';
+import 'budgets_savings.dart';
 import 'local_finance.dart';
 import 'monthly_report.dart';
 
@@ -26,6 +27,9 @@ final _reportIncomeProvider = StreamProvider<List<Income>>(
 );
 final _reportPaymentsProvider = StreamProvider<List<LedgerPayment>>(
   (ref) => ref.watch(localFinanceProvider).watchPaymentsSince(_since(ref)),
+);
+final _reportDepositsProvider = StreamProvider<List<SavingsDeposit>>(
+  (ref) => ref.watch(budgetsSavingsProvider).watchDepositsSince(_since(ref)),
 );
 
 /// Finance → Monthly reports. Loaded only when opened.
@@ -50,6 +54,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
       expenses: ref.watch(_reportExpensesProvider).value ?? const [],
       incomes: ref.watch(_reportIncomeProvider).value ?? const [],
       payments: ref.watch(_reportPaymentsProvider).value ?? const [],
+      deposits: ref.watch(_reportDepositsProvider).value ?? const [],
     );
     String tk(int p) => Money.format(p, languageCode: lang);
     String monthName(int offset) => DateFormat.yMMMM(lang).format(DhakaTime.toDhaka(MonthReport.monthStart(now, offset: offset)));
@@ -86,6 +91,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
               row(l.reportSpent, report.spentTotal, color: BoloColors.pay, icon: Icons.north_east_rounded),
               const Divider(),
               row(l.reportNet, report.net, bold: true, color: report.net < 0 ? theme.colorScheme.error : null),
+              if (report.savedPoisha != 0) row(l.reportSaved, report.savedPoisha, icon: Icons.savings_rounded),
             ]),
           ),
           if (report.spentByCategory.isNotEmpty) ...[

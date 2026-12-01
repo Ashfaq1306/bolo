@@ -533,3 +533,10 @@ Asked for by the founders on 2026-12-01 ("make it advanced, like Jarvis"). Every
 - "How much did I earn this month?" / "এই মাসে কত আয় হলো" → `query_records` `income_month` (local income only).
 - A repayment with an amount smaller than the chosen entry is now a part-payment (the card shows what remains); larger is refused.
 - **Held-out set 7** (written before the change; SHA-256 `b04ab4c11168ab30ac444f9b3c73d06ee4ea6bfe613edff40eed310b7507c1db`): 35/36, an upper bound. Miss: "Borrowed 5000 taka from Kamal" → `add_ledger`. Details: [docs/16 § 16.11](16-product-structure-and-capabilities.md).
+
+## 14.22 Budgets and savings by voice (2026-12-02)
+
+- "Set a food budget of 6000 taka" / "খাবারের জন্য মাসে ৬০০০ টাকা বাজেট ঠিক করো" → `show_budgets` with `category` + `amount`: the editor opens pre-filled; **only Save writes it**. "Show my budgets" opens it plain. Recognised in `budgetOrSavingsRequest()` (`router_extras.dart`), after reminders are handed to the parser and never for sentences with a spending word.
+- "Am I over budget?", "How much is left in my food budget?" → `query_records` `budget_status`; "How much have I saved?" → `savings_status` (checked before the "save = create" exclusion in `recordQuery`, with its own no-amount guard).
+- "I want to save for a laptop", "show my savings goals" → `show_savings`.
+- **Held-out set 8** (written before the change; SHA-256 `70a97a71ffe8031c0680fe05e87808b7fa604abb87c4cab88f92cb158e050384`): 36/36, an upper bound. Details: [docs/16 § 16.12](16-product-structure-and-capabilities.md).

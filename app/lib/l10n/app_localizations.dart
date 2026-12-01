@@ -2087,7 +2087,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureBudgetsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Set a monthly limit for each category and see how much is left.'**
+  /// **'Set a monthly limit for a category or for all spending, and see how this month is going. Bolo warns when you\'re close to or over the limit; it never blocks spending.'**
   String get featureBudgetsDesc;
 
   /// No description provided for @featureSavingsGoalsName.
@@ -2099,7 +2099,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureSavingsGoalsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Save towards something and follow your progress.'**
+  /// **'Save towards something: set a target, put money in or take it out (each one confirmed), and follow your progress. Bolo only keeps track; it doesn\'t move money.'**
   String get featureSavingsGoalsDesc;
 
   /// No description provided for @featureMonthlyReportsName.
@@ -3073,6 +3073,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid back so far: {amount}'**
   String paidSoFar(String amount);
+
+  /// No description provided for @budgetsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets yet. Set a monthly limit for a category, or for all your spending.'**
+  String get budgetsEmpty;
+
+  /// No description provided for @budgetSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a budget'**
+  String get budgetSet;
+
+  /// No description provided for @budgetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change budget'**
+  String get budgetEdit;
+
+  /// No description provided for @budgetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All spending'**
+  String get budgetAll;
+
+  /// No description provided for @budgetCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get budgetCategory;
+
+  /// No description provided for @budgetLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit'**
+  String get budgetLimit;
+
+  /// No description provided for @budgetNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Close to the limit'**
+  String get budgetNear;
+
+  /// No description provided for @budgetHonest.
+  ///
+  /// In en, this message translates to:
+  /// **'A budget doesn\'t block spending. It shows how this month is going, from the expenses you record.'**
+  String get budgetHonest;
+
+  /// No description provided for @budgetDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this budget?'**
+  String get budgetDeleteConfirm;
+
+  /// No description provided for @savingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No savings goals yet. Add one, then put money in when you can.'**
+  String get savingsEmpty;
+
+  /// No description provided for @savingsNewGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal'**
+  String get savingsNewGoal;
+
+  /// No description provided for @savingsGoalName.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you saving for?'**
+  String get savingsGoalName;
+
+  /// No description provided for @savingsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get savingsTarget;
+
+  /// No description provided for @savingsDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'By when (optional)'**
+  String get savingsDeadline;
+
+  /// No description provided for @savingsReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached'**
+  String get savingsReached;
+
+  /// No description provided for @savingsAddMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Put money in'**
+  String get savingsAddMoney;
+
+  /// No description provided for @savingsTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take money out'**
+  String get savingsTakeOut;
+
+  /// No description provided for @savingsTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s more than is saved in this goal.'**
+  String get savingsTooMuch;
+
+  /// No description provided for @savingsHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get savingsHistory;
+
+  /// No description provided for @savingsHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing put in yet.'**
+  String get savingsHistoryEmpty;
+
+  /// No description provided for @savingsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this goal and its history?'**
+  String get savingsDeleteConfirm;
+
+  /// No description provided for @savingsHonest.
+  ///
+  /// In en, this message translates to:
+  /// **'This only keeps track. Bolo doesn\'t move money in any bank or wallet.'**
+  String get savingsHonest;
+
+  /// No description provided for @reportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Put into savings'**
+  String get reportSaved;
+
+  /// No description provided for @budgetSpentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {limit} spent'**
+  String budgetSpentOf(String spent, String limit);
+
+  /// No description provided for @budgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String budgetLeft(String amount);
+
+  /// No description provided for @budgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String budgetOver(String amount);
+
+  /// No description provided for @savingsSavedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{saved} of {target} saved'**
+  String savingsSavedOf(String saved, String target);
+
+  /// No description provided for @savingsBy.
+  ///
+  /// In en, this message translates to:
+  /// **'By {date}'**
+  String savingsBy(String date);
+
+  /// No description provided for @savingsConfirmIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Put {amount} into “{goal}”?'**
+  String savingsConfirmIn(String amount, String goal);
+
+  /// No description provided for @savingsConfirmOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {amount} out of “{goal}”?'**
+  String savingsConfirmOut(String amount, String goal);
 }
 
 class _AppLocalizationsDelegate

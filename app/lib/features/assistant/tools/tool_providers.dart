@@ -13,6 +13,7 @@ import 'tool_executor.dart';
 import '../../notes/notes_repository.dart';
 import '../../money/local_finance.dart';
 import '../../../core/dhaka_time.dart';
+import '../../money/budgets_savings.dart';
 
 final toolBridgeProvider = Provider<ToolBridge>((ref) => ChannelToolBridge());
 
@@ -74,12 +75,24 @@ final recordsReaderProvider = Provider<RecordsReader>((ref) {
       }
     }
 
+    // Budgets and goals: extra, like income (fail soft).
+    Future<T> soft<T>(Future<T> Function() read, T empty) async {
+      try {
+        return await read().timeout(wait);
+      } catch (e) {
+        debugPrint('Budgets/savings unavailable for questions: ${e.runtimeType}');
+        return empty;
+      }
+    }
+
     final results = await Future.wait([
       repo.watchPendingReminders().first.timeout(wait),
       repo.watchOpenTasks().first.timeout(wait),
       repo.watchExpensesSince(expensesSince(now)).first.timeout(wait),
       repo.watchOpenLedger().first.timeout(wait),
       income(),
+      soft(() => ref.read(budgetsSavingsProvider).watchBudgets().first, const <Budget>[]),
+      soft(() => ref.read(budgetsSavingsProvider).watchGoals().first, const <SavingsGoal>[]),
     ]);
     return RecordsSnapshot(
       reminders: results[0] as List<Reminder>,
@@ -87,6 +100,8 @@ final recordsReaderProvider = Provider<RecordsReader>((ref) {
       expenses: results[2] as List<Expense>,
       openLedger: results[3] as List<LedgerEntry>,
       incomes: results[4] as List<Income>,
+      budgets: results[5] as List<Budget>,
+      goals: results[6] as List<SavingsGoal>,
     );
   };
 });

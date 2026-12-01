@@ -145,3 +145,50 @@ String? _noteText(String s) {
   if (t.isEmpty) return null;
   return t.length > 1000 ? t.substring(0, 1000) : t;
 }
+
+/// Budgets and savings goals: "set a food budget of 6000 taka", "আমার বাজেট
+/// দেখাও", "I want to save for a laptop", "amar savings goal gula dekhao".
+/// Returns the tool and its args, or null. Anything with a spending word
+/// ("budget hotel e 2500 taka khoroch", "spent 1500 from my savings") stays
+/// an expense; reminders never reach this (routeCommand returns earlier).
+({String tool, Map<String, Object?> args})? budgetOrSavingsRequest(String raw) {
+  final t = _plain(raw);
+  bool has(String p) => RegExp(p).hasMatch(t);
+  if (has(
+    r'(^|[^a-z])(khoroch|kharach|spent|spend|bought|buy|kinlam|kinsi|kinechi|dilam|paid|hotel|meeting)([^a-z]|$)|খরচ|কিনলাম|কিনেছি|দিলাম|দিয়ে|হোটেল|মিটিং|(^|[^a-z])diye([^a-z]|$)',
+  )) {
+    return null;
+  }
+  if (has(r'budget|বাজেট|bajet')) {
+    final args = <String, Object?>{};
+    final category = _budgetCategory(t);
+    if (category != null) args['category'] = category;
+    final m = RegExp(r'(\d[\d,]*)').firstMatch(t);
+    final amount = m == null ? null : int.tryParse(m.group(1)!.replaceAll(',', ''));
+    if (amount != null && amount > 0) args['amount'] = amount;
+    return (tool: 'show_budgets', args: args);
+  }
+  final saving = has(r'(^|[^a-z])(saving|savings|save korbo|save for|jomate|jomabo|jomano)([^a-z]|$)|save for|সঞ্চয়|জমাতে|জমাব|টাকা জমানো');
+  final wantOrShow = has(
+    r'goal|লক্ষ্য|(^|[^a-z])(show|open|see|want|start|dekhao|dekhaw|kholo|chai|banabo|korbo)([^a-z]|$)|দেখাও|খোলো|চাই|বানাব|শুরু| for (a|an|my) ',
+  );
+  if (saving && wantOrShow && !has(r'(^|[^a-z])(koto|how much|total)([^a-z]|$)|কত')) {
+    return (tool: 'show_savings', args: const {});
+  }
+  return null;
+}
+
+/// The expense category a budget sentence names (ExpenseCategory wire).
+String? _budgetCategory(String t) {
+  bool has(String p) => RegExp(p).hasMatch(t);
+  if (has(r'(^|[^a-z])(food|khabar|khabarer|bazar|grocer\w*|meal)([^a-z]|$)|খাবার|বাজার')) return 'food';
+  if (has(r'(^|[^a-z])(transport|travel|rickshaw|bus|cng|uber|pathao|jatayat|gari)([^a-z]|$)|যাতায়াত|যাতায়াত|রিকশা|বাস ভাড়া|গাড়ি')) return 'transport';
+  if (has(r'(^|[^a-z])(bills?|utility|utilities|electricity|biddut|gas)([^a-z]|$)|বিল|বিদ্যুৎ')) return 'bills';
+  if (has(r'(^|[^a-z])(shopping|kenakata)([^a-z]|$)|কেনাকাটা|শপিং')) return 'shopping';
+  if (has(r'(^|[^a-z])(health|medicine|medical|doctor|oshudh|osudh)([^a-z]|$)|স্বাস্থ্য|ওষুধ|ঔষধ|ডাক্তার')) return 'health';
+  if (has(r'(^|[^a-z])(education|study|school|college|porashona)([^a-z]|$)|শিক্ষা|পড়াশোনা')) return 'education';
+  if (has(r'(^|[^a-z])(recharge|mobile|internet|data)([^a-z]|$)|রিচার্জ|মোবাইল')) return 'mobile_recharge';
+  if (has(r'(^|[^a-z])(family|poribar)([^a-z]|$)|পরিবার')) return 'family';
+  if (has(r'(^|[^a-z])(total|overall|all|sob|shob)([^a-z]|$)|সব খরচ|মোট')) return 'all';
+  return null;
+}

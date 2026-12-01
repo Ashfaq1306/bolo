@@ -333,6 +333,25 @@
     {"text": "ei mashe amar income koto", "expect": "tool:query_records", "args": {"what": "income_month"}},
     {"text": "driver ke beton dilam 10000 taka", "expect": "record:add_expense", "amount": 10000},
     {"text": "paid my maid's salary 4000 taka", "expect": "record:add_expense", "amount": 4000},
-    {"text": "income tax 2000 taka", "expect": "record:add_expense", "amount": 2000}
+    {"text": "income tax 2000 taka", "expect": "record:add_expense", "amount": 2000},
+    {"text": "open my budgets", "expect": "tool:show_budgets"},
+    {"text": "set a budget for shopping 4000 taka", "expect": "tool:show_budgets", "args": {"category": "shopping", "amount": 4000}},
+    {"text": "বিলের জন্য ৩০০০ টাকা বাজেট দাও", "expect": "tool:show_budgets", "args": {"category": "bills", "amount": 3000}},
+    {"text": "budget thik korbo", "expect": "tool:show_budgets"},
+    {"text": "mobile recharge er budget 500 taka koro", "expect": "tool:show_budgets", "args": {"category": "mobile_recharge", "amount": 500}},
+    {"text": "how much budget do I have left", "expect": "tool:query_records", "args": {"what": "budget_status"}},
+    {"text": "বাজেটের কত বাকি", "expect": "tool:query_records", "args": {"what": "budget_status"}},
+    {"text": "budget koto baki ache", "expect": "tool:query_records", "args": {"what": "budget_status"}},
+    {"text": "did I go over my budget", "expect": "tool:query_records", "args": {"what": "budget_status"}},
+    {"text": "open my savings", "expect": "tool:show_savings"},
+    {"text": "সঞ্চয়ের লক্ষ্য বানাব", "expect": "tool:show_savings"},
+    {"text": "savings goal banabo", "expect": "tool:show_savings"},
+    {"text": "I want to save for a phone", "expect": "tool:show_savings"},
+    {"text": "how much did I save", "expect": "tool:query_records", "args": {"what": "savings_status"}},
+    {"text": "কত টাকা জমিয়েছি", "expect": "tool:query_records", "args": {"what": "savings_status"}},
+    {"text": "total savings koto", "expect": "tool:query_records", "args": {"what": "savings_status"}},
+    {"text": "budget airline ticket 6000 taka kinlam", "expect": "record:add_expense", "amount": 6000},
+    {"text": "Remind me to review my budget on Friday at 5", "expect": "record:create_reminder"},
+    {"text": "spent 2000 taka from savings on rent", "expect": "record:add_expense", "amount": 2000}
   ]
 }

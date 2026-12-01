@@ -1,6 +1,7 @@
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
 import '../../../core/money.dart';
+import '../../money/budgets_savings.dart';
 import '../../money/local_finance.dart';
 import '../../records/models.dart';
 import '../../reminders/reminder_occurrence.dart';
@@ -27,13 +28,22 @@ abstract final class RecordQueries {
   /// Finance v2: "how much did I earn this month?"
   static const incomeMonth = 'income_month';
 
-  static const all = {spentToday, spentWeek, spentMonth, biggestExpense, todayPlan, tasks, reminders, prioritize, owedToMe, iOwe, incomeMonth};
+  /// "how much of my food budget is left?", "am I over budget?"
+  static const budgetStatus = 'budget_status';
+
+  /// "how much have I saved?"
+  static const savingsStatus = 'savings_status';
+
+  static const all = {
+    spentToday, spentWeek, spentMonth, biggestExpense, todayPlan, tasks, reminders, prioritize, owedToMe, iOwe,
+    incomeMonth, budgetStatus, savingsStatus,
+  };
 }
 
 /// The records a question may look at. Built by [RecordsReader] from the
 /// same repository the screens use (local Drift for guests).
 class RecordsSnapshot {
-  const RecordsSnapshot({this.reminders = const [], this.tasks = const [], this.expenses = const [], this.openLedger = const [], this.incomes = const []});
+  const RecordsSnapshot({this.reminders = const [], this.tasks = const [], this.expenses = const [], this.openLedger = const [], this.incomes = const [], this.budgets = const [], this.goals = const []});
 
   final List<Reminder> reminders;
   final List<TaskItem> tasks;
@@ -44,6 +54,10 @@ class RecordsSnapshot {
 
   /// This month's income (Finance v2, local).
   final List<Income> incomes;
+
+  /// Budgets and savings goals (local).
+  final List<Budget> budgets;
+  final List<SavingsGoal> goals;
 }
 
 typedef RecordsReader = Future<RecordsSnapshot> Function();
@@ -61,11 +75,26 @@ DateTime expensesSince(DateTime now) {
 String? recordQuery(String raw) {
   final t = toAsciiDigits(normalizeBangla(raw)).toLowerCase();
   bool has(String p) => RegExp(p).hasMatch(t);
+  // Savings questions first: "how much did I save" has the word "save",
+  // which below means creating something ("save Karim's number").
+  if ((has(r'how much (have i|did i|i have) (saved|save)|saved so far|(what are|what.?s) my savings|my savings$|savings koto|koto taka (jomalam|jomiyechi|jomaisi|save korlam)|jomalam|জমালাম|জমিয়েছি|সঞ্চয় কত|সঞ্চয় কতো|কত টাকা জমা') ||
+          (has(r'savings|সঞ্চয়') && has(r'koto|কত|how much|total'))) &&
+      !has(r'\d|goal|লক্ষ্য|(^|[^a-z])(open|show|dekhao|kholo)([^a-z]|$)|দেখাও|খোলো')) {
+    return RecordQueries.savingsStatus;
+  }
   if (has(r'remind me|mone koriye|mone kori|মনে করি|add (a |an )?(task|expense)|(^|[^a-z])(set|create|save|lekho|likho)([^a-z]|$)|লিখে রাখ|যোগ কর')) {
     return null;
   }
 
   final spendWord = r'spen[dt]|spending|expenses?|khoroch|khorch|kharach|খরচ';
+  // Budgets and savings (asked, no amount): "how much of my food budget is
+  // left", "am I over budget", "কত টাকা জমালাম", "amar savings koto".
+  final budgetWord = r'budget|বাজেট|bajet';
+  if (has(budgetWord) &&
+      has(r'left|remain|over|exceed|how much|koto|কত|baki|বাকি|baire|বাইরে|পার হয়ে|ছাড়িয়ে|crossed|cross') &&
+      !has(r'\d|meeting|মিটিং|hotel|হোটেল|phone|ফোন')) {
+    return RecordQueries.budgetStatus;
+  }
   // "how much did I earn this month", "এই মাসে কত আয় হলো", "ei mashe koto income holo"
   // (asked, with no amount: "salary 30000 pelam" is new income).
   if (has(r'(^|[^a-z])(earn|earned|income|inkam|aay|aai)([^a-z]|$)|ইনকাম|(?<![ঀ-৿])আয়(?![ঀ-৿])') &&
@@ -141,6 +170,30 @@ String answerRecordQuery(String what, RecordsSnapshot s, DateTime now, String la
   int sum(Iterable<Expense> e) => e.fold(0, (a, x) => a + x.amountPoisha);
 
   switch (what) {
+    case RecordQueries.budgetStatus:
+      if (s.budgets.isEmpty) {
+        return en ? "You haven't set a budget yet. Say 'set a budget' to open Budgets." : "এখনো কোনো বাজেট ঠিক করা হয়নি। 'বাজেট ঠিক করো' বললে বাজেট খুলে দেব।";
+      }
+      final month = s.expenses.where((e) => !e.spentAt.isBefore(monthStart)).toList();
+      final progress = BudgetProgress.forMonth(s.budgets, month)
+        ..sort((a, b) => b.share.compareTo(a.share)); // the tightest first
+      String name(BudgetProgress p) => p.budget.category == null
+          ? (en ? 'All spending' : 'সব খরচ')
+          : (en ? _categoryEn[p.budget.category!]! : _categoryBn[p.budget.category!]!);
+      String line(BudgetProgress p) => p.state == BudgetState.over
+          ? (en ? '${name(p)}: over by ${tk(-p.remainingPoisha)}' : '${name(p)}: ${tk(-p.remainingPoisha)} বেশি খরচ')
+          : (en ? '${name(p)}: ${tk(p.remainingPoisha)} left of ${tk(p.budget.limitPoisha)}' : '${name(p)}: ${tk(p.budget.limitPoisha)}-এর মধ্যে বাকি ${tk(p.remainingPoisha)}');
+      final shown = progress.take(3).map(line).join(en ? '. ' : '। ');
+      return '$shown${more(progress.length - 3)}${en ? '.' : '।'}';
+
+    case RecordQueries.savingsStatus:
+      if (s.goals.isEmpty) return en ? 'You have no savings goals yet.' : 'এখনো কোনো সঞ্চয়ের লক্ষ্য নেই।';
+      final total = s.goals.fold(0, (a, g) => a + g.savedPoisha);
+      final parts = s.goals.take(3).map((g) => en ? '${g.name}: ${tk(g.savedPoisha)} of ${tk(g.targetPoisha)}' : '${g.name}: ${tk(g.targetPoisha)}-এর মধ্যে ${tk(g.savedPoisha)}').join(', ');
+      return en
+          ? 'You have saved ${tk(total)} in total. $parts${more(s.goals.length - 3)}.'
+          : 'মোট ${tk(total)} জমেছে। $parts${more(s.goals.length - 3)}।';
+
     case RecordQueries.incomeMonth:
       final list = s.incomes.where((i) => !i.receivedAt.isBefore(monthStart)).toList();
       if (list.isEmpty) return en ? 'No income recorded this month.' : 'এ মাসে কোনো আয় লেখা নেই।';
@@ -276,3 +329,15 @@ String _reason(TaskItem t, DateTime now, bool en, String Function(DateTime) date
   if (due != null) return en ? ': it is due next (${date(due)})' : ', কারণ এটার শেষ তারিখ সবচেয়ে কাছে (${date(due)})';
   return '';
 }
+
+// Category names for spoken answers (reply language, not the app language).
+const _categoryEn = {
+  ExpenseCategory.food: 'Food', ExpenseCategory.transport: 'Transport', ExpenseCategory.bills: 'Bills',
+  ExpenseCategory.shopping: 'Shopping', ExpenseCategory.health: 'Health', ExpenseCategory.education: 'Education',
+  ExpenseCategory.mobileRecharge: 'Mobile recharge', ExpenseCategory.family: 'Family', ExpenseCategory.other: 'Other',
+};
+const _categoryBn = {
+  ExpenseCategory.food: 'খাবার', ExpenseCategory.transport: 'যাতায়াত', ExpenseCategory.bills: 'বিল',
+  ExpenseCategory.shopping: 'কেনাকাটা', ExpenseCategory.health: 'স্বাস্থ্য', ExpenseCategory.education: 'শিক্ষা',
+  ExpenseCategory.mobileRecharge: 'মোবাইল রিচার্জ', ExpenseCategory.family: 'পরিবার', ExpenseCategory.other: 'অন্যান্য',
+};

@@ -1137,14 +1137,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureBudgetsDesc =>
-      'Set a monthly limit for each category and see how much is left.';
+      'Set a monthly limit for a category or for all spending, and see how this month is going. Bolo warns when you\'re close to or over the limit; it never blocks spending.';
 
   @override
   String get featureSavingsGoalsName => 'Savings goals';
 
   @override
   String get featureSavingsGoalsDesc =>
-      'Save towards something and follow your progress.';
+      'Save towards something: set a target, put money in or take it out (each one confirmed), and follow your progress. Bolo only keeps track; it doesn\'t move money.';
 
   @override
   String get featureMonthlyReportsName => 'Monthly reports';
@@ -1690,5 +1690,113 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String paidSoFar(String amount) {
     return 'Paid back so far: $amount';
+  }
+
+  @override
+  String get budgetsEmpty =>
+      'No budgets yet. Set a monthly limit for a category, or for all your spending.';
+
+  @override
+  String get budgetSet => 'Set a budget';
+
+  @override
+  String get budgetEdit => 'Change budget';
+
+  @override
+  String get budgetAll => 'All spending';
+
+  @override
+  String get budgetCategory => 'Category';
+
+  @override
+  String get budgetLimit => 'Monthly limit';
+
+  @override
+  String get budgetNear => 'Close to the limit';
+
+  @override
+  String get budgetHonest =>
+      'A budget doesn\'t block spending. It shows how this month is going, from the expenses you record.';
+
+  @override
+  String get budgetDeleteConfirm => 'Delete this budget?';
+
+  @override
+  String get savingsEmpty =>
+      'No savings goals yet. Add one, then put money in when you can.';
+
+  @override
+  String get savingsNewGoal => 'New goal';
+
+  @override
+  String get savingsGoalName => 'What are you saving for?';
+
+  @override
+  String get savingsTarget => 'Target amount';
+
+  @override
+  String get savingsDeadline => 'By when (optional)';
+
+  @override
+  String get savingsReached => 'Reached';
+
+  @override
+  String get savingsAddMoney => 'Put money in';
+
+  @override
+  String get savingsTakeOut => 'Take money out';
+
+  @override
+  String get savingsTooMuch => 'That\'s more than is saved in this goal.';
+
+  @override
+  String get savingsHistory => 'History';
+
+  @override
+  String get savingsHistoryEmpty => 'Nothing put in yet.';
+
+  @override
+  String get savingsDeleteConfirm => 'Delete this goal and its history?';
+
+  @override
+  String get savingsHonest =>
+      'This only keeps track. Bolo doesn\'t move money in any bank or wallet.';
+
+  @override
+  String get reportSaved => 'Put into savings';
+
+  @override
+  String budgetSpentOf(String spent, String limit) {
+    return '$spent of $limit spent';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String savingsSavedOf(String saved, String target) {
+    return '$saved of $target saved';
+  }
+
+  @override
+  String savingsBy(String date) {
+    return 'By $date';
+  }
+
+  @override
+  String savingsConfirmIn(String amount, String goal) {
+    return 'Put $amount into “$goal”?';
+  }
+
+  @override
+  String savingsConfirmOut(String amount, String goal) {
+    return 'Take $amount out of “$goal”?';
   }
 }

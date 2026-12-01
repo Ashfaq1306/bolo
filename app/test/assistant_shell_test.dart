@@ -96,11 +96,13 @@ void main() {
         FeatureId.dailyPlanner, FeatureId.notes, FeatureId.completed,
         // Finance v2 (docs/16 § 16.11).
         FeatureId.income, FeatureId.repayments, FeatureId.monthlyReports,
+        // Budgets and savings goals (docs/16 § 16.12).
+        FeatureId.budgets, FeatureId.savingsGoals,
       ]) {
         expect(featureById(id).status, FeatureStatus.available, reason: id.name);
       }
       for (final id in [
-        FeatureId.budgets, FeatureId.savingsGoals, FeatureId.financeInsights,
+        FeatureId.financeInsights,
         FeatureId.documentSummaries, FeatureId.pdfAssistant, FeatureId.translation,
         FeatureId.calendar, FeatureId.routines, FeatureId.habits, FeatureId.goals, FeatureId.plans, FeatureId.connectedServices, FeatureId.personality,
       ]) {
@@ -134,7 +136,7 @@ void main() {
         }
       }
       expect(upcomingIn(FeatureGroup.plan).map((f) => f.id), isNot(contains(FeatureId.tasks)));
-      expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), contains(FeatureId.budgets));
+      expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), contains(FeatureId.financeInsights));
       expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), isNot(contains(FeatureId.income)));
     });
   });
@@ -206,7 +208,6 @@ void main() {
       'এটা ইংরেজিতে অনুবাদ করে দাও': FeatureId.translation,
       'help me prepare for my exam': FeatureId.studyPlanner,
       'পরীক্ষার প্রস্তুতির একটা রুটিন বানাও': FeatureId.studyPlanner,
-      'make a monthly budget for me': FeatureId.budgets,
     };
     cases.forEach((text, feature) {
       test(text, () {
@@ -226,6 +227,11 @@ void main() {
       expect(bn, contains(_bn.featureTranslationName));
       expect(bn, contains('এখনো বলোতে নেই'));
       expect(const ToolPhrases('en').planned('noSuchFeature'), const ToolPhrases('en').notUnderstood);
+    });
+
+    test('a capability that shipped is no longer called planned: budgets open Budgets', () {
+      expect(_fallbackCall('make a monthly budget for me')?.str('kind'), isNot('planned'));
+      expect(_pipeline('make a monthly budget for me'), 'tool:${Tools.showBudgets}');
     });
 
     test('working requests are unaffected', () {
@@ -364,10 +370,10 @@ void main() {
       await pumpShell(tester);
       await tester.tap(find.byKey(const ValueKey('nav-finance')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('feature-budgets')));
+      await tester.tap(find.byKey(const ValueKey('feature-finance_insights')));
       await tester.pumpAndSettle();
       expect(find.byType(FeatureInfoScreen), findsOneWidget);
-      expect(find.text(_en.featureBudgetsName), findsOneWidget);
+      expect(find.text(_en.featureFinanceInsightsName), findsOneWidget);
       expect(find.text(_en.statusComingSoon), findsOneWidget);
       expect(find.text(_en.statusExplainComingSoon), findsOneWidget);
       expect(find.byKey(const ValueKey('featureAction')), findsNothing, reason: 'no button that does nothing');
