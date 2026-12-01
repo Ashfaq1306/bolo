@@ -1,6 +1,23 @@
 # Progress
 
-## Product shell (2026-12-02): branch `feature/complete-assistant-shell`, not released
+## Plan v2 (2026-12-02): branch `feature/plan-v2`, not released
+
+Built on main after the product shell was merged (PR #7, `6a4bad1`). Details: [docs/16 § 16.10](docs/16-product-structure-and-capabilities.md).
+
+- **Daily planner** (Plan → Daily planner): overdue, today in time order, any-time tasks, tomorrow's count, all from the user's own reminders and tasks. Ticking does what the Tasks screen does; repeating reminders aren't tickable there.
+- **Notes** (Plan → Notes): write, edit, pin, search, delete with confirmation and Undo; on this phone only (also for registered accounts). New Drift table `notes`, **schema 1 → 2** (only adds the table; tested from the exact v1 SQL).
+- **Completed** (Plan → Completed): finished tasks (with "Mark as not done", which also puts a future alarm back) and done reminders.
+- **By voice:** "plan my day" (and Bangla/Banglish) → today's plan from local records; "take a note: …" → a review sheet, saved only on Save; "show my notes". Both note tools need an unlocked phone and aren't AI-proposable.
+- Registry: Daily planner, Notes, Completed are now **available** (24 available, 2 need setup, 41 coming soon). Plan tab shows them as tool buttons above "Coming to Bolo". Bolo's "what can you do" answer mentions them.
+- **Changed test expectation (stated reason):** the shell test that listed Notes and Completed as "not available" now lists them as available, because they now exist. One new tuning case ("what's my day like") was corrected to expect the briefing, which is how v1.3 deliberately handles that phrase.
+
+**Held-out set 6** (Plan v2, 36 sentences, 12 per style), written and committed before any router change (`2ad39e3`), SHA-256 `c85adb87a70b093b9f4c11bd8e9ccdc6618b7b50994d87a2720f0793c80e3727`, scored once: **36/36** (bn 12/12, en 12/12, banglish 12/12; plan_day 15/15, add_note 12/12, show_notes 3/3, negatives 6/6). Same author as the rules: an **upper bound**. Never tune on it. Other sets unchanged: tuning **319/319** (294 + 25 new development cases), held-out 1 33/40, 3 49/52, 4 54/54, 5 45/45, debt dev 45/45.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **415 passed, 0 failed, 0 skipped** (389 before: +25 in `plan_v2_test.dart`, +1 held-out set 6 scorer). `flutter build apk --debug`: built. Physical phone: not yet checked (planner/notes on a real device, the voice note sheet, upgrade of an existing v1 database on the phone).
+
+**Not done:** notes sync (Phase 2), voice reading of notes, calendar view, routines/habits/goals.
+
+## Product shell (2026-12-02): merged to main (PR #7)
 
 Bolo is now organised as one assistant with five areas: **Home, Plan, Finance, Explore, You** ([docs/16](docs/16-product-structure-and-capabilities.md)). Built on v1.3.0 (`origin/main` a4d4925).
 

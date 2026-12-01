@@ -60,6 +60,12 @@ abstract final class Tools {
 
   /// Money transfers, passwords, OTPs: recognised only so Bolo can say no.
   static const sensitiveRequest = 'sensitive_request';
+
+  /// Plan v2: "take a note: …". The user reviews the text and taps Save.
+  static const addNote = 'add_note';
+
+  /// Plan v2: "show my notes" opens Plan → Notes.
+  static const showNotes = 'show_notes';
 }
 
 const chatKinds = {
@@ -318,6 +324,20 @@ const toolSpecs = <ToolSpec>[
     description: 'A spoken reply only: greetings, how are you, who are you, help, thanks, a joke, or "I didn\'t understand".',
     risk: RiskLevel.low,
     args: {'kind': ArgSpec(ArgType.string, required: true, allowed: chatKinds)},
+  ),
+  ToolSpec(
+    id: Tools.addNote,
+    description: "Write a note on this phone. The user sees and can edit the text, and it's saved only when they tap Save.",
+    risk: RiskLevel.low,
+    // A personal record: never written over the lock screen.
+    needsUnlock: true,
+    args: {'text': ArgSpec(ArgType.string, required: true, maxLength: 1000)},
+  ),
+  ToolSpec(
+    id: Tools.showNotes,
+    description: "Open the user's notes (Plan → Notes).",
+    risk: RiskLevel.low,
+    needsUnlock: true,
   ),
   ToolSpec(
     id: Tools.sensitiveRequest,

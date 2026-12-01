@@ -25,6 +25,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _morning = DateTime.utc(2026, 12, 1, 1, 30);
 
 class _Ui implements ToolUi {
+  // Plan v2 note tools (not used by these tests).
+  @override
+  Future<String?> reviewNote(String text, {required String lang}) async => null;
+  @override
+  Future<bool> openNotes() async => false;
+
   _Ui({this.yes = true});
   bool yes;
   final asked = <String>[];

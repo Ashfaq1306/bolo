@@ -87,6 +87,15 @@ String? recordQuery(String raw) {
     return RecordQueries.iOwe;
   }
   final today = r'(^|[^a-z])(aj|aaj|ajke|aajke|today)([^a-z]|$)|আজ';
+  // "plan my day", "আমার দিনটা সাজিয়ে দাও", "aajker plan ta bolo" (Plan v2):
+  // today's plan from the user's own records, never an invented schedule.
+  if (has(
+    r'plan (out )?my day|organi[sz]e my day|help me (plan|organi[sz]e) (my day|today)|what does my day look like|what.?s my day (like|look like)|what should i (get )?(do|done) today'
+    r'|দিনটা (একটু )?(গুছিয়ে|সাজিয়ে)|দিনের (প্ল্যান|পরিকল্পনা)|(আজকের|আজ) .{0,12}(পরিকল্পনা|প্ল্যান|শিডিউল|রুটিন)|সারাদিন (কী|কি) (কী|কি)'
+    r'|din ?ta (guchiye|gusiye|sajiye|plan)|diner plan|(aajker|ajker|aajke|ajke|aaj|aj) .{0,15}(plan|schedule|routine)|sharadin ki ki|(aaj|aj|ajke|aajke) .{0,10}ki ki (korbo|korte hobe)',
+  )) {
+    return RecordQueries.todayPlan;
+  }
   if (has(
         r'what (do|have) i (got |have |need )?(to do|planned|on)|what.?s (on |planned )?(for )?(today|my (plan|schedule|agenda|day))|my (plan|schedule|agenda) (for )?today|plan for today|today.?s (plan|tasks|schedule|agenda)|(ki|kii|কী|কি) (ki |কী |কি )?(kaj|কাজ|plan|প্ল্যান)',
       ) &&

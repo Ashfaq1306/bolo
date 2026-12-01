@@ -79,6 +79,12 @@ ToolCall? routeCommand(String raw, DateTime now) {
   // Reminders, tasks and money stay with the record parser.
   if (has(r'remind|reminder|mone kor|mone koriye|মনে কর|মনে করি|যেন ভুলে না|ভুলে না যাই')) return null;
 
+  // ---- notes (Plan v2): "take a note: …", "show my notes" ----
+  final note = noteRequest(clean);
+  if (note != null) {
+    return note.action == 'show' ? tool(Tools.showNotes) : tool(Tools.addNote, {'text': ?note.text});
+  }
+
   // ---- weather (Open-Meteo, after the user allowed online answers) ----
   final weather = weatherRequest(clean);
   if (weather != null) return tool(Tools.weather, weather);

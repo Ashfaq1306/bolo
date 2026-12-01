@@ -1,6 +1,6 @@
 # 16. Product structure, navigation and capability registry
 
-Status: **implemented on branch `feature/complete-assistant-shell`** (not released). Written 2026-12-02 against v1.3.0.
+Status: product shell **merged to main** (PR #7, 2026-12-02). Plan v2 (§ 16.10) on branch `feature/plan-v2`. Not released in an APK yet.
 
 This document describes what Bolo *is structured to become*, and, separately and precisely, what of it works today. Where the two differ, the app says so on screen (§ 16.4).
 
@@ -18,7 +18,7 @@ Five primary destinations (bottom bar on phones, navigation rail at ≥ 720 dp):
 | Tab | What it is | Built from |
 |---|---|---|
 | **Home** | The assistant: greeting, voice orb, text input, conversation, follow-up questions, "Try asking" suggestions, today's summary, link to Explore | `HomeScreen` (unchanged behaviour + suggestions + Explore link) |
-| **Plan** | Reminders and tasks (working), plus the "Coming to Bolo" strip for the rest of productivity | existing `TasksScreen` with a header |
+| **Plan** | Reminders and tasks (working); tool buttons for Daily planner, Notes and Completed (Plan v2); the "Coming to Bolo" strip for the rest | existing `TasksScreen` with `TabHeader` |
 | **Finance** | Monthly expenses with categories, debts and dues (working), plus the strip | existing `MoneyScreen` with a header |
 | **Explore** | Everything else Bolo helps with, in five groups, each with an honest status | new `ExploreScreen` |
 | **You** | Language, speaking, assistant, profile, memory, account, privacy, about (working), plus the strip | existing `SettingsScreen` with a header |
@@ -43,7 +43,7 @@ Each entry: stable id (`FeatureId`, string key like `document_summaries`), group
 
 | Status | Meaning | What opening it does |
 |---|---|---|
-| `available` | Implemented and ready | Opens the real feature (its tab), or for ask-Bolo features a page with a real example and **Ask Bolo** (→ Home). No badge is shown: "Coming soon" never sits on something that works |
+| `available` | Implemented and ready | Opens the real feature (its tab or its own screen, `feature_pages.dart`), or for ask-Bolo features a page with a real example and **Ask Bolo** (→ Home). No badge is shown: "Coming soon" never sits on something that works |
 | `beta` | Implemented, experimental | Page with a Beta label, an honest explanation, and **Open**. (No feature uses it today) |
 | `comingSoon` | Visible, not operational | Page: what it will do, "This is planned and doesn't work yet…", and **no action button** |
 | `requiresSetup` | Works after something is turned on | Page explaining the setup and **Open settings** (→ You) |
@@ -58,9 +58,9 @@ Honesty rules (enforced by tests in `test/assistant_shell_test.dart`):
 
 Changing a status is a product decision: update this table and `CAPABILITY_MATRIX.md` in the same change.
 
-## 16.5 Capability matrix (generated from the registry, 2026-12-02)
+## 16.5 Capability matrix (generated from the registry, 2026-12-02, Plan v2)
 
-21 available · 2 need setup · 44 coming soon · 0 beta · 0 unavailable (67 total).
+24 available · 2 need setup · 41 coming soon · 0 beta · 0 unavailable (67 total).
 
 **Plan**
 
@@ -69,13 +69,13 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `tasks` | Tasks | ✅ Available | Plan tab | — |
 | `reminders` | Reminders | ✅ Available | Plan tab | notifications |
 | `upcoming` | Upcoming | ✅ Available | Plan tab | — |
-| `daily_planner` | Daily planner | ⏳ Coming soon | Info page | — |
+| `daily_planner` | Daily planner | ✅ Available | Own screen (from Plan) | — |
+| `notes` | Notes | ✅ Available | Own screen (from Plan) | — |
+| `completed` | Completed | ✅ Available | Own screen (from Plan) | — |
 | `calendar` | Calendar | ⏳ Coming soon | Info page | calendar |
-| `notes` | Notes | ⏳ Coming soon | Info page | — |
 | `routines` | Routines | ⏳ Coming soon | Info page | — |
 | `habits` | Habits | ⏳ Coming soon | Info page | — |
 | `goals` | Goals | ⏳ Coming soon | Info page | — |
-| `completed` | Completed | ⏳ Coming soon | Info page | — |
 
 **Finance**
 
@@ -172,8 +172,8 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 Notes on the honest edges:
 - **Income** is not a record type. Adding it needs a schema change (Drift + Firestore codec + rules), so it is Coming soon, not faked on the Finance screen.
 - **Repayments**: today a debt can only be marked fully settled; part-payments are Coming soon.
-- **Completed**: the repository has no "completed" query; adding one is small but was out of scope here.
 - **Calendar**: a reminder card can add the event to the phone's calendar app; a calendar *view* in Bolo is Coming soon.
+- **Notes** are kept only on the phone, also for registered accounts (no Firestore copy until registered sync). The Notes screen says so.
 - **Quick answers / Weather** need the one-time "Online answers" consent (docs/14 § 14.19). The status is static (`requiresSetup`) even after consent; the page wording ("works after you turn something on") stays true either way.
 - **Memory** is the existing, phone-only contact-alias memory. Long-term AI memory is not built and needs separate approval.
 - **Plans** says only that Bolo is free and that plans/pricing aren't decided. No entitlements, prices or payment code exist.
@@ -210,8 +210,9 @@ Ordered by dependency; every step needs the founders' go-ahead (docs/10). "Schem
 
 | Capability | Depends on | Security / privacy notes |
 |---|---|---|
-| Completed history, Upcoming filter | a `watchCompleted…` query on `RecordsRepository` | local only |
-| Notes, Routines, Habits, Goals | schema (new record types) | local-only for guests |
+| ~~Completed history, Notes, Daily planner~~ | done in Plan v2 (§ 16.10) | — |
+| Notes sync for registered accounts | registered sync (Phase 2): outbox, Firestore rules for `notes` | rules change needs approval; never before the guest migration |
+| Routines, Habits, Goals | schema (new record types), like `notes` | local-only for guests |
 | Income, partial repayments, budgets, savings goals, monthly reports, insights | schema; reports/insights computed on the phone (like the daily summary) | money keeps poisha + Confirm; never AI-written |
 | Daily planner, calendar view | existing reminders/tasks; calendar read permission only if reading the phone calendar | ask permission on first use |
 | Translation, explanations, document summaries / Q&A, PDF help, professional writing, open conversation | `ConversationalAi` provider (IMPLEMENTATION_PLAN step 4): Blaze, API key in Secret Manager, deploy approval | docs/14 § 14.5/14.12 gates; guest cloud AI stays off; files only after explicit pick |
@@ -222,4 +223,23 @@ Ordered by dependency; every step needs the founders' go-ahead (docs/10). "Schem
 | Assistant style (personality) | a small preference + reply templates | — |
 | Your data (export / delete all) | export format; delete path for local + any cloud data | needs an approved migration/deletion plan for Firestore data |
 
-Recommended next milestone: **"Plan v2, on the phone"**: Completed history + Notes + Daily planner from real data. It is the most-requested area, needs no external service, and exercises the schema-migration path that Income and Budgets will need next.
+Recommended next milestone: **"Finance v2, on the phone"**: Income as a record type, partial repayments of debts, and monthly reports computed on the phone. It reuses the schema-migration path proven by `notes` (schema 2), needs no external service, and keeps money in poisha with Confirm. Write held-out set 7 (income, part-payments) before touching the parser.
+
+## 16.10 Plan v2 (branch `feature/plan-v2`, 2026-12-02)
+
+Three Plan capabilities became real, from the user's own data on this phone. Nothing is suggested, invented or sent anywhere.
+
+| Capability | What it does | Where it lives |
+|---|---|---|
+| **Daily planner** | Today at a glance: *Overdue* (open tasks due before today, one-time reminders from earlier days never marked done), *Today* in time order (repeating reminders at today's occurrence), *Any time* (undated tasks, high priority first), and how many items fall on tomorrow. Ticking an item does exactly what the Tasks screen does (cancel the alarm, mark done). Repeating reminders have no tick box here, because ticking one on the Tasks screen stops it for good | `features/plan/day_plan.dart` (pure, tested), `daily_planner_screen.dart` |
+| **Notes** | Write, edit, pin, search and delete notes (delete asks first and offers Undo). The editor saves only on Save and asks before throwing away changes | `features/notes/`; Drift table `notes` (schema 2, docs/05 § 5.7) |
+| **Completed** | Finished tasks (newest first, with "Mark as not done", which also puts a still-future task alarm back) and done reminders; latest 100 of each | `features/plan/completed_screen.dart`; `RecordsRepository.watchCompletedTasks` / `watchDoneReminders` |
+
+**By voice** (offline router, docs/14):
+- "Plan my day", "help me organise my day", "আমার দিনটা সাজিয়ে দাও", "aajker plan ta bolo" → today's plan from the records (`query_records`, `what=today_plan`), spoken and shown. "What's my day like" stays the morning briefing (v1.3 design).
+- "Take a note: …", "নোট করো, …", "note koro …", "… নোট করে রাখো" → `add_note`. Bolo shows the text in a sheet to edit; **only Save writes it** (Bolo only proposes). With no text ("take a note") Bolo asks "What should I note down?". "Show my notes" / "আমার নোটগুলো দেখাও" → `show_notes`.
+- Both note tools need an unlocked phone and are **not** AI-proposable. A sentence with "remind" stays a reminder ("remind me to print my lecture notes"), and "notebook 120 taka" stays an expense.
+
+**Data and safety:** schema 1 → 2 only adds `notes` and its index. Notes are local for every user; there's no Firestore change, rules change, deploy or new dependency. Registered accounts' completed history uses an equality-only Firestore query sorted on the phone, so no new index.
+
+**Evaluation:** held-out set 6 (36 sentences, 12 per style; written and committed **before** any router change, commit `2ad39e3`; SHA-256 `c85adb87a70b093b9f4c11bd8e9ccdc6618b7b50994d87a2720f0793c80e3727`) scored **36/36** on its single run. It was written by the same author as the rules, so treat this as an upper bound. All earlier sets are unchanged (tuning 319/319 with 25 new development cases; held-out 1: 33/40, 3: 49/52, 4: 54/54, 5: 45/45; debt dev 45/45).

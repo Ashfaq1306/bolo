@@ -1050,7 +1050,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureDailyPlannerDesc =>
-      'Plan your day hour by hour. For now, ask Bolo \"What\'s my plan for today?\" to hear your real reminders and tasks.';
+      'Today at a glance: what\'s overdue, what rings or is due today in time order, and tasks for any time. Built only from your own reminders and tasks. You can also say \"Plan my day\".';
 
   @override
   String get featureCalendarName => 'Calendar';
@@ -1064,7 +1064,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureNotesDesc =>
-      'Quick notes by voice or text, kept on this phone.';
+      'Write quick notes, pin the important ones and search them, or say \"Take a note: …\" and check it before it\'s saved. Kept only on this phone.';
 
   @override
   String get featureRoutinesName => 'Routines';
@@ -1092,7 +1092,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureCompletedDesc =>
-      'A history of the tasks and reminders you\'ve finished.';
+      'The tasks and reminders you\'ve finished, newest first. A finished task can be moved back.';
 
   @override
   String get featureExpensesName => 'Expenses';
@@ -1506,4 +1506,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get featureHelpDesc =>
       'Guides and a way to contact the team. For now, ask Bolo \"What can you do?\"';
+
+  @override
+  String get plannerToday => 'Today';
+
+  @override
+  String get plannerAnytime => 'Any time';
+
+  @override
+  String get plannerEmpty =>
+      'Nothing planned for today. Add a task or a reminder, or just tell Bolo.';
+
+  @override
+  String get plannerHighPriority => 'High priority';
+
+  @override
+  String get notesNew => 'New note';
+
+  @override
+  String get notesEdit => 'Edit note';
+
+  @override
+  String get notesHint => 'Write your note…';
+
+  @override
+  String get notesEmpty => 'No notes yet. Tap + to write one.';
+
+  @override
+  String get notesSearch => 'Search notes';
+
+  @override
+  String get notesNoMatch => 'No notes match.';
+
+  @override
+  String get notesPin => 'Pin to top';
+
+  @override
+  String get notesUnpin => 'Unpin';
+
+  @override
+  String get notesPinned => 'Pinned';
+
+  @override
+  String get notesDeleteConfirm => 'Delete this note?';
+
+  @override
+  String get notesDeleted => 'Note deleted';
+
+  @override
+  String get notesLocalOnly =>
+      'Notes are kept only on this phone. They are not backed up or synced.';
+
+  @override
+  String get notesDiscardTitle => 'Discard your changes?';
+
+  @override
+  String get notesDiscard => 'Discard';
+
+  @override
+  String get notesKeepEditing => 'Keep editing';
+
+  @override
+  String get completedTasks => 'Finished tasks';
+
+  @override
+  String get completedReminders => 'Done reminders';
+
+  @override
+  String get completedEmpty =>
+      'Nothing finished yet. Tasks and reminders you tick appear here.';
+
+  @override
+  String get completedRestore => 'Mark as not done';
+
+  @override
+  String get completedRestored => 'Moved back to your tasks';
+
+  @override
+  String get completedShowingLatest => 'Showing the latest 100.';
+
+  @override
+  String plannerTomorrow(String count) {
+    return 'Tomorrow: $count planned';
+  }
+
+  @override
+  String completedOn(String date) {
+    return 'Finished $date';
+  }
 }

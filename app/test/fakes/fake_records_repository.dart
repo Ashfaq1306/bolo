@@ -10,6 +10,10 @@ class FakeRecordsRepository implements RecordsRepository {
   final expenses = <String, Expense>{};
   final ledger = <String, LedgerEntry>{};
   final deleted = <String>[];
+
+  /// Every setTaskDone / setReminderDone call, in order (the fake doesn't
+  /// change the records themselves, as before).
+  final doneCalls = <(String, bool)>[];
   var _next = 0;
 
   @override
@@ -25,9 +29,16 @@ class FakeRecordsRepository implements RecordsRepository {
   Future<void> saveLedgerEntry(LedgerEntry e, {bool isNew = true}) async => ledger[e.id] = e;
 
   @override
-  Future<void> setReminderDone(String id, bool done) async {}
+  Future<void> setReminderDone(String id, bool done) async => doneCalls.add((id, done));
   @override
-  Future<void> setTaskDone(String id, bool done) async {}
+  Future<void> setTaskDone(String id, bool done) async => doneCalls.add((id, done));
+
+  @override
+  Stream<List<TaskItem>> watchCompletedTasks({int limit = 100}) =>
+      Stream.value(tasks.values.where((t) => t.done).take(limit).toList());
+  @override
+  Stream<List<Reminder>> watchDoneReminders({int limit = 100}) =>
+      Stream.value(reminders.values.where((r) => r.done).take(limit).toList());
 
   @override
   Future<void> settleLedgerEntry(String id) async {

@@ -24,6 +24,8 @@ import 'tool_executor.dart';
 import 'tool_phrases.dart';
 import 'tool_providers.dart';
 import 'tool_types.dart';
+import '../../notes/note_review_sheet.dart';
+import '../../notes/notes_screen.dart';
 
 /// Runs one step of a phone action conversation (BOLO_ARCHITECTURE.md § Flow):
 /// validate → ask for a missing detail (and listen) → unlock if needed →
@@ -237,6 +239,25 @@ class FlutterToolUi implements ToolUi {
       useSafeArea: true,
       builder: (_) => EmailDraftSheet(draft: draft),
     );
+  }
+
+  @override
+  Future<String?> reviewNote(String text, {required String lang}) async {
+    if (!context.mounted) return null;
+    return showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => NoteReviewSheet(text: text),
+    );
+  }
+
+  @override
+  Future<bool> openNotes() async {
+    if (!context.mounted) return false;
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotesScreen())));
+    return true;
   }
 }
 

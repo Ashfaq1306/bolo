@@ -537,11 +537,11 @@
   "featureUpcomingName": "Upcoming",
   "featureUpcomingDesc": "Your open reminders and tasks, including what's overdue.",
   "featureDailyPlannerName": "Daily planner",
-  "featureDailyPlannerDesc": "Plan your day hour by hour. For now, ask Bolo \"What's my plan for today?\" to hear your real reminders and tasks.",
+  "featureDailyPlannerDesc": "Today at a glance: what's overdue, what rings or is due today in time order, and tasks for any time. Built only from your own reminders and tasks. You can also say \"Plan my day\".",
   "featureCalendarName": "Calendar",
   "featureCalendarDesc": "See your reminders and tasks on a calendar. For now, a reminder card can also add it to your phone's calendar.",
   "featureNotesName": "Notes",
-  "featureNotesDesc": "Quick notes by voice or text, kept on this phone.",
+  "featureNotesDesc": "Write quick notes, pin the important ones and search them, or say \"Take a note: …\" and check it before it's saved. Kept only on this phone.",
   "featureRoutinesName": "Routines",
   "featureRoutinesDesc": "A set of steps you repeat, like a morning routine.",
   "featureHabitsName": "Habits",
@@ -549,7 +549,7 @@
   "featureGoalsName": "Goals",
   "featureGoalsDesc": "Set personal goals and break them into steps.",
   "featureCompletedName": "Completed",
-  "featureCompletedDesc": "A history of the tasks and reminders you've finished.",
+  "featureCompletedDesc": "The tasks and reminders you've finished, newest first. A finished task can be moved back.",
   "featureExpensesName": "Expenses",
   "featureExpensesDesc": "Say or type what you spent. Bolo shows a card and saves it only when you confirm.",
   "featureDebtsName": "Debts and dues",
@@ -670,5 +670,46 @@
   "featureDataManagementName": "Your data",
   "featureDataManagementDesc": "Export or delete all your records in one step.",
   "featureHelpName": "Help and support",
-  "featureHelpDesc": "Guides and a way to contact the team. For now, ask Bolo \"What can you do?\""
+  "featureHelpDesc": "Guides and a way to contact the team. For now, ask Bolo \"What can you do?\"",
+  "plannerToday": "Today",
+  "plannerAnytime": "Any time",
+  "plannerEmpty": "Nothing planned for today. Add a task or a reminder, or just tell Bolo.",
+  "plannerHighPriority": "High priority",
+  "notesNew": "New note",
+  "notesEdit": "Edit note",
+  "notesHint": "Write your note…",
+  "notesEmpty": "No notes yet. Tap + to write one.",
+  "notesSearch": "Search notes",
+  "notesNoMatch": "No notes match.",
+  "notesPin": "Pin to top",
+  "notesUnpin": "Unpin",
+  "notesPinned": "Pinned",
+  "notesDeleteConfirm": "Delete this note?",
+  "notesDeleted": "Note deleted",
+  "notesLocalOnly": "Notes are kept only on this phone. They are not backed up or synced.",
+  "notesDiscardTitle": "Discard your changes?",
+  "notesDiscard": "Discard",
+  "notesKeepEditing": "Keep editing",
+  "completedTasks": "Finished tasks",
+  "completedReminders": "Done reminders",
+  "completedEmpty": "Nothing finished yet. Tasks and reminders you tick appear here.",
+  "completedRestore": "Mark as not done",
+  "completedRestored": "Moved back to your tasks",
+  "completedShowingLatest": "Showing the latest 100.",
+  "plannerTomorrow": "Tomorrow: {count} planned",
+  "@plannerTomorrow": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "completedOn": "Finished {date}",
+  "@completedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

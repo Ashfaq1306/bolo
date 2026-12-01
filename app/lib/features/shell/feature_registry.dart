@@ -57,6 +57,9 @@ enum FeatureDestination {
   /// an "Ask Bolo" button (nothing is sent until the user asks).
   assistant,
 
+  /// Its own screen, opened over its tab (see `feature_pages.dart`).
+  page,
+
   /// One of the main tabs, where the real feature lives.
   plan,
   finance,
@@ -67,7 +70,7 @@ enum FeatureDestination {
         finance => ShellTab.finance,
         you => ShellTab.you,
         assistant => ShellTab.home,
-        none => null,
+        page || none => null,
       };
 }
 
@@ -186,6 +189,7 @@ class BoloFeature {
   String get key => id.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
 
   /// Opening it goes straight to the real feature on a main tab.
+  /// (A tab, or its own page.)
   bool get opensDirectly =>
       (status == FeatureStatus.available || status == FeatureStatus.beta) &&
       destination != FeatureDestination.none &&
@@ -203,14 +207,14 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.reminders, FeatureGroup.plan, _a, Icons.alarm_rounded,
       destination: FeatureDestination.plan, permissions: {FeaturePermission.notifications}),
   BoloFeature(FeatureId.upcoming, FeatureGroup.plan, _a, Icons.upcoming_rounded, destination: FeatureDestination.plan),
-  BoloFeature(FeatureId.dailyPlanner, FeatureGroup.plan, _soon, Icons.view_day_rounded),
+  BoloFeature(FeatureId.dailyPlanner, FeatureGroup.plan, _a, Icons.view_day_rounded, destination: FeatureDestination.page),
+  BoloFeature(FeatureId.notes, FeatureGroup.plan, _a, Icons.sticky_note_2_rounded, destination: FeatureDestination.page),
+  BoloFeature(FeatureId.completed, FeatureGroup.plan, _a, Icons.done_all_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.calendar, FeatureGroup.plan, _soon, Icons.calendar_month_rounded,
       permissions: {FeaturePermission.calendar}),
-  BoloFeature(FeatureId.notes, FeatureGroup.plan, _soon, Icons.sticky_note_2_rounded),
   BoloFeature(FeatureId.routines, FeatureGroup.plan, _soon, Icons.repeat_rounded),
   BoloFeature(FeatureId.habits, FeatureGroup.plan, _soon, Icons.local_florist_rounded),
   BoloFeature(FeatureId.goals, FeatureGroup.plan, _soon, Icons.flag_rounded),
-  BoloFeature(FeatureId.completed, FeatureGroup.plan, _soon, Icons.done_all_rounded),
 
   // ---------------- Finance ----------------
   BoloFeature(FeatureId.expenses, FeatureGroup.finance, _a, Icons.receipt_long_rounded,
@@ -309,6 +313,13 @@ BoloFeature featureById(FeatureId id) => _byId[id]!;
 
 /// The capabilities listed under [group], in display order.
 List<BoloFeature> featuresIn(FeatureGroup group) => [for (final f in featureRegistry) if (f.group == group) f];
+
+/// The working capabilities of [group] that have a screen of their own: the
+/// shortcuts at the top of the tab (Plan → Daily planner, Notes, Completed).
+List<BoloFeature> toolsIn(FeatureGroup group) => [
+      for (final f in featuresIn(group))
+        if (f.status == FeatureStatus.available && f.destination == FeatureDestination.page) f,
+    ];
 
 /// The capabilities of [group] that are not reachable on its own tab yet:
 /// what a tab shows in its "More coming" strip (the working ones are the

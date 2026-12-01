@@ -103,3 +103,45 @@ Map<String, Object?>? weatherRequest(String raw) {
   final tomorrow = RegExp(normalizeBangla(r'(?:^|\s)(?:kal|kalke|kaal|tomorrow|agamikal)(?:\s|$)|আগামীকাল|(?<![ঀ-৿])কাল(?:কে)?(?![ঀ-৿])')).hasMatch(t);
   return {'city': findCity(raw), 'day': tomorrow ? 'tomorrow' : 'today'};
 }
+
+/// Plan v2 notes by voice: "take a note: buy milk", "নোট করো, গ্যাসের বিল
+/// বৃহস্পতিবার", "note koro dudh kinte hobe" → add (with the words after the
+/// trigger, as said; null when nothing followed, so Bolo asks), and "show my
+/// notes" / "আমার নোটগুলো দেখাও" → show. Null for anything else
+/// ("notebook 120 taka" is an expense; "remind me to bring my notes" never
+/// reaches this, routeCommand leaves reminders to the record parser).
+({String action, String? text})? noteRequest(String raw) {
+  final clean = normalizeBangla(raw).trim().replaceAll(RegExp(r'\s+'), ' ');
+  final plain = _plain(raw);
+  if (RegExp(
+    r'^(please )?(show|open|see|read)( me)?( all)? my notes?$|^(amar )?notes? ?(gula|gulo|guli)? ?(dekhao|dekhaw|kholo|dekhte chai)$|^(আমার )?নোট(গুলো|গুলি|গুলা)? ?(দেখাও|খোলো|দেখতে চাই)$',
+  ).hasMatch(plain)) {
+    return (action: 'show', text: null);
+  }
+  const sep = r'(\s+(that|je|যে))?\s*[:,\-।]?\s*';
+  final leading = [
+    r'^(please\s+)?(take|make)\s+(a\s+)?note(\s+of)?' + sep,
+    r'^(please\s+)?note(\s+(this|it))?(\s+down)?(\s*[:,\-]\s*|\s+that\s+)',
+    r'^(please\s+)?(write|jot|put)\s+((this|that|it)\s+)?down' + sep,
+    r'^(please\s+)?add\s+(this\s+)?(to|in)\s+my\s+notes?' + sep,
+    r'^(একটা\s+)?নোট\s*(করো|করে রাখো|করে রাখ|নাও|লেখো|লিখো|লিখে রাখো|লিখে রাখ)' + sep,
+    r'^(আমার\s+)?নোটে\s+(লিখে রাখো|লিখে রাখ|যোগ করো|রাখো)' + sep,
+    r'^(ekta\s+)?note\s+(koro|kore rakho|kore rakh|nao|lekho|likho|likhe rakho|likhe rakh)' + sep,
+    r'^(amar\s+)?note\s*e\s+(add koro|jog koro|likhe rakho|likhe rakh|rakho)' + sep,
+  ];
+  const trailing = r'\s*[,।.]?\s*(নোট করে রাখো|নোট করো|নোটে লিখে রাখো|note kore rakho|note koro|add (it|this) to my notes)\s*[.!।]?$';
+  for (final p in leading) {
+    final m = RegExp(p, caseSensitive: false).firstMatch(clean);
+    if (m != null) return (action: 'add', text: _noteText(clean.substring(m.end)));
+  }
+  final m = RegExp(trailing, caseSensitive: false).firstMatch(clean);
+  if (m != null && m.start > 0) return (action: 'add', text: _noteText(clean.substring(0, m.start)));
+  return null;
+}
+
+/// The note as said, without edge punctuation; null when nothing is left.
+String? _noteText(String s) {
+  final t = s.replaceAll(RegExp(r'^[\s:,\-।]+|[\s,\-।]+$'), '');
+  if (t.isEmpty) return null;
+  return t.length > 1000 ? t.substring(0, 1000) : t;
+}
