@@ -27,6 +27,24 @@ abstract final class Tools {
   static const rememberContact = 'remember_contact';
   static const showAlarms = 'show_alarms';
 
+  /// "Good morning": greeting, date (also the Bangla date), today's plan and
+  /// spending from local records (only when unlocked), battery, weather
+  /// (only if online answers are allowed).
+  static const briefing = 'briefing';
+
+  /// Weather from Open-Meteo for a city (online answers must be allowed).
+  static const weather = 'weather';
+
+  /// A short answer from Wikipedia ("who is …", "… সম্পর্কে বলো"); only
+  /// the topic is sent, and only if online answers are allowed.
+  static const lookup = 'lookup';
+
+  /// The name Bolo calls the user ("my name is Rafi", "what's my name").
+  static const userName = 'user_name';
+
+  /// Coin toss, dice, a random number.
+  static const fun = 'fun';
+
   /// Questions about the user's own records ("how much did I spend this
   /// month?"). Read-only, answered on the phone from local data.
   static const queryRecords = 'query_records';
@@ -46,7 +64,7 @@ abstract final class Tools {
 
 const chatKinds = {
   'greeting', 'salam', 'how_are_you', 'fine', 'who', 'help', 'thanks', 'bye', 'ok', 'compliment', 'joke', 'bored',
-  'screenshot', 'unclear', 'overwhelmed', 'debt_negated',
+  'screenshot', 'unclear', 'overwhelmed', 'debt_negated', 'creator', 'doing', 'story',
 };
 
 const settingsTargets = {
@@ -85,9 +103,9 @@ const toolSpecs = <ToolSpec>[
   ),
   ToolSpec(
     id: Tools.timeDate,
-    description: 'Tell the time, date or day of the week.',
+    description: 'Tell the time, date, day of the week, or the Bangla calendar date.',
     risk: RiskLevel.low,
-    args: {'what': ArgSpec(ArgType.string, required: true, allowed: {'time', 'date', 'day'})},
+    args: {'what': ArgSpec(ArgType.string, required: true, allowed: {'time', 'date', 'day', 'bangla_date'})},
   ),
   ToolSpec(
     id: Tools.calculate,
@@ -247,6 +265,49 @@ const toolSpecs = <ToolSpec>[
     args: {'what': ArgSpec(ArgType.string, required: true, allowed: RecordQueries.all)},
   ),
   ToolSpec(
+    id: Tools.briefing,
+    description: "A short daily briefing: greeting, date and Bangla date; when unlocked, today's plan and spending from the phone; battery; weather if online answers are allowed.",
+    risk: RiskLevel.low,
+    // Records are read only after a verified unlock, inside the executor.
+  ),
+  ToolSpec(
+    id: Tools.weather,
+    description: "Current weather and today's or tomorrow's forecast for a city (Open-Meteo). Only the city's coordinates are sent, and only if the user allowed online answers.",
+    risk: RiskLevel.low,
+    needsInternet: true,
+    args: {
+      'city': ArgSpec(ArgType.string, maxLength: 40),
+      'day': ArgSpec(ArgType.string, allowed: {'today', 'tomorrow'}),
+    },
+  ),
+  ToolSpec(
+    id: Tools.lookup,
+    description: "A short encyclopedia answer from Wikipedia. Only the topic is sent, and only if the user allowed online answers; otherwise or if nothing matches, a web search is offered.",
+    risk: RiskLevel.low,
+    needsInternet: true,
+    args: {'topic': ArgSpec(ArgType.string, required: true, maxLength: 100)},
+  ),
+  ToolSpec(
+    id: Tools.userName,
+    description: 'Remember the name Bolo calls the user (confirmed first), say it, or forget it. Stored only on this phone.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {
+      'action': ArgSpec(ArgType.string, required: true, allowed: {'set', 'get', 'forget'}),
+      'name': ArgSpec(ArgType.string, maxLength: 30),
+    },
+  ),
+  ToolSpec(
+    id: Tools.fun,
+    description: 'Toss a coin, roll a dice, or pick a random number.',
+    risk: RiskLevel.low,
+    args: {
+      'kind': ArgSpec(ArgType.string, required: true, allowed: {'coin', 'dice', 'number'}),
+      'min': ArgSpec(ArgType.integer, min: -1000000, max: 1000000),
+      'max': ArgSpec(ArgType.integer, min: -1000000, max: 1000000),
+    },
+  ),
+  ToolSpec(
     id: Tools.assistantReply,
     description: 'Say a short text reply written by the AI. Nothing on the phone changes.',
     risk: RiskLevel.low,
@@ -275,9 +336,9 @@ final toolRegistry = ToolRegistry(toolSpecs);
 const aiProposableTools = <String>{
   Tools.flashlight, Tools.volume, Tools.ringerMode, Tools.deviceStatus, Tools.timeDate, Tools.calculate,
   Tools.setAlarm, Tools.setTimer, Tools.showAlarms, Tools.openSettings, Tools.navigate, Tools.mediaControl,
-  Tools.openCamera, Tools.openApp, Tools.playMedia, Tools.queryRecords,
+  Tools.openCamera, Tools.openApp, Tools.playMedia, Tools.queryRecords, Tools.briefing, Tools.fun,
   // People-facing: always confirmed by the user, then handed to another app.
   Tools.call, Tools.sendMessage, Tools.sendEmail, Tools.saveContact,
   // Needs the user's explicit consent before any text leaves the phone.
-  Tools.webSearch,
+  Tools.webSearch, Tools.weather, Tools.lookup,
 };

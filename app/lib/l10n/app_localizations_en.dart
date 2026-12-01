@@ -854,4 +854,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageOnboardingContinue => 'Continue';
+
+  @override
+  String get profileTitle => 'You and Bolo';
+
+  @override
+  String get profileHint =>
+      'Kept only on this phone. Bolo uses your name when it greets you.';
+
+  @override
+  String get profileName => 'Your name';
+
+  @override
+  String get profileNameNone =>
+      'Not set. Say “my name is …” or tap to write it.';
+
+  @override
+  String get profileNameEdit => 'What should Bolo call you?';
+
+  @override
+  String get profileNameInvalid => 'Use 1–3 words of letters (at most 30).';
+
+  @override
+  String get profileCity => 'Weather city';
+
+  @override
+  String get onlineAnswers => 'Online answers';
+
+  @override
+  String get onlineAnswersHint =>
+      'Weather from Open-Meteo (only the city is sent) and short answers from Wikipedia (only the question\'s topic is sent). Nothing else leaves the phone. Off: Bolo asks before going online.';
 }

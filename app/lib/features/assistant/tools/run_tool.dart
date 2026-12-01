@@ -35,20 +35,18 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   final mood = ref.read(faceMoodProvider.notifier);
   final lang = proposed.lang;
   final say = ToolPhrases(lang);
-  final messenger = ScaffoldMessenger.maybeOf(context);
-
   // Answers about the user's records stay out of any future AI context (F15).
-  final fromRecords = proposed.id == Tools.queryRecords;
+  final fromRecords = proposed.id == Tools.queryRecords || proposed.id == Tools.briefing;
 
-  Future<void> speak(String text, {bool show = true}) async {
+  // The reply becomes Bolo's turn in the conversation, which the home
+  // screen shows as a chat bubble (it used to be a 5-second snackbar that
+  // was gone before it could be read). [inLang]: a Wikipedia answer only
+  // found in English is spoken in English.
+  Future<void> speak(String text, {String? inLang}) async {
     ref.read(conversationProvider.notifier).assistant(text, private: fromRecords);
-    if (show) {
-      messenger
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(text), persist: false, duration: const Duration(seconds: 5)));
-    }
+    final voice = inLang ?? lang;
     // The screen shows "৳1,450.50"; the voice says "1,450 taka 50 poisha".
-    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(Money.speakable(text, languageCode: lang), languageCode: lang);
+    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(Money.speakable(text, languageCode: voice), languageCode: voice);
   }
 
   session.touch();
@@ -79,7 +77,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   final missing = toolRegistry.missingArg(call);
   if (missing != null) {
     capture.ask(call, missing, attempts: retry ? 1 : 0);
-    await speak('${retry ? say.askAgain : ''}${say.ask(call.id, missing)}', show: false);
+    await speak('${retry ? say.askAgain : ''}${say.ask(call.id, missing)}');
     // Answer by voice right away (or tap "type" and write it).
     if (context.mounted && ref.read(captureControllerProvider).pending != null) {
       await capture.toggleListening();
@@ -105,7 +103,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
     ToolStatus.cancelled => FaceExpression.idle,
     _ => FaceExpression.confused,
   });
-  await speak(result.message);
+  await speak(result.message, inLang: result.lang);
 
   // Keep talking by voice while Bolo is still on screen.
   // (Not after handing off to WhatsApp, Maps…: Bolo is no longer on screen.)

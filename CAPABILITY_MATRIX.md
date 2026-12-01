@@ -1,6 +1,6 @@
 # Bolo capability matrix
 
-What Bolo can really do on an Android phone, and how sure we are. Updated **2026-11-30 (v1.2.0)**.
+What Bolo can really do on an Android phone, and how sure we are. Updated **2026-12-01 (v1.3.0)**.
 
 Status values (only these):
 
@@ -14,6 +14,21 @@ Status values (only these):
 | ⏳ **Not yet** | Not implemented |
 
 "Tested on the emulator" means: a release (obfuscated, R8-shrunk) x86_64 build of v1.2.0, typed commands, results checked against Android's own state (`dumpsys`, the camera service log, the Clock app's scheduled alarms…). Typed commands were used because the emulator has no microphone input.
+
+
+## Assistant features (v1.3.0)
+
+| Capability | How | Status |
+|---|---|---|
+| Daily briefing ("good morning", "brief me") | Greeting + name, date + Bangla date, weather (if allowed), today's plan and yesterday's spending (only when unlocked), low battery | ✅ Tested (unit + emulator) |
+| Bangla calendar date | Revised Bangladesh calendar (2019 rules), with the season | ✅ Tested |
+| Weather for a city, today / tomorrow | Open-Meteo (no key); 33 known cities; only after "online answers" consent | ✅ Tested (unit + emulator, live) |
+| Weather for the phone's location | Bolo doesn't read location (purpose-tied permissions only) | ⏳ Not yet (choose the city in Settings) |
+| "Who is / what is …" answers | Wikipedia (bn/en), topic only, after consent; otherwise the normal web search is offered | ✅ Tested (unit + emulator, live) · 🟡 quality depends on Wikipedia's first hits |
+| General conversation, any question | Needs the conversational AI backend (docs/14 § 14.5) | 🔑 Needs authorization |
+| Remember the user's name | "my name is …" with confirmation; Settings → You and Bolo | ✅ Tested |
+| Coin, dice, random number | On the phone | ✅ Tested |
+| Conversation shown as chat bubbles | Home screen, last 4 turns, pencil on the last request | ✅ Tested (emulator) |
 
 ## Voice, wake word, conversation
 

@@ -605,7 +605,8 @@ class CaptureController extends Notifier<CaptureState> {
     if (local == null) return null;
     // "hello", "ok", "thanks" are said in Bangla conversation too: answer
     // short small talk in the app's language, not by the alphabet used.
-    if (local.id == Tools.chat && local.lang == 'en' && text.split(' ').length <= 3) {
+    // Same for "good morning" (the briefing).
+    if ((local.id == Tools.chat || local.id == Tools.briefing) && local.lang == 'en' && text.split(' ').length <= 3) {
       return ToolCall(local.id, local.args, lang: ref.read(localeProvider).languageCode, transcript: local.transcript);
     }
     return local;

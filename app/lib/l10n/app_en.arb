@@ -476,5 +476,14 @@
   "moneySome": "some money",
   "languageOnboardingTitle": "Choose your languages",
   "languageOnboardingBody": "The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.",
-  "languageOnboardingContinue": "Continue"
+  "languageOnboardingContinue": "Continue",
+  "profileTitle": "You and Bolo",
+  "profileHint": "Kept only on this phone. Bolo uses your name when it greets you.",
+  "profileName": "Your name",
+  "profileNameNone": "Not set. Say “my name is …” or tap to write it.",
+  "profileNameEdit": "What should Bolo call you?",
+  "profileNameInvalid": "Use 1–3 words of letters (at most 30).",
+  "profileCity": "Weather city",
+  "onlineAnswers": "Online answers",
+  "onlineAnswersHint": "Weather from Open-Meteo (only the city is sent) and short answers from Wikipedia (only the question's topic is sent). Nothing else leaves the phone. Off: Bolo asks before going online."
 }

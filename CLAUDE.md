@@ -22,9 +22,10 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Keep the user's original transcript; transcript rewrites must preserve meaning (`transcript_normalizer.dart`). Record questions are answered from local data (`query_records`), never by an AI.
 - The AI function is called only in builds with `--dart-define=BOLO_AI_BACKEND=true`; no AI provider is connected to `ConversationalAi` without approval.
 - The code isn't `dart format`-clean: don't reformat files you only partly change.
-- **Held-out sets** (`test/fixtures/assistant_commands_heldout*.json`) are never tuned on or edited after scoring; tune on the tuning set or `debt_dev.json`, and write the next held-out set before tuning. Set 4 is frozen (SHA-256 in docs/14 § 14.14).
+- **Held-out sets** (`test/fixtures/assistant_commands_heldout*.json`) are never tuned on or edited after scoring; tune on the tuning set or `debt_dev.json`, and write the next held-out set before tuning. Sets 4 and 5 are frozen (SHA-256 in docs/14 § 14.14 and PROGRESS.md v1.3.0).
 - **Debts:** never guess the direction. Unclear → `add_ledger` (the user chooses); negated → no record. See `debt_direction.dart`.
 - Nothing may be sent to an external service (web search, future AI) without the user's consent and the gates in docs/14 § 14.5/14.12; guest cloud AI stays off (`guestCloudAiApproved = false`).
+- Online answers (weather from Open-Meteo, Wikipedia) send only a city's coordinates or a topic, and only after the user turned "Online answers" on (one-time consent, needs an unlocked phone; docs/14 § 14.19). Never send records, contacts, names or history to them.
 - Don't use `ref` in a widget's `dispose()` (Riverpod 3 throws); read what you need while mounted.
 - Riverpod without code generation; feature-first folders under `app/lib/features/`.
 - Never log user text, transcripts, audio or secrets. The Anthropic key lives only in Secret Manager.

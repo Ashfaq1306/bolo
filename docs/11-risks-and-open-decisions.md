@@ -97,7 +97,7 @@ From [docs/14](14-assistant-conversation-and-voice.md). Nothing here is enabled;
 5. **Personal memory (designed, not built):** approve the `memories` table design (explicit "remember that…" only, local-only for guests, view/edit/delete/clear/off)?
 6. **Follow-up questions:** keep asking for a missing deadline/time on voice requests, or make it a setting? Should tasks also ask for a reminder time?
 7. ~~Default speaking language~~ **Implemented per the v1.3 brief:** new installs follow the phone language when supported (else `bn-BD`) plus a one-time choice; existing installs keep theirs. Still open: the **app**-language default (§ 11.3 #8).
-8. **Release:** version number and timing for this work (the tree still says 1.2.1+6), after the physical-phone checks in docs/14 § 14.2.
+8. ~~Release~~ **Released as 1.3.0+7 on 2026-12-01** at the founder's request ("test it and make it advanced"), after emulator testing of the release build. The physical-phone checks in docs/14 § 14.2 and docs/15 are **still not done**.
 9. ~~Review fixes F1/F1b, F3/F5, F7, F9, F10~~ **Approved and implemented 2026-12-01** (docs/14 § 14.11, hardening status). Still open before any AI provider: F2, F4, F11, F12, F15.
 13. ~~Voice corrections dormant~~ **Resolved 2026-12-01:** "correct by voice" button on proposed cards (one sentence, 2-minute limit; cancelled cards still never return), docs/14 § 14.4.
 10. ~~Implicit web search~~ **Decided by the v1.3 brief and implemented:** Bolo asks first; nothing is sent without consent.
@@ -108,4 +108,5 @@ From [docs/14](14-assistant-conversation-and-voice.md). Nothing here is enabled;
 16. **Anonymous sign-in on every start (F13/R37):** approve the "sign in only when a cloud feature needs it" design (docs/14 § 14.15) for a later release?
 17. **AI provider evaluation:** approve running the evaluation plan in docs/14 § 14.16 (it needs API access to candidate providers, which is a paid/credentialed step).
 18. **ADR-13:** accept, amend or reject (it stays Proposed until then).
-
+19. **Online answers consent (docs/14 § 14.19):** keep the one-time opt-in for weather (city only) and Wikipedia (topic only), or ask every time like `web_search`? Implemented as one-time, off by default, revocable in Settings, granted only when unlocked.
+20. **Independent set for the v1.3.0 features:** held-out set 5 scored 45/45 but was written by the rule author; who writes set 6?

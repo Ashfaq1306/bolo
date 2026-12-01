@@ -119,12 +119,16 @@ enum ToolStatus {
 }
 
 class ToolResult {
-  const ToolResult(this.status, this.message, {this.verified = false});
+  const ToolResult(this.status, this.message, {this.verified = false, this.lang});
 
   final ToolStatus status;
 
   /// What Bolo says and shows, in the user's language.
   final String message;
+
+  /// The language of [message] when it isn't the request's (a Wikipedia
+  /// article only found in English); the voice uses it.
+  final String? lang;
 
   /// True when Bolo checked the result after acting (e.g. read the volume back).
   final bool verified;

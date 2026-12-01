@@ -94,7 +94,7 @@ String? recordQuery(String raw) {
     return RecordQueries.todayPlan;
   }
   if (has(
-    r'(my|show|list|pending|open|what|ki ki|কী কী|কি কি|amar|আমার) .{0,12}(tasks|to-?dos?|kaj(er list)?|কাজ(ের তালিকা)?)( baki| ache| বাকি| আছে)?$|কী কাজ বাকি|ki kaj baki',
+    r'(my|show|list|pending|open|what|ki ki|কী কী|কি কি|amar|আমার) .{0,12}(tasks|to-?dos?|kaj(er list)?|কাজ(ের তালিকা)?)( ?(gula|gulo|guli|গুলো|গুলি|গুলা))?( baki| ache| বাকি| আছে| dekhao| bolo| দেখাও| বলো)?$|কী কাজ বাকি|ki kaj baki',
   )) {
     return RecordQueries.tasks;
   }

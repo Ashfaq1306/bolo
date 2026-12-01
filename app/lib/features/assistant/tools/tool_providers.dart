@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers.dart';
 import '../../records/models.dart';
 import '../memory/contact_aliases.dart';
+import '../online/online_answers.dart';
+import '../profile/user_profile.dart';
 import '../unlock_gate.dart';
 import 'records_query.dart';
 import 'tool_bridge.dart';
@@ -39,6 +41,8 @@ final toolExecutorProvider = Provider<ToolExecutor>(
     bridge: ref.watch(toolBridgeProvider),
     aliases: ref.watch(contactAliasStoreProvider),
     records: ref.watch(recordsReaderProvider),
+    profile: ref.watch(userProfileStoreProvider),
+    online: HttpOnlineAnswers(),
     unlockCheck: ref.watch(unlockCheckProvider),
     clock: ref.watch(clockProvider),
   ),
