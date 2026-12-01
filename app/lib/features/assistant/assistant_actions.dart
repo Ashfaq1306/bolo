@@ -11,6 +11,7 @@ import '../command/on_device_parser.dart';
 import '../command/parsed_command.dart';
 import '../voice/face_mood.dart';
 import '../voice/orb_face.dart';
+import '../voice/speech_service.dart';
 import 'assistant_settings.dart';
 import 'device_bridge.dart';
 import 'memory/contact_aliases.dart';
@@ -69,16 +70,20 @@ class _CallSheetState extends ConsumerState<CallSheet> {
   StreamSubscription<dynamic>? _sub;
   final _number = TextEditingController();
 
+  // Read once: `ref` may not be used in dispose() (Riverpod 3 throws there).
+  late final SpeechService _speech = ref.read(speechServiceProvider);
+
   @override
   void initState() {
     super.initState();
+    _speech; // resolve while mounted
     _search();
   }
 
   @override
   void dispose() {
     _sub?.cancel();
-    ref.read(speechServiceProvider).cancel();
+    _speech.cancel();
     _number.dispose();
     super.dispose();
   }

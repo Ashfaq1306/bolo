@@ -43,6 +43,8 @@ flowchart LR
 
 ## 4.2 Request lifecycle: "kal sokal 10 tay rent dite hobe"
 
+> **Proposed change (2026-12-01), [ADR-13](adr/0013-on-device-understanding-default.md):** while the function isn't deployed, default builds parse on the phone and skip steps 3–6; the AI path below returns with `--dart-define=BOLO_AI_BACKEND=true`. Current pipeline: [docs/14 § 14.2](14-assistant-conversation-and-voice.md#142-the-voice-pipeline).
+
 1. **Capture.** `SpeechService.listen(locale: 'bn-BD')` streams partial results and the sound level (which drives the orb).
 2. **Normalise (phone).** The text is trimmed, capped at 500 characters, and checked against the inbox: if offline, it goes to the Inbox and stops here.
 3. **Call.** `FirebaseFunctions.instanceFor(region: 'asia-south1').httpsCallable('parseCommand')`. The Firebase SDK automatically attaches the user's ID token (and an App Check token once that is enabled).

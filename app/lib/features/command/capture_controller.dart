@@ -1,16 +1,23 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../assistant/assistant_settings.dart';
+import '../assistant/conversation/conversation_context.dart';
+import '../assistant/conversation/conversational_ai.dart';
+import '../assistant/conversation/follow_up.dart';
 import '../assistant/tools/assistant_router.dart';
 import '../assistant/tools/tool_catalog.dart';
 import '../assistant/tools/tool_types.dart';
 import '../records/models.dart';
 import '../voice/speech_service.dart';
 import 'command_service.dart';
+import 'on_device_parser.dart';
 import 'parsed_command.dart';
+import 'transcript_normalizer.dart';
 
 enum CapturePhase { idle, listening, thinking }
 
@@ -29,6 +36,10 @@ enum CaptureMessage {
   serverError,
   tooLong,
   notSignedIn,
+
+  /// "Correct by voice": what was said held no new time, date or amount;
+  /// the card is shown again to edit by hand.
+  correctionNotUnderstood,
 }
 
 /// The message to show for a failed listening attempt.
@@ -45,10 +56,44 @@ CaptureMessage messageForSpeechFailure(SpeechFailure? f) => switch (f) {
 
 /// Bolo asked the user for a missing detail ("কী লিখব?") and waits for it.
 class PendingQuestion {
-  const PendingQuestion({required this.call, required this.slot, this.attempts = 0});
+  const PendingQuestion({required this.call, required this.slot, required this.askedAt, this.attempts = 0});
   final ToolCall call;
   final String slot;
   final int attempts;
+
+  /// When Bolo asked; see [questionExpiry].
+  final DateTime askedAt;
+}
+
+/// How long an unanswered question (tool or record) stays open. After that
+/// it is dropped, so it can never take a later, unrelated request as its
+/// answer (docs/14 F9). Each question is also asked at most twice.
+const questionExpiry = Duration(minutes: 2);
+
+/// Limits on Bolo listening again by itself after it answered (docs/14 F10).
+/// Tapping the robot (or the wake word) starts a fresh budget.
+class FollowUpBudget {
+  /// Automatic re-listens in a row without the user starting again.
+  static const maxAutoTurns = 5;
+
+  /// "Didn't understand" answers in a row (e.g. a TV in the background).
+  static const maxUnclearInARow = 2;
+
+  int _turns = 0;
+  int _unclear = 0;
+
+  void reset() {
+    _turns = 0;
+    _unclear = 0;
+  }
+
+  /// Called after each answer; true when Bolo may listen once more.
+  bool next({required bool unclear}) {
+    _unclear = unclear ? _unclear + 1 : 0;
+    if (_unclear >= maxUnclearInARow) return false;
+    _turns++;
+    return _turns <= maxAutoTurns;
+  }
 }
 
 class CaptureState {
@@ -63,6 +108,9 @@ class CaptureState {
     this.toolSerial = 0,
     this.pending,
     this.followUp = false,
+    this.recordQuestion,
+    this.questionSerial = 0,
+    this.correction,
   });
 
   final CapturePhase phase;
@@ -87,6 +135,17 @@ class CaptureState {
   /// conversation (no "I didn't hear anything").
   final bool followUp;
 
+  /// Bolo asked for a missing detail of a record ("When is it due?"); the
+  /// next thing the user says answers it. The draft is kept meanwhile.
+  final RecordQuestion? recordQuestion;
+
+  /// Increments with each new [recordQuestion] so the UI asks exactly once.
+  final int questionSerial;
+
+  /// The user tapped "correct by voice" on a card: the next sentence
+  /// changes that draft (docs/14 § 14.4).
+  final PendingCorrection? correction;
+
   CaptureState copyWith({CapturePhase? phase, String? transcript, double? level, CaptureMessage? message, ParsedCommand? proposal, int? proposalSerial}) =>
       CaptureState(
         phase: phase ?? this.phase,
@@ -99,6 +158,9 @@ class CaptureState {
         toolSerial: toolSerial,
         pending: pending,
         followUp: followUp,
+        recordQuestion: recordQuestion,
+        questionSerial: questionSerial,
+        correction: correction,
       );
 }
 
@@ -125,6 +187,46 @@ class CaptureController extends Notifier<CaptureState> {
   /// The source of the last command: voice conversations continue by voice.
   RecordSource lastSource = RecordSource.text;
 
+  final _followUps = FollowUpBudget();
+
+  /// After Bolo answered by voice: may it listen again by itself? Bounded
+  /// by [FollowUpBudget] so it can't keep listening indefinitely.
+  bool allowFollowUp({required bool unclear}) => _followUps.next(unclear: unclear);
+
+  DateTime get _now => ref.read(clockProvider)();
+
+  /// Bumped when the account changes; work that started before is dropped.
+  int _ownerEpoch = 0;
+
+  /// The signed-in account changed, or guest ↔ account (F2). Everything
+  /// in flight for the previous owner is forgotten: conversation, last
+  /// proposal, open questions, a voice correction, listening, and any
+  /// understanding still running. Records are never touched.
+  Future<void> accountChanged(String owner) async {
+    if (!ref.read(conversationProvider.notifier).ownerChanged(owner)) return;
+    _ownerEpoch++;
+    if (state.phase == CapturePhase.listening) {
+      _handledFinal = true;
+      await _speech.cancel();
+    }
+    resetConversation();
+    state = CaptureState(proposalSerial: state.proposalSerial, toolSerial: state.toolSerial, questionSerial: state.questionSerial);
+  }
+
+  /// Forgets every open question and the follow-up budget (a locked wake
+  /// session starts, or the user walked away). Records are never touched.
+  void resetConversation() {
+    _followUps.reset();
+    state = CaptureState(
+      phase: state.phase,
+      transcript: '',
+      level: state.level,
+      proposalSerial: state.proposalSerial,
+      toolSerial: state.toolSerial,
+      questionSerial: state.questionSerial,
+    );
+  }
+
   /// Starts (or stops) listening. [followUp]: Bolo just answered and listens
   /// for a next instruction; silence then ends the conversation quietly.
   Future<void> toggleListening({bool followUp = false}) async {
@@ -133,9 +235,26 @@ class CaptureController extends Notifier<CaptureState> {
       return;
     }
     if (state.phase == CapturePhase.thinking) return;
+    // The user (or the wake word) started this: a fresh follow-up budget.
+    if (!followUp) _followUps.reset();
 
     if (!await _speech.init()) {
-      state = state.copyWith(message: messageForSpeechFailure(_speech.initFailure ?? SpeechFailure.recognizerUnavailable));
+      final message = messageForSpeechFailure(_speech.initFailure ?? SpeechFailure.recognizerUnavailable);
+      // An open question can't be answered by voice now: drop it, so it
+      // can't swallow the next (typed) request (docs/14 F9). A record draft
+      // is shown as a card instead of being lost.
+      final draft = state.recordQuestion?.draft ?? state.correction?.draft;
+      state = CaptureState(
+        transcript: state.transcript,
+        message: message,
+        proposalSerial: state.proposalSerial,
+        toolSerial: state.toolSerial,
+        questionSerial: state.questionSerial,
+      );
+      if (draft != null) {
+        _propose(draft, heard: state.transcript, ask: false);
+        state = state.copyWith(message: message);
+      }
       return;
     }
     _handledFinal = false;
@@ -146,6 +265,9 @@ class CaptureController extends Notifier<CaptureState> {
       followUp: followUp,
       proposalSerial: state.proposalSerial,
       toolSerial: state.toolSerial,
+      recordQuestion: state.recordQuestion,
+      questionSerial: state.questionSerial,
+      correction: state.correction,
     );
     await _releaseWakeMic();
     if (state.phase != CapturePhase.listening) return; // cancelled meanwhile
@@ -166,6 +288,20 @@ class CaptureController extends Notifier<CaptureState> {
 
   void _onSpeech(SpeechState s) {
     if (state.phase != CapturePhase.listening) return;
+    final correction = state.correction;
+    if (correction != null && s.text.trim().isEmpty && (s.error != null || s.failure != null || s.isFinal || !s.listening)) {
+      // Nothing said: the card comes back as it was, to edit by hand.
+      _handledFinal = true;
+      _propose(correction.draft, heard: state.transcript, ask: false);
+      return;
+    }
+    final question = state.recordQuestion;
+    if (question != null && s.text.trim().isEmpty && (s.error != null || s.failure != null || s.isFinal || !s.listening)) {
+      // No answer to "when?": never lose the draft, show it as it is.
+      _handledFinal = true;
+      _propose(question.draft, heard: state.transcript, ask: false);
+      return;
+    }
     if ((s.error != null || s.failure != null) && s.text.isEmpty) {
       _handledFinal = true;
       final quiet = state.followUp && (s.failure == SpeechFailure.noSpeech || s.failure == null);
@@ -190,11 +326,24 @@ class CaptureController extends Notifier<CaptureState> {
   /// Back to idle. A question nobody answered is dropped (the conversation
   /// timed out), so it can't swallow a later, unrelated command.
   CaptureState _idle({CaptureMessage message = CaptureMessage.none}) => CaptureState(
-        transcript: state.transcript,
-        message: message,
-        proposalSerial: state.proposalSerial,
-        toolSerial: state.toolSerial,
-      );
+    transcript: state.transcript,
+    message: message,
+    proposalSerial: state.proposalSerial,
+    toolSerial: state.toolSerial,
+    questionSerial: state.questionSerial,
+  );
+
+  /// Stops listening without acting on what was heard (the app went to the
+  /// background, or the user left). Releases the microphone right away.
+  Future<void> cancelListening() async {
+    if (state.phase != CapturePhase.listening) return;
+    _handledFinal = true;
+    final question = state.recordQuestion;
+    // A pending voice correction is simply forgotten: the user left.
+    state = _idle();
+    await _speech.cancel();
+    if (question != null) _propose(question.draft, heard: state.transcript, ask: false);
+  }
 
   void _conversationEnded() {
     state = CaptureState(transcript: state.transcript, proposalSerial: state.proposalSerial, toolSerial: state.toolSerial);
@@ -207,7 +356,8 @@ class CaptureController extends Notifier<CaptureState> {
       transcript: state.transcript,
       proposalSerial: state.proposalSerial,
       toolSerial: state.toolSerial,
-      pending: PendingQuestion(call: call, slot: slot, attempts: attempts),
+      pending: PendingQuestion(call: call, slot: slot, attempts: attempts, askedAt: _now),
+      questionSerial: state.questionSerial,
     );
   }
 
@@ -224,25 +374,130 @@ class CaptureController extends Notifier<CaptureState> {
       toolCall: call,
       toolSerial: state.toolSerial + 1,
       pending: pending,
+      questionSerial: state.questionSerial,
     );
+  }
+
+  /// A record proposal is ready: either ask for its one missing detail
+  /// (voice only), or hand it to the UI, which opens the confirmation card.
+  void _propose(ParsedCommand p, {required String heard, String? understood, bool ask = true, CaptureMessage message = CaptureMessage.none}) {
+    if (ask && lastSource == RecordSource.voice) {
+      // Judged on the prepared text: "10 a.m." / "দশটায়" count as a time.
+      final slot = missingDetail(p, understood ?? heard);
+      if (slot != null) {
+        _ask(RecordQuestion(draft: p, slot: slot, lang: replyLanguage(heard), askedAt: _now));
+        return;
+      }
+    }
+    ref.read(conversationProvider.notifier).proposed(p);
+    state = CaptureState(
+      transcript: heard,
+      message: message,
+      proposal: p,
+      proposalSerial: state.proposalSerial + 1,
+      toolSerial: state.toolSerial,
+      questionSerial: state.questionSerial,
+    );
+  }
+
+  void _ask(RecordQuestion q) {
+    state = CaptureState(
+      transcript: state.transcript,
+      proposalSerial: state.proposalSerial,
+      toolSerial: state.toolSerial,
+      recordQuestion: q,
+      questionSerial: state.questionSerial + 1,
+    );
+  }
+
+  void _answerRecordQuestion(RecordQuestion q, String answer, String heard) {
+    if (isSkipAnswer(answer) || isCancelWord(answer)) {
+      _propose(q.draft, heard: heard, ask: false);
+      return;
+    }
+    final filled = fillRecordSlot(q, answer, ref.read(clockProvider)());
+    if (filled != null) {
+      _propose(filled, heard: heard, ask: false);
+    } else if (q.attempts >= 1) {
+      _propose(q.draft, heard: heard, ask: false); // the card lets them type it
+    } else {
+      _ask(RecordQuestion(draft: q.draft, slot: q.slot, lang: q.lang, askedAt: _now, attempts: q.attempts + 1));
+    }
+  }
+
+  /// The user tapped "correct by voice" on [draft]'s card (with their edits).
+  /// The next sentence may change its time, date or amount; the UI then
+  /// says the prompt and starts listening.
+  void startCorrection(ParsedCommand draft, {required String lang}) {
+    _followUps.reset();
+    state = CaptureState(
+      transcript: state.transcript,
+      proposalSerial: state.proposalSerial,
+      toolSerial: state.toolSerial,
+      questionSerial: state.questionSerial,
+      correction: PendingCorrection(draft: draft, lang: lang, askedAt: _now),
+    );
+  }
+
+  void _answerCorrection(PendingCorrection c, String answer, String heard) {
+    if (isCancelWord(answer)) {
+      // "থাক" / "cancel": drop it. Nothing was saved, nothing comes back.
+      _runTool(ToolCall(Tools.chat, {'kind': 'ok', cancelArg: true}, lang: c.lang, transcript: heard), heard);
+      return;
+    }
+    final amended = amendProposal(c.draft, answer, _now, explicit: true);
+    if (amended != null) {
+      _propose(amended, heard: heard, ask: false);
+    } else {
+      // Not understood: the same card again, to edit by hand.
+      _propose(c.draft, heard: heard, ask: false, message: CaptureMessage.correctionNotUnderstood);
+    }
+  }
+
+  /// The confirmation card closed, saved or not. Either way the proposal is
+  /// forgotten: a saved one must not be saved twice, and a cancelled one
+  /// must never come back as a saveable card through a later "actually,
+  /// make it 11" (docs/14 F1/F8).
+  void proposalClosed({required bool saved}) {
+    ref.read(conversationProvider.notifier).proposalDone();
   }
 
   /// Sends text (spoken or typed) for understanding.
   ///
-  /// Routing (BOLO_ARCHITECTURE.md § Brain): an answer to Bolo's question →
-  /// phone actions recognised on the phone (instant, offline) → everything
-  /// else goes to the AI, with the on-device record parser as the fallback.
+  /// Order (docs/14 § Pipeline): prepare the transcript (original kept) →
+  /// an answer to Bolo's question → a correction of the last proposal →
+  /// phone actions and record questions recognised on the phone → records
+  /// (on-device parser, or the AI when deployed) → English said to the
+  /// Bangla recognizer → the conversational AI (when connected) → a web
+  /// search for questions, or an honest "didn't understand".
   Future<void> submit(String text, {required RecordSource source}) async {
-    final clean = text.trim();
+    final prepared = prepareTranscript(text, assistantName: ref.read(assistantNameProvider));
+    final clean = prepared.original;
     if (clean.isEmpty) return;
+    final understood = prepared.text;
     lastSource = source;
+    final now = ref.read(clockProvider)();
+    ref.read(conversationProvider.notifier).user(clean);
+
+    // Questions left open too long are dropped: this text is a new request.
+    if ((state.pending != null && now.difference(state.pending!.askedAt) > questionExpiry) ||
+        (state.recordQuestion != null && now.difference(state.recordQuestion!.askedAt) > questionExpiry) ||
+        (state.correction != null && now.difference(state.correction!.askedAt) > questionExpiry)) {
+      state = CaptureState(
+        transcript: state.transcript,
+        proposalSerial: state.proposalSerial,
+        toolSerial: state.toolSerial,
+        questionSerial: state.questionSerial,
+      );
+    }
+
     final pending = state.pending;
     if (pending != null) {
       if (isCancelWord(clean)) {
         _runTool(pending.call.withArg(cancelArg, true), clean);
         return;
       }
-      final filled = fillSlot(pending.call, pending.slot, clean, ref.read(clockProvider)());
+      final filled = fillSlot(pending.call, pending.slot, understood, now);
       if (filled.args[pending.slot] == null) {
         // Didn't catch the detail: ask once more, then give up.
         if (pending.attempts >= 1) {
@@ -251,7 +506,7 @@ class CaptureController extends Notifier<CaptureState> {
           _runTool(
             pending.call.withArg(retryArg, true),
             clean,
-            pending: PendingQuestion(call: pending.call, slot: pending.slot, attempts: pending.attempts + 1),
+            pending: PendingQuestion(call: pending.call, slot: pending.slot, attempts: pending.attempts + 1, askedAt: now),
           );
         }
         return;
@@ -259,30 +514,63 @@ class CaptureController extends Notifier<CaptureState> {
       _runTool(filled, clean);
       return;
     }
-    var local = routeCommand(clean, ref.read(clockProvider)());
-    if (local != null) {
-      // "hello", "ok", "thanks" are said in Bangla conversation too: answer
-      // short small talk in the app's language, not by the alphabet used.
-      if (local.id == Tools.chat && local.lang == 'en' && clean.split(' ').length <= 3) {
-        local = ToolCall(local.id, local.args, lang: ref.read(localeProvider).languageCode, transcript: local.transcript);
+
+    final question = state.recordQuestion;
+    if (question != null) {
+      _answerRecordQuestion(question, understood, clean);
+      return;
+    }
+
+    final correction = state.correction;
+    if (correction != null) {
+      _answerCorrection(correction, understood, clean);
+      return;
+    }
+
+    // "actually, make it 11" right after a reminder card.
+    final last = ref.read(conversationProvider).correctable(now);
+    if (last != null) {
+      final amended = amendProposal(last, understood, now);
+      if (amended != null) {
+        _propose(amended, heard: clean, ask: false);
+        return;
       }
+    }
+
+    final local = _route(understood, now) ?? (prepared.englishReading == null ? null : _route(prepared.englishReading!, now));
+    if (local != null) {
       _runTool(local, clean);
       return;
     }
+
     state = state.copyWith(phase: CapturePhase.thinking, transcript: clean, level: 0, message: CaptureMessage.none);
+    final epoch = _ownerEpoch;
     try {
       final locale = ref.read(localeProvider).languageCode;
-      final proposal = await ref.read(commandServiceProvider).parse(clean, source: source, locale: locale);
+      var proposal = await ref.read(commandServiceProvider).parse(understood, source: source, locale: locale);
+      // The account changed while this was being understood: drop it (F2).
+      if (epoch != _ownerEpoch) return;
+      if (proposal.intent == CommandIntent.unknown && prepared.englishReading != null) {
+        // English heard by the Bangla recognizer: read it as English.
+        final english = await OnDeviceCommandService(clock: ref.read(clockProvider)).parse(prepared.englishReading!, source: source, locale: locale);
+        if (english.intent != CommandIntent.unknown) proposal = english;
+      }
       if (proposal.intent == CommandIntent.unknown) {
+        final ai = await _askAi(clean, now);
+        if (epoch != _ownerEpoch) return;
+        if (ai != null) {
+          _runTool(ai, clean);
+          return;
+        }
         // Not a record: a question goes to the web, chit-chat that slipped
         // through gets "didn't understand" — not an empty record card.
-        final fallback = unknownFallback(clean);
+        final fallback = unknownFallback(understood, original: clean);
         if (fallback != null) {
           _runTool(fallback, clean);
           return;
         }
       }
-      state = CaptureState(transcript: clean, proposal: proposal, proposalSerial: state.proposalSerial + 1);
+      _propose(proposal, heard: clean, understood: understood);
     } on ParseException catch (e) {
       var message = switch (e.failure) {
         ParseFailure.offline => CaptureMessage.offlineSaved,
@@ -304,10 +592,45 @@ class CaptureController extends Notifier<CaptureState> {
           message: message,
           proposal: ParsedCommand(intent: CommandIntent.unknown, confidence: 0, title: clean, transcript: clean, source: source),
           proposalSerial: state.proposalSerial + 1,
+          questionSerial: state.questionSerial,
         );
         return;
       }
-      state = CaptureState(transcript: clean, message: message, proposalSerial: state.proposalSerial);
+      state = CaptureState(transcript: clean, message: message, proposalSerial: state.proposalSerial, questionSerial: state.questionSerial);
+    }
+  }
+
+  ToolCall? _route(String text, DateTime now) {
+    final local = routeCommand(text, now);
+    if (local == null) return null;
+    // "hello", "ok", "thanks" are said in Bangla conversation too: answer
+    // short small talk in the app's language, not by the alphabet used.
+    if (local.id == Tools.chat && local.lang == 'en' && text.split(' ').length <= 3) {
+      return ToolCall(local.id, local.args, lang: ref.read(localeProvider).languageCode, transcript: local.transcript);
+    }
+    return local;
+  }
+
+  /// The conversational AI, when one is connected (none is today). Its
+  /// answer is validated on the phone; any failure falls back quietly.
+  Future<ToolCall?> _askAi(String text, DateTime now) async {
+    final ai = ref.read(conversationalAiProvider);
+    // A provider being present is not enough: this user must be entitled (F4).
+    if (!ai.available || !ref.read(cloudAiEligibleProvider)) return null;
+    final lang = replyLanguage(text);
+    try {
+      final turn = await ai.respond(context: ref.read(conversationProvider).forAi(now, currentText: text), text: text, lang: lang).timeout(const Duration(seconds: 20));
+      final checked = checkAiTurn(turn, lang: lang);
+      if (checked == null) return null;
+      if (checked.proposal != null) {
+        final p = checked.proposal!;
+        return ToolCall(p.id, p.args, lang: lang, transcript: text);
+      }
+      return ToolCall(Tools.assistantReply, {'text': checked.reply}, lang: lang, transcript: text);
+    } catch (e) {
+      // Never the text, only what kind of failure.
+      debugPrint('Bolo AI unavailable: ${e.runtimeType}');
+      return null;
     }
   }
 

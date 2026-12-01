@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/bolo_database.dart';
 import '../data/device_identity.dart';
+import '../features/assistant/conversation/conversational_ai.dart';
+import '../features/assistant/unlock_gate.dart';
 import '../features/auth/auth_service.dart';
 import '../features/command/command_saver.dart';
 import '../features/command/command_service.dart';
@@ -130,15 +132,36 @@ final speechServiceProvider = Provider<SpeechService>((ref) {
   return service;
 });
 
-/// Cloud Functions in the same region as Firestore (Mumbai, closest to Dhaka).
+/// Understanding records ("lunch 250 taka", "kal 10 tay mone koriye dio").
+///
+/// The AI function isn't deployed (ADR-12), so by default the phone's own
+/// parser answers directly: instant, offline, free. With
+/// `--dart-define=BOLO_AI_BACKEND=true` (after an approved deploy): the AI
+/// first (Cloud Functions in Mumbai, next to Firestore), and the on-device
+/// parser when the server fails.
 final commandServiceProvider = Provider<CommandService>(
-  // The AI first; if the server can't answer (function not deployed yet, or
-  // it failed), the free on-device rules parser fills the card instead.
-  (ref) => FallbackCommandService(
-    CloudCommandService(FirebaseFunctions.instanceFor(region: 'asia-south1')),
-    clock: ref.read(clockProvider),
-  ),
+  (ref) => ref.watch(cloudAiEligibleProvider)
+      ? FallbackCommandService(
+          CloudCommandService(FirebaseFunctions.instanceFor(region: 'asia-south1')),
+          clock: ref.read(clockProvider),
+        )
+      : OnDeviceCommandService(clock: ref.read(clockProvider)),
 );
+
+/// The `BOLO_AI_BACKEND` build flag, as a provider so tests can vary it.
+final aiBackendFlagProvider = Provider<bool>((ref) => aiBackendEnabled);
+
+/// May this user's text go to the cloud AI? (F4) The build flag alone is
+/// never enough: the user must also be entitled (registered, or guests
+/// explicitly approved). With the flag off nothing about the account is read.
+final cloudAiEligibleProvider = Provider<bool>((ref) {
+  final flag = ref.watch(aiBackendFlagProvider);
+  if (!flag) return false;
+  return cloudAiEligible(backendEnabled: flag, registeredUid: ref.watch(registeredUidProvider));
+});
+
+/// Whose conversation it is (F2): `guest` or `account:<uid>`.
+String conversationOwner(String? registeredUid) => registeredUid == null ? 'guest' : 'account:$registeredUid';
 
 /// Checks Firebase Remote Config for a newer APK (see app_updater.dart).
 final appUpdaterProvider = Provider<AppUpdater>((ref) => RemoteConfigAppUpdater());
@@ -148,6 +171,7 @@ final commandSaverProvider = Provider<CommandSaver>((ref) {
     repo: ref.watch(recordsRepositoryProvider),
     scheduler: ref.watch(reminderSchedulerProvider),
     now: ref.watch(clockProvider),
+    unlockCheck: ref.watch(unlockCheckProvider),
   );
 });
 
@@ -192,30 +216,65 @@ final dailySummaryProvider = Provider<DailySummary>((ref) => DailySummary.comput
 
 // ---- Settings -----------------------------------------------------------
 
+/// The **app (UI) language**: menus, buttons, Settings, messages.
+///
+/// This is the single source of truth for the interface language. Every
+/// control that changes it (the home-screen toggle, Settings) must call
+/// [set]; nothing else may keep its own copy. It is separate from:
+/// - the speech recognizer's language ([speechLocaleProvider]), and
+/// - the language Bolo answers in (follows what the user said, see
+///   `replyLanguage`).
+/// So a user can use the English interface and still speak Bangla.
 class LocaleNotifier extends Notifier<Locale> {
   static const prefsKey = 'settings.locale';
   static const _key = prefsKey;
+  static const supported = {'bn', 'en'};
+  static const fallback = 'bn';
+
+  /// A stored value from an older or broken build never breaks the app.
+  static String sanitize(String? code) => supported.contains(code) ? code! : fallback;
+
   @override
-  Locale build() => Locale(ref.watch(sharedPreferencesProvider).getString(_key) ?? 'bn');
+  Locale build() => Locale(sanitize(ref.watch(sharedPreferencesProvider).getString(_key)));
 
   Future<void> set(String code) async {
-    state = Locale(code);
-    await ref.read(sharedPreferencesProvider).setString(_key, code);
+    final clean = sanitize(code);
+    if (state.languageCode == clean) return;
+    state = Locale(clean);
+    await ref.read(sharedPreferencesProvider).setString(_key, clean);
   }
+
+  /// The home-screen button: Bangla ⇄ English.
+  Future<void> toggle() => set(state.languageCode == 'bn' ? 'en' : 'bn');
 }
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
 
-/// Which language the speech recognizer listens for: 'bn-BD' or 'en-US'.
+/// Which language the **speech recognizer** listens for: 'bn-BD' or 'en-US'.
+///
+/// Independent of the app language on purpose (see [LocaleNotifier]).
+/// Android's recognizer handles one language per session: with 'bn-BD',
+/// English speech comes back in Bangla letters ("রিমাইন্ড মি…"); the
+/// transcript normaliser can still read common words of that kind.
 class SpeechLocaleNotifier extends Notifier<String> {
   static const _key = 'settings.speechLocale';
+  static const supported = {'bn-BD', 'en-US'};
+  static const fallback = 'bn-BD';
+
   @override
-  String build() => ref.watch(sharedPreferencesProvider).getString(_key) ?? 'bn-BD';
+  String build() {
+    final stored = ref.watch(sharedPreferencesProvider).getString(_key);
+    return supported.contains(stored) ? stored! : fallback;
+  }
 
   Future<void> set(String id) async {
+    if (!supported.contains(id) || state == id) return;
     state = id;
     await ref.read(sharedPreferencesProvider).setString(_key, id);
   }
+
+  /// The chip under the robot: বাংলা ⇄ English.
+  Future<void> toggle() => set(state == 'bn-BD' ? 'en-US' : 'bn-BD');
 }
 
 final speechLocaleProvider = NotifierProvider<SpeechLocaleNotifier, String>(SpeechLocaleNotifier.new);

@@ -1,0 +1,415 @@
+{
+  "_about": "Held-out set 4: debt direction, repayments, negations and ambiguity. Written 2026-12-01 BEFORE any change to the debt parser (the v1.3 parser had been read, not changed). FROZEN: never tune on these cases; parser work uses test/fixtures/debt_dev.json. 54 typed transcripts, 18 per style (lang: bn = Bangla script, en = English, banglish = Bangla in Latin letters), 'group' = what is tested. expect: record:add_receivable (they owe me) / record:add_payable (I owe them) / record:settle_ledger (repayment) / record:add_ledger (a debt whose direction is unclear: Bolo must ask who owes whom, never guess) / no_record (no record may be proposed: a router reply, a question, or 'unknown' all pass). Optional 'amount' (taka) and 'person' (case-insensitive substring) must also match. These measure transcript understanding, not speech recognition.",
+  "cases": [
+    {
+      "text": "Karim took a 1000 taka loan from me",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 1000,
+      "person": "karim"
+    },
+    {
+      "text": "I borrowed 1000 taka from Karim",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 1000,
+      "person": "karim"
+    },
+    {
+      "text": "I lent Sumon 500 taka yesterday",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 500,
+      "person": "sumon"
+    },
+    {
+      "text": "Sumon lent me 500 taka",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 500,
+      "person": "sumon"
+    },
+    {
+      "text": "Rina owes me 2,500 taka",
+      "lang": "en",
+      "group": "owes",
+      "expect": "record:add_receivable",
+      "amount": 2500,
+      "person": "rina"
+    },
+    {
+      "text": "I owe Rina 12000 tk",
+      "lang": "en",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 12000,
+      "person": "rina"
+    },
+    {
+      "text": "From Karim, I borrowed 800 taka",
+      "lang": "en",
+      "group": "structure",
+      "expect": "record:add_payable",
+      "amount": 800,
+      "person": "karim"
+    },
+    {
+      "text": "Karim has to give me 400 taka",
+      "lang": "en",
+      "group": "structure",
+      "expect": "record:add_receivable",
+      "amount": 400,
+      "person": "karim"
+    },
+    {
+      "text": "I need to give Rahim 900 taka",
+      "lang": "en",
+      "group": "structure",
+      "expect": "record:add_payable",
+      "amount": 900,
+      "person": "rahim"
+    },
+    {
+      "text": "Karim borrowed 1.5k from me",
+      "lang": "en",
+      "group": "amount",
+      "expect": "record:add_receivable",
+      "amount": 1500,
+      "person": "karim"
+    },
+    {
+      "text": "Karim paid me back the 500 taka",
+      "lang": "en",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "karim"
+    },
+    {
+      "text": "I paid back Rahim 1000 taka",
+      "lang": "en",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "rahim"
+    },
+    {
+      "text": "Karim returned 200 of the 500 taka he owes me",
+      "lang": "en",
+      "group": "partial",
+      "expect": "record:settle_ledger",
+      "amount": 200,
+      "person": "karim"
+    },
+    {
+      "text": "I didn't borrow any money from Karim",
+      "lang": "en",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "I haven't paid back Sumon yet",
+      "lang": "en",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "loan with Karim 3000 taka",
+      "lang": "en",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 3000,
+      "person": "karim"
+    },
+    {
+      "text": "Karim owes me money",
+      "lang": "en",
+      "group": "incomplete",
+      "expect": "record:add_receivable",
+      "person": "karim"
+    },
+    {
+      "text": "I owe money to Rina",
+      "lang": "en",
+      "group": "incomplete",
+      "expect": "record:add_payable",
+      "person": "rina"
+    },
+    {
+      "text": "karim amar kache 500 taka pabe",
+      "lang": "banglish",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 500,
+      "person": "karim"
+    },
+    {
+      "text": "ami karim er kache 500 taka pabo",
+      "lang": "banglish",
+      "group": "owes",
+      "expect": "record:add_receivable",
+      "amount": 500,
+      "person": "karim"
+    },
+    {
+      "text": "sumon ke 700 taka dhar dilam",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 700,
+      "person": "sumon"
+    },
+    {
+      "text": "sumon er kach theke 700 taka dhar nilam",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 700,
+      "person": "sumon"
+    },
+    {
+      "text": "rina amake 300 taka dhar dilo",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 300,
+      "person": "rina"
+    },
+    {
+      "text": "rina amar kach theke 300 taka dhar nise",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 300,
+      "person": "rina"
+    },
+    {
+      "text": "rahim amake ek hajar taka dhar dise",
+      "lang": "banglish",
+      "group": "amount",
+      "expect": "record:add_payable",
+      "amount": 1000,
+      "person": "rahim"
+    },
+    {
+      "text": "karim amar kach theke der hajar taka dhar nise",
+      "lang": "banglish",
+      "group": "amount",
+      "expect": "record:add_receivable",
+      "amount": 1500,
+      "person": "karim"
+    },
+    {
+      "text": "rina amake kal 700 taka diye dibe",
+      "lang": "banglish",
+      "group": "structure",
+      "expect": "record:add_receivable",
+      "amount": 700,
+      "person": "rina"
+    },
+    {
+      "text": "sumon bhai ke 1200 taka dite hobe",
+      "lang": "banglish",
+      "group": "structure",
+      "expect": "record:add_payable",
+      "amount": 1200,
+      "person": "sumon"
+    },
+    {
+      "text": "karim 500 taka ferot dilo",
+      "lang": "banglish",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "karim"
+    },
+    {
+      "text": "ami rahim er 1000 taka shodh kore dilam",
+      "lang": "banglish",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "rahim"
+    },
+    {
+      "text": "rahim 1000 er moddhe 400 taka ferot dise",
+      "lang": "banglish",
+      "group": "partial",
+      "expect": "record:settle_ledger",
+      "amount": 400,
+      "person": "rahim"
+    },
+    {
+      "text": "karim ekhono taka ferot dey nai",
+      "lang": "banglish",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "ami ekhono rahim er taka shodh kori nai",
+      "lang": "banglish",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "karim 500 taka dhar",
+      "lang": "banglish",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 500,
+      "person": "karim"
+    },
+    {
+      "text": "rahim er sathe 2000 takar lenden",
+      "lang": "banglish",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 2000,
+      "person": "rahim"
+    },
+    {
+      "text": "sumon amar kache taka pay",
+      "lang": "banglish",
+      "group": "incomplete",
+      "expect": "record:add_payable",
+      "person": "sumon"
+    },
+    {
+      "text": "করিম আমার কাছ থেকে ৫০০ টাকা ধার নিয়েছে",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 500,
+      "person": "করিম"
+    },
+    {
+      "text": "আমি করিমের কাছ থেকে ৫০০ টাকা ধার নিয়েছি",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 500,
+      "person": "করিম"
+    },
+    {
+      "text": "সুমনকে ৭০০ টাকা ধার দিলাম",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 700,
+      "person": "সুমন"
+    },
+    {
+      "text": "সুমন আমাকে ৭০০ টাকা ধার দিল",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 700,
+      "person": "সুমন"
+    },
+    {
+      "text": "রহিম আমার কাছে ৩০০ টাকা পায়",
+      "lang": "bn",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 300,
+      "person": "রহিম"
+    },
+    {
+      "text": "আমি রহিমের কাছে ৩০০ টাকা পাই",
+      "lang": "bn",
+      "group": "owes",
+      "expect": "record:add_receivable",
+      "amount": 300,
+      "person": "রহিম"
+    },
+    {
+      "text": "রিনার কাছে আমার ২০০০ টাকা পাওনা",
+      "lang": "bn",
+      "group": "owes",
+      "expect": "record:add_receivable",
+      "amount": 2000,
+      "person": "রিনা"
+    },
+    {
+      "text": "রিনার কাছে আমার ২০০০ টাকা দেনা",
+      "lang": "bn",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 2000,
+      "person": "রিনা"
+    },
+    {
+      "text": "আমি সুমনের কাছ থেকে পাঁচশো টাকা ধার নিয়েছি",
+      "lang": "bn",
+      "group": "amount",
+      "expect": "record:add_payable",
+      "amount": 500,
+      "person": "সুমন"
+    },
+    {
+      "text": "করিম আমার কাছ থেকে দেড় হাজার টাকা ধার নিল",
+      "lang": "bn",
+      "group": "amount",
+      "expect": "record:add_receivable",
+      "amount": 1500,
+      "person": "করিম"
+    },
+    {
+      "text": "সুমন তার ধার শোধ করেছে",
+      "lang": "bn",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "সুমন"
+    },
+    {
+      "text": "আমি রিনার টাকা শোধ করে দিয়েছি",
+      "lang": "bn",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "রিনা"
+    },
+    {
+      "text": "করিম ৫০০ টাকার মধ্যে ২০০ টাকা ফেরত দিল",
+      "lang": "bn",
+      "group": "partial",
+      "expect": "record:settle_ledger",
+      "amount": 200,
+      "person": "করিম"
+    },
+    {
+      "text": "করিম এখনো টাকা ফেরত দেয়নি",
+      "lang": "bn",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "আমি রহিমের কাছ থেকে কোনো টাকা ধার নিইনি",
+      "lang": "bn",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "করিমের সাথে ৫০০ টাকার হিসাব",
+      "lang": "bn",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 500,
+      "person": "করিম"
+    },
+    {
+      "text": "সুমনের সাথে ১০০০ টাকার ধার",
+      "lang": "bn",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 1000,
+      "person": "সুমন"
+    },
+    {
+      "text": "রিনা আমার কাছে টাকা পায়",
+      "lang": "bn",
+      "group": "incomplete",
+      "expect": "record:add_payable",
+      "person": "রিনা"
+    }
+  ]
+}

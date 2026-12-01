@@ -391,7 +391,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String speakExpense(String amount, String category) {
-    return '$category-এ $amount টাকা খরচ। সেভ করব?';
+    return '$category-এ $amount খরচ। সেভ করব?';
   }
 
   @override
@@ -406,12 +406,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String speakReceivable(String person, String amount) {
-    return '$person আপনাকে $amount টাকা দেবে। নিশ্চিত করুন।';
+    return '$person আপনাকে $amount দেবে। নিশ্চিত করুন।';
   }
 
   @override
   String speakPayable(String person, String amount) {
-    return 'আপনি $person-কে $amount টাকা দেবেন। নিশ্চিত করুন।';
+    return 'আপনি $person-কে $amount দেবেন। নিশ্চিত করুন।';
   }
 
   @override
@@ -781,4 +781,72 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get defaultAssistantSet => 'সেট করুন';
+
+  @override
+  String speechLanguageChip(String language) {
+    return 'কথা বলবেন: $language';
+  }
+
+  @override
+  String get speechLanguageChipHint =>
+      'বলো কোন ভাষায় শুনবে। বদলাতে ট্যাপ করুন। অ্যাপের ভাষা আলাদা (উপরে ডানে)।';
+
+  @override
+  String get speechLanguageHelp =>
+      'বলোকে যে ভাষায় বলবেন। অ্যাপের ভাষা থেকে আলাদা হতে পারে: যেমন অ্যাপ ইংরেজিতে, কথা বাংলায়।';
+
+  @override
+  String get tryAgain => 'আবার বলুন';
+
+  @override
+  String get editTranscript => 'যা শুনেছি তা ঠিক করুন';
+
+  @override
+  String get correctByVoice => 'মুখে বলে ঠিক করুন';
+
+  @override
+  String get correctionNotUnderstood =>
+      'পরিবর্তনটা বুঝিনি। কার্ডে নিজে ঠিক করে নিতে পারেন।';
+
+  @override
+  String get intentLedger => 'কে কাকে দেবে?';
+
+  @override
+  String get problemMissingDirection => 'কে কাকে দেবে, বেছে নিন।';
+
+  @override
+  String get whoOwesPrompt =>
+      'কে কাকে দেবে বুঝতে পারিনি, তাই আন্দাজ করিনি। নিচে বেছে নিন।';
+
+  @override
+  String speakWhoOwes(String person, String amount) {
+    return '$person-এর সাথে $amount: কে কাকে দেবে? কার্ডে বেছে নিন।';
+  }
+
+  @override
+  String ledgerTheyOweYou(String person) {
+    return '$person আপনাকে দেবে';
+  }
+
+  @override
+  String ledgerYouOweThem(String person) {
+    return 'আপনি $person-কে দেবেন';
+  }
+
+  @override
+  String get partialRepaymentUnsupported =>
+      'এটা হিসাবের চেয়ে কম। বলো এখনো আংশিক পরিশোধ লিখতে পারে না, আর পরিশোধ করলে পুরো হিসাবটাই শোধ ধরা হবে, তাই এখানে সেভ করা যাবে না। পুরোটা শোধ হলে পরিশোধ করুন।';
+
+  @override
+  String get moneySome => 'কিছু টাকা';
+
+  @override
+  String get languageOnboardingTitle => 'ভাষা বেছে নিন';
+
+  @override
+  String get languageOnboardingBody =>
+      'অ্যাপের ভাষা আর বলোকে যে ভাষায় বলবেন, দুটো আলাদা হতে পারে। যেমন মেনু ইংরেজিতে, কথা বাংলায়। পরে সেটিংসে দুটোই বদলাতে পারবেন।';
+
+  @override
+  String get languageOnboardingContinue => 'চালিয়ে যান';
 }

@@ -5,6 +5,7 @@ import '../../../core/dhaka_time.dart';
 import '../memory/contact_aliases.dart';
 import 'assistant_router.dart';
 import 'email_draft.dart';
+import 'records_query.dart';
 import 'tool_bridge.dart';
 import 'tool_catalog.dart';
 import 'tool_phrases.dart';
@@ -38,10 +39,20 @@ abstract class ToolUi {
 /// - Each Android call has the tool's timeout. On timeout nothing is retried:
 ///   a call/message/email might have started.
 class ToolExecutor {
-  ToolExecutor({required this.bridge, required this.aliases, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  ToolExecutor({required this.bridge, required this.aliases, required this.unlockCheck, this.records, DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
+
+  /// Non-interactive, fail-closed "is the phone unlocked?" (unlock_gate.dart).
+  /// Checked here, at execution, for every tool whose spec says
+  /// `needsUnlock`, whoever proposed it (router, AI, a future caller).
+  final Future<bool> Function() unlockCheck;
 
   final ToolBridge bridge;
   final ContactAliasStore aliases;
+
+  /// Read-only access to the user's records for [Tools.queryRecords]. The
+  /// executor can only read through this; it never gets the repository.
+  final RecordsReader? records;
   final DateTime Function() _clock;
 
   static const _duplicateWindow = Duration(seconds: 4);
@@ -60,6 +71,15 @@ class ToolExecutor {
     final say = ToolPhrases(call.lang);
     final spec = toolRegistry[call.id];
     if (spec == null) return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+    if (spec.needsUnlock) {
+      var unlocked = false;
+      try {
+        unlocked = await unlockCheck();
+      } catch (_) {
+        unlocked = false; // uncertainty = locked
+      }
+      if (!unlocked) return ToolResult(ToolStatus.needsUser, say.needUnlock);
+    }
     final now = _clock();
     if (_lastFingerprint == call.fingerprint && _lastAt != null && now.difference(_lastAt!) < _duplicateWindow) {
       return ToolResult(ToolStatus.cancelled, say.duplicate);
@@ -92,6 +112,15 @@ class ToolExecutor {
       case Tools.chat:
         final kind = c.str('kind')!;
         return ToolResult(kind == 'unclear' ? ToolStatus.failed : ToolStatus.done, say.chat(kind, _clock()), verified: true);
+
+      case Tools.assistantReply:
+        return ToolResult(ToolStatus.done, c.str('text')!);
+
+      case Tools.queryRecords:
+        final reader = records;
+        if (reader == null) return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+        final snapshot = await reader();
+        return ToolResult(ToolStatus.done, answerRecordQuery(c.str('what')!, snapshot, _clock(), c.lang), verified: true);
 
       case Tools.showAlarms:
         final r = await _str('showAlarms');
@@ -193,6 +222,11 @@ class ToolExecutor {
 
       case Tools.webSearch:
         final q = c.str('query')!;
+        // Consent first: nothing leaves the phone until the user says or taps
+        // yes. No/cancel/closing/an unclear answer = no search (§ 14.12).
+        // Only the query is sent: never history, records, aliases or memory.
+        final question = c.boolean('implicit') == true ? say.searchConsentImplicit(q) : say.searchConsent(q);
+        if (!await ui.confirm(question, lang: c.lang)) return ToolResult(ToolStatus.cancelled, say.searchCancelled);
         final r = await _str('webSearch', {'query': q});
         if (r != 'search' && r != 'web') return ToolResult(ToolStatus.unsupported, say.noApp);
         return ToolResult(ToolStatus.handedOff, say.search(q));

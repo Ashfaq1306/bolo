@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @speakExpense.
   ///
   /// In en, this message translates to:
-  /// **'{amount} taka for {category}. Shall I save it?'**
+  /// **'{amount} for {category}. Shall I save it?'**
   String speakExpense(String amount, String category);
 
   /// No description provided for @speakReminder.
@@ -839,13 +839,13 @@ abstract class AppLocalizations {
   /// No description provided for @speakReceivable.
   ///
   /// In en, this message translates to:
-  /// **'{person} will give you {amount} taka. Please confirm.'**
+  /// **'{person} will give you {amount}. Please confirm.'**
   String speakReceivable(String person, String amount);
 
   /// No description provided for @speakPayable.
   ///
   /// In en, this message translates to:
-  /// **'You will give {person} {amount} taka. Please confirm.'**
+  /// **'You will give {person} {amount}. Please confirm.'**
   String speakPayable(String person, String amount);
 
   /// No description provided for @speakSettle.
@@ -1465,6 +1465,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up'**
   String get defaultAssistantSet;
+
+  /// No description provided for @speechLanguageChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking: {language}'**
+  String speechLanguageChip(String language);
+
+  /// No description provided for @speechLanguageChipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The language Bolo listens for. Tap to switch. The app\'s language is separate (top right).'**
+  String get speechLanguageChipHint;
+
+  /// No description provided for @speechLanguageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The language you speak to Bolo. It can differ from the app language: for example an English app while you speak Bangla.'**
+  String get speechLanguageHelp;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @editTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct what I heard'**
+  String get editTranscript;
+
+  /// No description provided for @correctByVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct by voice'**
+  String get correctByVoice;
+
+  /// No description provided for @correctionNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t catch the change. You can edit it on the card.'**
+  String get correctionNotUnderstood;
+
+  /// No description provided for @intentLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes whom?'**
+  String get intentLedger;
+
+  /// No description provided for @problemMissingDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who owes whom.'**
+  String get problemMissingDirection;
+
+  /// No description provided for @whoOwesPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t tell who owes whom, so I didn\'t guess. Please choose below.'**
+  String get whoOwesPrompt;
+
+  /// No description provided for @speakWhoOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} with {person}: who owes whom? Please choose on the card.'**
+  String speakWhoOwes(String person, String amount);
+
+  /// No description provided for @ledgerTheyOweYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} owes you'**
+  String ledgerTheyOweYou(String person);
+
+  /// No description provided for @ledgerYouOweThem.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {person}'**
+  String ledgerYouOweThem(String person);
+
+  /// No description provided for @partialRepaymentUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This is less than the entry. Bolo can\'t record part-payments yet, and settling would mark the whole entry as paid, so it can\'t be saved here. Settle it when it is fully repaid.'**
+  String get partialRepaymentUnsupported;
+
+  /// No description provided for @moneySome.
+  ///
+  /// In en, this message translates to:
+  /// **'some money'**
+  String get moneySome;
+
+  /// No description provided for @languageOnboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your languages'**
+  String get languageOnboardingTitle;
+
+  /// No description provided for @languageOnboardingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.'**
+  String get languageOnboardingBody;
+
+  /// No description provided for @languageOnboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get languageOnboardingContinue;
 }
 
 class _AppLocalizationsDelegate

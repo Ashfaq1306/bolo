@@ -392,7 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String speakExpense(String amount, String category) {
-    return '$amount taka for $category. Shall I save it?';
+    return '$amount for $category. Shall I save it?';
   }
 
   @override
@@ -407,12 +407,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String speakReceivable(String person, String amount) {
-    return '$person will give you $amount taka. Please confirm.';
+    return '$person will give you $amount. Please confirm.';
   }
 
   @override
   String speakPayable(String person, String amount) {
-    return 'You will give $person $amount taka. Please confirm.';
+    return 'You will give $person $amount. Please confirm.';
   }
 
   @override
@@ -786,4 +786,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get defaultAssistantSet => 'Set up';
+
+  @override
+  String speechLanguageChip(String language) {
+    return 'Speaking: $language';
+  }
+
+  @override
+  String get speechLanguageChipHint =>
+      'The language Bolo listens for. Tap to switch. The app\'s language is separate (top right).';
+
+  @override
+  String get speechLanguageHelp =>
+      'The language you speak to Bolo. It can differ from the app language: for example an English app while you speak Bangla.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get editTranscript => 'Correct what I heard';
+
+  @override
+  String get correctByVoice => 'Correct by voice';
+
+  @override
+  String get correctionNotUnderstood =>
+      'I couldn\'t catch the change. You can edit it on the card.';
+
+  @override
+  String get intentLedger => 'Who owes whom?';
+
+  @override
+  String get problemMissingDirection => 'Choose who owes whom.';
+
+  @override
+  String get whoOwesPrompt =>
+      'I couldn\'t tell who owes whom, so I didn\'t guess. Please choose below.';
+
+  @override
+  String speakWhoOwes(String person, String amount) {
+    return '$amount with $person: who owes whom? Please choose on the card.';
+  }
+
+  @override
+  String ledgerTheyOweYou(String person) {
+    return '$person owes you';
+  }
+
+  @override
+  String ledgerYouOweThem(String person) {
+    return 'You owe $person';
+  }
+
+  @override
+  String get partialRepaymentUnsupported =>
+      'This is less than the entry. Bolo can\'t record part-payments yet, and settling would mark the whole entry as paid, so it can\'t be saved here. Settle it when it is fully repaid.';
+
+  @override
+  String get moneySome => 'some money';
+
+  @override
+  String get languageOnboardingTitle => 'Choose your languages';
+
+  @override
+  String get languageOnboardingBody =>
+      'The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.';
+
+  @override
+  String get languageOnboardingContinue => 'Continue';
 }

@@ -10,6 +10,11 @@ enum CommandIntent {
   addReceivable('add_receivable'),
   addPayable('add_payable'),
   settleLedger('settle_ledger'),
+
+  /// A debt whose direction isn't clear ("Karim 500 taka dhar"). Never
+  /// saved as it is: the user must say or pick who owes whom, which turns
+  /// it into [addReceivable] or [addPayable] (docs/14 § 14.14).
+  addLedger('add_ledger'),
   querySummary('query_summary'),
   // Assistant actions: they *do* something on the phone instead of saving a record.
   callContact('call_contact'),
@@ -22,7 +27,7 @@ enum CommandIntent {
 
   /// Financial actions ALWAYS need an explicit Confirm tap (docs/03 § F4).
   bool get isFinancial =>
-      this == addExpense || this == addReceivable || this == addPayable || this == settleLedger;
+      this == addExpense || this == addReceivable || this == addPayable || this == settleLedger || this == addLedger;
 
   /// Intents that produce a record the user can save.
   bool get isSavable => this != querySummary && this != unknown && !isAction;
@@ -176,7 +181,7 @@ class ParsedCommand {
 }
 
 /// Problems that block saving. Shown on the confirmation card.
-enum DraftProblem { missingTitle, missingAmount, missingPerson, missingDate, timeInPast, notSavable }
+enum DraftProblem { missingTitle, missingAmount, missingPerson, missingDate, timeInPast, notSavable, missingDirection }
 
 List<DraftProblem> validateDraft(ParsedCommand d, DateTime now) {
   final problems = <DraftProblem>[];
@@ -201,6 +206,13 @@ List<DraftProblem> validateDraft(ParsedCommand d, DateTime now) {
       }
       if (d.person.trim().isEmpty) problems.add(DraftProblem.missingPerson);
     case CommandIntent.settleLedger:
+      if (d.person.trim().isEmpty) problems.add(DraftProblem.missingPerson);
+    case CommandIntent.addLedger:
+      // Direction and amount are checked independently: neither is guessed.
+      problems.add(DraftProblem.missingDirection);
+      if (d.amountPoisha == null || !Money.isValid(d.amountPoisha!)) {
+        problems.add(DraftProblem.missingAmount);
+      }
       if (d.person.trim().isEmpty) problems.add(DraftProblem.missingPerson);
     case CommandIntent.querySummary || CommandIntent.unknown || CommandIntent.callContact || CommandIntent.playMedia || CommandIntent.openApp:
       problems.add(DraftProblem.notSavable);

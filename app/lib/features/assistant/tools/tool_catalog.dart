@@ -1,3 +1,4 @@
+import 'records_query.dart';
 import 'tool_types.dart';
 
 /// Every action Bolo can take on the phone. The same list is the contract
@@ -26,6 +27,15 @@ abstract final class Tools {
   static const rememberContact = 'remember_contact';
   static const showAlarms = 'show_alarms';
 
+  /// Questions about the user's own records ("how much did I spend this
+  /// month?"). Read-only, answered on the phone from local data.
+  static const queryRecords = 'query_records';
+
+  /// A reply written by the conversational AI (when one is connected; see
+  /// conversation/conversational_ai.dart). Only says text; never produced
+  /// by the on-device router, never claims an action.
+  static const assistantReply = 'assistant_reply';
+
   /// Hello, how are you, who are you, thanks, "I didn't understand"…: Bolo
   /// answers itself; nothing on the phone changes.
   static const chat = 'chat';
@@ -36,7 +46,7 @@ abstract final class Tools {
 
 const chatKinds = {
   'greeting', 'salam', 'how_are_you', 'fine', 'who', 'help', 'thanks', 'bye', 'ok', 'compliment', 'joke', 'bored',
-  'screenshot', 'unclear',
+  'screenshot', 'unclear', 'overwhelmed', 'debt_negated',
 };
 
 const settingsTargets = {
@@ -126,11 +136,17 @@ const toolSpecs = <ToolSpec>[
   ),
   ToolSpec(
     id: Tools.webSearch,
-    description: 'Search the web.',
+    description: 'Search the web. The query leaves the phone (to Google or the chosen browser), so the user must approve it first.',
     risk: RiskLevel.low,
+    // Consent before any text leaves the phone (docs/14 § 14.12).
+    confirm: ConfirmPolicy.always,
     needsUnlock: true,
     needsInternet: true,
-    args: {'query': ArgSpec(ArgType.string, required: true, maxLength: 200)},
+    args: {
+      'query': ArgSpec(ArgType.string, required: true, maxLength: 200),
+      // True when Bolo suggests the search because it couldn't answer itself.
+      'implicit': ArgSpec(ArgType.boolean),
+    },
   ),
   ToolSpec(
     id: Tools.mediaControl,
@@ -223,6 +239,20 @@ const toolSpecs = <ToolSpec>[
     args: {'reason': ArgSpec(ArgType.string, allowed: {'off', 'show'})},
   ),
   ToolSpec(
+    id: Tools.queryRecords,
+    description: "Answer a question about the user's own reminders, tasks, expenses or money owed, from the records on this phone. Read-only.",
+    risk: RiskLevel.low,
+    // Personal data: never over the lock screen.
+    needsUnlock: true,
+    args: {'what': ArgSpec(ArgType.string, required: true, allowed: RecordQueries.all)},
+  ),
+  ToolSpec(
+    id: Tools.assistantReply,
+    description: 'Say a short text reply written by the AI. Nothing on the phone changes.',
+    risk: RiskLevel.low,
+    args: {'text': ArgSpec(ArgType.string, required: true, maxLength: 1000)},
+  ),
+  ToolSpec(
     id: Tools.chat,
     description: 'A spoken reply only: greetings, how are you, who are you, help, thanks, a joke, or "I didn\'t understand".',
     risk: RiskLevel.low,
@@ -236,3 +266,18 @@ const toolSpecs = <ToolSpec>[
 ];
 
 final toolRegistry = ToolRegistry(toolSpecs);
+
+/// The only tools a model may **propose** (docs/14 F12). Everything else
+/// (unknown tools, money/passwords, memory writes, Bolo's own small talk,
+/// AI-written replies as a "tool") is rejected, whatever the model says.
+/// Proposing a tool authorises nothing: the registry, unlock, confirmation
+/// and the executor apply exactly as for the user's own requests.
+const aiProposableTools = <String>{
+  Tools.flashlight, Tools.volume, Tools.ringerMode, Tools.deviceStatus, Tools.timeDate, Tools.calculate,
+  Tools.setAlarm, Tools.setTimer, Tools.showAlarms, Tools.openSettings, Tools.navigate, Tools.mediaControl,
+  Tools.openCamera, Tools.openApp, Tools.playMedia, Tools.queryRecords,
+  // People-facing: always confirmed by the user, then handed to another app.
+  Tools.call, Tools.sendMessage, Tools.sendEmail, Tools.saveContact,
+  // Needs the user's explicit consent before any text leaves the phone.
+  Tools.webSearch,
+};

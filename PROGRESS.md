@@ -1,5 +1,60 @@
 # Progress
 
+## v1.3 finalization (2026-12-01): branch `release/v1.3-hardening`, not released
+
+On top of the v1.3 work and hardening below. **No physical-device testing yet** ([docs/15](docs/15-device-test-checklist.md)); not release-ready until it is done.
+
+- **Debt direction (docs/14 § 14.14).**
+  - Root cause: direction was chosen by keyword *presence* ("owe" inside "b-orr-owe-d"; "পাব" inside "পাবে"; "pabe" unknown).
+  - New `debt_direction.dart`: subject/object rules, negation first, repayments, partial-repayment amounts.
+  - `add_ledger` ("who owes whom?") instead of guessing: by voice Bolo asks; the card has nothing preselected; the saver refuses it.
+  - The direction is shown as a sentence on the card. Partial repayments are blocked instead of settling the whole entry.
+- **Held-out set 4** (54 debt sentences, frozen by hash *before* the parser change; tuning on a separate 45-case dev set): **54/54** (bn 18/18, en 18/18, banglish 18/18; every group 100 %). Same author as the rules, so an **upper bound** (R35).
+  - Set 3: original **52/60**, de-duplicated **44/52**, after the debt fix **47/52** (no longer blind for debts).
+  - Set 2: **32/40** (unchanged). Tuning set: **294/294**.
+- **AI readiness (no provider connected):**
+  - F2: account isolation of the conversation;
+  - F4: guest cloud AI gated in code (a build flag is not enough);
+  - F11: AI replies rejected if empty, too long, malformed or claiming a completed action;
+  - F12: tool allow-list;
+  - F15: context without the current sentence, duplicates or record answers.
+- **Web search asks first**, sends only the user's original question, and says results come from the web (F14).
+- **Languages:** new installs get the phone's language as the speaking language (if bn/en) plus a one-time choice of both languages. Updates keep what users had.
+- **Money said aloud:** "12 taka 50 poisha", not "12.50"; no doubled "taka".
+- **UI audit** (320×568 at 1.5×/2× text, bn/en): the confirm sheet now scrolls. `VoiceConfirmSheet` and `CallSheet` no longer use `ref` in `dispose()` (it threw when the sheets closed).
+- **Checks (Flutter 3.47.7):**
+  - `flutter analyze`: no issues.
+  - `flutter test`: **327 passed, 0 failed, 0 skipped** (249 before: +17 debt, +27 AI readiness/consent/language defaults, +32 layout, +2 dataset scorers).
+  - `flutter build apk --debug`: built.
+- **Changed test expectations, each because of an approved rule:**
+  - F11: an over-long AI reply is rejected, not cut.
+  - F15: the AI context no longer repeats the current sentence.
+  - The AI-seam tests now declare a registered user (F4).
+- **Protected (unchanged):** `pubspec.lock`, Firebase config, functions, Firestore rules/indexes, database schema and migrations.
+
+## Unreleased (v1.3 work, 2026-12-01): language fix, voice understanding, conversation foundation
+
+Not committed, not released (the version is still 1.2.1+6). Details: [docs/14](docs/14-assistant-conversation-and-voice.md).
+
+| Problem | Root cause (verified in code / by running the router and parser) | Fix |
+|---|---|---|
+| The home-screen বাং/EN button didn't change the app language; Settings did | The button wrote the **speech recognizer** locale (`speechLocaleProvider`), not the UI locale | Home toggle → `localeProvider` (same as Settings); speaking language = separate labelled mic chip |
+| "দুঃখিত, ঠিক বুঝতে পারিনি" for normal requests | (1) English speech with the `bn-BD` recognizer arrives in Bangla letters; (2) number words ("দশটায়", "পঞ্চাশ টাকা"); (3) "10 a.m."; (4) questions about own data went to Google; (5) every unknown sentence first went to the undeployed AI function (offline → Inbox) | Transcript preparation; `query_records`; on-device parsing by default (proposed ADR-13) |
+| No follow-ups | Each sentence was independent | Corrections of the last card; one follow-up question for a missing deadline/time (voice) |
+
+- New: `transcript_normalizer.dart`, `records_query.dart`, `assistant/conversation/` (context, follow-ups, `ConversationalAi`), `LanguageSettings`, `AppLanguageToggle`, `SpeechLanguageChip`, "Heard: … ✎", Try again / Type after speech errors, mic released when the app goes to the background.
+- **Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **203 passed** (139 before + 64 new). Tuning set 294/294; **held-out set 2: 32/40 (unchanged, not tuned)**. `flutter build apk --debug`: built.
+- **Not verified:** anything with a real voice or a physical phone (the emulator has no mic input), text overflow at large font sizes, the summary-notification language refresh on a device.
+- **Approved hardening (same day), docs/14 § 14.11:**
+  - Lock-screen privacy (F1/F1b): no record details spoken or shown before a verified unlock; the saver refuses to write while locked; a locked session starts with an empty context.
+  - Fail-closed unlock, enforced in the executor (F3/F5).
+  - Repeating reminders in record answers and the daily summary (F7).
+  - Expiring questions (F9) and bounded follow-up listening (F10).
+  - Checks: `flutter analyze` no issues; `flutter test` **233 passed, 0 failed, 0 skipped** (203 before: +28 hardening, +1 held-out-set-3 scorer, +1 from splitting one correction test). That test's expectation changed **because of the approved rule** "a cancelled proposal must never become saveable": the old version expected a new card after a cancel. `flutter build apk --debug`: built.
+  - **Held-out set 3**, written before tuning: 44/52 (bn 16/18, en 13/16, banglish 15/18), not tuned; 2 wrong-direction ledger misses (R34).
+  - ~~Voice corrections are now dormant in the UI~~ → **"Correct by voice" button** on proposed cards (docs/14 § 14.4). `flutter test`: **249 passed, 0 failed, 0 skipped** (+16 in `voice_correction_test.dart`); analyze clean; debug APK built.
+- `dart format` was run on new files only; the existing code isn't formatter-clean and reformatting it would hide the real changes.
+
 ## v1.2.1 (2026-12-01): fixes from testing 1.2.0 like a user
 
 1.2.0 was reported "not working properly". Testing the release build on the emulator as a fresh user (and a list of 72 everyday phrases) found these problems, now fixed:

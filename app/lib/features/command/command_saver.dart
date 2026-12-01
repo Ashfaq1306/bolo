@@ -1,4 +1,5 @@
 import '../../core/dhaka_time.dart';
+import '../assistant/unlock_gate.dart';
 import '../records/models.dart';
 import '../records/records_repository.dart';
 import '../reminders/reminder_scheduler.dart';
@@ -28,11 +29,26 @@ class SaveResult {
 
 /// The ONLY place that turns a confirmed proposal into stored records.
 class CommandSaver {
-  CommandSaver({required this.repo, required this.scheduler, required this.now});
+  CommandSaver({required this.repo, required this.scheduler, required this.now, required this.unlockCheck});
 
   final RecordsRepository repo;
   final ReminderScheduler scheduler;
   final DateTime Function() now;
+
+  /// Non-interactive, fail-closed "is the phone unlocked?". Nothing is
+  /// written (or undone) while the phone is locked or its state is unknown,
+  /// even if a card was somehow shown over the lock screen (docs/14 F1b).
+  final Future<bool> Function() unlockCheck;
+
+  Future<void> _requireUnlocked() async {
+    var unlocked = false;
+    try {
+      unlocked = await unlockCheck();
+    } catch (_) {
+      unlocked = false;
+    }
+    if (!unlocked) throw const DeviceLocked();
+  }
 
   Future<SaveResult> save(
     ParsedCommand draft, {
@@ -44,6 +60,7 @@ class CommandSaver {
     }
     final problems = validateDraft(draft, now());
     if (problems.isNotEmpty) throw DraftInvalid(problems);
+    await _requireUnlocked();
 
     switch (draft.intent) {
       case CommandIntent.createReminder:
@@ -117,6 +134,11 @@ class CommandSaver {
         await repo.settleLedgerEntry(settleEntryId);
         return SaveResult(Collections.ledger, settleEntryId);
 
+      case CommandIntent.addLedger:
+        // Never saved with an unknown direction (validateDraft already
+        // refuses it; this is the execution-layer guard).
+        throw DraftInvalid([DraftProblem.missingDirection]);
+
       case CommandIntent.querySummary || CommandIntent.unknown || CommandIntent.callContact || CommandIntent.playMedia || CommandIntent.openApp:
         throw DraftInvalid([DraftProblem.notSavable]);
     }
@@ -124,6 +146,7 @@ class CommandSaver {
 
   /// Undo for non-financial creations (reminder/task) shown in a snackbar.
   Future<void> undo(SaveResult result) async {
+    await _requireUnlocked();
     if (result.collection == Collections.reminders || result.collection == Collections.tasks) {
       await scheduler.cancel(notificationIdFor(result.id));
       await repo.delete(result.collection, result.id);

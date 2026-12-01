@@ -74,7 +74,7 @@ void main() {
     setUp(() {
       repo = FakeRecordsRepository();
       scheduler = NoopReminderScheduler();
-      saver = CommandSaver(repo: repo, scheduler: scheduler, now: () => now);
+      saver = CommandSaver(repo: repo, scheduler: scheduler, now: () => now, unlockCheck: () async => true);
     });
 
     test('REFUSES to save a financial record without explicit confirmation', () async {

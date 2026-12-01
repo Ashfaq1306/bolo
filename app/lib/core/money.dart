@@ -41,6 +41,30 @@ class Money {
     return localDigits(text, languageCode);
   }
 
+  /// For voices: "1,500 taka" / "১,৫০০ টাকা", "12 taka 50 poisha". The
+  /// stored value (integer poisha) is never changed, only how it is said.
+  static String spoken(int poisha, {String languageCode = 'bn'}) {
+    final bn = languageCode == 'bn';
+    final abs = poisha.abs();
+    final taka = _groupIndian((abs ~/ 100).toString());
+    final rest = abs % 100;
+    final text = rest == 0
+        ? '$taka ${bn ? 'টাকা' : 'taka'}'
+        : '$taka ${bn ? 'টাকা' : 'taka'} $rest ${bn ? 'পয়সা' : 'poisha'}';
+    return localDigits('${poisha < 0 ? '-' : ''}$text', languageCode);
+  }
+
+  /// Rewrites "৳1,500.50" inside a sentence the way a voice should say it.
+  static String speakable(String sentence, {String languageCode = 'bn'}) => sentence.replaceAllMapped(
+        RegExp(r'(-?)৳([0-9০-৯][0-9০-৯,]*)(?:\.([0-9০-৯]{2}))?'),
+        (m) {
+          final whole = int.parse(toAsciiDigits(m[2]!).replaceAll(',', ''));
+          final frac = m[3] == null ? 0 : int.parse(toAsciiDigits(m[3]!));
+          final value = whole * 100 + frac;
+          return spoken(m[1] == '-' ? -value : value, languageCode: languageCode);
+        },
+      );
+
   /// "12345678" -> "1,23,45,678" (lakh/crore grouping used in Bangladesh).
   static String _groupIndian(String digits) {
     if (digits.length <= 3) return digits;

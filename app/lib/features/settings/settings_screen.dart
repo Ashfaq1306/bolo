@@ -35,27 +35,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
         DepthCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.language, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'bn', label: Text('বাংলা')),
-                ButtonSegment(value: 'en', label: Text('English')),
-              ],
-              selected: {lang},
-              onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(s.first),
-            ),
-            const SizedBox(height: 16),
-            Text(l.speechLanguage, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'bn-BD', label: Text('বাংলা (bn-BD)')),
-                ButtonSegment(value: 'en-US', label: Text('English')),
-              ],
-              selected: {ref.watch(speechLocaleProvider)},
-              onSelectionChanged: (s) => ref.read(speechLocaleProvider.notifier).set(s.first),
-            ),
+            const LanguageSettings(),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -230,3 +210,69 @@ class _MigrationLine extends StatelessWidget {
     );
   }
 }
+
+/// App language and speaking language (Settings). Two separate choices,
+/// each backed by its single app-wide provider; the home-screen toggle and
+/// the mic chip write the same providers, so they always agree.
+class LanguageSettings extends ConsumerWidget {
+  const LanguageSettings({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l.language, style: theme.textTheme.titleMedium),
+      const SizedBox(height: 8),
+      SegmentedButton<String>(
+        key: const ValueKey('settingsLanguage'),
+        segments: const [
+          // Language names stay in their own script (not translated).
+          ButtonSegment(value: 'bn', label: Text('বাংলা')),
+          ButtonSegment(value: 'en', label: Text('English')),
+        ],
+        selected: {ref.watch(localeProvider).languageCode},
+        onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(s.first),
+      ),
+      const SizedBox(height: 16),
+      Text(l.speechLanguage, style: theme.textTheme.titleMedium),
+      Text(l.speechLanguageHelp, style: theme.textTheme.bodySmall),
+      const SizedBox(height: 8),
+      SegmentedButton<String>(
+        key: const ValueKey('settingsSpeechLanguage'),
+        segments: const [
+          ButtonSegment(value: 'bn-BD', label: Text('বাংলা (bn-BD)')),
+          ButtonSegment(value: 'en-US', label: Text('English')),
+        ],
+        selected: {ref.watch(speechLocaleProvider)},
+        onSelectionChanged: (s) => ref.read(speechLocaleProvider.notifier).set(s.first),
+      ),
+    ]);
+  }
+}
+
+/// The one-time language choice on a new install (docs/14 § 14.1). Uses the
+/// same [LanguageSettings] as Settings, so it writes the same app-wide state.
+Future<void> showLanguageOnboarding(BuildContext context) => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        final l = AppLocalizations.of(context);
+        return AlertDialog(
+          title: Text(l.languageOnboardingTitle),
+          scrollable: true,
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l.languageOnboardingBody),
+            const SizedBox(height: 16),
+            const LanguageSettings(),
+          ]),
+          actions: [
+            FilledButton(
+              key: const ValueKey('languageOnboardingContinue'),
+              onPressed: () => Navigator.pop(context),
+              child: Text(l.languageOnboardingContinue),
+            ),
+          ],
+        );
+      },
+    );

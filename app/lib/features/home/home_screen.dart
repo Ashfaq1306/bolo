@@ -11,9 +11,14 @@ import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_actions.dart';
 import '../assistant/assistant_settings.dart';
+import '../assistant/conversation/conversation_context.dart';
+import '../assistant/conversation/follow_up.dart';
+import '../assistant/device_bridge.dart';
+import '../assistant/unlock_gate.dart';
 import '../assistant/tools/run_tool.dart';
 import '../command/capture_controller.dart';
 import '../command/confirmation_sheet.dart';
+import '../command/on_device_parser.dart' show replyLanguage;
 import '../command/parsed_command.dart';
 import '../command/spoken_summary.dart';
 import '../receipt/scan_flow.dart';
@@ -43,11 +48,80 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  /// Bolo says the proposal out loud (if voice replies are on).
-  void _speak(String text) {
+  /// Bolo says the proposal out loud (if voice replies are on). It is also
+  /// Bolo's turn in the current conversation.
+  /// [private]: the text repeats a record's details (kept out of AI context).
+  void _speak(String text, {bool private = false}) {
+    ref.read(conversationProvider.notifier).assistant(text, private: private);
     if (!ref.read(voiceRepliesProvider)) return;
     ref.read(voiceReplyProvider).speak(text, languageCode: ref.read(localeProvider).languageCode);
   }
+
+  /// Shows a record proposal. Its details (title, amount, person, time) are
+  /// neither spoken nor shown until the phone is verifiably unlocked; if the
+  /// user doesn't unlock, the proposal is dropped (docs/14 F1/F1b).
+  Future<void> _openProposal(ParsedCommand proposal, AppLocalizations l, String lang) async {
+    final capture = ref.read(captureControllerProvider.notifier);
+    final gate = await announceProposal(ref.read(deviceBridgeProvider), proposal, l, lang);
+    if (!gate.unlocked) {
+      capture.proposalClosed(saved: false);
+      ref.read(faceMoodProvider.notifier).flash(FaceExpression.confused);
+      _speak(gate.speech); // generic: nothing about the record
+      return;
+    }
+    if (!mounted) return;
+    if (proposal.intent == CommandIntent.unknown) {
+      ref.read(faceMoodProvider.notifier).flash(FaceExpression.confused);
+    }
+    _speak(gate.speech, private: true);
+    final result = await showProposalCard(context, ref, proposal, allowVoiceCorrection: true);
+    // Closed in every case: a cancelled card is never revived later.
+    capture.proposalClosed(saved: result.outcome == CardOutcome.saved);
+    if (result.outcome == CardOutcome.correctByVoice && result.draft != null && mounted) {
+      await _correctByVoice(result.draft!);
+      return;
+    }
+    ref.read(wakeSessionProvider.notifier).touch(idle: const Duration(seconds: 4));
+  }
+
+  /// "Correct by voice" on the card: ask what to change, then listen for
+  /// one sentence. The result is a new card (or the same one again).
+  Future<void> _correctByVoice(ParsedCommand draft) async {
+    final lang = draft.transcript.trim().isEmpty ? ref.read(localeProvider).languageCode : replyLanguage(draft.transcript);
+    final capture = ref.read(captureControllerProvider.notifier);
+    capture.startCorrection(draft, lang: lang);
+    ref.read(wakeSessionProvider.notifier).touch();
+    final prompt = FollowUpPhrases(lang).askCorrection;
+    ref.read(conversationProvider.notifier).assistant(prompt);
+    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(prompt, languageCode: lang);
+    if (!mounted) return;
+    final c = ref.read(captureControllerProvider);
+    if (c.correction != null && c.phase == CapturePhase.idle) await capture.toggleListening();
+  }
+
+  /// "When does it need to be done by?": say it, then listen for the answer.
+  Future<void> _askRecordQuestion(RecordQuestion q) async {
+    final say = FollowUpPhrases(q.lang);
+    final text = '${q.attempts > 0 ? say.askAgain : ''}${say.ask(q.slot, person: q.draft.person)}';
+    ref.read(wakeSessionProvider.notifier).touch();
+    ref.read(conversationProvider.notifier).assistant(text);
+    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(text, languageCode: q.lang);
+    if (!mounted) return;
+    final c = ref.read(captureControllerProvider);
+    if (c.recordQuestion != null && c.phase == CapturePhase.idle) {
+      await ref.read(captureControllerProvider.notifier).toggleListening();
+    }
+  }
+
+  static const _speechFailures = {
+    CaptureMessage.micUnavailable,
+    CaptureMessage.heardNothing,
+    CaptureMessage.micBusy,
+    CaptureMessage.speechLanguageUnavailable,
+    CaptureMessage.speechNetwork,
+    CaptureMessage.speechServiceError,
+    CaptureMessage.notRecognized,
+  };
 
   String _message(AppLocalizations l, CaptureMessage m) => switch (m) {
         CaptureMessage.none => '',
@@ -64,14 +138,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         CaptureMessage.serverError => l.serverError,
         CaptureMessage.tooLong => l.tooLong,
         CaptureMessage.notSignedIn => l.notSignedIn,
+        CaptureMessage.correctionNotUnderstood => l.correctionNotUnderstood,
       };
 
-  Future<void> _typeCommand(BuildContext context) async {
+  /// [initial]: what the recognizer heard, so the user can correct it.
+  Future<void> _typeCommand(BuildContext context, {String initial = ''}) async {
     final text = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => const _TypeCommandSheet(),
+      builder: (_) => _TypeCommandSheet(initial: initial),
     );
     if (text != null && text.trim().isNotEmpty) {
       await ref.read(captureControllerProvider.notifier).submit(text, source: RecordSource.text);
@@ -94,6 +170,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         runTool(context, ref, next.toolCall!);
         return;
       }
+      // Bolo needs one more detail of a record before showing the card.
+      if (next.recordQuestion != null && next.questionSerial != prev?.questionSerial) {
+        _askRecordQuestion(next.recordQuestion!);
+        return;
+      }
       if (next.proposal != null && next.proposalSerial != prev?.proposalSerial) {
         final proposal = next.proposal!;
         if (proposal.intent == CommandIntent.querySummary) {
@@ -106,11 +187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           runAssistantAction(context, ref, proposal);
           return;
         }
-        if (proposal.intent == CommandIntent.unknown) {
-          ref.read(faceMoodProvider.notifier).flash(FaceExpression.confused);
-        }
-        _speak(spokenSummary(proposal, l, lang));
-        showConfirmationSheet(context, ref, proposal).then((_) => ref.read(wakeSessionProvider.notifier).touch(idle: const Duration(seconds: 4)));
+        _openProposal(proposal, l, lang);
       } else if (next.message != CaptureMessage.none && next.message != prev?.message) {
         ref.read(faceMoodProvider.notifier).flash(FaceExpression.confused);
       }
@@ -127,7 +204,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       CapturePhase.listening => FaceExpression.listening,
       CapturePhase.thinking => FaceExpression.thinking,
     };
-    final question = pendingQuestionText(capture);
+    final recordQuestion = capture.recordQuestion;
+    final correction = capture.correction;
+    final question = pendingQuestionText(capture) ??
+        (recordQuestion == null ? null : FollowUpPhrases(recordQuestion.lang).ask(recordQuestion.slot, person: recordQuestion.draft.person)) ??
+        (correction == null ? null : FollowUpPhrases(correction.lang).askCorrection);
     final status = switch (capture.phase) {
       CapturePhase.listening when question != null && capture.transcript.isEmpty => question,
       CapturePhase.idle when question != null => question,
@@ -135,8 +216,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       CapturePhase.thinking => l.thinking,
       CapturePhase.idle => capture.message != CaptureMessage.none ? _message(l, capture.message) : l.tapToSpeak(name),
     };
-    final speechLocale = ref.watch(speechLocaleProvider);
-
     // Track the finger anywhere on the screen so Bolo can look at it.
     return Listener(
       behavior: HitTestBehavior.translucent,
@@ -158,16 +237,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Text(DhakaTime.formatDate(now, lang), style: Theme.of(context).textTheme.bodyMedium),
                   ]),
                 ),
-                // Which language the recognizer listens for.
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: 'bn-BD', label: Text('বাং')),
-                    ButtonSegment(value: 'en-US', label: Text('EN')),
-                  ],
-                  selected: {speechLocale},
-                  onSelectionChanged: (s) => ref.read(speechLocaleProvider.notifier).set(s.first),
-                ),
+                // The app (UI) language. Same provider as Settings → App
+                // language. (Until v1.2.1 this button silently changed the
+                // speech recognizer instead, so the UI never switched.)
+                const AppLanguageToggle(),
               ]),
             ),
           ),
@@ -204,7 +277,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
               ),
+              if (!widget.privacy && capture.phase == CapturePhase.idle) ...[
+                // After a speech error: retry or type. After a voice
+                // command: what Bolo heard, with a way to correct it.
+                if (_speechFailures.contains(capture.message))
+                  Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
+                    FilledButton.tonalIcon(
+                      key: const ValueKey('retryVoice'),
+                      onPressed: () => ref.read(captureControllerProvider.notifier).toggleListening(),
+                      icon: const Icon(Icons.mic_rounded),
+                      label: Text(l.tryAgain),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _typeCommand(context),
+                      icon: const Icon(Icons.keyboard_rounded),
+                      label: Text(l.typeInstead),
+                    ),
+                  ])
+                else if (capture.transcript.isNotEmpty && capture.pending == null && capture.recordQuestion == null && capture.correction == null)
+                  _HeardLine(
+                    text: capture.transcript,
+                    onEdit: () => _typeCommand(context, initial: capture.transcript),
+                  ),
+              ],
               const SizedBox(height: 8),
+              SpeechLanguageChip(enabled: capture.phase == CapturePhase.idle),
+              const SizedBox(height: 4),
               if (!widget.privacy) Wrap(alignment: WrapAlignment.center, spacing: 8, children: [
                 TextButton.icon(
                   onPressed: capture.phase == CapturePhase.idle ? () => _typeCommand(context) : null,
@@ -236,17 +334,116 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
+/// Before a record card: unlock (fail closed), then what Bolo may say.
+/// Locked or unknown → only the generic "please unlock" sentence, never the
+/// record's title, amount, person or time (docs/14 F1).
+Future<({bool unlocked, String speech})> announceProposal(DeviceBridge device, ParsedCommand p, AppLocalizations l, String lang) async {
+  if (!await ensureUnlocked(device)) return (unlocked: false, speech: l.needUnlock);
+  return (unlocked: true, speech: spokenSummary(p, l, lang));
+}
+
+/// What Bolo heard last, with a pencil to correct it (the recognizer may
+/// have misheard a name or a number). The original is never changed: the
+/// corrected text is sent as a new request.
+class _HeardLine extends StatelessWidget {
+  const _HeardLine({required this.text, required this.onEdit});
+  final String text;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Text(
+            '${l.heard}: “$text”',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall,
+          ),
+        ),
+        IconButton(
+          key: const ValueKey('editTranscript'),
+          tooltip: l.editTranscript,
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.edit_rounded, size: 18),
+          onPressed: onEdit,
+        ),
+      ]),
+    );
+  }
+}
+
+/// Bangla ⇄ English for the whole interface. Writes [localeProvider], the
+/// one app-wide language state that Settings uses too, so both controls
+/// always agree and the choice survives restarts.
+class AppLanguageToggle extends ConsumerWidget {
+  const AppLanguageToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final code = ref.watch(localeProvider).languageCode;
+    return Semantics(
+      label: l.language,
+      child: Tooltip(
+        message: l.language,
+        child: SegmentedButton<String>(
+          key: const ValueKey('appLanguageToggle'),
+          showSelectedIcon: false,
+          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+          segments: const [
+            // Language names stay in their own script (not translated).
+            ButtonSegment(value: 'bn', label: Text('বাংলা')),
+            ButtonSegment(value: 'en', label: Text('EN')),
+          ],
+          selected: {code},
+          onSelectionChanged: (s) => ref.read(localeProvider.notifier).set(s.first),
+        ),
+      ),
+    );
+  }
+}
+
+/// Which language the microphone listens for. Separate from the app
+/// language: the English interface with Bangla speech is fine, and the
+/// other way round. Labelled with a mic so it isn't mistaken for the UI
+/// language again.
+class SpeechLanguageChip extends ConsumerWidget {
+  const SpeechLanguageChip({super.key, this.enabled = true});
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final id = ref.watch(speechLocaleProvider);
+    final name = id == 'en-US' ? 'English' : 'বাংলা';
+    return ActionChip(
+      key: const ValueKey('speechLanguageChip'),
+      avatar: const Icon(Icons.mic_rounded, size: 18),
+      label: Text(l.speechLanguageChip(name)),
+      tooltip: l.speechLanguageChipHint,
+      onPressed: enabled ? () => ref.read(speechLocaleProvider.notifier).toggle() : null,
+    );
+  }
+}
+
 /// Bottom sheet for typing a command. It owns its TextEditingController so the
 /// controller is disposed only after the sheet's closing animation finishes
 /// (disposing it earlier crashes: the TextField is still on screen).
 class _TypeCommandSheet extends StatefulWidget {
-  const _TypeCommandSheet();
+  const _TypeCommandSheet({this.initial = ''});
+  final String initial;
   @override
   State<_TypeCommandSheet> createState() => _TypeCommandSheetState();
 }
 
 class _TypeCommandSheetState extends State<_TypeCommandSheet> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initial);
 
   @override
   void dispose() {

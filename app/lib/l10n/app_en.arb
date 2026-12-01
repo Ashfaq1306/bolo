@@ -154,7 +154,7 @@
   },
   "notificationsOff": "Turn on notifications so reminders can reach you.",
   "enable": "Enable",
-  "speakExpense": "{amount} taka for {category}. Shall I save it?",
+  "speakExpense": "{amount} for {category}. Shall I save it?",
   "@speakExpense": {
     "placeholders": {
       "amount": {
@@ -184,7 +184,7 @@
       }
     }
   },
-  "speakReceivable": "{person} will give you {amount} taka. Please confirm.",
+  "speakReceivable": "{person} will give you {amount}. Please confirm.",
   "@speakReceivable": {
     "placeholders": {
       "person": {
@@ -195,7 +195,7 @@
       }
     }
   },
-  "speakPayable": "You will give {person} {amount} taka. Please confirm.",
+  "speakPayable": "You will give {person} {amount}. Please confirm.",
   "@speakPayable": {
     "placeholders": {
       "person": {
@@ -427,5 +427,54 @@
   "defaultAssistantTitle": "Default assistant",
   "defaultAssistantOn": "Bolo is this phone's assistant: long-press Home (or use the assistant gesture) to open it.",
   "defaultAssistantOff": "Make Bolo open when you long-press Home or use the assistant gesture.",
-  "defaultAssistantSet": "Set up"
+  "defaultAssistantSet": "Set up",
+  "speechLanguageChip": "Speaking: {language}",
+  "@speechLanguageChip": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "speechLanguageChipHint": "The language Bolo listens for. Tap to switch. The app's language is separate (top right).",
+  "speechLanguageHelp": "The language you speak to Bolo. It can differ from the app language: for example an English app while you speak Bangla.",
+  "tryAgain": "Try again",
+  "editTranscript": "Correct what I heard",
+  "correctByVoice": "Correct by voice",
+  "correctionNotUnderstood": "I couldn't catch the change. You can edit it on the card.",
+  "intentLedger": "Who owes whom?",
+  "problemMissingDirection": "Choose who owes whom.",
+  "whoOwesPrompt": "I couldn't tell who owes whom, so I didn't guess. Please choose below.",
+  "speakWhoOwes": "{amount} with {person}: who owes whom? Please choose on the card.",
+  "@speakWhoOwes": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerTheyOweYou": "{person} owes you",
+  "@ledgerTheyOweYou": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerYouOweThem": "You owe {person}",
+  "@ledgerYouOweThem": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "partialRepaymentUnsupported": "This is less than the entry. Bolo can't record part-payments yet, and settling would mark the whole entry as paid, so it can't be saved here. Settle it when it is fully repaid.",
+  "moneySome": "some money",
+  "languageOnboardingTitle": "Choose your languages",
+  "languageOnboardingBody": "The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.",
+  "languageOnboardingContinue": "Continue"
 }

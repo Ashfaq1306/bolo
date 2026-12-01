@@ -1,6 +1,8 @@
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
+import '../../command/debt_direction.dart';
 import '../../command/on_device_parser.dart';
+import 'records_query.dart';
 import 'tool_catalog.dart';
 import 'tool_types.dart';
 
@@ -33,6 +35,10 @@ ToolCall? routeCommand(String raw, DateTime now) {
   // ---- talking to Bolo: hello, how are you, who are you, thanks… ----
   final talk = smallTalkKind(clean);
   if (talk != null) return tool(Tools.chat, {'kind': talk});
+
+  // ---- questions about the user's own records (answered from local data) ----
+  final query = recordQuery(t);
+  if (query != null) return tool(Tools.queryRecords, {'what': query});
 
   // ---- alarm / timer (before reminders: "alarm" used to mean a reminder) ----
   if (has(r'alarm|এলার্ম|অ্যালার্ম|অ্যালার্ম|এ্যালার্ম|এলাম দাও')) {
@@ -107,7 +113,7 @@ ToolCall? routeCommand(String raw, DateTime now) {
   // "namaz er time koto", "train kokhon": questions about something else's
   // time go to the web, not the clock.
   final otherTime = has(r'namaz|namaj|নামাজ|nama?z|prayer|azan|ajan|আজান|iftar|ইফতার|sehri|seheri|সেহরি|train|ট্রেন|bus|বাস|flight|ফ্লাইট|match|ম্যাচ|khela|খেলা|exam|পরীক্ষা|office|অফিস|class|ক্লাস|sunrise|sunset|surjo|সূর্য');
-  if (!otherTime && has(r'(koyta|koita|kotay|kota) baje|কয়টা বাজে|কয়টা বাজে|কটা বাজে|what time|time koto|somoy koto|সময় কত|এখন কয়টা')) {
+  if (!otherTime && has(r'(koyta|koita|kotay|kota) baje|কয়টা বাজে|কয়টা বাজে|কটা বাজে|what time|what(.s| is) the time|time koto|somoy koto|সময় কত|এখন কয়টা')) {
     return tool(Tools.timeDate, {'what': 'time'});
   }
   if (has(r'tarikh|তারিখ|what(.s| is) (the |today.?s )?date|which date|today.?s date')) {
@@ -577,6 +583,9 @@ String? smallTalkKind(String raw) {
     return 'compliment';
   }
   if (within(r'joke|jokes|koutuk|kautuk|কৌতুক|জোকস|জোক|hashao|hasao|হাসাও|make me laugh|funny', 6)) return 'joke';
+  if (within(r'overwhelm|stressed|so much (work|to do)|a lot of (work|things to do)|too much (work|to do)|onek kaj|অনেক কাজ|অনেক চাপ|tension lag|টেনশন লাগ|chap lag|চাপ লাগ|klanto|ক্লান্ত লাগ', 16)) {
+    return 'overwhelmed';
+  }
   if (within(r'boring|bore lag|bored|mon kharap|mon valo nei|mon bhalo nei|মন খারাপ|বোরিং|বিরক্ত লাগ', 6)) return 'bored';
   return null;
 }
@@ -597,12 +606,23 @@ bool looksLikeQuestion(String raw) {
 /// AI both said "unknown"): a question is searched on the web; something
 /// with no amount, time or date gets "I didn't understand" instead of an
 /// empty record card. Null keeps the card (the user picks the type).
-ToolCall? unknownFallback(String raw) {
+///
+/// [original]: the user's own words, used as the search text so the
+/// question is searched exactly as asked (not the tidied transcript).
+ToolCall? unknownFallback(String raw, {String? original}) {
   final clean = normalizeBangla(raw).trim().replaceAll(RegExp(r'\s+'), ' ');
   if (clean.isEmpty) return null;
   final lang = replyLanguage(clean);
+  final lower = toAsciiDigits(clean).toLowerCase();
+  // "I haven't repaid Rahim yet": a debt said in the negative. Nothing is
+  // recorded or settled; Bolo says so instead of opening an empty card.
+  if (classifyDebt(lower, hasAmount: RegExp(r'\d').hasMatch(lower)) == DebtKind.negated) {
+    return ToolCall(Tools.chat, {'kind': 'debt_negated'}, lang: lang, transcript: clean);
+  }
   if (looksLikeQuestion(clean)) {
-    return ToolCall(Tools.webSearch, {'query': clean.length > 200 ? clean.substring(0, 200) : clean}, lang: lang, transcript: clean);
+    // Only *offered*: the executor asks the user before anything is sent.
+    final q = (original ?? raw).trim().replaceAll(RegExp(r'\s+'), ' ');
+    return ToolCall(Tools.webSearch, {'query': q.length > 200 ? q.substring(0, 200) : q, 'implicit': true}, lang: lang, transcript: clean);
   }
   final t = toAsciiDigits(clean).toLowerCase();
   final recordLike = RegExp(r'\d|taka|টাকা|৳|(^|[^a-z])(tk|aj|aaj|ajke|kal|porshu|sokal|bikal|rat|today|tomorrow)([^a-z]|$)|আজ|কাল|পরশু|সকাল|বিকাল|রাত').hasMatch(t);

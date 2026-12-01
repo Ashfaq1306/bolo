@@ -1,0 +1,334 @@
+{
+  "_about": "Held-out set 3, written 2026-12-01 BEFORE it was run and BEFORE any further router tuning (approved hardening work). 60 typed transcripts, 20 per style ('lang': bn = Bangla script, en = English, banglish = Bangla in Latin letters). Expectations are what a user would want, not what the router does. These are written sentences, not recordings: they measure understanding of transcripts, not speech recognition. Scored once; NEVER tune the router against these cases or fold them into the tuning set before set 4 exists. Same format as assistant_commands.json. After the first run, 8 cases were found to repeat phrasings already in the tuning set or held-out set 2 and were removed for that reason only (all of them had passed); first-run score with them: 52/60.",
+  "cases": [
+    {
+      "text": "কাল বিকেল চারটায় ডাক্তারের কাছে যাওয়ার কথা মনে করিয়ে দিও",
+      "lang": "bn",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "আজ বাজারে তিনশো টাকা খরচ হয়েছে",
+      "lang": "bn",
+      "expect": "record:add_expense"
+    },
+    {
+      "text": "করিম আমার কাছে দুই হাজার টাকা পাবে",
+      "lang": "bn",
+      "expect": "record:add_payable"
+    },
+    {
+      "text": "টর্চটা বন্ধ করে দাও",
+      "lang": "bn",
+      "expect": "tool:flashlight",
+      "args": {
+        "on": false
+      }
+    },
+    {
+      "text": "ফোনের আওয়াজ একটু কমাও",
+      "lang": "bn",
+      "expect": "tool:volume",
+      "args": {
+        "action": "down"
+      }
+    },
+    {
+      "text": "আব্বুকে ফোন করো",
+      "lang": "bn",
+      "expect": "tool:call"
+    },
+    {
+      "text": "সকাল সাতটায় অ্যালার্ম সেট করো",
+      "lang": "bn",
+      "expect": "tool:set_alarm"
+    },
+    {
+      "text": "পনেরো মিনিটের টাইমার দাও",
+      "lang": "bn",
+      "expect": "tool:set_timer",
+      "args": {
+        "seconds": 900
+      }
+    },
+    {
+      "text": "এই সপ্তাহে কত খরচ করেছি",
+      "lang": "bn",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "spent_week"
+      }
+    },
+    {
+      "text": "আজকে আমার কী কী কাজ বাকি আছে",
+      "lang": "bn",
+      "expect": "tool:query_records"
+    },
+    {
+      "text": "ইউটিউবে নাটক চালাও",
+      "lang": "bn",
+      "expect": "tool:play_media"
+    },
+    {
+      "text": "ব্যাটারিতে কত চার্জ আছে",
+      "lang": "bn",
+      "expect": "tool:device_status",
+      "args": {
+        "what": "battery"
+      }
+    },
+    {
+      "text": "অনেক ধন্যবাদ",
+      "lang": "bn",
+      "expect": "tool:chat",
+      "args": {
+        "kind": "thanks"
+      }
+    },
+    {
+      "text": "রহিম পাঁচশো টাকা ফেরত দিয়েছে",
+      "lang": "bn",
+      "expect": "record:settle_ledger"
+    },
+    {
+      "text": "ওয়াইফাই চালু করো",
+      "lang": "bn",
+      "expect": "tool:open_settings",
+      "args": {
+        "target": "wifi"
+      }
+    },
+    {
+      "text": "গুলশান কীভাবে যাব",
+      "lang": "bn",
+      "expect": "tool:navigate"
+    },
+    {
+      "text": "বাংলাদেশের জনসংখ্যা কত",
+      "lang": "bn",
+      "expect": "tool:web_search"
+    },
+    {
+      "text": "প্রতিদিন রাত দশটায় ওষুধ খাওয়ার কথা মনে করিয়ে দিও",
+      "lang": "bn",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "remind me to pay the electricity bill on friday",
+      "lang": "en",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "i spent 120 taka on coffee",
+      "lang": "en",
+      "expect": "record:add_expense"
+    },
+    {
+      "text": "set an alarm for 6:30 am",
+      "lang": "en",
+      "expect": "tool:set_alarm"
+    },
+    {
+      "text": "turn the flashlight off",
+      "lang": "en",
+      "expect": "tool:flashlight",
+      "args": {
+        "on": false
+      }
+    },
+    {
+      "text": "what's my total spending this month",
+      "lang": "en",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "spent_month"
+      }
+    },
+    {
+      "text": "start a timer for 20 minutes",
+      "lang": "en",
+      "expect": "tool:set_timer",
+      "args": {
+        "seconds": 1200
+      }
+    },
+    {
+      "text": "play some relaxing music",
+      "lang": "en",
+      "expect": "tool:play_media"
+    },
+    {
+      "text": "who owes me money",
+      "lang": "en",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "owed_to_me"
+      }
+    },
+    {
+      "text": "what should i work on first",
+      "lang": "en",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "prioritize"
+      }
+    },
+    {
+      "text": "make the phone silent",
+      "lang": "en",
+      "expect": "tool:ringer_mode",
+      "args": {
+        "mode": "silent"
+      }
+    },
+    {
+      "text": "navigate to dhaka airport",
+      "lang": "en",
+      "expect": "tool:navigate"
+    },
+    {
+      "text": "i need to finish the report by tomorrow",
+      "lang": "en",
+      "expect": "record:create_task"
+    },
+    {
+      "text": "Karim borrowed 1000 taka from me",
+      "lang": "en",
+      "expect": "record:add_receivable"
+    },
+    {
+      "text": "good evening",
+      "lang": "en",
+      "expect": "tool:chat",
+      "args": {
+        "kind": "greeting"
+      }
+    },
+    {
+      "text": "who is the president of france",
+      "lang": "en",
+      "expect": "tool:web_search"
+    },
+    {
+      "text": "list my reminders",
+      "lang": "en",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "reminders"
+      }
+    },
+    {
+      "text": "kal dupur 2 tay meeting ache mone koriye dio",
+      "lang": "banglish",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "rickshaw vara 60 taka dilam",
+      "lang": "banglish",
+      "expect": "record:add_expense"
+    },
+    {
+      "text": "torch ta jalai dao",
+      "lang": "banglish",
+      "expect": "tool:flashlight",
+      "args": {
+        "on": true
+      }
+    },
+    {
+      "text": "volume ektu komiye dao",
+      "lang": "banglish",
+      "expect": "tool:volume",
+      "args": {
+        "action": "down"
+      }
+    },
+    {
+      "text": "abbu ke call koro",
+      "lang": "banglish",
+      "expect": "tool:call"
+    },
+    {
+      "text": "bhor 5 tay alarm dio",
+      "lang": "banglish",
+      "expect": "tool:set_alarm"
+    },
+    {
+      "text": "10 minute er timer chalu koro",
+      "lang": "banglish",
+      "expect": "tool:set_timer",
+      "args": {
+        "seconds": 600
+      }
+    },
+    {
+      "text": "ei mase koto taka khoroch holo",
+      "lang": "banglish",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "spent_month"
+      }
+    },
+    {
+      "text": "amar kaj gula dekhao",
+      "lang": "banglish",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "tasks"
+      }
+    },
+    {
+      "text": "kon kaj ta age korbo",
+      "lang": "banglish",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "prioritize"
+      }
+    },
+    {
+      "text": "facebook kholo",
+      "lang": "banglish",
+      "expect": "tool:open_app"
+    },
+    {
+      "text": "arijit er gaan bajao",
+      "lang": "banglish",
+      "expect": "tool:play_media"
+    },
+    {
+      "text": "battery koto percent",
+      "lang": "banglish",
+      "expect": "tool:device_status",
+      "args": {
+        "what": "battery"
+      }
+    },
+    {
+      "text": "rahim amar kache 300 taka pabe",
+      "lang": "banglish",
+      "expect": "record:add_payable"
+    },
+    {
+      "text": "bluetooth on koro",
+      "lang": "banglish",
+      "expect": "tool:open_settings",
+      "args": {
+        "target": "bluetooth"
+      }
+    },
+    {
+      "text": "mirpur 10 kivabe jabo",
+      "lang": "banglish",
+      "expect": "tool:navigate"
+    },
+    {
+      "text": "selfie tulbo",
+      "lang": "banglish",
+      "expect": "tool:open_camera"
+    },
+    {
+      "text": "kalke assignment jama dite hobe",
+      "lang": "banglish",
+      "expect": "record:create_task"
+    }
+  ]
+}

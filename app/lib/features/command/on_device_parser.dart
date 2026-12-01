@@ -1,5 +1,6 @@
 import '../../core/bangla_digits.dart';
 import '../../core/dhaka_time.dart';
+import 'debt_direction.dart';
 
 /// A free, offline, rule-based parser that runs on the phone.
 ///
@@ -22,7 +23,11 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
   bool has(String pattern) => RegExp(pattern).hasMatch(text);
 
   // ---------- intent ----------
-  final amount = _amount(text);
+  var amount = _amount(text);
+  // Debts and repayments: who owes whom is read from subject/object, never
+  // guessed (debt_direction.dart). Questions ("koto taka pabe?") aren't debts.
+  final question = has(r'(^|[^a-z])(koto|how much|how many|who|kar|ke ke)([^a-z]|$)|(?<![ঀ-৿])(কত|কার|কে কে)(?![ঀ-৿])|\?');
+  final debt = question ? null : classifyDebt(text, hasAmount: amount != null);
   var intent = 'unknown';
   if (has(r'remind|mone kor|mone koriye|মনে কর|মনে করি|alarm|reminder|যেন ভুলে না')) {
     intent = 'create_reminder';
@@ -33,12 +38,17 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     intent = 'play_media';
   } else if (has(_openPattern)) {
     intent = 'open_app';
-  } else if (has(r'shodh|শোধ|ferot (dilo|dise|diyeche)|ফেরত (দিল|দিয়েছে|দিসে)|paid back|settle|returned')) {
-    intent = 'settle_ledger';
-  } else if (amount != null && has(r'pabo|পাব|owes me|dhar dilam|dhar disi|ধার দিলাম|ধার দিয়েছি|ধার দিসি|amake .{0,30}(dibe|debe|diben|dite hobe|ferot dibe)|আমাকে .{0,30}(দিবে|দেবে|দিবেন|দিতে হবে)')) {
-    intent = 'add_receivable';
-  } else if (amount != null && has(r'dite hobe|দিতে হবে|owe|dhar nilam|dhar nisi|ধার নিলাম|ধার নিয়েছি|ধার নিসি|pay korte hobe|ke dibo|কে দিব')) {
-    intent = 'add_payable';
+  } else if (debt != null) {
+    // A negated debt ("hasn't returned it") stays 'unknown': nothing is
+    // recorded, and unknownFallback answers it (no empty card).
+    intent = switch (debt) {
+      DebtKind.receivable => 'add_receivable',
+      DebtKind.payable => 'add_payable',
+      DebtKind.settle => 'settle_ledger',
+      DebtKind.unclear => 'add_ledger',
+      DebtKind.negated => 'unknown',
+    };
+    if (debt == DebtKind.settle) amount = partialRepaymentAmount(text) ?? amount;
   } else if (amount != null && has(r'khoroch|খরচ|spent|spend|kinlam|কিনলাম|kinsi|কিনেছি|dilam|দিলাম|bill|বিল|recharge|রিচার্জ|vara|ভাড়া|paid|kharach')) {
     intent = 'add_expense';
   } else if (has(r'summary|hisab|হিসাব|koto khoroch|কত খরচ|ajke ki|আজকে কী|আজ কী|koto (taka )?(pabo|dibo|debo|dite hobe|baki)|কত (টাকা )?(পাব|দেব|দিব|দিতে হবে|বাকি)')) {
@@ -141,10 +151,11 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
       'call_contact' => '',
       _ => _title(raw, intent),
     },
-    'amount': const {'add_expense', 'add_receivable', 'add_payable', 'settle_ledger'}.contains(intent) ? amount : null,
+    'amount': const {'add_expense', 'add_receivable', 'add_payable', 'settle_ledger', 'add_ledger'}.contains(intent) ? amount : null,
     'person': switch (intent) {
       'call_contact' => _callee(raw, text),
       'add_expense' || 'create_reminder' || 'create_task' || 'query_summary' || 'play_media' || 'open_app' => null,
+      'add_receivable' || 'add_payable' || 'settle_ledger' || 'add_ledger' => debtPerson(raw, text) ?? _person(raw, text),
       _ => _person(raw, text),
     },
     'category': intent == 'add_expense' ? _category(text) : null,
@@ -261,7 +272,7 @@ String _title(String raw, String intent) {
     ci(r'\b(aaj|aj|ajke|aajke|today|tonight|kal|kalke|tomorrow|porshu|gotokal|yesterday|sokal|shokal|bikal|bikel|dupur|rat|shondha|sondha|bhor|morning|evening|afternoon|night)\b( e)?'),
     ci(r'(আজকে|আজ|আগামীকাল|গতকাল|পরশু|কাল|সকালে|সকাল|বিকালে|বিকাল|বিকেলে|দুপুরে|দুপুর|রাতে|রাত|সন্ধ্যায়|সন্ধ্যা|ভোরে)(?![ঀ-৿])'),
   ];
-  if (intent == 'add_expense' || intent == 'add_receivable' || intent == 'add_payable' || intent == 'settle_ledger') {
+  if (intent == 'add_expense' || intent == 'add_receivable' || intent == 'add_payable' || intent == 'settle_ledger' || intent == 'add_ledger') {
     drop.addAll([
       ci('(৳ ?)?$d+(\\.$d+)? ?(k|hajar|hazar|lakh|হাজার|লাখ)? ?(taka|tk|টাকা|/-)?'),
       ci(r'\b(khoroch|kharach|holo|hoise|hoyeche|korlam|dilam|disi|kinlam|kinsi|spent|spend|on|for|e)\b'),

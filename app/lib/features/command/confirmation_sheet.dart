@@ -8,6 +8,9 @@ import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../assistant/assistant_settings.dart';
+import '../assistant/conversation/follow_up.dart';
+import '../assistant/unlock_gate.dart';
 import '../records/models.dart';
 import '../reminders/calendar_export.dart';
 import '../voice/face_mood.dart';
@@ -15,19 +18,52 @@ import '../voice/orb_face.dart';
 import 'command_saver.dart';
 import 'parsed_command.dart';
 
-/// Opens the confirmation card. Returns what was saved (or null if cancelled)
-/// and shows the "Saved / Undo" snackbar.
-Future<void> showConfirmationSheet(BuildContext context, WidgetRef ref, ParsedCommand proposal) async {
+/// How a card closed.
+enum CardOutcome { saved, closed, correctByVoice }
+
+class CardResult {
+  const CardResult(this.outcome, [this.draft]);
+  final CardOutcome outcome;
+
+  /// For [CardOutcome.correctByVoice]: the card as the user left it,
+  /// including their edits.
+  final ParsedCommand? draft;
+}
+
+/// The card's "correct by voice" button sends this back.
+class _VoiceCorrectionRequest {
+  const _VoiceCorrectionRequest(this.draft);
+  final ParsedCommand draft;
+}
+
+/// Opens the confirmation card and shows the "Saved / Undo" snackbar.
+/// Returns true only when the user saved it.
+Future<bool> showConfirmationSheet(BuildContext context, WidgetRef ref, ParsedCommand proposal) async =>
+    (await showProposalCard(context, ref, proposal)).outcome == CardOutcome.saved;
+
+/// [showConfirmationSheet] with the full outcome. [allowVoiceCorrection]
+/// adds a "correct by voice" button (cards Bolo proposed; not manual entry).
+///
+/// The card shows personal data and can save it, so it opens only on an
+/// unlocked phone: if the phone is locked Bolo asks Android to unlock, and
+/// if that fails (or the state is unknown) no card is shown (docs/14 F1b).
+Future<CardResult> showProposalCard(BuildContext context, WidgetRef ref, ParsedCommand proposal, {bool allowVoiceCorrection = false}) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = AppLocalizations.of(context);
-  final result = await showModalBottomSheet<(SaveResult, bool)>(
+  if (!await ensureUnlocked(ref.read(deviceBridgeProvider))) {
+    messenger.showSnackBar(SnackBar(content: Text(l.needUnlock), persist: false));
+    return const CardResult(CardOutcome.closed);
+  }
+  if (!context.mounted) return const CardResult(CardOutcome.closed);
+  final result = await showModalBottomSheet<Object>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => ConfirmationSheet(proposal: proposal),
+    builder: (_) => ConfirmationSheet(proposal: proposal, allowVoiceCorrection: allowVoiceCorrection),
   );
-  if (result == null) return;
+  if (result is _VoiceCorrectionRequest) return CardResult(CardOutcome.correctByVoice, result.draft);
+  if (result is! (SaveResult, bool)) return const CardResult(CardOutcome.closed);
   final (saved, financial) = result;
   // Bolo smiles and says "saved".
   ref.read(faceMoodProvider.notifier).flash(FaceExpression.happy);
@@ -44,8 +80,15 @@ Future<void> showConfirmationSheet(BuildContext context, WidgetRef ref, ParsedCo
     // Undo is offered only for non-financial records (docs/03 § F4).
     action: financial
         ? null
-        : SnackBarAction(label: l.undo, onPressed: () => ref.read(commandSaverProvider).undo(saved)),
+        : SnackBarAction(
+            label: l.undo,
+            onPressed: () => ref.read(commandSaverProvider).undo(saved).catchError((Object _) {
+              // Locked meanwhile: nothing was undone; say so.
+              messenger.showSnackBar(SnackBar(content: Text(l.needUnlock), persist: false));
+            }),
+          ),
   ));
+  return const CardResult(CardOutcome.saved);
 }
 
 /// Notification permission, then (once) a short explanation before opening
@@ -76,8 +119,11 @@ Future<void> ensureReminderPermissions(BuildContext context, WidgetRef ref) asyn
 }
 
 class ConfirmationSheet extends ConsumerStatefulWidget {
-  const ConfirmationSheet({super.key, required this.proposal});
+  const ConfirmationSheet({super.key, required this.proposal, this.allowVoiceCorrection = false});
   final ParsedCommand proposal;
+
+  /// Show "correct by voice" (for time, date or amount) on cards Bolo proposed.
+  final bool allowVoiceCorrection;
 
   @override
   ConsumerState<ConfirmationSheet> createState() => _ConfirmationSheetState();
@@ -129,6 +175,18 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     _person.dispose();
     _amount.dispose();
     super.dispose();
+  }
+
+  /// A repayment smaller than the chosen entry ("200 of the 500"). The
+  /// ledger can only mark a whole entry as settled (no partial amounts in the
+  /// data model), so this is blocked instead of silently settling it all.
+  bool _partialSettlement() {
+    if (_draft.intent != CommandIntent.settleLedger || _settleId == null) return false;
+    final repaid = _draft.amountPoisha;
+    if (repaid == null) return false;
+    final entries = ref.read(openLedgerProvider).value ?? const <LedgerEntry>[];
+    final entry = entries.where((e) => e.id == _settleId).firstOrNull;
+    return entry != null && repaid < entry.amountPoisha;
   }
 
   void _sync() {
@@ -210,6 +268,13 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
       if (mounted) Navigator.pop(context, (result, _draft.intent.isFinancial));
     } on DraftInvalid {
       setState(() {});
+    } on DeviceLocked {
+      // The execution layer refused: the phone is locked. Nothing was saved.
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).needUnlock), persist: false),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -226,6 +291,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     final canSave = _draft.intent.isSavable &&
         problems.isEmpty &&
         (_draft.intent != CommandIntent.settleLedger || _settleId != null) &&
+        !_partialSettlement() &&
         !_saving;
     final financial = _draft.intent.isFinancial;
     final ambiguityText = l.ambiguity(_draft.ambiguity);
@@ -291,6 +357,23 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
                 child: Text('• ${l.problem(p)}', style: TextStyle(color: theme.colorScheme.error)),
               ),
             const SizedBox(height: 20),
+            if (widget.allowVoiceCorrection && supportsVoiceCorrection(_draft.intent)) ...[
+              Align(
+                child: TextButton.icon(
+                  key: const ValueKey('correctByVoice'),
+                  onPressed: _saving
+                      ? null
+                      : () {
+                          // Keep the user's edits; nothing is saved.
+                          _sync();
+                          Navigator.pop(context, _VoiceCorrectionRequest(_draft));
+                        },
+                  icon: const Icon(Icons.mic_rounded),
+                  label: Text(l.correctByVoice),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             Row(children: [
               Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel))),
               const SizedBox(width: 12),
@@ -423,21 +506,43 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
           titleField(l.fieldNote),
           dateTimeRow(withTime: false),
         ];
-      case CommandIntent.addReceivable || CommandIntent.addPayable:
+      case CommandIntent.addReceivable || CommandIntent.addPayable || CommandIntent.addLedger:
         final receivable = _draft.intent == CommandIntent.addReceivable;
+        final unclear = _draft.intent == CommandIntent.addLedger;
+        final who = _person.text.trim().isEmpty ? '…' : _person.text.trim();
         return [
+          // Unclear direction: nothing is pre-selected; the user must choose.
+          if (unclear) ...[
+            _Banner(icon: Icons.help_rounded, color: BoloColors.amber, text: l.whoOwesPrompt),
+            gap(),
+          ],
           // Direction is the most damaging thing to get wrong: big, iconic, coloured.
           SegmentedButton<CommandIntent>(
+            key: const ValueKey('ledgerDirection'),
             segments: [
               ButtonSegment(value: CommandIntent.addReceivable, icon: const Icon(Icons.call_received_rounded), label: Text(l.intentReceivable)),
               ButtonSegment(value: CommandIntent.addPayable, icon: const Icon(Icons.call_made_rounded), label: Text(l.intentPayable)),
             ],
-            selected: {_draft.intent},
+            selected: unclear ? const <CommandIntent>{} : {_draft.intent},
+            emptySelectionAllowed: unclear,
             style: SegmentedButton.styleFrom(
               selectedBackgroundColor: (receivable ? BoloColors.receive : BoloColors.pay).withValues(alpha: 0.25),
             ),
-            onSelectionChanged: (s) => setState(() => _draft = _draft.copyWith(intent: s.first)),
+            onSelectionChanged: (s) {
+              if (s.isEmpty) return;
+              setState(() => _draft = _draft.copyWith(intent: s.first));
+            },
           ),
+          // The same direction as a plain sentence, so a reversal is obvious.
+          if (!unclear)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                receivable ? l.ledgerTheyOweYou(who) : l.ledgerYouOweThem(who),
+                key: const ValueKey('ledgerSentence'),
+                style: theme.textTheme.titleMedium?.copyWith(color: receivable ? BoloColors.receive : BoloColors.pay, fontWeight: FontWeight.w700),
+              ),
+            ),
           gap(),
           personField(),
           amountField(),
@@ -454,6 +559,8 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
           personField(),
           Text(l.pickEntryToSettle, style: theme.textTheme.titleSmall),
           if (entries.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(l.noOpenEntries)),
+          if (_partialSettlement())
+            _Banner(icon: Icons.info_rounded, color: BoloColors.amber, text: l.partialRepaymentUnsupported),
           RadioGroup<String>(
             groupValue: _settleId,
             onChanged: (v) => setState(() => _settleId = v),
