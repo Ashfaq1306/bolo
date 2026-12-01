@@ -10,10 +10,12 @@ import 'core/money.dart';
 import 'core/providers.dart';
 import 'core/theme.dart';
 import 'features/assistant/assistant_settings.dart';
+import 'features/assistant/conversation/conversation_context.dart';
 import 'features/command/capture_controller.dart';
 import 'features/home/home_screen.dart';
 import 'features/migration/guest_migration.dart';
 import 'features/money/money_screen.dart';
+import 'features/settings/language_defaults.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/tasks/tasks_screen.dart';
 import 'features/update/app_updater.dart';
@@ -141,11 +143,23 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Whose conversation this is from the start (F2).
+      ref.read(captureControllerProvider.notifier).accountChanged(conversationOwner(ref.read(registeredUidProvider)));
       _startSession();
+      _languageOnboarding();
       _resyncNotifications();
       _checkForUpdate();
       _setUpWakeWord();
     });
+  }
+
+  /// First launch of a new install: choose the app language and the
+  /// speaking language (separately). Shown once; both can be changed later.
+  Future<void> _languageOnboarding() async {
+    final prefs = ref.read(sharedPreferencesProvider);
+    if (!LanguageDefaults.onboardingPending(prefs) || !mounted) return;
+    await showLanguageOnboarding(context);
+    await LanguageDefaults.onboardingDone(prefs);
   }
 
   // ---------------- data and session ----------------
@@ -200,6 +214,12 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     Navigator.of(context).popUntil((r) => r.isFirst);
     setState(() => _index = 0);
     ref.read(wakeSessionProvider.notifier).begin(locked: locked);
+    if (locked) {
+      // Whoever speaks to a locked phone must not reach the owner's earlier
+      // conversation, last card or pending questions (docs/14 F1).
+      ref.read(conversationProvider.notifier).clear();
+      ref.read(captureControllerProvider.notifier).resetConversation();
+    }
     final voice = ref.read(voiceReplyProvider);
     await voice.stop();
     if (ref.read(voiceRepliesProvider)) {
@@ -246,8 +266,12 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Refresh the summary text when the app goes to the background.
-    if (state == AppLifecycleState.paused) _refreshSummaryNotification();
+    // Refresh the summary text when the app goes to the background, and
+    // let go of the microphone: Bolo must not keep listening unseen.
+    if (state == AppLifecycleState.paused) {
+      ref.read(captureControllerProvider.notifier).cancelListening();
+      _refreshSummaryNotification();
+    }
     // Back in the app: finish an interrupted migration or session (maybe
     // the phone is online now).
     if (state == AppLifecycleState.resumed) {
@@ -285,6 +309,17 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final session = ref.watch(wakeSessionProvider);
+    // A different account (sign-in, sign-out, another account): nothing of
+    // the previous owner's conversation may carry over (docs/14 F2).
+    ref.listen(registeredUidProvider, (prev, next) {
+      ref.read(captureControllerProvider.notifier).accountChanged(conversationOwner(next));
+    });
+    // The daily-summary notification is text in the app language: rewrite it
+    // when the language changes (after this frame, so the new strings load).
+    ref.listen(localeProvider, (prev, next) {
+      if (prev?.languageCode == next.languageCode) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshSummaryNotification());
+    });
     ref.listen(captureControllerProvider.select((c) => c.phase), (prev, phase) {
       _wakeMicGuard(phase != CapturePhase.idle);
       ref.read(wakeSessionProvider.notifier).touch();

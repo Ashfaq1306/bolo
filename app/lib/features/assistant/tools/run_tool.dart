@@ -4,16 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/money.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../command/capture_controller.dart';
 import '../../records/models.dart';
+import '../../voice/speech_service.dart';
 import '../../voice/face_mood.dart';
 import '../../voice/orb_face.dart';
 import '../assistant_actions.dart';
 import '../assistant_settings.dart';
+import '../conversation/conversation_context.dart';
 import '../memory/contact_aliases.dart';
+import '../unlock_gate.dart';
 import 'email_draft.dart';
 import 'tool_catalog.dart';
 import 'tool_executor.dart';
@@ -33,13 +37,18 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   final say = ToolPhrases(lang);
   final messenger = ScaffoldMessenger.maybeOf(context);
 
+  // Answers about the user's records stay out of any future AI context (F15).
+  final fromRecords = proposed.id == Tools.queryRecords;
+
   Future<void> speak(String text, {bool show = true}) async {
+    ref.read(conversationProvider.notifier).assistant(text, private: fromRecords);
     if (show) {
       messenger
         ?..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(text), persist: false, duration: const Duration(seconds: 5)));
     }
-    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(text, languageCode: lang);
+    // The screen shows "৳1,450.50"; the voice says "1,450 taka 50 poisha".
+    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(Money.speakable(text, languageCode: lang), languageCode: lang);
   }
 
   session.touch();
@@ -80,8 +89,9 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
 
   final spec = toolRegistry[call.id]!;
   if (spec.needsUnlock) {
-    final device = ref.read(deviceBridgeProvider);
-    if (await device.isLocked() && !await device.requestUnlock()) {
+    // Ask the user to unlock if needed (fails closed). The executor checks
+    // again before acting.
+    if (!await ensureUnlocked(ref.read(deviceBridgeProvider))) {
       mood.flash(FaceExpression.confused);
       await speak(say.needUnlock);
       return;
@@ -105,7 +115,15 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   };
   // "bye", "ok", "thanks": the user is done talking.
   final goodbye = call.id == Tools.chat && const {'bye', 'ok', 'thanks'}.contains(call.str('kind'));
-  if (context.mounted && stayed && !goodbye && capture.lastSource == RecordSource.voice && ref.read(voiceRepliesProvider)) {
+  // Bounded (docs/14 F10): at most FollowUpBudget.maxAutoTurns re-listens in
+  // a row, and none after two "didn't understand" answers in a row.
+  final unclear = call.id == Tools.chat && call.str('kind') == 'unclear';
+  if (context.mounted &&
+      stayed &&
+      !goodbye &&
+      capture.lastSource == RecordSource.voice &&
+      ref.read(voiceRepliesProvider) &&
+      capture.allowFollowUp(unclear: unclear)) {
     await capture.toggleListening(followUp: true);
   } else {
     await session.end();
@@ -270,16 +288,21 @@ class _VoiceConfirmSheetState extends ConsumerState<VoiceConfirmSheet> {
   bool _listening = false;
   bool _closed = false;
 
+  // Read once: `ref` may not be used in dispose() (Riverpod 3 throws there,
+  // which made closing this sheet raise an error).
+  late final SpeechService _speech = ref.read(speechServiceProvider);
+
   @override
   void initState() {
     super.initState();
+    _speech; // resolve while mounted
     _askByVoice();
   }
 
   @override
   void dispose() {
     _closed = true;
-    ref.read(speechServiceProvider).cancel();
+    _speech.cancel();
     super.dispose();
   }
 
@@ -304,7 +327,9 @@ class _VoiceConfirmSheetState extends ConsumerState<VoiceConfirmSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Padding(
+    // Scrolls: long questions (the web-search consent) with large fonts on
+    // small phones must not overflow.
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(widget.question, style: Theme.of(context).textTheme.titleLarge),
