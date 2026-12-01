@@ -94,11 +94,13 @@ void main() {
         FeatureId.languages, FeatureId.speaking, FeatureId.calculations, FeatureId.emailAssist,
         // Plan v2 (docs/16 § 16.10).
         FeatureId.dailyPlanner, FeatureId.notes, FeatureId.completed,
+        // Finance v2 (docs/16 § 16.11).
+        FeatureId.income, FeatureId.repayments, FeatureId.monthlyReports,
       ]) {
         expect(featureById(id).status, FeatureStatus.available, reason: id.name);
       }
       for (final id in [
-        FeatureId.income, FeatureId.budgets, FeatureId.savingsGoals, FeatureId.monthlyReports,
+        FeatureId.budgets, FeatureId.savingsGoals, FeatureId.financeInsights,
         FeatureId.documentSummaries, FeatureId.pdfAssistant, FeatureId.translation,
         FeatureId.calendar, FeatureId.routines, FeatureId.habits, FeatureId.goals, FeatureId.plans, FeatureId.connectedServices, FeatureId.personality,
       ]) {
@@ -132,7 +134,8 @@ void main() {
         }
       }
       expect(upcomingIn(FeatureGroup.plan).map((f) => f.id), isNot(contains(FeatureId.tasks)));
-      expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), contains(FeatureId.income));
+      expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), contains(FeatureId.budgets));
+      expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), isNot(contains(FeatureId.income)));
     });
   });
 
@@ -361,10 +364,10 @@ void main() {
       await pumpShell(tester);
       await tester.tap(find.byKey(const ValueKey('nav-finance')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('feature-income')));
+      await tester.tap(find.byKey(const ValueKey('feature-budgets')));
       await tester.pumpAndSettle();
       expect(find.byType(FeatureInfoScreen), findsOneWidget);
-      expect(find.text(_en.featureIncomeName), findsOneWidget);
+      expect(find.text(_en.featureBudgetsName), findsOneWidget);
       expect(find.text(_en.statusComingSoon), findsOneWidget);
       expect(find.text(_en.statusExplainComingSoon), findsOneWidget);
       expect(find.byKey(const ValueKey('featureAction')), findsNothing, reason: 'no button that does nothing');

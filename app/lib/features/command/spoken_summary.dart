@@ -17,6 +17,7 @@ String spokenSummary(ParsedCommand c, AppLocalizations l, String languageCode) {
 
   final main = switch (c.intent) {
     CommandIntent.addExpense => l.speakExpense(amount(), l.category(c.category)),
+    CommandIntent.addIncome => l.speakIncome(amount(), l.incomeCategory(c.incomeCategory)),
     CommandIntent.createReminder => () {
         final at = c.instant;
         final when = at == null
@@ -27,7 +28,8 @@ String spokenSummary(ParsedCommand c, AppLocalizations l, String languageCode) {
     CommandIntent.createTask => l.speakTask(c.title),
     CommandIntent.addReceivable => l.speakReceivable(c.person, amount()),
     CommandIntent.addPayable => l.speakPayable(c.person, amount()),
-    CommandIntent.settleLedger => l.speakSettle(c.person),
+    // With an amount it may be a part-payment: say how much, never "settled".
+    CommandIntent.settleLedger => c.amountPoisha == null ? l.speakSettle(c.person) : l.speakRepayment(c.person, amount()),
     CommandIntent.addLedger => l.speakWhoOwes(c.person, amount()),
     CommandIntent.callContact => l.speakCall(c.person),
     CommandIntent.playMedia => l.speakPlay(c.title),

@@ -1,6 +1,25 @@
 # Progress
 
-## Plan v2 (2026-12-02): branch `feature/plan-v2`, not released
+## Finance v2 (2026-12-02): branch `feature/finance-v2`, not released
+
+Built on main after Plan v2 was merged (PR #8, `117e7cf`). Details: [docs/16 § 16.11](docs/16-product-structure-and-capabilities.md).
+
+- **Income**: a new money record (salary, business/sales, freelance, gift, other), by voice ("beton pelam 30000 taka") or the Finance tab, always through the card and **Confirm**. Local to the phone for every user. "How much did I earn this month?" is answered from it.
+- **Part-payments**: the repayment card has an editable "amount paid back". Less than owed lowers what is still owed (the entry stays open, and the card says how much remains); more than owed is refused. Each payment is kept in the entry's history (tap a debt on the Finance tab, or "Record a payment"). Before, the card **blocked** part-payments. The Settle button now goes through the saver too.
+- **Monthly reports** (Finance tab → Monthly reports): any of the last 12 months, from real records only.
+- **Schema 2 → 3**: adds `incomes` and `ledger_payments` only (tested from the exact v2 SQL and against a fresh install). No Firebase, rules, functions or dependency change.
+- Registry: Income, Repayments, Monthly reports available (27 available, 2 need setup, 38 coming soon).
+- **Robustness:** if income can't be read, Bolo's other record answers still work (before, one failing read would have failed them all).
+
+**Changed test expectations (stated reasons):** (1) `debt_direction_test`: "a partial repayment cannot settle the whole entry" checked that the card blocked part-payments. It now checks the new behaviour: the amount owed goes from ৳400 to ৳300 and the entry is **not** settled. A new test checks that overpaying is blocked. (2) The shell tests listed Income and Monthly reports as not available, and used Income as the "Coming soon" example; they now use Budgets. (3) The Plan v2 migration test expected v1 to upgrade to version 2; it now expects the latest version.
+
+**Held-out set 7** (Finance v2, 36 sentences, 12 per style), committed before any parser change (`633073e`), SHA-256 `b04ab4c11168ab30ac444f9b3c73d06ee4ea6bfe613edff40eed310b7507c1db`, scored once: **35/36** (bn 12/12, en 11/12, banglish 12/12; income 18/18, income questions 6/6, negatives 11/12). The miss: "Borrowed 5000 taka from Kamal" → `add_ledger` (the existing debt rules ask who owes whom; safe side; not tuned). Same author as the rules: an **upper bound**. Other sets unchanged: tuning **333/333** (319 + 14 new cases), held-out 1 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, debt dev 45/45.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **437 passed, 0 failed, 0 skipped** (415 before: +20 in `finance_v2_test.dart`, +1 held-out set 7 scorer, +1 overpayment test). `flutter build apk --debug`: built. Physical phone: not yet checked.
+
+**Not done:** budgets, savings goals, insights; income/payment sync for registered accounts (Phase 2); the AI backend's schema doesn't know `add_income` (AI off).
+
+## Plan v2 (2026-12-02): merged to main (PR #8)
 
 Built on main after the product shell was merged (PR #7, `6a4bad1`). Details: [docs/16 § 16.10](docs/16-product-structure-and-capabilities.md).
 

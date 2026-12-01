@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../features/command/parsed_command.dart';
+import '../features/money/local_finance.dart';
 import '../features/records/models.dart';
 import '../l10n/app_localizations.dart';
 
@@ -10,6 +11,7 @@ extension BoloLabels on AppLocalizations {
         CommandIntent.createReminder => intentReminder,
         CommandIntent.createTask => intentTask,
         CommandIntent.addExpense => intentExpense,
+        CommandIntent.addIncome => intentIncome,
         CommandIntent.addReceivable => intentReceivable,
         CommandIntent.addPayable => intentPayable,
         CommandIntent.settleLedger => intentSettle,
@@ -41,6 +43,15 @@ extension BoloLabels on AppLocalizations {
         DraftProblem.timeInPast => problemTimeInPast,
         DraftProblem.notSavable => intentUnknown,
         DraftProblem.missingDirection => problemMissingDirection,
+        DraftProblem.overpayment => problemOverpayment,
+      };
+
+  String incomeCategory(IncomeCategory c) => switch (c) {
+        IncomeCategory.salary => incSalary,
+        IncomeCategory.business => incBusiness,
+        IncomeCategory.freelance => incFreelance,
+        IncomeCategory.gift => incGift,
+        IncomeCategory.other => incOther,
       };
 
   String? ambiguity(Ambiguity a) => switch (a) {
@@ -62,6 +73,7 @@ IconData intentIcon(CommandIntent i) => switch (i) {
       CommandIntent.createReminder => Icons.alarm_rounded,
       CommandIntent.createTask => Icons.task_alt_rounded,
       CommandIntent.addExpense => Icons.shopping_bag_rounded,
+      CommandIntent.addIncome => Icons.savings_rounded,
       CommandIntent.addReceivable => Icons.call_received_rounded,
       CommandIntent.addPayable => Icons.call_made_rounded,
       CommandIntent.settleLedger => Icons.handshake_rounded,
@@ -71,6 +83,14 @@ IconData intentIcon(CommandIntent i) => switch (i) {
       CommandIntent.playMedia => Icons.music_note_rounded,
       CommandIntent.openApp => Icons.apps_rounded,
       CommandIntent.unknown => Icons.help_outline_rounded,
+    };
+
+IconData incomeCategoryIcon(IncomeCategory c) => switch (c) {
+      IncomeCategory.salary => Icons.work_rounded,
+      IncomeCategory.business => Icons.storefront_rounded,
+      IncomeCategory.freelance => Icons.laptop_rounded,
+      IncomeCategory.gift => Icons.redeem_rounded,
+      IncomeCategory.other => Icons.savings_rounded,
     };
 
 IconData categoryIcon(ExpenseCategory c) => switch (c) {

@@ -53,6 +53,19 @@ class FakeRecordsRepository implements RecordsRepository {
   }
 
   @override
+  Future<void> setLedgerAmount(String id, int amountPoisha) async {
+    final e = ledger[id]!;
+    ledger[id] = LedgerEntry(
+      id: e.id,
+      direction: e.direction,
+      person: e.person,
+      amountPoisha: amountPoisha,
+      dueAt: e.dueAt,
+      note: e.note,
+    );
+  }
+
+  @override
   Future<void> delete(String collection, String id) async {
     deleted.add(id);
     reminders.remove(id);

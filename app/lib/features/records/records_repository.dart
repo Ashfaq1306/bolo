@@ -34,6 +34,10 @@ abstract class RecordsRepository {
   Future<void> setReminderDone(String id, bool done);
   Future<void> setTaskDone(String id, bool done);
   Future<void> settleLedgerEntry(String id);
+
+  /// Changes what is still owed on an open entry (a part-payment, Finance
+  /// v2). The history of payments is kept by `LocalFinance`.
+  Future<void> setLedgerAmount(String id, int amountPoisha);
   Future<void> delete(String collection, String id);
 }
 
@@ -51,6 +55,9 @@ class Collections {
   static const tasks = 'tasks';
   static const expenses = 'expenses';
   static const ledger = 'ledger';
+
+  /// Local only (Finance v2): never a Firestore collection.
+  static const incomes = 'incomes';
 }
 
 /// Legacy Firestore implementation, used only for registered (email) accounts
@@ -181,6 +188,11 @@ class FirestoreRecordsRepository implements RecordsRepository {
         {'status': 'settled', 'settledAt': FieldValue.serverTimestamp()},
         false,
       );
+
+  /// `amountPoisha` is an existing field, so the current rules accept it.
+  @override
+  Future<void> setLedgerAmount(String id, int amountPoisha) async =>
+      _write(Collections.ledger, id, {'amountPoisha': amountPoisha}, false);
 
   @override
   Future<void> delete(String collection, String id) async =>

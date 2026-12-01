@@ -25,6 +25,7 @@ import '../features/receipt/receipt_scanner.dart';
 import '../features/voice/speech_service.dart';
 import '../features/voice/voice_reply.dart';
 import 'dhaka_time.dart';
+import '../features/money/local_finance.dart';
 
 /// Global dependency graph. Each provider can be overridden in tests with a
 /// fake, which is the main reason we use Riverpod.
@@ -172,6 +173,8 @@ final commandSaverProvider = Provider<CommandSaver>((ref) {
     scheduler: ref.watch(reminderSchedulerProvider),
     now: ref.watch(clockProvider),
     unlockCheck: ref.watch(unlockCheckProvider),
+    // Income and repayment history (Finance v2, on this phone).
+    finance: ref.watch(localFinanceProvider),
   );
 });
 

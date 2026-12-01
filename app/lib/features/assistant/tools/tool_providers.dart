@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
@@ -10,6 +11,8 @@ import 'records_query.dart';
 import 'tool_bridge.dart';
 import 'tool_executor.dart';
 import '../../notes/notes_repository.dart';
+import '../../money/local_finance.dart';
+import '../../../core/dhaka_time.dart';
 
 final toolBridgeProvider = Provider<ToolBridge>((ref) => ChannelToolBridge());
 
@@ -59,17 +62,31 @@ final recordsReaderProvider = Provider<RecordsReader>((ref) {
     final repo = ref.read(recordsRepositoryProvider);
     final now = ref.read(clockProvider)();
     const wait = Duration(seconds: 5);
+    // Income is extra (Finance v2): if it can't be read, the other answers
+    // still work, and an income question says "none recorded" honestly
+    // rather than failing everything. Only the error type is logged.
+    Future<List<Income>> income() async {
+      try {
+        return await ref.read(localFinanceProvider).watchIncomeSince(DhakaTime.startOfMonth(now)).first.timeout(wait);
+      } catch (e) {
+        debugPrint('Income unavailable for questions: ${e.runtimeType}');
+        return const <Income>[];
+      }
+    }
+
     final results = await Future.wait([
       repo.watchPendingReminders().first.timeout(wait),
       repo.watchOpenTasks().first.timeout(wait),
       repo.watchExpensesSince(expensesSince(now)).first.timeout(wait),
       repo.watchOpenLedger().first.timeout(wait),
+      income(),
     ]);
     return RecordsSnapshot(
       reminders: results[0] as List<Reminder>,
       tasks: results[1] as List<TaskItem>,
       expenses: results[2] as List<Expense>,
       openLedger: results[3] as List<LedgerEntry>,
+      incomes: results[4] as List<Income>,
     );
   };
 });

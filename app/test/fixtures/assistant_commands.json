@@ -319,6 +319,20 @@
     {"text": "notes gula dekhao", "expect": "tool:show_notes"},
     {"text": "remind me to bring my notes at 9 tomorrow", "expect": "record:create_reminder"},
     {"text": "নোট খাতা ৬০ টাকা", "expect": "record:add_expense"},
-    {"text": "notebook kinlam 90 taka", "expect": "record:add_expense"}
+    {"text": "notebook kinlam 90 taka", "expect": "record:add_expense"},
+    {"text": "salary pelam 25000 taka", "expect": "record:add_income", "amount": 25000},
+    {"text": "আজ বেতন এসেছে ৪০০০০ টাকা", "expect": "record:add_income", "amount": 40000},
+    {"text": "received my bonus 8000 taka", "expect": "record:add_income", "amount": 8000},
+    {"text": "got 5000 taka from my client", "expect": "record:add_income", "amount": 5000},
+    {"text": "উপহার হিসেবে ১০০০ টাকা পেলাম", "expect": "record:add_income", "amount": 1000},
+    {"text": "commission 3000 taka paisi", "expect": "record:add_income", "amount": 3000},
+    {"text": "freelance income 20000 taka", "expect": "record:add_income", "amount": 20000},
+    {"text": "বিক্রি হলো ৫০০০ টাকা", "expect": "record:add_income", "amount": 5000},
+    {"text": "how much income this month", "expect": "tool:query_records", "args": {"what": "income_month"}},
+    {"text": "আমার এই মাসের আয় কত", "expect": "tool:query_records", "args": {"what": "income_month"}},
+    {"text": "ei mashe amar income koto", "expect": "tool:query_records", "args": {"what": "income_month"}},
+    {"text": "driver ke beton dilam 10000 taka", "expect": "record:add_expense", "amount": 10000},
+    {"text": "paid my maid's salary 4000 taka", "expect": "record:add_expense", "amount": 4000},
+    {"text": "income tax 2000 taka", "expect": "record:add_expense", "amount": 2000}
   ]
 }

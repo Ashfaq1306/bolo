@@ -11,7 +11,9 @@ import '../../l10n/app_localizations.dart';
 import '../command/confirmation_sheet.dart';
 import '../command/parsed_command.dart';
 import '../receipt/scan_flow.dart';
+import '../assistant/unlock_gate.dart';
 import '../records/models.dart';
+import 'local_finance.dart';
 
 /// Expenses for the month plus the receivable/payable ledger.
 class MoneyScreen extends ConsumerWidget {
@@ -31,6 +33,8 @@ class MoneyScreen extends ConsumerWidget {
     final expenses = ref.watch(monthExpensesProvider).value ?? const <Expense>[];
     final ledger = ref.watch(openLedgerProvider).value ?? const <LedgerEntry>[];
     final summary = ref.watch(dailySummaryProvider);
+    final incomes = ref.watch(monthIncomeProvider).value ?? const <Income>[];
+    final incomeTotal = incomes.fold(0, (a, i) => a + i.amountPoisha);
 
     final byCategory = <ExpenseCategory, int>{};
     for (final e in expenses) {
@@ -104,6 +108,36 @@ class MoneyScreen extends ConsumerWidget {
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           ),
         const SizedBox(height: 16),
+        // Income this month (Finance v2; on this phone only).
+        DepthCard(
+          key: const ValueKey('incomeCard'),
+          accent: BoloColors.receive,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Wraps: on a small phone with large text the button goes below.
+            Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(l.incomeThisMonth, style: theme.textTheme.titleMedium),
+              TextButton.icon(
+                key: const ValueKey('addIncome'),
+                onPressed: () => showConfirmationSheet(context, ref, const ParsedCommand(intent: CommandIntent.addIncome)),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l.addIncome),
+              ),
+            ]),
+            Text(Money.format(incomeTotal, languageCode: lang),
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: BoloColors.receive)),
+            if (incomes.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.incomeEmpty)),
+            for (final i in incomes.take(5))
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(incomeCategoryIcon(i.category)),
+                title: Text(i.note.isEmpty ? l.incomeCategory(i.category) : i.note),
+                subtitle: Text(DhakaTime.formatDate(i.receivedAt, lang)),
+                trailing: Text(Money.format(i.amountPoisha, languageCode: lang),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 16),
         Row(children: [
           Expanded(child: Text(l.ledgerTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
           TextButton.icon(
@@ -130,11 +164,27 @@ class MoneyScreen extends ConsumerWidget {
                   if (e.dueAt != null) DhakaTime.formatDate(e.dueAt!, lang),
                   if (e.note.isNotEmpty) e.note,
                 ].join(' · ')),
-                trailing: IconButton(
-                  tooltip: l.settle,
-                  icon: const Icon(Icons.handshake_rounded),
-                  onPressed: () => _settle(context, ref, e, lang),
-                ),
+                onTap: () => _showPayments(context, e),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                    key: ValueKey('pay-${e.id}'),
+                    tooltip: l.recordPayment,
+                    icon: const Icon(Icons.payments_rounded),
+                    // A part-payment goes through the card and Confirm, like all money.
+                    onPressed: () => showConfirmationSheet(
+                      context,
+                      ref,
+                      ParsedCommand(intent: CommandIntent.settleLedger, person: e.person),
+                      settleEntryId: e.id,
+                    ),
+                  ),
+                  IconButton(
+                    key: ValueKey('settle-${e.id}'),
+                    tooltip: l.settle,
+                    icon: const Icon(Icons.handshake_rounded),
+                    onPressed: () => _settle(context, ref, e, lang),
+                  ),
+                ]),
               ),
             ),
           ),
@@ -156,6 +206,56 @@ class MoneyScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true) await ref.read(recordsRepositoryProvider).settleLedgerEntry(e.id);
+    if (ok != true) return;
+    // Through the saver: the unlock check, and the payment kept in the history.
+    try {
+      await ref.read(commandSaverProvider).save(
+            ParsedCommand(intent: CommandIntent.settleLedger, person: e.person),
+            userConfirmed: true,
+            settleEntryId: e.id,
+          );
+    } on DeviceLocked {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.needUnlock), persist: false));
+    }
+  }
+
+  /// The payments recorded for one debt (on this phone).
+  void _showPayments(BuildContext context, LedgerEntry e) => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => _PaymentsSheet(entry: e),
+      );
+}
+
+class _PaymentsSheet extends ConsumerWidget {
+  const _PaymentsSheet({required this.entry});
+  final LedgerEntry entry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final theme = Theme.of(context);
+    final payments = ref.watch(ledgerPaymentsProvider(entry.id)).value ?? const <LedgerPayment>[];
+    final paid = payments.fold(0, (a, p) => a + p.amountPoisha);
+    return SafeArea(
+      child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+        Text('${entry.person} · ${Money.format(entry.amountPoisha, languageCode: lang)}', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 4),
+        Text(l.paymentHistory, style: theme.textTheme.titleSmall),
+        if (payments.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(l.paymentHistoryEmpty)),
+        for (final p in payments)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.payments_rounded),
+            title: Text(Money.format(p.amountPoisha, languageCode: lang)),
+            subtitle: Text([DhakaTime.formatDate(p.paidAt, lang), if (p.settled) l.paymentSettled].join(' · ')),
+          ),
+        if (paid > 0) Text(l.paidSoFar(Money.format(paid, languageCode: lang)), style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 8),
+        Text(l.financeLocalNote, style: theme.textTheme.bodySmall),
+      ]),
+    );
   }
 }

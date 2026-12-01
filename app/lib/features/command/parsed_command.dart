@@ -1,5 +1,6 @@
 import '../../core/dhaka_time.dart';
 import '../../core/money.dart';
+import '../money/local_finance.dart';
 import '../records/models.dart';
 
 /// What the user wants to do. Mirrors `intent` in functions/src/parse/schema.ts.
@@ -7,6 +8,9 @@ enum CommandIntent {
   createReminder('create_reminder'),
   createTask('create_task'),
   addExpense('add_expense'),
+
+  /// Money received (Finance v2). Financial: always confirmed.
+  addIncome('add_income'),
   addReceivable('add_receivable'),
   addPayable('add_payable'),
   settleLedger('settle_ledger'),
@@ -27,7 +31,7 @@ enum CommandIntent {
 
   /// Financial actions ALWAYS need an explicit Confirm tap (docs/03 § F4).
   bool get isFinancial =>
-      this == addExpense || this == addReceivable || this == addPayable || this == settleLedger || this == addLedger;
+      this == addExpense || this == addIncome || this == addReceivable || this == addPayable || this == settleLedger || this == addLedger;
 
   /// Intents that produce a record the user can save.
   bool get isSavable => this != querySummary && this != unknown && !isAction;
@@ -68,6 +72,7 @@ class ParsedCommand {
     this.amountPoisha,
     this.person = '',
     this.category = ExpenseCategory.other,
+    this.incomeCategory = IncomeCategory.other,
     this.date,
     this.time,
     this.ambiguity = Ambiguity.none,
@@ -86,6 +91,7 @@ class ParsedCommand {
   final int? amountPoisha;
   final String person;
   final ExpenseCategory category;
+  final IncomeCategory incomeCategory;
   final String? date;
   final String? time;
   final Ambiguity ambiguity;
@@ -112,6 +118,7 @@ class ParsedCommand {
     bool clearAmount = false,
     String? person,
     ExpenseCategory? category,
+    IncomeCategory? incomeCategory,
     String? date,
     bool clearDate = false,
     String? time,
@@ -128,6 +135,7 @@ class ParsedCommand {
         amountPoisha: clearAmount ? null : (amountPoisha ?? this.amountPoisha),
         person: person ?? this.person,
         category: category ?? this.category,
+        incomeCategory: incomeCategory ?? this.incomeCategory,
         date: clearDate ? null : (date ?? this.date),
         time: clearTime ? null : (time ?? this.time),
         ambiguity: ambiguity ?? this.ambiguity,
@@ -156,6 +164,7 @@ class ParsedCommand {
       amountPoisha: amountPoisha != null && Money.isValid(amountPoisha) ? amountPoisha : null,
       person: (json['person'] as String?)?.trim() ?? '',
       category: ExpenseCategory.fromWire(json['category'] as String?),
+      incomeCategory: enumByName(IncomeCategory.values, json['incomeCategory'], IncomeCategory.other),
       date: DhakaTime.parseIsoDate(date) != null ? date : null,
       time: DhakaTime.parseHm(time) != null ? time : null,
       ambiguity: Ambiguity.fromWire(json['ambiguity'] as String?),
@@ -181,7 +190,7 @@ class ParsedCommand {
 }
 
 /// Problems that block saving. Shown on the confirmation card.
-enum DraftProblem { missingTitle, missingAmount, missingPerson, missingDate, timeInPast, notSavable, missingDirection }
+enum DraftProblem { missingTitle, missingAmount, missingPerson, missingDate, timeInPast, notSavable, missingDirection, overpayment }
 
 List<DraftProblem> validateDraft(ParsedCommand d, DateTime now) {
   final problems = <DraftProblem>[];
@@ -196,7 +205,7 @@ List<DraftProblem> validateDraft(ParsedCommand d, DateTime now) {
       }
     case CommandIntent.createTask:
       if (d.title.trim().isEmpty) problems.add(DraftProblem.missingTitle);
-    case CommandIntent.addExpense:
+    case CommandIntent.addExpense || CommandIntent.addIncome:
       if (d.amountPoisha == null || !Money.isValid(d.amountPoisha!)) {
         problems.add(DraftProblem.missingAmount);
       }
@@ -207,6 +216,8 @@ List<DraftProblem> validateDraft(ParsedCommand d, DateTime now) {
       if (d.person.trim().isEmpty) problems.add(DraftProblem.missingPerson);
     case CommandIntent.settleLedger:
       if (d.person.trim().isEmpty) problems.add(DraftProblem.missingPerson);
+      // A repaid amount is optional (none = the whole entry), but if given it must be valid.
+      if (d.amountPoisha != null && !Money.isValid(d.amountPoisha!)) problems.add(DraftProblem.missingAmount);
     case CommandIntent.addLedger:
       // Direction and amount are checked independently: neither is guessed.
       problems.add(DraftProblem.missingDirection);

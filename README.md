@@ -2,7 +2,7 @@
 
 **A Bangla-first voice-to-action personal assistant for Bangladesh.**
 
-The app is organised as one assistant with five areas: **Home** (talk to Bolo), **Plan**, **Finance**, **Explore** and **You**. Every capability shown in the app carries an honest status (available, needs setup, coming soon). Today 24 of the 67 listed capabilities work (Plan v2 added a daily planner, notes and completed history); the rest are clearly marked as planned ([docs/16](docs/16-product-structure-and-capabilities.md)).
+The app is organised as one assistant with five areas: **Home** (talk to Bolo), **Plan**, **Finance**, **Explore** and **You**. Every capability shown in the app carries an honest status (available, needs setup, coming soon). Today 27 of the 67 listed capabilities work (Plan v2 added a daily planner, notes and completed history; Finance v2 added income, part-payments of debts and monthly reports); the rest are clearly marked as planned ([docs/16](docs/16-product-structure-and-capabilities.md)).
 Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a reminder, task, expense, or money-owed record, checks it with you, and keeps working offline.
 
 > *"kal sokal 10 tay rent dite hobe mone koriye dio"* → ⏰ Reminder · Friday 21 Nov, 10:00 AM → **Save**

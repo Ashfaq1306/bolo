@@ -526,3 +526,10 @@ Asked for by the founders on 2026-12-01 ("make it advanced, like Jarvis"). Every
 - "Take a note: …", "নোট করো, …", "note koro …", "… নোট করে রাখো" → `add_note` (`text` = the words after the trigger, as said; missing → "What should I note down?"). The executor shows the text in a review sheet; **only the user's Save writes it** (`NotesRepository.add`). Needs an unlocked phone; not AI-proposable. "Show my notes" → `show_notes`.
 - Recognised in `noteRequest()` (`router_extras.dart`), after the router hands anything with "remind / mone koriye / মনে করি" to the record parser, so "remind me to bring my notes" stays a reminder.
 - Evaluated on **held-out set 6** (written before the change; SHA-256 `c85adb87a70b093b9f4c11bd8e9ccdc6618b7b50994d87a2720f0793c80e3727`): 36/36, an upper bound (same author). Details: [docs/16 § 16.10](16-product-structure-and-capabilities.md).
+
+## 14.21 Finance v2 by voice: income (2026-12-02)
+
+- "beton pelam 30000 taka", "বোনাস পেয়েছি ১০০০০ টাকা", "Got my salary today, 45000 taka" → record `add_income` (financial: the card and Confirm, like every money record). Recognised in `on_device_parser.dart` (`_isIncome`): an income word, an amount, no paying word, checked **after** the debt rules.
+- "How much did I earn this month?" / "এই মাসে কত আয় হলো" → `query_records` `income_month` (local income only).
+- A repayment with an amount smaller than the chosen entry is now a part-payment (the card shows what remains); larger is refused.
+- **Held-out set 7** (written before the change; SHA-256 `b04ab4c11168ab30ac444f9b3c73d06ee4ea6bfe613edff40eed310b7507c1db`): 35/36, an upper bound. Miss: "Borrowed 5000 taka from Kamal" → `add_ledger`. Details: [docs/16 § 16.11](16-product-structure-and-capabilities.md).
