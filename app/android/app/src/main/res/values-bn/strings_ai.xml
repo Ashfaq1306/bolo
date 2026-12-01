@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kb_name">বলো কিবোর্ড</string>
+    <string name="kb_subtype_en">ইংরেজি</string>
+    <string name="kb_subtype_bn">বাংলা</string>
+    <string name="reply_listener_name">বলো রিপ্লাই সহায়তা</string>
+    <string name="reply_channel">উত্তরের সাজেশন</string>
+    <string name="reply_suggest_title">%1$s-কে উত্তর দেবেন?</string>
+    <string name="reply_suggest_text">বলো উত্তর সাজেস্ট করতে পারে। আপনি না চাইলে কিছু পাঠানো হয় না।</string>
+    <string name="reply_suggest_action">উত্তর সাজেস্ট করো</string>
+</resources>

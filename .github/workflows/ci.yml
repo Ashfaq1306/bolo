@@ -25,6 +25,43 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+  android-native:
+    name: Keyboard / AI Kotlin unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get
+      # Generates the Gradle wrapper and local.properties without a full build.
+      - run: flutter build apk --config-only
+      - run: ./gradlew :app:testDebugUnitTest
+        working-directory: app/android
+
+  server:
+    name: PC server (keyboard AI) tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      # No GPU or Ollama in CI: Whisper and the LLM are faked; live tests are skipped.
+      - run: uv sync --python 3.12
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+
   functions:
     name: Cloud Functions (build + unit tests + rules tests)
     runs-on: ubuntu-latest

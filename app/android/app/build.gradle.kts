@@ -57,6 +57,10 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildTypes {
         release {
             // Without key.properties (e.g. in CI) fall back to the debug key so
@@ -82,4 +86,9 @@ dependencies {
     // Offline wake word ("Bolo") recognition. Audio never leaves the phone.
     implementation("com.alphacephei:vosk-android:0.3.75")
     implementation("androidx.core:core-ktx:1.13.1")
+
+    // JVM unit tests for the keyboard/AI core (src/test). org.json's Android stub throws
+    // in JVM tests, so the real implementation is added for tests only.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

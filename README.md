@@ -28,6 +28,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 - 🕐 **Asia/Dhaka time** everywhere, with ambiguity handling for "৫টায়" (5 o'clock, but AM or PM?) and "kal" (yesterday or tomorrow?)
 - 📴 **Offline**: records live on the device, reminders fire without internet, and requests are understood on the phone
 - 💬 **Talk naturally (v1.3, unreleased, branch `release/v1.3-hardening`)**: ask about your own records ("how much did I spend this month?", "আজ কী কী কাজ আছে?"), correct a card by voice, record debts in either direction (Bolo asks "who owes whom?" when unsure), and web searches only after you say yes ([docs/14](docs/14-assistant-conversation-and-voice.md)). Bolo is **not** a general AI chat assistant yet: no AI provider is connected
+- ⌨️ **Bolo keyboard + your own PC as the AI (new, branch `feature/ai-keyboard-communication`, experimental):** a system-wide Android keyboard (English + Bangla) with voice typing in Bangla, English, Banglish and mixed speech, transcribed by **Faster-Whisper on your PC's GPU** and inserted where you type; ✨ write-for-me, translate, fix grammar and edit by voice with a **local LLM (Ollama)**; never in password/OTP fields or banking apps; ⏻ emergency stop. **WhatsApp reply help** suggests replies in your style; you edit, tap Send and confirm. Setup: [server/README.md](server/README.md) · design and status: [docs/16](docs/16-ai-keyboard-and-replies.md) · checklist: [DEV_CHECKLIST.md](DEV_CHECKLIST.md)
 - 📊 **Daily summary** computed on the phone (no AI cost)
 - 🔒 **Per-user isolation** enforced by tested Firestore rules, a server-side AI quota, and no audio storage
 - ♿ Bangla-first UI with Bangla digits, the bundled Hind Siliguri font, screen-reader labels, and a reduce-motion fallback
@@ -73,6 +74,7 @@ The release key lives **outside git** (`app/android/key.properties` points to it
 | 13 | [Phase 0 audit: guest data & migration design](docs/13-phase0-guest-data-audit.md) |
 | 14 | [Assistant: languages, voice, conversation, AI design](docs/14-assistant-conversation-and-voice.md) |
 | 15 | [Physical-device test checklist (v1.3)](docs/15-device-test-checklist.md) |
+| 16 | [AI keyboard, voice dictation and WhatsApp reply help](docs/16-ai-keyboard-and-replies.md) ([checklist](DEV_CHECKLIST.md), [PC server](server/README.md)) |
 | ADR | [Architecture decision records (ADR-10+)](docs/adr/README.md) |
 
 ## Getting started (developers)
@@ -102,6 +104,8 @@ cd app && flutter analyze && flutter test                                   # ap
 cd functions && npm test                                                     # function unit tests
 firebase emulators:exec --only firestore --project demo-bolo "npm --prefix functions run test:rules"   # security rules
 cd functions && npm run eval                                                 # AI accuracy (real API, ~$0.01)
+cd server && uv run pytest -q                                                # PC server (keyboard AI), no GPU needed
+cd app/android && ./gradlew :app:testDebugUnitTest                           # keyboard/AI Kotlin unit tests (after one flutter build)
 ```
 
 ### Deploying to production (one-time setup, done by the team)

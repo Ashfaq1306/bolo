@@ -13,6 +13,7 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Don't commit `pubspec.lock` changes caused by a different local Flutter version. If your default `flutter` is newer, install 3.47.7 next to it (`git clone -b 3.47.7 --depth 1 https://github.com/flutter/flutter.git ~/flutter-3.47.7`) and use that.
 - Drift code generation (only `lib/data/`): `dart run build_runner build`. Commit the generated `*.g.dart`; CI doesn't run the generator.
 - Checks: `flutter analyze`, `flutter test` (in `app/`); `npm test`, `npm run test:rules` (in `functions/`).
+- AI keyboard / reply help (docs/16): `uv run pytest -q` and `uv run ruff check .` (in `server/`); `./gradlew :app:testDebugUnitTest` (in `app/android/`, after one `flutter build apk --config-only`).
 
 ## Rules that must not be broken
 - **AI only proposes.** Records are written only by app code after validation and an explicit user tap (`CommandSaver(userConfirmed: true)`). Money always needs Confirm.
@@ -30,3 +31,4 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Never log user text, transcripts, audio or secrets. The Anthropic key lives only in Secret Manager.
 - `bolo-bd` is the **development** project (ADR-12). No deploys (rules, functions, config), no billing/Blaze changes, no Firebase project creation, no anonymous-account cleanup without explicit approval.
 - Don't delete or modify existing Firestore user data without an approved migration plan.
+- **Keyboard and reply help (docs/16):** text leaves the phone only on the user's tap and only to the user's paired PC; never in password/PIN/OTP fields or private apps (`SecureFieldPolicy`); OTPs/passwords/cards are never sent, stored or suggested (`SensitiveText.kt` + `server/.../safety.py`, keep both in sync); chat messages are untrusted data in prompts; nothing is sent to WhatsApp without Send + confirmation; the emergency stop must keep switching off mic, AI, reply help and the wake word.

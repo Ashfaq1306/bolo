@@ -854,4 +854,277 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageOnboardingContinue => 'Continue';
+
+  @override
+  String get aiTitle => 'AI keyboard & replies';
+
+  @override
+  String get aiSubtitle =>
+      'Voice typing, writing help and WhatsApp reply suggestions, powered by your own PC.';
+
+  @override
+  String get aiStop => 'Emergency stop';
+
+  @override
+  String get aiStopHelp =>
+      'Turns off the microphone, AI, reply help and the wake word everywhere, at once.';
+
+  @override
+  String get aiStoppedBanner =>
+      'AI is stopped. The keyboard still types; voice, AI and reply help are off.';
+
+  @override
+  String get aiResume => 'Turn AI back on';
+
+  @override
+  String get aiServer => 'Your PC server';
+
+  @override
+  String get aiServerHelp =>
+      'On your PC run bolo-server and enter the address and token it prints. The phone and PC must be on the same Wi-Fi (or Tailscale).';
+
+  @override
+  String get aiServerUrl => 'Server address';
+
+  @override
+  String get aiToken => 'Pairing token';
+
+  @override
+  String get aiTokenSaved => 'Saved (hidden). Enter a new one to replace it.';
+
+  @override
+  String get aiPair => 'Pair and test';
+
+  @override
+  String get aiTest => 'Test';
+
+  @override
+  String get aiForget => 'Forget server';
+
+  @override
+  String aiServerOk(String stt, String llm) {
+    return 'Connected. Speech: $stt. AI: $llm.';
+  }
+
+  @override
+  String aiSttReady(String device) {
+    return 'ready on $device';
+  }
+
+  @override
+  String get aiSttLazy => 'loads on first use';
+
+  @override
+  String aiLlmReady(String model) {
+    return '$model ready';
+  }
+
+  @override
+  String aiLlmMissing(String model) {
+    return '$model is not installed (run: ollama pull $model)';
+  }
+
+  @override
+  String get aiLlmDown => 'Ollama is not running';
+
+  @override
+  String get aiErrUnreachable =>
+      'Can\'t reach the PC. Is bolo-server running and is the phone on the same Wi-Fi?';
+
+  @override
+  String get aiErrUnauthorized =>
+      'The PC rejected the token. Copy it again from bolo-server.';
+
+  @override
+  String get aiErrInsecure =>
+      'Use a home-network address (like 192.168.x.x) or an https:// address.';
+
+  @override
+  String get aiErrBadUrl => 'That address doesn\'t look right.';
+
+  @override
+  String get aiErrNotConfigured => 'Enter the address and the token.';
+
+  @override
+  String get aiErrOther => 'The PC answered with an error.';
+
+  @override
+  String get aiNotPaired => 'Not paired yet';
+
+  @override
+  String get aiKeyboard => 'Bolo keyboard';
+
+  @override
+  String get aiKbEnable => 'Turn on Bolo keyboard';
+
+  @override
+  String get aiKbChoose => 'Choose it as your keyboard';
+
+  @override
+  String get aiKbMic => 'Allow the microphone';
+
+  @override
+  String get aiOpen => 'Open';
+
+  @override
+  String get aiSpeakLang => 'Speaking language';
+
+  @override
+  String get aiAuto => 'Auto';
+
+  @override
+  String get aiBangla => 'Bangla';
+
+  @override
+  String get aiEnglish => 'English';
+
+  @override
+  String get aiBanglish => 'Banglish';
+
+  @override
+  String get aiBanglaOutput => 'Write Bangla speech in';
+
+  @override
+  String get aiScriptNative => 'Bangla script';
+
+  @override
+  String get aiScriptBanglish => 'Banglish (uses AI)';
+
+  @override
+  String get aiTranslateTo => 'Translate to';
+
+  @override
+  String get aiSmartPunct =>
+      'Smart punctuation: AI tidies dictation (not word-for-word)';
+
+  @override
+  String get aiPhoneFallback =>
+      'Use the phone\'s recognizer when the PC is off';
+
+  @override
+  String get aiStyle => 'Your writing style';
+
+  @override
+  String get aiStyleHelp =>
+      'Bolo writes like you. This stays encrypted on this phone and goes to your PC only with a request you start.';
+
+  @override
+  String get aiName => 'Your name';
+
+  @override
+  String get aiStyleField =>
+      'How you write (e.g. short and friendly, Banglish with friends)';
+
+  @override
+  String get aiPersonality => 'Personality';
+
+  @override
+  String get aiInstructions =>
+      'Always / never (e.g. no emojis; sign emails with my name)';
+
+  @override
+  String get aiSave => 'Save';
+
+  @override
+  String get aiSaved => 'Saved';
+
+  @override
+  String get aiContacts => 'People';
+
+  @override
+  String get aiContactsHelp =>
+      'How to write to each person, or exclude them from reply help.';
+
+  @override
+  String get aiAddContact => 'Add person';
+
+  @override
+  String get aiContactName => 'Name as shown in WhatsApp';
+
+  @override
+  String get aiRelationship => 'Relationship (e.g. mother, boss)';
+
+  @override
+  String get aiTone => 'Tone (e.g. respectful, playful)';
+
+  @override
+  String get aiNotes => 'Notes';
+
+  @override
+  String get aiReplyLanguage => 'Reply language';
+
+  @override
+  String get aiSameAsChat => 'Same as the chat';
+
+  @override
+  String get aiExclude => 'Exclude: never read, remember or help';
+
+  @override
+  String get aiExcludedTag => 'excluded';
+
+  @override
+  String get aiDelete => 'Delete';
+
+  @override
+  String get aiCancel => 'Cancel';
+
+  @override
+  String get aiReplies => 'WhatsApp reply help';
+
+  @override
+  String get aiRepliesHelp =>
+      'When a WhatsApp message arrives, Bolo offers to suggest replies. You review and edit them, and nothing is sent until you tap Send and confirm. Messages are treated as information, never as instructions, and messages with codes or passwords are ignored.';
+
+  @override
+  String get aiRepliesSwitch => 'Offer reply suggestions';
+
+  @override
+  String get aiNotifAccess => 'Notification access';
+
+  @override
+  String get aiNotifNeeded =>
+      'Needed to see WhatsApp messages. Android shows a warning; Bolo reads only WhatsApp.';
+
+  @override
+  String get aiGrant => 'Grant';
+
+  @override
+  String get aiMemory => 'Conversation memory';
+
+  @override
+  String get aiMemorySwitch =>
+      'Remember recent messages (encrypted, this phone only)';
+
+  @override
+  String get aiKeepFor => 'Keep for';
+
+  @override
+  String aiDays(String n) {
+    return '$n days';
+  }
+
+  @override
+  String aiMessages(String n) {
+    return '$n messages';
+  }
+
+  @override
+  String get aiDeleteAll => 'Delete all memory';
+
+  @override
+  String get aiMemoryEmpty => 'Nothing remembered.';
+
+  @override
+  String get aiPrivateApps => 'Private apps';
+
+  @override
+  String get aiPrivateAppsHelp =>
+      'In these apps, and in every password, PIN and OTP field, the keyboard types but voice and AI are off.';
+
+  @override
+  String get aiAddApp => 'App package, e.g. com.mybank.app';
+
+  @override
+  String get aiLimits =>
+      'Limits: Android doesn\'t let a hidden keyboard listen, so the wake word opens Bolo, not the keyboard (set it under Settings → Assistant; the emergency stop turns it off too). Replies go only through WhatsApp\'s own notification Reply; if that notification is gone, Bolo copies the text and opens the chat.';
 }

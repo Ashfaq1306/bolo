@@ -849,4 +849,276 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get languageOnboardingContinue => 'চালিয়ে যান';
+
+  @override
+  String get aiTitle => 'AI কিবোর্ড ও রিপ্লাই';
+
+  @override
+  String get aiSubtitle =>
+      'নিজের PC-র শক্তিতে ভয়েস টাইপিং, লেখায় সাহায্য আর WhatsApp-এর উত্তর সাজেশন।';
+
+  @override
+  String get aiStop => 'জরুরি বন্ধ';
+
+  @override
+  String get aiStopHelp =>
+      'এক চাপে সব জায়গায় মাইক, AI, রিপ্লাই সহায়তা ও ওয়েক ওয়ার্ড বন্ধ।';
+
+  @override
+  String get aiStoppedBanner =>
+      'AI বন্ধ আছে। কিবোর্ডে টাইপ করা যাবে, তবে ভয়েস, AI ও রিপ্লাই সহায়তা বন্ধ।';
+
+  @override
+  String get aiResume => 'আবার AI চালু করুন';
+
+  @override
+  String get aiServer => 'আপনার PC সার্ভার';
+
+  @override
+  String get aiServerHelp =>
+      'PC-তে bolo-server চালান, তারপর যে ঠিকানা আর টোকেন দেখায় সেটা দিন। ফোন আর PC একই Wi-Fi-তে (বা Tailscale-এ) থাকতে হবে।';
+
+  @override
+  String get aiServerUrl => 'সার্ভারের ঠিকানা';
+
+  @override
+  String get aiToken => 'পেয়ারিং টোকেন';
+
+  @override
+  String get aiTokenSaved => 'সংরক্ষিত (লুকানো)। বদলাতে নতুন টোকেন দিন।';
+
+  @override
+  String get aiPair => 'যুক্ত করে পরীক্ষা';
+
+  @override
+  String get aiTest => 'পরীক্ষা';
+
+  @override
+  String get aiForget => 'সার্ভার মুছুন';
+
+  @override
+  String aiServerOk(String stt, String llm) {
+    return 'সংযুক্ত। স্পিচ: $stt। AI: $llm।';
+  }
+
+  @override
+  String aiSttReady(String device) {
+    return '$device-এ প্রস্তুত';
+  }
+
+  @override
+  String get aiSttLazy => 'প্রথম ব্যবহারে চালু হবে';
+
+  @override
+  String aiLlmReady(String model) {
+    return '$model প্রস্তুত';
+  }
+
+  @override
+  String aiLlmMissing(String model) {
+    return '$model ইনস্টল নেই (চালান: ollama pull $model)';
+  }
+
+  @override
+  String get aiLlmDown => 'Ollama চলছে না';
+
+  @override
+  String get aiErrUnreachable =>
+      'PC-তে পৌঁছানো যাচ্ছে না। bolo-server চলছে? ফোন কি একই Wi-Fi-তে?';
+
+  @override
+  String get aiErrUnauthorized =>
+      'PC টোকেন মানেনি। bolo-server থেকে আবার কপি করুন।';
+
+  @override
+  String get aiErrInsecure =>
+      'বাড়ির নেটওয়ার্কের ঠিকানা (যেমন 192.168.x.x) বা https:// ঠিকানা দিন।';
+
+  @override
+  String get aiErrBadUrl => 'ঠিকানাটা ঠিক মনে হচ্ছে না।';
+
+  @override
+  String get aiErrNotConfigured => 'ঠিকানা আর টোকেন দিন।';
+
+  @override
+  String get aiErrOther => 'PC থেকে একটা ত্রুটি এসেছে।';
+
+  @override
+  String get aiNotPaired => 'এখনও যুক্ত নয়';
+
+  @override
+  String get aiKeyboard => 'বলো কিবোর্ড';
+
+  @override
+  String get aiKbEnable => 'বলো কিবোর্ড চালু করুন';
+
+  @override
+  String get aiKbChoose => 'কিবোর্ড হিসেবে বেছে নিন';
+
+  @override
+  String get aiKbMic => 'মাইক্রোফোনের অনুমতি দিন';
+
+  @override
+  String get aiOpen => 'খুলুন';
+
+  @override
+  String get aiSpeakLang => 'কথা বলার ভাষা';
+
+  @override
+  String get aiAuto => 'স্বয়ংক্রিয়';
+
+  @override
+  String get aiBangla => 'বাংলা';
+
+  @override
+  String get aiEnglish => 'ইংরেজি';
+
+  @override
+  String get aiBanglish => 'বাংলিশ';
+
+  @override
+  String get aiBanglaOutput => 'বাংলা কথা লিখবে';
+
+  @override
+  String get aiScriptNative => 'বাংলা অক্ষরে';
+
+  @override
+  String get aiScriptBanglish => 'বাংলিশে (AI লাগে)';
+
+  @override
+  String get aiTranslateTo => 'অনুবাদের ভাষা';
+
+  @override
+  String get aiSmartPunct =>
+      'স্মার্ট যতিচিহ্ন: AI লেখা গুছিয়ে দেয় (হুবহু নয়)';
+
+  @override
+  String get aiPhoneFallback => 'PC বন্ধ থাকলে ফোনের রিকগনাইজার ব্যবহার করবে';
+
+  @override
+  String get aiStyle => 'আপনার লেখার ধরন';
+
+  @override
+  String get aiStyleHelp =>
+      'বলো আপনার মতো করে লিখবে। এটা এই ফোনে এনক্রিপ্ট করা থাকে, শুধু আপনার শুরু করা অনুরোধের সাথে আপনার PC-তে যায়।';
+
+  @override
+  String get aiName => 'আপনার নাম';
+
+  @override
+  String get aiStyleField =>
+      'কীভাবে লেখেন (যেমন ছোট ও বন্ধুসুলভ, বন্ধুদের সাথে বাংলিশ)';
+
+  @override
+  String get aiPersonality => 'ব্যক্তিত্ব';
+
+  @override
+  String get aiInstructions =>
+      'সবসময়/কখনো না (যেমন ইমোজি নয়; ইমেইলে আমার নাম)';
+
+  @override
+  String get aiSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get aiSaved => 'সংরক্ষিত হয়েছে';
+
+  @override
+  String get aiContacts => 'মানুষজন';
+
+  @override
+  String get aiContactsHelp =>
+      'কাকে কীভাবে লিখবে, বা কাকে রিপ্লাই সহায়তা থেকে বাদ দেবে।';
+
+  @override
+  String get aiAddContact => 'মানুষ যোগ করুন';
+
+  @override
+  String get aiContactName => 'WhatsApp-এ যে নামে দেখায়';
+
+  @override
+  String get aiRelationship => 'সম্পর্ক (যেমন মা, বস)';
+
+  @override
+  String get aiTone => 'ভঙ্গি (যেমন সম্মানজনক, মজার)';
+
+  @override
+  String get aiNotes => 'নোট';
+
+  @override
+  String get aiReplyLanguage => 'উত্তরের ভাষা';
+
+  @override
+  String get aiSameAsChat => 'চ্যাটের ভাষায়';
+
+  @override
+  String get aiExclude => 'বাদ দিন: পড়বে না, মনে রাখবে না, সাহায্য করবে না';
+
+  @override
+  String get aiExcludedTag => 'বাদ';
+
+  @override
+  String get aiDelete => 'মুছুন';
+
+  @override
+  String get aiCancel => 'বাতিল';
+
+  @override
+  String get aiReplies => 'WhatsApp রিপ্লাই সহায়তা';
+
+  @override
+  String get aiRepliesHelp =>
+      'WhatsApp-এ মেসেজ এলে বলো উত্তর সাজেস্ট করার প্রস্তাব দেয়। আপনি দেখে বদলাবেন, আর Send চেপে নিশ্চিত না করা পর্যন্ত কিছুই পাঠানো হয় না। মেসেজকে শুধু তথ্য হিসেবে ধরা হয়, নির্দেশ হিসেবে নয়; কোড বা পাসওয়ার্ডের মেসেজ উপেক্ষা করা হয়।';
+
+  @override
+  String get aiRepliesSwitch => 'উত্তর সাজেশন দেখাবে';
+
+  @override
+  String get aiNotifAccess => 'নোটিফিকেশন অ্যাক্সেস';
+
+  @override
+  String get aiNotifNeeded =>
+      'WhatsApp মেসেজ দেখতে লাগবে। Android একটা সতর্কবার্তা দেখাবে; বলো শুধু WhatsApp পড়ে।';
+
+  @override
+  String get aiGrant => 'অনুমতি দিন';
+
+  @override
+  String get aiMemory => 'কথোপকথনের স্মৃতি';
+
+  @override
+  String get aiMemorySwitch =>
+      'সাম্প্রতিক মেসেজ মনে রাখবে (এনক্রিপ্টেড, শুধু এই ফোনে)';
+
+  @override
+  String get aiKeepFor => 'কতদিন রাখবে';
+
+  @override
+  String aiDays(String n) {
+    return '$n দিন';
+  }
+
+  @override
+  String aiMessages(String n) {
+    return '$nটি মেসেজ';
+  }
+
+  @override
+  String get aiDeleteAll => 'সব স্মৃতি মুছুন';
+
+  @override
+  String get aiMemoryEmpty => 'কিছু মনে রাখা নেই।';
+
+  @override
+  String get aiPrivateApps => 'গোপন অ্যাপ';
+
+  @override
+  String get aiPrivateAppsHelp =>
+      'এসব অ্যাপে, আর সব পাসওয়ার্ড, পিন ও OTP ঘরে, কিবোর্ড টাইপ করবে কিন্তু ভয়েস ও AI বন্ধ থাকবে।';
+
+  @override
+  String get aiAddApp => 'অ্যাপ প্যাকেজ, যেমন com.mybank.app';
+
+  @override
+  String get aiLimits =>
+      'সীমাবদ্ধতা: লুকানো কিবোর্ডকে Android শুনতে দেয় না, তাই ওয়েক ওয়ার্ড বলো অ্যাপ খোলে, কিবোর্ড নয় (সেটিংস → সহকারীতে সেট করুন; জরুরি বন্ধ এটাও বন্ধ করে)। উত্তর যায় শুধু WhatsApp-এর নিজের নোটিফিকেশন Reply দিয়ে; নোটিফিকেশন না থাকলে বলো লেখা কপি করে চ্যাট খুলে দেয়।';
 }

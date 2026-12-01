@@ -38,7 +38,7 @@ Status values (only these):
 | Cancel ("থাক", "বাদ দাও", "cancel") / ask once more if unclear | | ✅ Tested (unit + emulator) |
 | Keeps listening for a follow-up after answering | Only while Bolo stays on screen; silence ends quietly | ✅ Tested (unit) · 📱 by voice |
 | Interrupt Bolo while it speaks | Tap the robot | ✅ (v1.1) |
-| Cloud / Whisper speech recognition | — | ⏳ Not yet |
+| Whisper speech recognition | Faster-Whisper on the user's own PC (GPU), through the Bolo keyboard (docs/16) | ✅ Tested (PC, live GPU) · 📱 on a phone |
 | First-launch language choice | New installs: speaking language from the phone language + a one-time choice of both; updates keep their settings (v1.3 finalization) | ✅ Tested (unit/widget) · 📱 on a phone |
 | App language button on the home screen (বাংলা / EN) | Same app-wide state as Settings; persists; the speaking language is a separate mic chip (v1.3, [docs/14](docs/14-assistant-conversation-and-voice.md)) | ✅ Tested (widget tests) · 📱 on a phone |
 | English said with the Bangla recognizer ("রিমাইন্ড মি টু কল…") | Read as English when most words are known English words (v1.3) | ✅ Tested (unit) · 📱 real speech · 🟡 ~150-word list |
@@ -74,7 +74,8 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | SMS | "rahim ke sms koro je …" | Messages app opens with the text; **the user taps Send** | ✅ Tested |
 | WhatsApp message | "আম্মুকে WhatsApp-এ মেসেজ দাও" | Asks what to write and where; WhatsApp chat opens with the text (click-to-chat link); **the user taps Send**. No WhatsApp → SMS, and Bolo says so | ✅ Tested (fallback) · 📱 with WhatsApp |
 | Send WhatsApp/SMS without the user's tap | — | No public WhatsApp API; `SEND_SMS` is Play-restricted | ⛔ Android/Play blocks |
-| Read WhatsApp messages aloud / reply from the notification | NotificationListenerService + RemoteInput (opt-in) | ⏳ Not yet (plan step 3) |
+| Reply suggestions for WhatsApp messages, sent from the notification | NotificationListenerService + local LLM on the PC + RemoteInput after Send and a confirmation (opt-in, docs/16) | ✅ Tested (unit) · 📱 Needs phone with WhatsApp |
+| Read WhatsApp messages aloud | — | ⏳ Not yet |
 | Email draft | "sir ke email lekho je …", "write an email to my professor requesting…" | Draft built on the phone (template, **no AI**), user edits it, then it opens in the email app; the user taps Send | ✅ Tested (Gmail opened) · 📱 with an email account |
 | AI-written emails, read/summarise Gmail | Needs the AI backend; Gmail API needs OAuth + Google verification | 🔑 Needs authorization |
 | Save a contact | "rahim er number 017… save koro" | New-contact form, pre-filled | ✅ Tested |
@@ -103,4 +104,20 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Records understood without the undeployed AI function | ✅ v1.3 default (`OnDeviceCommandService`); the AI path returns with `--dart-define=BOLO_AI_BACKEND=true` (proposed ADR-13) |
 | Voice alone never authorises sensitive actions | ✅ (they are refused outright) |
 | Speaker recognition | ⏳ Not yet (and never enough on its own) |
-| Encrypted local database | 🟡 App-private storage; SQLCipher is an open decision (docs/11 § 11.4 #4) |
+| Encrypted local database | 🟡 App-private storage; SQLCipher is an open decision (docs/11 § 11.4 #4). The new reply-help memory, writing profile, contact preferences and pairing token are AES-GCM encrypted with a Keystore key (docs/16) |
+
+## AI keyboard and reply help (docs/16, branch `feature/ai-keyboard-communication`)
+
+| Capability | How | Status |
+|---|---|---|
+| System-wide keyboard (English, Bangla, symbols) | `InputMethodService` | ✅ Tested (unit: layouts) · 📱 Needs phone |
+| Voice dictation into any text field (Bangla, English, Banglish, mixed) | Keyboard 🎤 → PC Faster-Whisper (turbo detects the language, BuzzASR writes Bangla) → `commitText` | ✅ Tested (PC live: language 18/20 on real recordings; Kotlin client ↔ live server) · 📱 Needs phone · 🟡 one language per recording |
+| Dictation without the PC | Android `SpeechRecognizer` fallback | 📱 Needs phone |
+| Write for me / translate / fix grammar / edit by voice / undo | Local LLM (Ollama `qwen3.5:4b`) on the PC | ✅ Tested (mocked LLM) · 🔑 live LLM blocked on this PC by an Ollama 0.40.13 bug · 📱 Needs phone |
+| Personal writing style, per-contact tone/language, exclusions | Encrypted profile sent with the user's own requests | ✅ Tested (unit/widget) |
+| No mic/AI in password, PIN, OTP fields and private apps | `SecureFieldPolicy` | ✅ Tested (unit) · 📱 Needs phone |
+| OTP/password/card text never sent, stored or suggested | `SensitiveText.kt` + `safety.py` | ✅ Tested (unit, both sides) |
+| Emergency stop (mic, AI, reply help, wake word) | Keyboard ⏻ or Settings | ✅ Tested (widget) · 📱 Needs phone |
+| Wake word that types into the focused field | Android doesn't let a hidden keyboard listen | ⛔ Android blocks |
+| Send WhatsApp replies without the user | — | ⛔ By design and policy |
+

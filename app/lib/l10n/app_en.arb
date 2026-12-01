@@ -476,5 +476,131 @@
   "moneySome": "some money",
   "languageOnboardingTitle": "Choose your languages",
   "languageOnboardingBody": "The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.",
-  "languageOnboardingContinue": "Continue"
+  "languageOnboardingContinue": "Continue",
+  "aiTitle": "AI keyboard & replies",
+  "aiSubtitle": "Voice typing, writing help and WhatsApp reply suggestions, powered by your own PC.",
+  "aiStop": "Emergency stop",
+  "aiStopHelp": "Turns off the microphone, AI, reply help and the wake word everywhere, at once.",
+  "aiStoppedBanner": "AI is stopped. The keyboard still types; voice, AI and reply help are off.",
+  "aiResume": "Turn AI back on",
+  "aiServer": "Your PC server",
+  "aiServerHelp": "On your PC run bolo-server and enter the address and token it prints. The phone and PC must be on the same Wi-Fi (or Tailscale).",
+  "aiServerUrl": "Server address",
+  "aiToken": "Pairing token",
+  "aiTokenSaved": "Saved (hidden). Enter a new one to replace it.",
+  "aiPair": "Pair and test",
+  "aiTest": "Test",
+  "aiForget": "Forget server",
+  "aiServerOk": "Connected. Speech: {stt}. AI: {llm}.",
+  "@aiServerOk": {
+    "placeholders": {
+      "stt": {
+        "type": "String"
+      },
+      "llm": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSttReady": "ready on {device}",
+  "@aiSttReady": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSttLazy": "loads on first use",
+  "aiLlmReady": "{model} ready",
+  "@aiLlmReady": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "aiLlmMissing": "{model} is not installed (run: ollama pull {model})",
+  "@aiLlmMissing": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "aiLlmDown": "Ollama is not running",
+  "aiErrUnreachable": "Can't reach the PC. Is bolo-server running and is the phone on the same Wi-Fi?",
+  "aiErrUnauthorized": "The PC rejected the token. Copy it again from bolo-server.",
+  "aiErrInsecure": "Use a home-network address (like 192.168.x.x) or an https:// address.",
+  "aiErrBadUrl": "That address doesn't look right.",
+  "aiErrNotConfigured": "Enter the address and the token.",
+  "aiErrOther": "The PC answered with an error.",
+  "aiNotPaired": "Not paired yet",
+  "aiKeyboard": "Bolo keyboard",
+  "aiKbEnable": "Turn on Bolo keyboard",
+  "aiKbChoose": "Choose it as your keyboard",
+  "aiKbMic": "Allow the microphone",
+  "aiOpen": "Open",
+  "aiSpeakLang": "Speaking language",
+  "aiAuto": "Auto",
+  "aiBangla": "Bangla",
+  "aiEnglish": "English",
+  "aiBanglish": "Banglish",
+  "aiBanglaOutput": "Write Bangla speech in",
+  "aiScriptNative": "Bangla script",
+  "aiScriptBanglish": "Banglish (uses AI)",
+  "aiTranslateTo": "Translate to",
+  "aiSmartPunct": "Smart punctuation: AI tidies dictation (not word-for-word)",
+  "aiPhoneFallback": "Use the phone's recognizer when the PC is off",
+  "aiStyle": "Your writing style",
+  "aiStyleHelp": "Bolo writes like you. This stays encrypted on this phone and goes to your PC only with a request you start.",
+  "aiName": "Your name",
+  "aiStyleField": "How you write (e.g. short and friendly, Banglish with friends)",
+  "aiPersonality": "Personality",
+  "aiInstructions": "Always / never (e.g. no emojis; sign emails with my name)",
+  "aiSave": "Save",
+  "aiSaved": "Saved",
+  "aiContacts": "People",
+  "aiContactsHelp": "How to write to each person, or exclude them from reply help.",
+  "aiAddContact": "Add person",
+  "aiContactName": "Name as shown in WhatsApp",
+  "aiRelationship": "Relationship (e.g. mother, boss)",
+  "aiTone": "Tone (e.g. respectful, playful)",
+  "aiNotes": "Notes",
+  "aiReplyLanguage": "Reply language",
+  "aiSameAsChat": "Same as the chat",
+  "aiExclude": "Exclude: never read, remember or help",
+  "aiExcludedTag": "excluded",
+  "aiDelete": "Delete",
+  "aiCancel": "Cancel",
+  "aiReplies": "WhatsApp reply help",
+  "aiRepliesHelp": "When a WhatsApp message arrives, Bolo offers to suggest replies. You review and edit them, and nothing is sent until you tap Send and confirm. Messages are treated as information, never as instructions, and messages with codes or passwords are ignored.",
+  "aiRepliesSwitch": "Offer reply suggestions",
+  "aiNotifAccess": "Notification access",
+  "aiNotifNeeded": "Needed to see WhatsApp messages. Android shows a warning; Bolo reads only WhatsApp.",
+  "aiGrant": "Grant",
+  "aiMemory": "Conversation memory",
+  "aiMemorySwitch": "Remember recent messages (encrypted, this phone only)",
+  "aiKeepFor": "Keep for",
+  "aiDays": "{n} days",
+  "@aiDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "aiMessages": "{n} messages",
+  "@aiMessages": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "aiDeleteAll": "Delete all memory",
+  "aiMemoryEmpty": "Nothing remembered.",
+  "aiPrivateApps": "Private apps",
+  "aiPrivateAppsHelp": "In these apps, and in every password, PIN and OTP field, the keyboard types but voice and AI are off.",
+  "aiAddApp": "App package, e.g. com.mybank.app",
+  "aiLimits": "Limits: Android doesn't let a hidden keyboard listen, so the wake word opens Bolo, not the keyboard (set it under Settings → Assistant; the emergency stop turns it off too). Replies go only through WhatsApp's own notification Reply; if that notification is gone, Bolo copies the text and opens the chat."
 }

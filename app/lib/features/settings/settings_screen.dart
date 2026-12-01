@@ -10,6 +10,7 @@ import '../assistant/assistant_settings_card.dart';
 import '../assistant/memory/memory_card.dart';
 import '../command/capture_controller.dart';
 import '../command/confirmation_sheet.dart';
+import '../communication/ai_keyboard_screen.dart';
 import '../migration/guest_migration.dart';
 import '../records/models.dart';
 import '../update/update_prompt.dart';
@@ -71,6 +72,22 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         const AssistantSettingsCard(),
+        const SizedBox(height: 12),
+        DepthCard(
+          key: const Key('ai-keyboard-entry'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AiKeyboardScreen())),
+          child: Row(children: [
+            const Icon(Icons.keyboard_voice_rounded),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.aiTitle, style: theme.textTheme.titleMedium),
+                Text(l.aiSubtitle, style: theme.textTheme.bodySmall),
+              ]),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ]),
+        ),
         const SizedBox(height: 12),
         const MemoryCard(),
         const SizedBox(height: 12),

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Plain HTTP is permitted so the keyboard can reach the user's own PC server by its
+  LAN address (which is an IP, so it can't be listed by domain here). The app enforces
+  the real rule in code: http:// only to private/LAN/Tailscale addresses, https://
+  everywhere else (ServerUrl.isAllowed). Every other Bolo connection (Firebase, update
+  checks) uses HTTPS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
