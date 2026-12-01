@@ -39,6 +39,10 @@ abstract class ToolUi {
   /// Opens Plan → Notes. False when it couldn't be shown.
   Future<bool> openNotes();
 
+  /// Opens a feature's own screen ('budgets', 'savings'); [args] pre-fill it.
+  /// False when it couldn't be shown.
+  Future<bool> openPage(String page, {Map<String, Object?> args = const {}});
+
   /// The call sheet: search, confirm (voice or tap), call.
   Future<CallResult> placeCall(String person);
 }
@@ -405,6 +409,14 @@ class ToolExecutor {
         if (reviewed == null || reviewed.isEmpty) return ToolResult(ToolStatus.cancelled, say.noteNotSaved);
         if (!await save(reviewed)) return ToolResult(ToolStatus.failed, say.noteNotSaved);
         return ToolResult(ToolStatus.done, say.noteSaved, verified: true);
+
+      case Tools.showBudgets:
+        final shown = await ui.openPage('budgets', args: {'category': c.str('category'), 'amount': c.args['amount']});
+        return shown ? ToolResult(ToolStatus.done, say.budgetsShown, verified: true) : ToolResult(ToolStatus.failed, say.notUnderstood);
+
+      case Tools.showSavings:
+        final shown = await ui.openPage('savings');
+        return shown ? ToolResult(ToolStatus.done, say.savingsShown, verified: true) : ToolResult(ToolStatus.failed, say.notUnderstood);
 
       case Tools.showNotes:
         final shown = await ui.openNotes();

@@ -1130,14 +1130,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get featureBudgetsDesc =>
-      'প্রতিটি খরচের ধরনে মাসিক সীমা ঠিক করে দেখা কত বাকি।';
+      'কোনো ধরনের খরচ বা সব খরচের জন্য মাসিক সীমা ঠিক করুন, আর দেখুন এ মাস কেমন যাচ্ছে। সীমার কাছে গেলে বা পার হলে বলো জানায়; খরচ কখনো আটকায় না।';
 
   @override
   String get featureSavingsGoalsName => 'সঞ্চয়ের লক্ষ্য';
 
   @override
   String get featureSavingsGoalsDesc =>
-      'কোনো কিছুর জন্য টাকা জমানো আর অগ্রগতি দেখা।';
+      'কোনো কিছুর জন্য জমান: লক্ষ্য ঠিক করুন, টাকা রাখুন বা তুলুন (প্রতিবার নিশ্চিত করে), অগ্রগতি দেখুন। বলো শুধু হিসাব রাখে, টাকা সরায় না।';
 
   @override
   String get featureMonthlyReportsName => 'মাসিক রিপোর্ট';
@@ -1672,5 +1672,113 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String paidSoFar(String amount) {
     return 'এ পর্যন্ত শোধ: $amount';
+  }
+
+  @override
+  String get budgetsEmpty =>
+      'এখনো কোনো বাজেট নেই। কোনো ধরনের খরচের জন্য, বা সব খরচের জন্য মাসিক সীমা ঠিক করুন।';
+
+  @override
+  String get budgetSet => 'বাজেট ঠিক করুন';
+
+  @override
+  String get budgetEdit => 'বাজেট বদলান';
+
+  @override
+  String get budgetAll => 'সব খরচ';
+
+  @override
+  String get budgetCategory => 'ধরন';
+
+  @override
+  String get budgetLimit => 'মাসিক সীমা';
+
+  @override
+  String get budgetNear => 'সীমার কাছাকাছি';
+
+  @override
+  String get budgetHonest =>
+      'বাজেট খরচ আটকায় না। আপনার লেখা খরচ থেকে দেখায় এ মাস কেমন যাচ্ছে।';
+
+  @override
+  String get budgetDeleteConfirm => 'বাজেটটা মুছে ফেলবেন?';
+
+  @override
+  String get savingsEmpty =>
+      'এখনো কোনো সঞ্চয়ের লক্ষ্য নেই। একটা যোগ করুন, যখন পারেন টাকা রাখুন।';
+
+  @override
+  String get savingsNewGoal => 'নতুন লক্ষ্য';
+
+  @override
+  String get savingsGoalName => 'কীসের জন্য জমাচ্ছেন?';
+
+  @override
+  String get savingsTarget => 'লক্ষ্যের পরিমাণ';
+
+  @override
+  String get savingsDeadline => 'কবে নাগাদ (ঐচ্ছিক)';
+
+  @override
+  String get savingsReached => 'লক্ষ্য পূরণ';
+
+  @override
+  String get savingsAddMoney => 'টাকা রাখুন';
+
+  @override
+  String get savingsTakeOut => 'টাকা তুলুন';
+
+  @override
+  String get savingsTooMuch => 'এই লক্ষ্যে যত জমা আছে, এটা তার চেয়ে বেশি।';
+
+  @override
+  String get savingsHistory => 'ইতিহাস';
+
+  @override
+  String get savingsHistoryEmpty => 'এখনো কিছু রাখা হয়নি।';
+
+  @override
+  String get savingsDeleteConfirm => 'লক্ষ্য আর তার ইতিহাস মুছে ফেলবেন?';
+
+  @override
+  String get savingsHonest =>
+      'এটা শুধু হিসাব রাখে। বলো কোনো ব্যাংক বা ওয়ালেটে টাকা সরায় না।';
+
+  @override
+  String get reportSaved => 'সঞ্চয়ে রাখা';
+
+  @override
+  String budgetSpentOf(String spent, String limit) {
+    return '$limit-এর মধ্যে $spent খরচ';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return 'বাকি $amount';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return '$amount বেশি খরচ';
+  }
+
+  @override
+  String savingsSavedOf(String saved, String target) {
+    return '$target-এর মধ্যে $saved জমেছে';
+  }
+
+  @override
+  String savingsBy(String date) {
+    return '$date-এর মধ্যে';
+  }
+
+  @override
+  String savingsConfirmIn(String amount, String goal) {
+    return '“$goal”-এ $amount রাখবেন?';
+  }
+
+  @override
+  String savingsConfirmOut(String amount, String goal) {
+    return '“$goal” থেকে $amount তুলবেন?';
   }
 }

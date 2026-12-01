@@ -1,6 +1,25 @@
 # Progress
 
-## Finance v2 (2026-12-02): branch `feature/finance-v2`, not released
+## Budgets and savings goals (2026-12-02): branch `feature/budgets-savings`, not released
+
+Built on main after Finance v2 was merged (PR #9, `7ee39d7`). Details: [docs/16 § 16.12](docs/16-product-structure-and-capabilities.md).
+
+- **Budgets** (Finance → Budgets): a monthly limit per category or for all spending; under / near (80 %) / over from this month's real expenses, said in words; the Finance tab warns when a budget is near or over. A budget never blocks spending.
+- **Savings goals** (Finance → Savings goals): target, optional deadline, put money in or take it out (amount, then Confirm; never more out than saved), history, "Reached". The monthly report shows what was put into savings. Bolo never moves money.
+- **By voice:** "set a food budget of 6000 taka" opens Budgets with the editor pre-filled (saved only on Save); "am I over budget?", "how much is left in my food budget?"; "I want to save for a laptop"; "how much have I saved?". Unlock needed; not AI-proposable.
+- **Schema 3 → 4**: adds `budgets`, `savings_goals`, `savings_deposits` only (tested from the exact v3 SQL and against a fresh install). No Firebase, rules, functions or dependency change.
+- Registry: 29 available, 2 need setup, 36 coming soon. Finance now lacks only Insights.
+- **Fixed on the way:** the savings amount dialog used its text controller after disposing it (would have thrown on phones; found by a widget test); the Finance tab's category bars overflowed with 2× text on a 320 dp screen (older bug).
+
+**Changed test expectations (stated reasons):** budgets and savings goals are no longer "coming soon", so (1) the shell and Finance v2 registry tests list them as available and use Insights as the coming-soon example; (2) the "make a monthly budget for me → that's planned" case was replaced by a test that it now opens Budgets and is no longer called planned; (3) the v2 migration test expects the latest version.
+
+**Held-out set 8** (budgets and savings, 36 sentences, 12 per style), committed before any router change (`b744b4b`), SHA-256 `70a97a71ffe8031c0680fe05e87808b7fa604abb87c4cab88f92cb158e050384`, scored once: **36/36** (bn 12/12, en 12/12, banglish 12/12; show_budgets 9/9 incl. pre-fill, budget_status 6/6, show_savings 6/6, savings_status 6/6, negatives 9/9). Same author as the rules: an **upper bound**. Other sets unchanged: tuning **352/352** (333 + 19 new cases), held-out 1 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, 7 35/36, debt dev 45/45.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **454 passed, 0 failed, 0 skipped** (437 before: +16 in `budgets_savings_test.dart`, +1 held-out set 8 scorer, +1 "budgets now open Budgets", −1 retired "budgets are planned" case). `flutter build apk --debug`: built. Physical phone: not yet checked.
+
+**Not done:** Finance insights; sync of budgets/goals for registered accounts (Phase 2).
+
+## Finance v2 (2026-12-02): merged to main (PR #9)
 
 Built on main after Plan v2 was merged (PR #8, `117e7cf`). Details: [docs/16 § 16.11](docs/16-product-structure-and-capabilities.md).
 

@@ -6812,6 +6812,2576 @@ class LedgerPaymentsCompanion extends UpdateCompanion<LedgerPaymentRow> {
   }
 }
 
+class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, BudgetRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BudgetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerScopeMeta = const VerificationMeta(
+    'ownerScope',
+  );
+  @override
+  late final GeneratedColumn<String> ownerScope = GeneratedColumn<String>(
+    'owner_scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastDeviceIdMeta = const VerificationMeta(
+    'lastDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> lastDeviceId = GeneratedColumn<String>(
+    'last_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta(
+    'syncState',
+  );
+  @override
+  late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
+    'sync_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(SyncStates.local),
+  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
+    'serverUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> serverUpdatedAt = GeneratedColumn<int>(
+    'server_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(RecordOrigins.local),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _limitMinorMeta = const VerificationMeta(
+    'limitMinor',
+  );
+  @override
+  late final GeneratedColumn<int> limitMinor = GeneratedColumn<int>(
+    'limit_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('BDT'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    category,
+    limitMinor,
+    currency,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'budgets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BudgetRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_scope')) {
+      context.handle(
+        _ownerScopeMeta,
+        ownerScope.isAcceptableOrUnknown(data['owner_scope']!, _ownerScopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerScopeMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('last_device_id')) {
+      context.handle(
+        _lastDeviceIdMeta,
+        lastDeviceId.isAcceptableOrUnknown(
+          data['last_device_id']!,
+          _lastDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastDeviceIdMeta);
+    }
+    if (data.containsKey('sync_state')) {
+      context.handle(
+        _syncStateMeta,
+        syncState.isAcceptableOrUnknown(data['sync_state']!, _syncStateMeta),
+      );
+    }
+    if (data.containsKey('server_updated_at')) {
+      context.handle(
+        _serverUpdatedAtMeta,
+        serverUpdatedAt.isAcceptableOrUnknown(
+          data['server_updated_at']!,
+          _serverUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('limit_minor')) {
+      context.handle(
+        _limitMinorMeta,
+        limitMinor.isAcceptableOrUnknown(data['limit_minor']!, _limitMinorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_limitMinorMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BudgetRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BudgetRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerScope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_scope'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      lastDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_device_id'],
+      )!,
+      syncState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_state'],
+      )!,
+      serverUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_updated_at'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      limitMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}limit_minor'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+    );
+  }
+
+  @override
+  $BudgetsTable createAlias(String alias) {
+    return $BudgetsTable(attachedDatabase, alias);
+  }
+}
+
+class BudgetRow extends DataClass implements Insertable<BudgetRow> {
+  /// Stable text id. Records migrated from Firestore keep their document id.
+  final String id;
+
+  /// `device:<deviceId>` for a guest, `account:<uid>` for a registered user.
+  final String ownerScope;
+  final int createdAt;
+  final int updatedAt;
+
+  /// Tombstone: set instead of deleting the row, so sync can propagate it.
+  final int? deletedAt;
+
+  /// Bumped on every local change.
+  final int rev;
+  final String lastDeviceId;
+
+  /// `local` (guest, never syncs), `pending`, `synced`, `conflict`.
+  final String syncState;
+
+  /// Firestore `updatedAt` of the copy this row was last reconciled with.
+  final int? serverUpdatedAt;
+
+  /// `local`, `migrated` (copied from the old Firestore guest data), `imported`.
+  final String origin;
+  final int schemaVersion;
+  final String category;
+  final int limitMinor;
+  final String currency;
+  const BudgetRow({
+    required this.id,
+    required this.ownerScope,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.rev,
+    required this.lastDeviceId,
+    required this.syncState,
+    this.serverUpdatedAt,
+    required this.origin,
+    required this.schemaVersion,
+    required this.category,
+    required this.limitMinor,
+    required this.currency,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_scope'] = Variable<String>(ownerScope);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['rev'] = Variable<int>(rev);
+    map['last_device_id'] = Variable<String>(lastDeviceId);
+    map['sync_state'] = Variable<String>(syncState);
+    if (!nullToAbsent || serverUpdatedAt != null) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt);
+    }
+    map['origin'] = Variable<String>(origin);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['category'] = Variable<String>(category);
+    map['limit_minor'] = Variable<int>(limitMinor);
+    map['currency'] = Variable<String>(currency);
+    return map;
+  }
+
+  BudgetsCompanion toCompanion(bool nullToAbsent) {
+    return BudgetsCompanion(
+      id: Value(id),
+      ownerScope: Value(ownerScope),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      rev: Value(rev),
+      lastDeviceId: Value(lastDeviceId),
+      syncState: Value(syncState),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdatedAt),
+      origin: Value(origin),
+      schemaVersion: Value(schemaVersion),
+      category: Value(category),
+      limitMinor: Value(limitMinor),
+      currency: Value(currency),
+    );
+  }
+
+  factory BudgetRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BudgetRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerScope: serializer.fromJson<String>(json['ownerScope']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      lastDeviceId: serializer.fromJson<String>(json['lastDeviceId']),
+      syncState: serializer.fromJson<String>(json['syncState']),
+      serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      category: serializer.fromJson<String>(json['category']),
+      limitMinor: serializer.fromJson<int>(json['limitMinor']),
+      currency: serializer.fromJson<String>(json['currency']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerScope': serializer.toJson<String>(ownerScope),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'rev': serializer.toJson<int>(rev),
+      'lastDeviceId': serializer.toJson<String>(lastDeviceId),
+      'syncState': serializer.toJson<String>(syncState),
+      'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
+      'origin': serializer.toJson<String>(origin),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'category': serializer.toJson<String>(category),
+      'limitMinor': serializer.toJson<int>(limitMinor),
+      'currency': serializer.toJson<String>(currency),
+    };
+  }
+
+  BudgetRow copyWith({
+    String? id,
+    String? ownerScope,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    int? rev,
+    String? lastDeviceId,
+    String? syncState,
+    Value<int?> serverUpdatedAt = const Value.absent(),
+    String? origin,
+    int? schemaVersion,
+    String? category,
+    int? limitMinor,
+    String? currency,
+  }) => BudgetRow(
+    id: id ?? this.id,
+    ownerScope: ownerScope ?? this.ownerScope,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    rev: rev ?? this.rev,
+    lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+    syncState: syncState ?? this.syncState,
+    serverUpdatedAt: serverUpdatedAt.present
+        ? serverUpdatedAt.value
+        : this.serverUpdatedAt,
+    origin: origin ?? this.origin,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    category: category ?? this.category,
+    limitMinor: limitMinor ?? this.limitMinor,
+    currency: currency ?? this.currency,
+  );
+  BudgetRow copyWithCompanion(BudgetsCompanion data) {
+    return BudgetRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerScope: data.ownerScope.present
+          ? data.ownerScope.value
+          : this.ownerScope,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      lastDeviceId: data.lastDeviceId.present
+          ? data.lastDeviceId.value
+          : this.lastDeviceId,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      serverUpdatedAt: data.serverUpdatedAt.present
+          ? data.serverUpdatedAt.value
+          : this.serverUpdatedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      category: data.category.present ? data.category.value : this.category,
+      limitMinor: data.limitMinor.present
+          ? data.limitMinor.value
+          : this.limitMinor,
+      currency: data.currency.present ? data.currency.value : this.currency,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BudgetRow(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('category: $category, ')
+          ..write('limitMinor: $limitMinor, ')
+          ..write('currency: $currency')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    category,
+    limitMinor,
+    currency,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BudgetRow &&
+          other.id == this.id &&
+          other.ownerScope == this.ownerScope &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.rev == this.rev &&
+          other.lastDeviceId == this.lastDeviceId &&
+          other.syncState == this.syncState &&
+          other.serverUpdatedAt == this.serverUpdatedAt &&
+          other.origin == this.origin &&
+          other.schemaVersion == this.schemaVersion &&
+          other.category == this.category &&
+          other.limitMinor == this.limitMinor &&
+          other.currency == this.currency);
+}
+
+class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
+  final Value<String> id;
+  final Value<String> ownerScope;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rev;
+  final Value<String> lastDeviceId;
+  final Value<String> syncState;
+  final Value<int?> serverUpdatedAt;
+  final Value<String> origin;
+  final Value<int> schemaVersion;
+  final Value<String> category;
+  final Value<int> limitMinor;
+  final Value<String> currency;
+  final Value<int> rowid;
+  const BudgetsCompanion({
+    this.id = const Value.absent(),
+    this.ownerScope = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.lastDeviceId = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.category = const Value.absent(),
+    this.limitMinor = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BudgetsCompanion.insert({
+    required String id,
+    required String ownerScope,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    required String lastDeviceId,
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String category,
+    required int limitMinor,
+    this.currency = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerScope = Value(ownerScope),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       lastDeviceId = Value(lastDeviceId),
+       category = Value(category),
+       limitMinor = Value(limitMinor);
+  static Insertable<BudgetRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerScope,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rev,
+    Expression<String>? lastDeviceId,
+    Expression<String>? syncState,
+    Expression<int>? serverUpdatedAt,
+    Expression<String>? origin,
+    Expression<int>? schemaVersion,
+    Expression<String>? category,
+    Expression<int>? limitMinor,
+    Expression<String>? currency,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerScope != null) 'owner_scope': ownerScope,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rev != null) 'rev': rev,
+      if (lastDeviceId != null) 'last_device_id': lastDeviceId,
+      if (syncState != null) 'sync_state': syncState,
+      if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
+      if (origin != null) 'origin': origin,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (category != null) 'category': category,
+      if (limitMinor != null) 'limit_minor': limitMinor,
+      if (currency != null) 'currency': currency,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BudgetsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerScope,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rev,
+    Value<String>? lastDeviceId,
+    Value<String>? syncState,
+    Value<int?>? serverUpdatedAt,
+    Value<String>? origin,
+    Value<int>? schemaVersion,
+    Value<String>? category,
+    Value<int>? limitMinor,
+    Value<String>? currency,
+    Value<int>? rowid,
+  }) {
+    return BudgetsCompanion(
+      id: id ?? this.id,
+      ownerScope: ownerScope ?? this.ownerScope,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rev: rev ?? this.rev,
+      lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+      syncState: syncState ?? this.syncState,
+      serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
+      origin: origin ?? this.origin,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      category: category ?? this.category,
+      limitMinor: limitMinor ?? this.limitMinor,
+      currency: currency ?? this.currency,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerScope.present) {
+      map['owner_scope'] = Variable<String>(ownerScope.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (lastDeviceId.present) {
+      map['last_device_id'] = Variable<String>(lastDeviceId.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(syncState.value);
+    }
+    if (serverUpdatedAt.present) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (limitMinor.present) {
+      map['limit_minor'] = Variable<int>(limitMinor.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BudgetsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('category: $category, ')
+          ..write('limitMinor: $limitMinor, ')
+          ..write('currency: $currency, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SavingsGoalsTable extends SavingsGoals
+    with TableInfo<$SavingsGoalsTable, SavingsGoalRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavingsGoalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerScopeMeta = const VerificationMeta(
+    'ownerScope',
+  );
+  @override
+  late final GeneratedColumn<String> ownerScope = GeneratedColumn<String>(
+    'owner_scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastDeviceIdMeta = const VerificationMeta(
+    'lastDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> lastDeviceId = GeneratedColumn<String>(
+    'last_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta(
+    'syncState',
+  );
+  @override
+  late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
+    'sync_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(SyncStates.local),
+  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
+    'serverUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> serverUpdatedAt = GeneratedColumn<int>(
+    'server_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(RecordOrigins.local),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetMinorMeta = const VerificationMeta(
+    'targetMinor',
+  );
+  @override
+  late final GeneratedColumn<int> targetMinor = GeneratedColumn<int>(
+    'target_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('BDT'),
+  );
+  static const VerificationMeta _deadlineMeta = const VerificationMeta(
+    'deadline',
+  );
+  @override
+  late final GeneratedColumn<int> deadline = GeneratedColumn<int>(
+    'deadline',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    name,
+    targetMinor,
+    currency,
+    deadline,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'savings_goals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavingsGoalRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_scope')) {
+      context.handle(
+        _ownerScopeMeta,
+        ownerScope.isAcceptableOrUnknown(data['owner_scope']!, _ownerScopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerScopeMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('last_device_id')) {
+      context.handle(
+        _lastDeviceIdMeta,
+        lastDeviceId.isAcceptableOrUnknown(
+          data['last_device_id']!,
+          _lastDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastDeviceIdMeta);
+    }
+    if (data.containsKey('sync_state')) {
+      context.handle(
+        _syncStateMeta,
+        syncState.isAcceptableOrUnknown(data['sync_state']!, _syncStateMeta),
+      );
+    }
+    if (data.containsKey('server_updated_at')) {
+      context.handle(
+        _serverUpdatedAtMeta,
+        serverUpdatedAt.isAcceptableOrUnknown(
+          data['server_updated_at']!,
+          _serverUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('target_minor')) {
+      context.handle(
+        _targetMinorMeta,
+        targetMinor.isAcceptableOrUnknown(
+          data['target_minor']!,
+          _targetMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMinorMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('deadline')) {
+      context.handle(
+        _deadlineMeta,
+        deadline.isAcceptableOrUnknown(data['deadline']!, _deadlineMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavingsGoalRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavingsGoalRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerScope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_scope'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      lastDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_device_id'],
+      )!,
+      syncState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_state'],
+      )!,
+      serverUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_updated_at'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      targetMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_minor'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      deadline: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deadline'],
+      ),
+    );
+  }
+
+  @override
+  $SavingsGoalsTable createAlias(String alias) {
+    return $SavingsGoalsTable(attachedDatabase, alias);
+  }
+}
+
+class SavingsGoalRow extends DataClass implements Insertable<SavingsGoalRow> {
+  /// Stable text id. Records migrated from Firestore keep their document id.
+  final String id;
+
+  /// `device:<deviceId>` for a guest, `account:<uid>` for a registered user.
+  final String ownerScope;
+  final int createdAt;
+  final int updatedAt;
+
+  /// Tombstone: set instead of deleting the row, so sync can propagate it.
+  final int? deletedAt;
+
+  /// Bumped on every local change.
+  final int rev;
+  final String lastDeviceId;
+
+  /// `local` (guest, never syncs), `pending`, `synced`, `conflict`.
+  final String syncState;
+
+  /// Firestore `updatedAt` of the copy this row was last reconciled with.
+  final int? serverUpdatedAt;
+
+  /// `local`, `migrated` (copied from the old Firestore guest data), `imported`.
+  final String origin;
+  final int schemaVersion;
+  final String name;
+  final int targetMinor;
+  final String currency;
+  final int? deadline;
+  const SavingsGoalRow({
+    required this.id,
+    required this.ownerScope,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.rev,
+    required this.lastDeviceId,
+    required this.syncState,
+    this.serverUpdatedAt,
+    required this.origin,
+    required this.schemaVersion,
+    required this.name,
+    required this.targetMinor,
+    required this.currency,
+    this.deadline,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_scope'] = Variable<String>(ownerScope);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['rev'] = Variable<int>(rev);
+    map['last_device_id'] = Variable<String>(lastDeviceId);
+    map['sync_state'] = Variable<String>(syncState);
+    if (!nullToAbsent || serverUpdatedAt != null) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt);
+    }
+    map['origin'] = Variable<String>(origin);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['name'] = Variable<String>(name);
+    map['target_minor'] = Variable<int>(targetMinor);
+    map['currency'] = Variable<String>(currency);
+    if (!nullToAbsent || deadline != null) {
+      map['deadline'] = Variable<int>(deadline);
+    }
+    return map;
+  }
+
+  SavingsGoalsCompanion toCompanion(bool nullToAbsent) {
+    return SavingsGoalsCompanion(
+      id: Value(id),
+      ownerScope: Value(ownerScope),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      rev: Value(rev),
+      lastDeviceId: Value(lastDeviceId),
+      syncState: Value(syncState),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdatedAt),
+      origin: Value(origin),
+      schemaVersion: Value(schemaVersion),
+      name: Value(name),
+      targetMinor: Value(targetMinor),
+      currency: Value(currency),
+      deadline: deadline == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deadline),
+    );
+  }
+
+  factory SavingsGoalRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavingsGoalRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerScope: serializer.fromJson<String>(json['ownerScope']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      lastDeviceId: serializer.fromJson<String>(json['lastDeviceId']),
+      syncState: serializer.fromJson<String>(json['syncState']),
+      serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      name: serializer.fromJson<String>(json['name']),
+      targetMinor: serializer.fromJson<int>(json['targetMinor']),
+      currency: serializer.fromJson<String>(json['currency']),
+      deadline: serializer.fromJson<int?>(json['deadline']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerScope': serializer.toJson<String>(ownerScope),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'rev': serializer.toJson<int>(rev),
+      'lastDeviceId': serializer.toJson<String>(lastDeviceId),
+      'syncState': serializer.toJson<String>(syncState),
+      'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
+      'origin': serializer.toJson<String>(origin),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'name': serializer.toJson<String>(name),
+      'targetMinor': serializer.toJson<int>(targetMinor),
+      'currency': serializer.toJson<String>(currency),
+      'deadline': serializer.toJson<int?>(deadline),
+    };
+  }
+
+  SavingsGoalRow copyWith({
+    String? id,
+    String? ownerScope,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    int? rev,
+    String? lastDeviceId,
+    String? syncState,
+    Value<int?> serverUpdatedAt = const Value.absent(),
+    String? origin,
+    int? schemaVersion,
+    String? name,
+    int? targetMinor,
+    String? currency,
+    Value<int?> deadline = const Value.absent(),
+  }) => SavingsGoalRow(
+    id: id ?? this.id,
+    ownerScope: ownerScope ?? this.ownerScope,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    rev: rev ?? this.rev,
+    lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+    syncState: syncState ?? this.syncState,
+    serverUpdatedAt: serverUpdatedAt.present
+        ? serverUpdatedAt.value
+        : this.serverUpdatedAt,
+    origin: origin ?? this.origin,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    name: name ?? this.name,
+    targetMinor: targetMinor ?? this.targetMinor,
+    currency: currency ?? this.currency,
+    deadline: deadline.present ? deadline.value : this.deadline,
+  );
+  SavingsGoalRow copyWithCompanion(SavingsGoalsCompanion data) {
+    return SavingsGoalRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerScope: data.ownerScope.present
+          ? data.ownerScope.value
+          : this.ownerScope,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      lastDeviceId: data.lastDeviceId.present
+          ? data.lastDeviceId.value
+          : this.lastDeviceId,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      serverUpdatedAt: data.serverUpdatedAt.present
+          ? data.serverUpdatedAt.value
+          : this.serverUpdatedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      name: data.name.present ? data.name.value : this.name,
+      targetMinor: data.targetMinor.present
+          ? data.targetMinor.value
+          : this.targetMinor,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      deadline: data.deadline.present ? data.deadline.value : this.deadline,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavingsGoalRow(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('name: $name, ')
+          ..write('targetMinor: $targetMinor, ')
+          ..write('currency: $currency, ')
+          ..write('deadline: $deadline')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    name,
+    targetMinor,
+    currency,
+    deadline,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavingsGoalRow &&
+          other.id == this.id &&
+          other.ownerScope == this.ownerScope &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.rev == this.rev &&
+          other.lastDeviceId == this.lastDeviceId &&
+          other.syncState == this.syncState &&
+          other.serverUpdatedAt == this.serverUpdatedAt &&
+          other.origin == this.origin &&
+          other.schemaVersion == this.schemaVersion &&
+          other.name == this.name &&
+          other.targetMinor == this.targetMinor &&
+          other.currency == this.currency &&
+          other.deadline == this.deadline);
+}
+
+class SavingsGoalsCompanion extends UpdateCompanion<SavingsGoalRow> {
+  final Value<String> id;
+  final Value<String> ownerScope;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rev;
+  final Value<String> lastDeviceId;
+  final Value<String> syncState;
+  final Value<int?> serverUpdatedAt;
+  final Value<String> origin;
+  final Value<int> schemaVersion;
+  final Value<String> name;
+  final Value<int> targetMinor;
+  final Value<String> currency;
+  final Value<int?> deadline;
+  final Value<int> rowid;
+  const SavingsGoalsCompanion({
+    this.id = const Value.absent(),
+    this.ownerScope = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.lastDeviceId = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.name = const Value.absent(),
+    this.targetMinor = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.deadline = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavingsGoalsCompanion.insert({
+    required String id,
+    required String ownerScope,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    required String lastDeviceId,
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String name,
+    required int targetMinor,
+    this.currency = const Value.absent(),
+    this.deadline = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerScope = Value(ownerScope),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       lastDeviceId = Value(lastDeviceId),
+       name = Value(name),
+       targetMinor = Value(targetMinor);
+  static Insertable<SavingsGoalRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerScope,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rev,
+    Expression<String>? lastDeviceId,
+    Expression<String>? syncState,
+    Expression<int>? serverUpdatedAt,
+    Expression<String>? origin,
+    Expression<int>? schemaVersion,
+    Expression<String>? name,
+    Expression<int>? targetMinor,
+    Expression<String>? currency,
+    Expression<int>? deadline,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerScope != null) 'owner_scope': ownerScope,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rev != null) 'rev': rev,
+      if (lastDeviceId != null) 'last_device_id': lastDeviceId,
+      if (syncState != null) 'sync_state': syncState,
+      if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
+      if (origin != null) 'origin': origin,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (name != null) 'name': name,
+      if (targetMinor != null) 'target_minor': targetMinor,
+      if (currency != null) 'currency': currency,
+      if (deadline != null) 'deadline': deadline,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavingsGoalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerScope,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rev,
+    Value<String>? lastDeviceId,
+    Value<String>? syncState,
+    Value<int?>? serverUpdatedAt,
+    Value<String>? origin,
+    Value<int>? schemaVersion,
+    Value<String>? name,
+    Value<int>? targetMinor,
+    Value<String>? currency,
+    Value<int?>? deadline,
+    Value<int>? rowid,
+  }) {
+    return SavingsGoalsCompanion(
+      id: id ?? this.id,
+      ownerScope: ownerScope ?? this.ownerScope,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rev: rev ?? this.rev,
+      lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+      syncState: syncState ?? this.syncState,
+      serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
+      origin: origin ?? this.origin,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      name: name ?? this.name,
+      targetMinor: targetMinor ?? this.targetMinor,
+      currency: currency ?? this.currency,
+      deadline: deadline ?? this.deadline,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerScope.present) {
+      map['owner_scope'] = Variable<String>(ownerScope.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (lastDeviceId.present) {
+      map['last_device_id'] = Variable<String>(lastDeviceId.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(syncState.value);
+    }
+    if (serverUpdatedAt.present) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (targetMinor.present) {
+      map['target_minor'] = Variable<int>(targetMinor.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (deadline.present) {
+      map['deadline'] = Variable<int>(deadline.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavingsGoalsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('name: $name, ')
+          ..write('targetMinor: $targetMinor, ')
+          ..write('currency: $currency, ')
+          ..write('deadline: $deadline, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SavingsDepositsTable extends SavingsDeposits
+    with TableInfo<$SavingsDepositsTable, SavingsDepositRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavingsDepositsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerScopeMeta = const VerificationMeta(
+    'ownerScope',
+  );
+  @override
+  late final GeneratedColumn<String> ownerScope = GeneratedColumn<String>(
+    'owner_scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastDeviceIdMeta = const VerificationMeta(
+    'lastDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> lastDeviceId = GeneratedColumn<String>(
+    'last_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta(
+    'syncState',
+  );
+  @override
+  late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
+    'sync_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(SyncStates.local),
+  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
+    'serverUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> serverUpdatedAt = GeneratedColumn<int>(
+    'server_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(RecordOrigins.local),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('BDT'),
+  );
+  static const VerificationMeta _depositedAtMeta = const VerificationMeta(
+    'depositedAt',
+  );
+  @override
+  late final GeneratedColumn<int> depositedAt = GeneratedColumn<int>(
+    'deposited_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    goalId,
+    amountMinor,
+    currency,
+    depositedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'savings_deposits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavingsDepositRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_scope')) {
+      context.handle(
+        _ownerScopeMeta,
+        ownerScope.isAcceptableOrUnknown(data['owner_scope']!, _ownerScopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerScopeMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('last_device_id')) {
+      context.handle(
+        _lastDeviceIdMeta,
+        lastDeviceId.isAcceptableOrUnknown(
+          data['last_device_id']!,
+          _lastDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastDeviceIdMeta);
+    }
+    if (data.containsKey('sync_state')) {
+      context.handle(
+        _syncStateMeta,
+        syncState.isAcceptableOrUnknown(data['sync_state']!, _syncStateMeta),
+      );
+    }
+    if (data.containsKey('server_updated_at')) {
+      context.handle(
+        _serverUpdatedAtMeta,
+        serverUpdatedAt.isAcceptableOrUnknown(
+          data['server_updated_at']!,
+          _serverUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goalIdMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('deposited_at')) {
+      context.handle(
+        _depositedAtMeta,
+        depositedAt.isAcceptableOrUnknown(
+          data['deposited_at']!,
+          _depositedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_depositedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavingsDepositRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavingsDepositRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerScope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_scope'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      lastDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_device_id'],
+      )!,
+      syncState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_state'],
+      )!,
+      serverUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_updated_at'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      depositedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deposited_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavingsDepositsTable createAlias(String alias) {
+    return $SavingsDepositsTable(attachedDatabase, alias);
+  }
+}
+
+class SavingsDepositRow extends DataClass
+    implements Insertable<SavingsDepositRow> {
+  /// Stable text id. Records migrated from Firestore keep their document id.
+  final String id;
+
+  /// `device:<deviceId>` for a guest, `account:<uid>` for a registered user.
+  final String ownerScope;
+  final int createdAt;
+  final int updatedAt;
+
+  /// Tombstone: set instead of deleting the row, so sync can propagate it.
+  final int? deletedAt;
+
+  /// Bumped on every local change.
+  final int rev;
+  final String lastDeviceId;
+
+  /// `local` (guest, never syncs), `pending`, `synced`, `conflict`.
+  final String syncState;
+
+  /// Firestore `updatedAt` of the copy this row was last reconciled with.
+  final int? serverUpdatedAt;
+
+  /// `local`, `migrated` (copied from the old Firestore guest data), `imported`.
+  final String origin;
+  final int schemaVersion;
+  final String goalId;
+  final int amountMinor;
+  final String currency;
+  final int depositedAt;
+  const SavingsDepositRow({
+    required this.id,
+    required this.ownerScope,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.rev,
+    required this.lastDeviceId,
+    required this.syncState,
+    this.serverUpdatedAt,
+    required this.origin,
+    required this.schemaVersion,
+    required this.goalId,
+    required this.amountMinor,
+    required this.currency,
+    required this.depositedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_scope'] = Variable<String>(ownerScope);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['rev'] = Variable<int>(rev);
+    map['last_device_id'] = Variable<String>(lastDeviceId);
+    map['sync_state'] = Variable<String>(syncState);
+    if (!nullToAbsent || serverUpdatedAt != null) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt);
+    }
+    map['origin'] = Variable<String>(origin);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['goal_id'] = Variable<String>(goalId);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency'] = Variable<String>(currency);
+    map['deposited_at'] = Variable<int>(depositedAt);
+    return map;
+  }
+
+  SavingsDepositsCompanion toCompanion(bool nullToAbsent) {
+    return SavingsDepositsCompanion(
+      id: Value(id),
+      ownerScope: Value(ownerScope),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      rev: Value(rev),
+      lastDeviceId: Value(lastDeviceId),
+      syncState: Value(syncState),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdatedAt),
+      origin: Value(origin),
+      schemaVersion: Value(schemaVersion),
+      goalId: Value(goalId),
+      amountMinor: Value(amountMinor),
+      currency: Value(currency),
+      depositedAt: Value(depositedAt),
+    );
+  }
+
+  factory SavingsDepositRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavingsDepositRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerScope: serializer.fromJson<String>(json['ownerScope']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      lastDeviceId: serializer.fromJson<String>(json['lastDeviceId']),
+      syncState: serializer.fromJson<String>(json['syncState']),
+      serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      goalId: serializer.fromJson<String>(json['goalId']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currency: serializer.fromJson<String>(json['currency']),
+      depositedAt: serializer.fromJson<int>(json['depositedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerScope': serializer.toJson<String>(ownerScope),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'rev': serializer.toJson<int>(rev),
+      'lastDeviceId': serializer.toJson<String>(lastDeviceId),
+      'syncState': serializer.toJson<String>(syncState),
+      'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
+      'origin': serializer.toJson<String>(origin),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'goalId': serializer.toJson<String>(goalId),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'currency': serializer.toJson<String>(currency),
+      'depositedAt': serializer.toJson<int>(depositedAt),
+    };
+  }
+
+  SavingsDepositRow copyWith({
+    String? id,
+    String? ownerScope,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    int? rev,
+    String? lastDeviceId,
+    String? syncState,
+    Value<int?> serverUpdatedAt = const Value.absent(),
+    String? origin,
+    int? schemaVersion,
+    String? goalId,
+    int? amountMinor,
+    String? currency,
+    int? depositedAt,
+  }) => SavingsDepositRow(
+    id: id ?? this.id,
+    ownerScope: ownerScope ?? this.ownerScope,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    rev: rev ?? this.rev,
+    lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+    syncState: syncState ?? this.syncState,
+    serverUpdatedAt: serverUpdatedAt.present
+        ? serverUpdatedAt.value
+        : this.serverUpdatedAt,
+    origin: origin ?? this.origin,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    goalId: goalId ?? this.goalId,
+    amountMinor: amountMinor ?? this.amountMinor,
+    currency: currency ?? this.currency,
+    depositedAt: depositedAt ?? this.depositedAt,
+  );
+  SavingsDepositRow copyWithCompanion(SavingsDepositsCompanion data) {
+    return SavingsDepositRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerScope: data.ownerScope.present
+          ? data.ownerScope.value
+          : this.ownerScope,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      lastDeviceId: data.lastDeviceId.present
+          ? data.lastDeviceId.value
+          : this.lastDeviceId,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      serverUpdatedAt: data.serverUpdatedAt.present
+          ? data.serverUpdatedAt.value
+          : this.serverUpdatedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      depositedAt: data.depositedAt.present
+          ? data.depositedAt.value
+          : this.depositedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavingsDepositRow(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('goalId: $goalId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('depositedAt: $depositedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    goalId,
+    amountMinor,
+    currency,
+    depositedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavingsDepositRow &&
+          other.id == this.id &&
+          other.ownerScope == this.ownerScope &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.rev == this.rev &&
+          other.lastDeviceId == this.lastDeviceId &&
+          other.syncState == this.syncState &&
+          other.serverUpdatedAt == this.serverUpdatedAt &&
+          other.origin == this.origin &&
+          other.schemaVersion == this.schemaVersion &&
+          other.goalId == this.goalId &&
+          other.amountMinor == this.amountMinor &&
+          other.currency == this.currency &&
+          other.depositedAt == this.depositedAt);
+}
+
+class SavingsDepositsCompanion extends UpdateCompanion<SavingsDepositRow> {
+  final Value<String> id;
+  final Value<String> ownerScope;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rev;
+  final Value<String> lastDeviceId;
+  final Value<String> syncState;
+  final Value<int?> serverUpdatedAt;
+  final Value<String> origin;
+  final Value<int> schemaVersion;
+  final Value<String> goalId;
+  final Value<int> amountMinor;
+  final Value<String> currency;
+  final Value<int> depositedAt;
+  final Value<int> rowid;
+  const SavingsDepositsCompanion({
+    this.id = const Value.absent(),
+    this.ownerScope = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.lastDeviceId = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.depositedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavingsDepositsCompanion.insert({
+    required String id,
+    required String ownerScope,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    required String lastDeviceId,
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String goalId,
+    required int amountMinor,
+    this.currency = const Value.absent(),
+    required int depositedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerScope = Value(ownerScope),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       lastDeviceId = Value(lastDeviceId),
+       goalId = Value(goalId),
+       amountMinor = Value(amountMinor),
+       depositedAt = Value(depositedAt);
+  static Insertable<SavingsDepositRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerScope,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rev,
+    Expression<String>? lastDeviceId,
+    Expression<String>? syncState,
+    Expression<int>? serverUpdatedAt,
+    Expression<String>? origin,
+    Expression<int>? schemaVersion,
+    Expression<String>? goalId,
+    Expression<int>? amountMinor,
+    Expression<String>? currency,
+    Expression<int>? depositedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerScope != null) 'owner_scope': ownerScope,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rev != null) 'rev': rev,
+      if (lastDeviceId != null) 'last_device_id': lastDeviceId,
+      if (syncState != null) 'sync_state': syncState,
+      if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
+      if (origin != null) 'origin': origin,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (goalId != null) 'goal_id': goalId,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currency != null) 'currency': currency,
+      if (depositedAt != null) 'deposited_at': depositedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavingsDepositsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerScope,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rev,
+    Value<String>? lastDeviceId,
+    Value<String>? syncState,
+    Value<int?>? serverUpdatedAt,
+    Value<String>? origin,
+    Value<int>? schemaVersion,
+    Value<String>? goalId,
+    Value<int>? amountMinor,
+    Value<String>? currency,
+    Value<int>? depositedAt,
+    Value<int>? rowid,
+  }) {
+    return SavingsDepositsCompanion(
+      id: id ?? this.id,
+      ownerScope: ownerScope ?? this.ownerScope,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rev: rev ?? this.rev,
+      lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+      syncState: syncState ?? this.syncState,
+      serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
+      origin: origin ?? this.origin,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      goalId: goalId ?? this.goalId,
+      amountMinor: amountMinor ?? this.amountMinor,
+      currency: currency ?? this.currency,
+      depositedAt: depositedAt ?? this.depositedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerScope.present) {
+      map['owner_scope'] = Variable<String>(ownerScope.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (lastDeviceId.present) {
+      map['last_device_id'] = Variable<String>(lastDeviceId.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(syncState.value);
+    }
+    if (serverUpdatedAt.present) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (depositedAt.present) {
+      map['deposited_at'] = Variable<int>(depositedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavingsDepositsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('goalId: $goalId, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('depositedAt: $depositedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $InboxItemsTable extends InboxItems
     with TableInfo<$InboxItemsTable, InboxRow> {
   @override
@@ -8114,6 +10684,11 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
   late final $NotesTable notes = $NotesTable(this);
   late final $IncomesTable incomes = $IncomesTable(this);
   late final $LedgerPaymentsTable ledgerPayments = $LedgerPaymentsTable(this);
+  late final $BudgetsTable budgets = $BudgetsTable(this);
+  late final $SavingsGoalsTable savingsGoals = $SavingsGoalsTable(this);
+  late final $SavingsDepositsTable savingsDeposits = $SavingsDepositsTable(
+    this,
+  );
   late final $InboxItemsTable inboxItems = $InboxItemsTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final $MigrationRunsTable migrationRuns = $MigrationRunsTable(this);
@@ -8166,6 +10741,18 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
     'ledger_payments_owner_ledger',
     'CREATE INDEX ledger_payments_owner_ledger ON ledger_payments (owner_scope, ledger_id, paid_at)',
   );
+  late final Index budgetsOwnerCategory = Index(
+    'budgets_owner_category',
+    'CREATE INDEX budgets_owner_category ON budgets (owner_scope, deleted_at, category)',
+  );
+  late final Index savingsGoalsOwner = Index(
+    'savings_goals_owner',
+    'CREATE INDEX savings_goals_owner ON savings_goals (owner_scope, deleted_at)',
+  );
+  late final Index savingsDepositsOwnerGoal = Index(
+    'savings_deposits_owner_goal',
+    'CREATE INDEX savings_deposits_owner_goal ON savings_deposits (owner_scope, goal_id, deposited_at)',
+  );
   late final Index inboxOwnerTime = Index(
     'inbox_owner_time',
     'CREATE INDEX inbox_owner_time ON inbox_items (owner_scope, created_at)',
@@ -8182,6 +10769,9 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
     notes,
     incomes,
     ledgerPayments,
+    budgets,
+    savingsGoals,
+    savingsDeposits,
     inboxItems,
     appMeta,
     migrationRuns,
@@ -8198,6 +10788,9 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
     notesOwnerUpdated,
     incomesOwnerTime,
     ledgerPaymentsOwnerLedger,
+    budgetsOwnerCategory,
+    savingsGoalsOwner,
+    savingsDepositsOwnerGoal,
     inboxOwnerTime,
   ];
 }
@@ -11321,6 +13914,1218 @@ typedef $$LedgerPaymentsTableProcessedTableManager =
       LedgerPaymentRow,
       PrefetchHooks Function()
     >;
+typedef $$BudgetsTableCreateCompanionBuilder = BudgetsCompanion Function({
+  required String id,
+  required String ownerScope,
+  required int createdAt,
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<int> rev,
+  required String lastDeviceId,
+  Value<String> syncState,
+  Value<int?> serverUpdatedAt,
+  Value<String> origin,
+  Value<int> schemaVersion,
+  required String category,
+  required int limitMinor,
+  Value<String> currency,
+  Value<int> rowid,
+});
+typedef $$BudgetsTableUpdateCompanionBuilder = BudgetsCompanion Function({
+  Value<String> id,
+  Value<String> ownerScope,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<int> rev,
+  Value<String> lastDeviceId,
+  Value<String> syncState,
+  Value<int?> serverUpdatedAt,
+  Value<String> origin,
+  Value<int> schemaVersion,
+  Value<String> category,
+  Value<int> limitMinor,
+  Value<String> currency,
+  Value<int> rowid,
+});
+
+class $$BudgetsTableFilterComposer
+    extends Composer<_$BoloDatabase, $BudgetsTable> {
+  $$BudgetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get limitMinor => $composableBuilder(
+    column: $table.limitMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BudgetsTableOrderingComposer
+    extends Composer<_$BoloDatabase, $BudgetsTable> {
+  $$BudgetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get limitMinor => $composableBuilder(
+    column: $table.limitMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BudgetsTableAnnotationComposer
+    extends Composer<_$BoloDatabase, $BudgetsTable> {
+  $$BudgetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get limitMinor => $composableBuilder(
+    column: $table.limitMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+}
+
+class $$BudgetsTableTableManager
+    extends
+        RootTableManager<
+          _$BoloDatabase,
+          $BudgetsTable,
+          BudgetRow,
+          $$BudgetsTableFilterComposer,
+          $$BudgetsTableOrderingComposer,
+          $$BudgetsTableAnnotationComposer,
+          $$BudgetsTableCreateCompanionBuilder,
+          $$BudgetsTableUpdateCompanionBuilder,
+          (BudgetRow, BaseReferences<_$BoloDatabase, $BudgetsTable, BudgetRow>),
+          BudgetRow,
+          PrefetchHooks Function()
+        > {
+  $$BudgetsTableTableManager(_$BoloDatabase db, $BudgetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BudgetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BudgetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BudgetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerScope = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<String> lastDeviceId = const Value.absent(),
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> limitMinor = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BudgetsCompanion(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                category: category,
+                limitMinor: limitMinor,
+                currency: currency,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerScope,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                required String lastDeviceId,
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String category,
+                required int limitMinor,
+                Value<String> currency = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BudgetsCompanion.insert(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                category: category,
+                limitMinor: limitMinor,
+                currency: currency,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BudgetsTable, BudgetRow>(table),
+                  BaseReferences<_$BoloDatabase, $BudgetsTable, BudgetRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BudgetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BoloDatabase,
+      $BudgetsTable,
+      BudgetRow,
+      $$BudgetsTableFilterComposer,
+      $$BudgetsTableOrderingComposer,
+      $$BudgetsTableAnnotationComposer,
+      $$BudgetsTableCreateCompanionBuilder,
+      $$BudgetsTableUpdateCompanionBuilder,
+      (BudgetRow, BaseReferences<_$BoloDatabase, $BudgetsTable, BudgetRow>),
+      BudgetRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SavingsGoalsTableCreateCompanionBuilder =
+    SavingsGoalsCompanion Function({
+      required String id,
+      required String ownerScope,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rev,
+      required String lastDeviceId,
+      Value<String> syncState,
+      Value<int?> serverUpdatedAt,
+      Value<String> origin,
+      Value<int> schemaVersion,
+      required String name,
+      required int targetMinor,
+      Value<String> currency,
+      Value<int?> deadline,
+      Value<int> rowid,
+    });
+typedef $$SavingsGoalsTableUpdateCompanionBuilder =
+    SavingsGoalsCompanion Function({
+      Value<String> id,
+      Value<String> ownerScope,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rev,
+      Value<String> lastDeviceId,
+      Value<String> syncState,
+      Value<int?> serverUpdatedAt,
+      Value<String> origin,
+      Value<int> schemaVersion,
+      Value<String> name,
+      Value<int> targetMinor,
+      Value<String> currency,
+      Value<int?> deadline,
+      Value<int> rowid,
+    });
+
+class $$SavingsGoalsTableFilterComposer
+    extends Composer<_$BoloDatabase, $SavingsGoalsTable> {
+  $$SavingsGoalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetMinor => $composableBuilder(
+    column: $table.targetMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deadline => $composableBuilder(
+    column: $table.deadline,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SavingsGoalsTableOrderingComposer
+    extends Composer<_$BoloDatabase, $SavingsGoalsTable> {
+  $$SavingsGoalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetMinor => $composableBuilder(
+    column: $table.targetMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deadline => $composableBuilder(
+    column: $table.deadline,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavingsGoalsTableAnnotationComposer
+    extends Composer<_$BoloDatabase, $SavingsGoalsTable> {
+  $$SavingsGoalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get targetMinor => $composableBuilder(
+    column: $table.targetMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get deadline =>
+      $composableBuilder(column: $table.deadline, builder: (column) => column);
+}
+
+class $$SavingsGoalsTableTableManager
+    extends
+        RootTableManager<
+          _$BoloDatabase,
+          $SavingsGoalsTable,
+          SavingsGoalRow,
+          $$SavingsGoalsTableFilterComposer,
+          $$SavingsGoalsTableOrderingComposer,
+          $$SavingsGoalsTableAnnotationComposer,
+          $$SavingsGoalsTableCreateCompanionBuilder,
+          $$SavingsGoalsTableUpdateCompanionBuilder,
+          (
+            SavingsGoalRow,
+            BaseReferences<_$BoloDatabase, $SavingsGoalsTable, SavingsGoalRow>,
+          ),
+          SavingsGoalRow,
+          PrefetchHooks Function()
+        > {
+  $$SavingsGoalsTableTableManager(_$BoloDatabase db, $SavingsGoalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavingsGoalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavingsGoalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavingsGoalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerScope = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<String> lastDeviceId = const Value.absent(),
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> targetMinor = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int?> deadline = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavingsGoalsCompanion(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                name: name,
+                targetMinor: targetMinor,
+                currency: currency,
+                deadline: deadline,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerScope,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                required String lastDeviceId,
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String name,
+                required int targetMinor,
+                Value<String> currency = const Value.absent(),
+                Value<int?> deadline = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavingsGoalsCompanion.insert(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                name: name,
+                targetMinor: targetMinor,
+                currency: currency,
+                deadline: deadline,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavingsGoalsTable, SavingsGoalRow>(table),
+                  BaseReferences<
+                    _$BoloDatabase,
+                    $SavingsGoalsTable,
+                    SavingsGoalRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SavingsGoalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BoloDatabase,
+      $SavingsGoalsTable,
+      SavingsGoalRow,
+      $$SavingsGoalsTableFilterComposer,
+      $$SavingsGoalsTableOrderingComposer,
+      $$SavingsGoalsTableAnnotationComposer,
+      $$SavingsGoalsTableCreateCompanionBuilder,
+      $$SavingsGoalsTableUpdateCompanionBuilder,
+      (
+        SavingsGoalRow,
+        BaseReferences<_$BoloDatabase, $SavingsGoalsTable, SavingsGoalRow>,
+      ),
+      SavingsGoalRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SavingsDepositsTableCreateCompanionBuilder =
+    SavingsDepositsCompanion Function({
+      required String id,
+      required String ownerScope,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rev,
+      required String lastDeviceId,
+      Value<String> syncState,
+      Value<int?> serverUpdatedAt,
+      Value<String> origin,
+      Value<int> schemaVersion,
+      required String goalId,
+      required int amountMinor,
+      Value<String> currency,
+      required int depositedAt,
+      Value<int> rowid,
+    });
+typedef $$SavingsDepositsTableUpdateCompanionBuilder =
+    SavingsDepositsCompanion Function({
+      Value<String> id,
+      Value<String> ownerScope,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rev,
+      Value<String> lastDeviceId,
+      Value<String> syncState,
+      Value<int?> serverUpdatedAt,
+      Value<String> origin,
+      Value<int> schemaVersion,
+      Value<String> goalId,
+      Value<int> amountMinor,
+      Value<String> currency,
+      Value<int> depositedAt,
+      Value<int> rowid,
+    });
+
+class $$SavingsDepositsTableFilterComposer
+    extends Composer<_$BoloDatabase, $SavingsDepositsTable> {
+  $$SavingsDepositsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get depositedAt => $composableBuilder(
+    column: $table.depositedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SavingsDepositsTableOrderingComposer
+    extends Composer<_$BoloDatabase, $SavingsDepositsTable> {
+  $$SavingsDepositsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get depositedAt => $composableBuilder(
+    column: $table.depositedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavingsDepositsTableAnnotationComposer
+    extends Composer<_$BoloDatabase, $SavingsDepositsTable> {
+  $$SavingsDepositsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get depositedAt => $composableBuilder(
+    column: $table.depositedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SavingsDepositsTableTableManager
+    extends
+        RootTableManager<
+          _$BoloDatabase,
+          $SavingsDepositsTable,
+          SavingsDepositRow,
+          $$SavingsDepositsTableFilterComposer,
+          $$SavingsDepositsTableOrderingComposer,
+          $$SavingsDepositsTableAnnotationComposer,
+          $$SavingsDepositsTableCreateCompanionBuilder,
+          $$SavingsDepositsTableUpdateCompanionBuilder,
+          (
+            SavingsDepositRow,
+            BaseReferences<
+              _$BoloDatabase,
+              $SavingsDepositsTable,
+              SavingsDepositRow
+            >,
+          ),
+          SavingsDepositRow,
+          PrefetchHooks Function()
+        > {
+  $$SavingsDepositsTableTableManager(
+    _$BoloDatabase db,
+    $SavingsDepositsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavingsDepositsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavingsDepositsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavingsDepositsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerScope = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<String> lastDeviceId = const Value.absent(),
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> goalId = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> depositedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavingsDepositsCompanion(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                goalId: goalId,
+                amountMinor: amountMinor,
+                currency: currency,
+                depositedAt: depositedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerScope,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                required String lastDeviceId,
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String goalId,
+                required int amountMinor,
+                Value<String> currency = const Value.absent(),
+                required int depositedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SavingsDepositsCompanion.insert(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                goalId: goalId,
+                amountMinor: amountMinor,
+                currency: currency,
+                depositedAt: depositedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavingsDepositsTable, SavingsDepositRow>(table),
+                  BaseReferences<
+                    _$BoloDatabase,
+                    $SavingsDepositsTable,
+                    SavingsDepositRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SavingsDepositsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BoloDatabase,
+      $SavingsDepositsTable,
+      SavingsDepositRow,
+      $$SavingsDepositsTableFilterComposer,
+      $$SavingsDepositsTableOrderingComposer,
+      $$SavingsDepositsTableAnnotationComposer,
+      $$SavingsDepositsTableCreateCompanionBuilder,
+      $$SavingsDepositsTableUpdateCompanionBuilder,
+      (
+        SavingsDepositRow,
+        BaseReferences<
+          _$BoloDatabase,
+          $SavingsDepositsTable,
+          SavingsDepositRow
+        >,
+      ),
+      SavingsDepositRow,
+      PrefetchHooks Function()
+    >;
 typedef $$InboxItemsTableCreateCompanionBuilder = InboxItemsCompanion Function({
   required String id,
   required String ownerScope,
@@ -12106,6 +15911,12 @@ class $BoloDatabaseManager {
       $$IncomesTableTableManager(_db, _db.incomes);
   $$LedgerPaymentsTableTableManager get ledgerPayments =>
       $$LedgerPaymentsTableTableManager(_db, _db.ledgerPayments);
+  $$BudgetsTableTableManager get budgets =>
+      $$BudgetsTableTableManager(_db, _db.budgets);
+  $$SavingsGoalsTableTableManager get savingsGoals =>
+      $$SavingsGoalsTableTableManager(_db, _db.savingsGoals);
+  $$SavingsDepositsTableTableManager get savingsDeposits =>
+      $$SavingsDepositsTableTableManager(_db, _db.savingsDeposits);
   $$InboxItemsTableTableManager get inboxItems =>
       $$InboxItemsTableTableManager(_db, _db.inboxItems);
   $$AppMetaTableTableManager get appMeta =>

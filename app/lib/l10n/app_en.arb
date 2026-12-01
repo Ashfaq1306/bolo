@@ -562,9 +562,9 @@
   "featureRepaymentsName": "Repayments",
   "featureRepaymentsDesc": "Record part of a debt being paid back. What is still owed goes down, and each payment is kept in the entry's history.",
   "featureBudgetsName": "Budgets",
-  "featureBudgetsDesc": "Set a monthly limit for each category and see how much is left.",
+  "featureBudgetsDesc": "Set a monthly limit for a category or for all spending, and see how this month is going. Bolo warns when you're close to or over the limit; it never blocks spending.",
   "featureSavingsGoalsName": "Savings goals",
-  "featureSavingsGoalsDesc": "Save towards something and follow your progress.",
+  "featureSavingsGoalsDesc": "Save towards something: set a target, put money in or take it out (each one confirmed), and follow your progress. Bolo only keeps track; it doesn't move money.",
   "featureMonthlyReportsName": "Monthly reports",
   "featureMonthlyReportsDesc": "Each month's income, spending by category, what is left over and repayments, worked out on this phone from your own records.",
   "featureFinanceInsightsName": "Insights",
@@ -774,6 +774,97 @@
   "@paidSoFar": {
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsEmpty": "No budgets yet. Set a monthly limit for a category, or for all your spending.",
+  "budgetSet": "Set a budget",
+  "budgetEdit": "Change budget",
+  "budgetAll": "All spending",
+  "budgetCategory": "Category",
+  "budgetLimit": "Monthly limit",
+  "budgetNear": "Close to the limit",
+  "budgetHonest": "A budget doesn't block spending. It shows how this month is going, from the expenses you record.",
+  "budgetDeleteConfirm": "Delete this budget?",
+  "savingsEmpty": "No savings goals yet. Add one, then put money in when you can.",
+  "savingsNewGoal": "New goal",
+  "savingsGoalName": "What are you saving for?",
+  "savingsTarget": "Target amount",
+  "savingsDeadline": "By when (optional)",
+  "savingsReached": "Reached",
+  "savingsAddMoney": "Put money in",
+  "savingsTakeOut": "Take money out",
+  "savingsTooMuch": "That's more than is saved in this goal.",
+  "savingsHistory": "History",
+  "savingsHistoryEmpty": "Nothing put in yet.",
+  "savingsDeleteConfirm": "Delete this goal and its history?",
+  "savingsHonest": "This only keeps track. Bolo doesn't move money in any bank or wallet.",
+  "reportSaved": "Put into savings",
+  "budgetSpentOf": "{spent} of {limit} spent",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "Over by {amount}",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsSavedOf": "{saved} of {target} saved",
+  "@savingsSavedOf": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsBy": "By {date}",
+  "@savingsBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsConfirmIn": "Put {amount} into “{goal}”?",
+  "@savingsConfirmIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsConfirmOut": "Take {amount} out of “{goal}”?",
+  "@savingsConfirmOut": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
         "type": "String"
       }
     }

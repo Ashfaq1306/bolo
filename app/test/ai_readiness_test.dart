@@ -75,6 +75,9 @@ class _FakeAi implements ConversationalAi {
 }
 
 class _Ui implements ToolUi {
+  @override
+  Future<bool> openPage(String page, {Map<String, Object?> args = const {}}) async => false;
+
   // Plan v2 note tools (not used by these tests).
   @override
   Future<String?> reviewNote(String text, {required String lang}) async => null;

@@ -223,6 +223,9 @@ class ToolPhrases {
 
   String get noteSaved => en ? 'Saved to your notes.' : 'নোটে রেখে দিলাম।';
   String get noteNotSaved => en ? "Okay, I didn't save it." : 'ঠিক আছে, নোটটা রাখিনি।';
+  String get budgetsShown =>
+      en ? "Here are your budgets. Set or change one, and it's saved when you tap Save." : 'এই যে আপনার বাজেট। ঠিক করুন বা বদলান; সেভ চাপলে তবেই রাখা হবে।';
+  String get savingsShown => en ? 'Here are your savings goals.' : 'এই যে আপনার সঞ্চয়ের লক্ষ্যগুলো।';
   String get notesShown => en ? 'Here are your notes.' : 'এই যে আপনার নোটগুলো।';
 
   /// A request for a capability that is planned but not built ([feature] is

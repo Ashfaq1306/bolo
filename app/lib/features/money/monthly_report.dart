@@ -1,5 +1,6 @@
 import '../../core/dhaka_time.dart';
 import '../records/models.dart';
+import 'budgets_savings.dart';
 import 'local_finance.dart';
 
 /// One month of the user's own money records (Finance → Monthly reports,
@@ -15,6 +16,7 @@ class MonthReport {
     required this.biggestExpense,
     required this.repaidToYou,
     required this.youRepaid,
+    this.savedPoisha = 0,
   });
 
   /// The first instant of the month (Dhaka).
@@ -31,10 +33,13 @@ class MonthReport {
   final int repaidToYou;
   final int youRepaid;
 
+  /// Put into savings goals minus taken out, this month.
+  final int savedPoisha;
+
   /// Income minus spending (can be negative).
   int get net => incomeTotal - spentTotal;
 
-  bool get isEmpty => incomeTotal == 0 && spentTotal == 0 && repaidToYou == 0 && youRepaid == 0;
+  bool get isEmpty => incomeTotal == 0 && spentTotal == 0 && repaidToYou == 0 && youRepaid == 0 && savedPoisha == 0;
 
   /// The first instant of the month [offset] months before the one containing [now].
   static DateTime monthStart(DateTime now, {int offset = 0}) {
@@ -47,6 +52,7 @@ class MonthReport {
     required List<Expense> expenses,
     required List<Income> incomes,
     required List<LedgerPayment> payments,
+    List<SavingsDeposit> deposits = const [],
   }) {
     final s = DhakaTime.toDhaka(start);
     final end = DhakaTime.startOfMonth(DhakaTime.at(s.year, s.month + 1, 1, 12));
@@ -78,6 +84,7 @@ class MonthReport {
       biggestExpense: biggest,
       repaidToYou: sumPayments(LedgerDirection.receivable),
       youRepaid: sumPayments(LedgerDirection.payable),
+      savedPoisha: deposits.where((d) => inMonth(d.at)).fold(0, (a, d) => a + d.amountPoisha),
     );
   }
 }

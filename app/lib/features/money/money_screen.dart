@@ -13,6 +13,7 @@ import '../command/parsed_command.dart';
 import '../receipt/scan_flow.dart';
 import '../assistant/unlock_gate.dart';
 import '../records/models.dart';
+import 'budgets_savings.dart';
 import 'local_finance.dart';
 
 /// Expenses for the month plus the receivable/payable ledger.
@@ -35,6 +36,8 @@ class MoneyScreen extends ConsumerWidget {
     final summary = ref.watch(dailySummaryProvider);
     final incomes = ref.watch(monthIncomeProvider).value ?? const <Income>[];
     final incomeTotal = incomes.fold(0, (a, i) => a + i.amountPoisha);
+    // Budgets this month that are close to or over their limit.
+    final watch = ref.watch(budgetProgressProvider).where((p) => p.state != BudgetState.under).toList();
 
     final byCategory = <ExpenseCategory, int>{};
     for (final e in expenses) {
@@ -80,8 +83,12 @@ class MoneyScreen extends ConsumerWidget {
                 child: Row(children: [
                   Icon(categoryIcon(entry.key), size: 18),
                   const SizedBox(width: 8),
-                  SizedBox(width: 96, child: Text(l.category(entry.key), overflow: TextOverflow.ellipsis)),
+                  // Flexible label (was a fixed 96 dp, which overflowed with
+                  // large text on small phones); the amount is never cut.
+                  Flexible(flex: 2, fit: FlexFit.tight, child: Text(l.category(entry.key), overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 8),
                   Expanded(
+                    flex: 3,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: LinearProgressIndicator(
@@ -106,6 +113,20 @@ class MoneyScreen extends ConsumerWidget {
             subtitle: Text(DhakaTime.formatDate(e.spentAt, lang)),
             trailing: Text(Money.format(e.amountPoisha, languageCode: lang),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          ),
+        for (final p in watch)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(key: ValueKey('budgetWarning-${p.budget.category?.wire ?? 'all'}'), children: [
+              Icon(Icons.warning_amber_rounded, color: p.state == BudgetState.over ? theme.colorScheme.error : BoloColors.amber),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${p.budget.category == null ? l.budgetAll : l.category(p.budget.category!)}: '
+                  '${p.state == BudgetState.over ? l.budgetOver(Money.format(-p.remainingPoisha, languageCode: lang)) : '${l.budgetNear} · ${l.budgetLeft(Money.format(p.remainingPoisha, languageCode: lang))}'}',
+                ),
+              ),
+            ]),
           ),
         const SizedBox(height: 16),
         // Income this month (Finance v2; on this phone only).

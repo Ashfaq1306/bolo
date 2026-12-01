@@ -77,7 +77,7 @@ void main() {
         );
       });
       addTearDown(db.close);
-      expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, 3);
+      expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.first, db.schemaVersion, reason: 'upgraded to the latest version');
       expect((await db.select(db.notes).get()).single.body, 'keep me');
       expect((await db.select(db.ledgerEntries).get()).single.amountMinor, 50000);
       expect(await db.select(db.incomes).get(), isEmpty);
@@ -269,15 +269,13 @@ void main() {
   });
 
   group('registry', () {
-    test('income, repayments and monthly reports are available; budgets and savings are not', () {
+    test('income, repayments and monthly reports are available; insights is not', () {
       for (final id in [FeatureId.income, FeatureId.repayments, FeatureId.monthlyReports]) {
         expect(featureById(id).status, FeatureStatus.available, reason: id.name);
       }
-      for (final id in [FeatureId.budgets, FeatureId.savingsGoals, FeatureId.financeInsights]) {
-        expect(featureById(id).status, FeatureStatus.comingSoon, reason: id.name);
-      }
+      expect(featureById(FeatureId.financeInsights).status, FeatureStatus.comingSoon);
       expect(featurePage(FeatureId.monthlyReports), isNotNull);
-      expect(toolsIn(FeatureGroup.finance).map((f) => f.id), [FeatureId.monthlyReports]);
+      expect(toolsIn(FeatureGroup.finance).map((f) => f.id), contains(FeatureId.monthlyReports));
     });
   });
 

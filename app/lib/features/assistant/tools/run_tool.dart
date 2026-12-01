@@ -26,6 +26,8 @@ import 'tool_providers.dart';
 import 'tool_types.dart';
 import '../../notes/note_review_sheet.dart';
 import '../../notes/notes_screen.dart';
+import '../../money/budgets_screen.dart';
+import '../../money/savings_screen.dart';
 
 /// Runs one step of a phone action conversation (BOLO_ARCHITECTURE.md § Flow):
 /// validate → ask for a missing detail (and listen) → unlock if needed →
@@ -251,6 +253,26 @@ class FlutterToolUi implements ToolUi {
       useSafeArea: true,
       builder: (_) => NoteReviewSheet(text: text),
     );
+  }
+
+  @override
+  Future<bool> openPage(String page, {Map<String, Object?> args = const {}}) async {
+    if (!context.mounted) return false;
+    final Widget? screen = switch (page) {
+      'budgets' => BudgetsScreen(
+          initialCategory: switch (args['category']) {
+            final String c when c != 'all' => ExpenseCategory.fromWire(c),
+            _ => null,
+          },
+          initialAmountTaka: args['amount'] as int?,
+          openEditor: args['category'] != null || args['amount'] != null,
+        ),
+      'savings' => const SavingsScreen(),
+      _ => null,
+    };
+    if (screen == null) return false;
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)));
+    return true;
   }
 
   @override

@@ -518,6 +518,9 @@ void main() {
 }
 
 class _NoteUi implements ToolUi {
+  @override
+  Future<bool> openPage(String page, {Map<String, Object?> args = const {}}) async => false;
+
   _NoteUi({this.edit});
 
   /// What the user does in the review sheet; null = Cancel.

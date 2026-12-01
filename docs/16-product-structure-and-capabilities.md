@@ -1,6 +1,6 @@
 # 16. Product structure, navigation and capability registry
 
-Status: product shell (PR #7) and Plan v2 (PR #8, § 16.10) **merged to main**, 2026-12-02. Finance v2 (§ 16.11) on branch `feature/finance-v2`. Not released in an APK yet.
+Status: product shell (PR #7), Plan v2 (PR #8, § 16.10) and Finance v2 (PR #9, § 16.11) **merged to main**, 2026-12-02. Budgets and savings goals (§ 16.12) on branch `feature/budgets-savings`. Not released in an APK yet.
 
 This document describes what Bolo *is structured to become*, and, separately and precisely, what of it works today. Where the two differ, the app says so on screen (§ 16.4).
 
@@ -58,9 +58,9 @@ Honesty rules (enforced by tests in `test/assistant_shell_test.dart`):
 
 Changing a status is a product decision: update this table and `CAPABILITY_MATRIX.md` in the same change.
 
-## 16.5 Capability matrix (generated from the registry, 2026-12-02, Finance v2)
+## 16.5 Capability matrix (generated from the registry, 2026-12-02, budgets and savings)
 
-27 available · 2 need setup · 38 coming soon · 0 beta · 0 unavailable (67 total).
+29 available · 2 need setup · 36 coming soon · 0 beta · 0 unavailable (67 total).
 
 **Plan**
 
@@ -87,8 +87,8 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `spending_categories` | Spending categories | ✅ Available | Finance tab | — |
 | `income` | Income | ✅ Available | Finance tab | — |
 | `repayments` | Repayments | ✅ Available | Finance tab | — |
-| `budgets` | Budgets | ⏳ Coming soon | Info page | — |
-| `savings_goals` | Savings goals | ⏳ Coming soon | Info page | — |
+| `budgets` | Budgets | ✅ Available | Own screen (from its tab) | — |
+| `savings_goals` | Savings goals | ✅ Available | Own screen (from its tab) | — |
 | `monthly_reports` | Monthly reports | ✅ Available | Own screen (from its tab) | — |
 | `finance_insights` | Insights | ⏳ Coming soon | Info page | — |
 
@@ -213,7 +213,8 @@ Ordered by dependency; every step needs the founders' go-ahead (docs/10). "Schem
 | Notes sync for registered accounts | registered sync (Phase 2): outbox, Firestore rules for `notes` | rules change needs approval; never before the guest migration |
 | Routines, Habits, Goals | schema (new record types), like `notes` | local-only for guests |
 | ~~Income, partial repayments, monthly reports~~ | done in Finance v2 (§ 16.11) | — |
-| Budgets, savings goals, insights | schema (budgets/goals tables); computed on the phone, like reports | money keeps poisha + Confirm; never AI-written |
+| ~~Budgets, savings goals~~ | done (§ 16.12) | — |
+| Insights (spending patterns) | budgets + reports history; computed on the phone | never AI-written; no invented advice |
 | Income / payment history sync for registered accounts | registered sync (Phase 2) | rules change needs approval |
 | Daily planner, calendar view | existing reminders/tasks; calendar read permission only if reading the phone calendar | ask permission on first use |
 | Translation, explanations, document summaries / Q&A, PDF help, professional writing, open conversation | `ConversationalAi` provider (IMPLEMENTATION_PLAN step 4): Blaze, API key in Secret Manager, deploy approval | docs/14 § 14.5/14.12 gates; guest cloud AI stays off; files only after explicit pick |
@@ -224,7 +225,7 @@ Ordered by dependency; every step needs the founders' go-ahead (docs/10). "Schem
 | Assistant style (personality) | a small preference + reply templates | — |
 | Your data (export / delete all) | export format; delete path for local + any cloud data | needs an approved migration/deletion plan for Firestore data |
 
-Recommended next milestone: **"Physical-phone validation of v1.4"** (IMPLEMENTATION_PLAN step 1) before more features: the shell, Plan v2 and Finance v2 have only been tested in unit/widget tests and an emulator-free debug build. Upgrade an existing install (schema 1 → 3 on real data), run docs/15 plus the new flows, then release. After that: **Budgets and savings goals** (schema 4), the last two Finance items, with held-out set 8 first.
+Recommended next milestone: **"Physical-phone validation of v1.4"** (IMPLEMENTATION_PLAN step 1) before more features: the shell, Plan v2 and Finance v2 have only been tested in unit/widget tests and an emulator-free debug build. Upgrade an existing install (schema 1 → 3 on real data), run docs/15 plus the new flows, then release. Finance now has everything but Insights.
 
 ## 16.10 Plan v2 (branch `feature/plan-v2`, 2026-12-02)
 
@@ -260,3 +261,23 @@ Three Plan capabilities became real, from the user's own data on this phone. Not
 **Data and safety:** schema 2 → 3 only adds `incomes`, `ledger_payments` and their indexes. Income and history are local for every user. For registered (Firestore) accounts a part-payment changes `amountPoisha`, a field the current rules already allow, so there are **no rules, deploy or dependency changes**. The AI backend's schema (`functions/`) doesn't know `add_income`; the AI is off, and that's documented for when it's connected.
 
 **Evaluation:** held-out set 7 (36 sentences, 12 per style; committed before any parser change, `633073e`; SHA-256 `b04ab4c11168ab30ac444f9b3c73d06ee4ea6bfe613edff40eed310b7507c1db`) scored **35/36** on its single run: income 18/18, income questions 6/6, negatives 11/12. The miss: "Borrowed 5000 taka from Kamal" → `add_ledger` (the existing debt rules ask who owes whom instead of "I owe Kamal"). That's on the safe side and wasn't tuned. Same author as the rules, so it's an upper bound. All earlier sets are unchanged; tuning set 333/333 with 14 new development cases.
+
+## 16.12 Budgets and savings goals (branch `feature/budgets-savings`, 2026-12-02)
+
+| Capability | What it does | Where it lives |
+|---|---|---|
+| **Budgets** | A monthly limit for a spending category, or for all spending. Progress is this month's real expenses: *under*, *near* (from 80 %), *over*, each also said in words (never colour alone). The Finance tab warns about budgets that are near or over. A budget **never blocks** spending; the screen says so | `money/budgets_savings.dart`, `budgets_screen.dart`; Drift `budgets` (schema 4) |
+| **Savings goals** | A name, a target and an optional "by when". Put money in or take it out: an amount, then **Confirm**; never more out than is saved. History per goal; a "Reached" mark. The monthly report shows what was put into savings. Bolo only keeps track and **never moves money**; the screen says so | `savings_screen.dart`; Drift `savings_goals`, `savings_deposits` |
+
+**By voice** (offline router):
+- "Set a food budget of 6000 taka", "খাবারের জন্য মাসে ৬০০০ টাকা বাজেট ঠিক করো", "bazar er jonno mashe 8000 taka budget set koro" → `show_budgets` with `category` and `amount`: Budgets opens with the editor **pre-filled**, and nothing is saved until Save. "Show my budgets" opens it plain.
+- "How much is left in my food budget?", "Am I over budget?", "বাজেটের কত বাকি" → `query_records` `budget_status` (tightest budget first, from local records).
+- "I want to save for a laptop", "আমার সঞ্চয়ের লক্ষ্যগুলো দেখাও" → `show_savings`. "How much have I saved?", "কত টাকা জমালাম" → `query_records` `savings_status`.
+- Both tools need an unlocked phone and are not AI-proposable. Sentences with a spending word ("budget hotel e 2500 taka khoroch", "spent 1500 from my savings") stay expenses; "remind me about the budget meeting" stays a reminder.
+- "Make a monthly budget for me" used to get "that's planned"; it now opens Budgets. The planned-answer matcher stopped naming budgets by itself, because it only names capabilities that aren't available.
+
+**Data and safety:** schema 3 → 4 only adds three tables (tested from the exact v3 SQL and against a fresh install). Budget and savings writes need the user's tap (`userConfirmed`) and an unlocked phone (fail closed), like `CommandSaver`. Everything is local for every user. There are no Firebase, rules, deploy or dependency changes.
+
+**Fixed on the way:** (1) the savings amount dialog disposed its text controller while the dialog was still closing, which would have thrown on real phones (found by a widget test); (2) the Finance tab's category bars used a fixed-width label and overflowed with 2× text on a 320 dp screen (an older bug); the label is now flexible and the amount is never cut.
+
+**Evaluation:** held-out set 8 (36 sentences, 12 per style; committed before any router change, `b744b4b`; SHA-256 `70a97a71ffe8031c0680fe05e87808b7fa604abb87c4cab88f92cb158e050384`) scored **36/36** on its single run, including the pre-filled category and amount. Same author as the rules, so it's an upper bound. All earlier sets are unchanged (6: 36/36, 7: 35/36); tuning set 352/352 with 19 new development cases.
