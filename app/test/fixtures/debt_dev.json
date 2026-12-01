@@ -1,0 +1,345 @@
+{
+  "_about": "Debt-direction DEVELOPMENT set (2026-12-01): the examples the parser was tuned on. Separate names and phrasings from the frozen held-out set 4. Same format as assistant_commands_heldout4.json.",
+  "cases": [
+    {
+      "text": "Tanvir borrowed 600 taka from me",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 600,
+      "person": "tanvir"
+    },
+    {
+      "text": "I borrowed 2000 from Nadia",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 2000,
+      "person": "nadia"
+    },
+    {
+      "text": "I gave Jamal a loan of 3000 taka",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 3000,
+      "person": "jamal"
+    },
+    {
+      "text": "Jamal loaned me 3000 taka",
+      "lang": "en",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 3000,
+      "person": "jamal"
+    },
+    {
+      "text": "Nadia owes me 450",
+      "lang": "en",
+      "group": "owes",
+      "expect": "record:add_receivable",
+      "amount": 450,
+      "person": "nadia"
+    },
+    {
+      "text": "I owe Tanvir 800 taka",
+      "lang": "en",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 800,
+      "person": "tanvir"
+    },
+    {
+      "text": "Tanvir needs to pay me 250 taka",
+      "lang": "en",
+      "group": "structure",
+      "expect": "record:add_receivable",
+      "amount": 250,
+      "person": "tanvir"
+    },
+    {
+      "text": "I have to pay Nadia 700 taka",
+      "lang": "en",
+      "group": "structure",
+      "expect": "record:add_payable",
+      "amount": 700,
+      "person": "nadia"
+    },
+    {
+      "text": "Jamal returned my 300 taka",
+      "lang": "en",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "jamal"
+    },
+    {
+      "text": "I repaid Tanvir",
+      "lang": "en",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "tanvir"
+    },
+    {
+      "text": "Nadia paid back 100 of the 450 taka",
+      "lang": "en",
+      "group": "partial",
+      "expect": "record:settle_ledger",
+      "amount": 100,
+      "person": "nadia"
+    },
+    {
+      "text": "Tanvir hasn't returned the money",
+      "lang": "en",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "I never borrowed from Jamal",
+      "lang": "en",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "debt 700 taka Tanvir",
+      "lang": "en",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 700,
+      "person": "tanvir"
+    },
+    {
+      "text": "Jamal owes me",
+      "lang": "en",
+      "group": "incomplete",
+      "expect": "record:add_receivable",
+      "person": "jamal"
+    },
+    {
+      "text": "tanvir amar kache 900 taka pabe",
+      "lang": "banglish",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 900,
+      "person": "tanvir"
+    },
+    {
+      "text": "ami nadia r kache 900 taka pabo",
+      "lang": "banglish",
+      "group": "owes",
+      "expect": "record:add_receivable",
+      "amount": 900,
+      "person": "nadia"
+    },
+    {
+      "text": "jamal ke 400 taka dhar disi",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 400,
+      "person": "jamal"
+    },
+    {
+      "text": "jamal er kach theke 400 taka dhar nisi",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 400,
+      "person": "jamal"
+    },
+    {
+      "text": "nadia amake 250 taka dhar dise",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 250,
+      "person": "nadia"
+    },
+    {
+      "text": "tanvir amar kach theke 650 taka dhar nilo",
+      "lang": "banglish",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 650,
+      "person": "tanvir"
+    },
+    {
+      "text": "jamal amake 300 taka ferot dibe",
+      "lang": "banglish",
+      "group": "structure",
+      "expect": "record:add_receivable",
+      "amount": 300,
+      "person": "jamal"
+    },
+    {
+      "text": "nadia ke 500 taka debo",
+      "lang": "banglish",
+      "group": "structure",
+      "expect": "record:add_payable",
+      "amount": 500,
+      "person": "nadia"
+    },
+    {
+      "text": "tanvir taka ferot dise",
+      "lang": "banglish",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "tanvir"
+    },
+    {
+      "text": "ami jamal er dhar shodh korlam",
+      "lang": "banglish",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "jamal"
+    },
+    {
+      "text": "nadia 800 er moddhe 300 taka ferot dilo",
+      "lang": "banglish",
+      "group": "partial",
+      "expect": "record:settle_ledger",
+      "amount": 300,
+      "person": "nadia"
+    },
+    {
+      "text": "tanvir taka ferot dey ni",
+      "lang": "banglish",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "ami kono dhar nei nai",
+      "lang": "banglish",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "jamal er sathe 1500 takar hisab",
+      "lang": "banglish",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 1500,
+      "person": "jamal"
+    },
+    {
+      "text": "nadia amar kache taka pabe",
+      "lang": "banglish",
+      "group": "incomplete",
+      "expect": "record:add_payable",
+      "person": "nadia"
+    },
+    {
+      "text": "তানভীর আমার কাছ থেকে ৬০০ টাকা ধার নিল",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 600,
+      "person": "তানভীর"
+    },
+    {
+      "text": "আমি নাদিয়ার কাছ থেকে ২০০০ টাকা ধার নিলাম",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 2000,
+      "person": "নাদিয়া"
+    },
+    {
+      "text": "জামালকে ৪০০ টাকা ধার দিয়েছি",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_receivable",
+      "amount": 400,
+      "person": "জামাল"
+    },
+    {
+      "text": "জামাল আমাকে ৪০০ টাকা ধার দিয়েছে",
+      "lang": "bn",
+      "group": "lend_borrow",
+      "expect": "record:add_payable",
+      "amount": 400,
+      "person": "জামাল"
+    },
+    {
+      "text": "তানভীর আমার কাছে ৯০০ টাকা পাবে",
+      "lang": "bn",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 900,
+      "person": "তানভীর"
+    },
+    {
+      "text": "আমি নাদিয়ার কাছে ৯০০ টাকা পাব",
+      "lang": "bn",
+      "group": "owes",
+      "expect": "record:add_receivable",
+      "amount": 900,
+      "person": "নাদিয়া"
+    },
+    {
+      "text": "জামালের কাছে আমার ৩০০ টাকা দেনা আছে",
+      "lang": "bn",
+      "group": "owes",
+      "expect": "record:add_payable",
+      "amount": 300,
+      "person": "জামাল"
+    },
+    {
+      "text": "নাদিয়া আমাকে ২৫০ টাকা দেবে",
+      "lang": "bn",
+      "group": "structure",
+      "expect": "record:add_receivable",
+      "amount": 250,
+      "person": "নাদিয়া"
+    },
+    {
+      "text": "তানভীরকে ২৫০ টাকা দিতে হবে",
+      "lang": "bn",
+      "group": "structure",
+      "expect": "record:add_payable",
+      "amount": 250,
+      "person": "তানভীর"
+    },
+    {
+      "text": "জামাল টাকা ফেরত দিয়েছে",
+      "lang": "bn",
+      "group": "repayment",
+      "expect": "record:settle_ledger",
+      "person": "জামাল"
+    },
+    {
+      "text": "নাদিয়া ৮০০ টাকার মধ্যে ৩০০ টাকা ফেরত দিল",
+      "lang": "bn",
+      "group": "partial",
+      "expect": "record:settle_ledger",
+      "amount": 300,
+      "person": "নাদিয়া"
+    },
+    {
+      "text": "তানভীর টাকা ফেরত দেয়নি",
+      "lang": "bn",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "আমি জামালের কাছ থেকে ধার নিইনি",
+      "lang": "bn",
+      "group": "negation",
+      "expect": "no_record"
+    },
+    {
+      "text": "তানভীরের সাথে ৭০০ টাকার হিসাব",
+      "lang": "bn",
+      "group": "ambiguous",
+      "expect": "record:add_ledger",
+      "amount": 700,
+      "person": "তানভীর"
+    },
+    {
+      "text": "জামাল আমার কাছে টাকা পায়",
+      "lang": "bn",
+      "group": "incomplete",
+      "expect": "record:add_payable",
+      "person": "জামাল"
+    }
+  ]
+}

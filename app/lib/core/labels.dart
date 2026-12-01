@@ -13,6 +13,7 @@ extension BoloLabels on AppLocalizations {
         CommandIntent.addReceivable => intentReceivable,
         CommandIntent.addPayable => intentPayable,
         CommandIntent.settleLedger => intentSettle,
+        CommandIntent.addLedger => intentLedger,
         CommandIntent.querySummary => intentSummary,
         CommandIntent.callContact => intentCall,
         CommandIntent.playMedia => intentPlay,
@@ -39,6 +40,7 @@ extension BoloLabels on AppLocalizations {
         DraftProblem.missingDate => problemMissingDate,
         DraftProblem.timeInPast => problemTimeInPast,
         DraftProblem.notSavable => intentUnknown,
+        DraftProblem.missingDirection => problemMissingDirection,
       };
 
   String? ambiguity(Ambiguity a) => switch (a) {
@@ -63,6 +65,7 @@ IconData intentIcon(CommandIntent i) => switch (i) {
       CommandIntent.addReceivable => Icons.call_received_rounded,
       CommandIntent.addPayable => Icons.call_made_rounded,
       CommandIntent.settleLedger => Icons.handshake_rounded,
+      CommandIntent.addLedger => Icons.swap_horiz_rounded,
       CommandIntent.querySummary => Icons.insights_rounded,
       CommandIntent.callContact => Icons.call_rounded,
       CommandIntent.playMedia => Icons.music_note_rounded,
