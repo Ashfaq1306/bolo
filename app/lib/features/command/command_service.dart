@@ -74,6 +74,32 @@ class CloudCommandService implements CommandService {
   }
 }
 
+/// The on-device rules parser only: no network call at all.
+///
+/// Used while the AI backend isn't deployed (the default, see
+/// [aiBackendEnabled]). Before v1.3 every sentence the router didn't know
+/// was first sent to the undeployed `parseCommand` function: a wasted round
+/// trip online, and offline or on a slow network (20 s timeout) the request
+/// was parked in the Inbox with "You're offline", although the phone could
+/// understand it itself.
+class OnDeviceCommandService implements CommandService {
+  OnDeviceCommandService({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  final DateTime Function() _clock;
+
+  @override
+  Future<ParsedCommand> parse(String text, {required RecordSource source, required String locale}) async {
+    final clean = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (clean.isEmpty) throw ParseException(ParseFailure.server, 'empty');
+    if (clean.length > CommandService.maxChars) throw ParseException(ParseFailure.tooLong);
+    return ParsedCommand.fromServer(parseOnDevice(clean, _clock()), transcript: clean, source: source).copyWith(onDevice: true);
+  }
+}
+
+/// Whether the `parseCommand` AI function may be called. Off until it is
+/// deployed with the founders' approval (ADR-12); then build with
+/// `--dart-define=BOLO_AI_BACKEND=true`.
+const aiBackendEnabled = bool.fromEnvironment('BOLO_AI_BACKEND');
+
 /// Tries [primary] (the AI). When the server fails — e.g. the function isn't
 /// deployed yet, or the AI errored — it parses on the phone with
 /// [parseOnDevice] so the user still gets a pre-filled card.

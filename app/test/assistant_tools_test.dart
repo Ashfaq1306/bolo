@@ -10,6 +10,7 @@ import 'package:bolo_app/features/assistant/tools/tool_catalog.dart';
 import 'package:bolo_app/features/assistant/tools/tool_executor.dart';
 import 'package:bolo_app/features/assistant/tools/tool_types.dart';
 import 'package:bolo_app/features/command/on_device_parser.dart';
+import 'package:bolo_app/features/command/transcript_normalizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,16 +54,25 @@ double scoreDataset(String name, List<Map<String, dynamic>> cases) {
   for (final c in cases) {
     final text = c['text'] as String;
     final expected = c['expect'] as String;
-    // The whole offline path, as in CaptureController.submit: the router,
-    // then the record parser, then (when that says "unknown") the fallback
-    // that searches questions and answers "didn't understand".
-    var call = routeCommand(text, _now);
-    if (call == null && parseOnDevice(text, _now)['intent'] == 'unknown') call = unknownFallback(text);
+    // The whole offline path, as in CaptureController.submit: the prepared
+    // transcript, the router, then the record parser (both also on the
+    // English reading of Bangla-script English), then (when that says
+    // "unknown") the fallback that searches questions and answers "didn't
+    // understand".
+    final prepared = prepareTranscript(text);
+    final english = prepared.englishReading;
+    String recordIntent() {
+      final i = parseOnDevice(prepared.text, _now)['intent'] as String;
+      return i == 'unknown' && english != null ? parseOnDevice(english, _now)['intent'] as String : i;
+    }
+
+    var call = routeCommand(prepared.text, _now) ?? (english == null ? null : routeCommand(english, _now));
+    if (call == null && recordIntent() == 'unknown') call = unknownFallback(prepared.text);
     String? problem;
     if (expected.startsWith('tool:')) {
       final id = expected.substring(5);
       if (call == null) {
-        problem = 'no tool (record parser: ${parseOnDevice(text, _now)['intent']})';
+        problem = 'no tool (record parser: ${recordIntent()})';
       } else if (call.id != id) {
         problem = 'got ${call.id}';
       } else {
@@ -79,12 +89,29 @@ double scoreDataset(String name, List<Map<String, dynamic>> cases) {
           if (!got.contains('${e.value}'.toLowerCase())) problem = '${e.key}: "$got" lacks "${e.value}"';
         }
       }
+    } else if (expected == 'no_record') {
+      // Nothing may be recorded: a reply/search from the router, or "unknown".
+      if (call == null && recordIntent() != 'unknown') problem = 'record parser: ${recordIntent()}';
     } else if (call != null) {
       problem = 'router took it as ${call.id}';
     } else {
-      final intent = parseOnDevice(text, _now)['intent'];
+      final intent = recordIntent();
       final want = expected == 'none' ? 'unknown' : expected.substring(7);
-      if (intent != want) problem = 'record parser: $intent';
+      if (intent != want) {
+        problem = 'record parser: $intent';
+      } else {
+        // Debt sets also check the amount (taka) and the person.
+        final parsed = () {
+          final p = parseOnDevice(prepared.text, _now);
+          return p['intent'] == 'unknown' && english != null ? parseOnDevice(english, _now) : p;
+        }();
+        final wantAmount = c['amount'] as num?;
+        final gotAmount = parsed['amount'] as num?;
+        if (wantAmount != null && gotAmount != wantAmount) problem = 'amount: got $gotAmount, want $wantAmount';
+        final wantPerson = (c['person'] as String?)?.toLowerCase();
+        final gotPerson = (parsed['person'] as String?)?.toLowerCase() ?? '';
+        if (wantPerson != null && !gotPerson.contains(wantPerson)) problem = 'person: got "$gotPerson", want "$wantPerson"';
+      }
     }
     if (problem != null) failures.add('  "$text" -> $problem');
   }
@@ -98,6 +125,16 @@ double scoreDataset(String name, List<Map<String, dynamic>> cases) {
 /// a target). Set 2 was written on 2026-12-01 after set 1 was folded into the
 /// tuning set; see PROGRESS.md.
 const heldOutFloor = 0.80; // set 2: 32 / 40 on 2026-12-01 (set 1 was 34 / 40 on 2026-11-30)
+
+/// Held-out set 3 (2026-12-01): first measured score; set after the one
+/// scoring run (PROGRESS.md). Not a target.
+/// Held-out set 4 (debts): first measured score, set after the one run.
+const heldOut4Floor = 1.0; // 54 / 54 on 2026-12-01 (bn 18/18, en 18/18, banglish 18/18); written by the rule author: an upper bound
+
+/// The debt development set may be tuned on; this guards against regressions.
+const debtDevFloor = 1.0; // 45 / 45 (tuned on)
+
+const heldOut3Floor = 0.84; // 44 / 52 on 2026-12-01 (bn 16/18, en 13/16, banglish 15/18)
 
 void main() {
   setUpAll(DhakaTime.ensureInitialized);
@@ -115,6 +152,37 @@ void main() {
 
     test('tuning set: router + record parser (failures are printed)', () {
       expect(scoreDataset('Tuning set', cases), greaterThanOrEqualTo(0.95));
+    });
+
+    test('held-out set 4 (debts), per style and group: frozen, never tuned', () {
+      final all = load('test/fixtures/assistant_commands_heldout4.json');
+      final total = scoreDataset('Held-out set 4 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 4 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      for (final group in {for (final c in all) c['group'] as String}) {
+        scoreDataset('Held-out set 4 <$group>', all.where((c) => c['group'] == group).toList());
+      }
+      expect(total, greaterThanOrEqualTo(heldOut4Floor));
+    });
+
+    test('debt development set (the parser is tuned on these)', () {
+      final all = load('test/fixtures/debt_dev.json');
+      final total = scoreDataset('Debt dev set (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Debt dev set [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      expect(total, greaterThanOrEqualTo(debtDevFloor));
+    });
+
+    test('held-out set 3, per style: written before it was run, never tuned', () {
+      final all = load('test/fixtures/assistant_commands_heldout3.json');
+      final total = scoreDataset('Held-out set 3 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 3 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      // Regression guard at the first measured score (PROGRESS.md), not a target.
+      expect(total, greaterThanOrEqualTo(heldOut3Floor));
     });
 
     test('held-out set: phrasing the router was not tuned on', () {
@@ -220,7 +288,7 @@ void main() {
       aliases = ContactAliasStore(await SharedPreferences.getInstance());
     });
 
-    ToolExecutor executor(FakeToolBridge b) => ToolExecutor(bridge: b, aliases: aliases, clock: () => _now);
+    ToolExecutor executor(FakeToolBridge b) => ToolExecutor(bridge: b, aliases: aliases, unlockCheck: () async => true, clock: () => _now);
 
     test('flashlight is reported done only after Android confirms the state', () async {
       final b = FakeToolBridge({

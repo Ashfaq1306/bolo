@@ -1,5 +1,5 @@
 {
-  "_about": "Bangla / Banglish / English commands with the expected result of the on-device router (routeCommand) or, for records, the on-device record parser. 'tool:<id>' = a phone action; 'record:<intent>' = not a phone action, handled as a record; 'none' = not understood. 'args' must match exactly (strings case-insensitive, null = must be missing); 'contains' = the argument must contain this text. Written together with the router: it is a regression set, not an independent accuracy evaluation (see PROGRESS.md). Clock for the tests: 2026-11-30 10:00 Dhaka. 'tool:' cases may also be met by the unknown-input fallback (questions -> web_search, unclear -> chat), as in the app. Held-out set 1 (2026-11-30) was folded in here on 2026-12-01.",
+  "_about": "Bangla / Banglish / English commands with the expected result of the on-device router (routeCommand) or, for records, the on-device record parser. 'tool:<id>' = a phone action; 'record:<intent>' = not a phone action, handled as a record; 'none' = not understood. 'args' must match exactly (strings case-insensitive, null = must be missing); 'contains' = the argument must contain this text. Written together with the router: it is a regression set, not an independent accuracy evaluation (see PROGRESS.md). Clock for the tests: 2026-11-30 10:00 Dhaka. 'tool:' cases may also be met by the unknown-input fallback (questions -> web_search, unclear -> chat), as in the app. Held-out set 1 (2026-11-30) was folded in here on 2026-12-01. v1.3 (2026-12-01) added the cases from the product brief (own-records questions, number words, Bangla-script English) and changed two record:query_summary questions to tool:query_records (they are now answered from the records).",
   "cases": [
     {"text": "torch jalao", "expect": "tool:flashlight", "args": {"on": true}},
     {"text": "টর্চ জ্বালাও", "expect": "tool:flashlight", "args": {"on": true}},
@@ -187,7 +187,7 @@
     {"text": "assignment submit korte hobe porshu", "expect": "record:create_task"},
     {"text": "10 minute pore pani khete mone koriye dio", "expect": "record:create_reminder"},
     {"text": "ammu ke call dite mone koriye dio", "expect": "record:create_reminder"},
-    {"text": "আজকে কত খরচ হলো", "expect": "record:query_summary"},
+    {"text": "আজকে কত খরচ হলো", "expect": "tool:query_records", "args": {"what": "spent_today"}},
     {"text": "mobile recharge 100 taka dilam", "expect": "record:add_expense"},
     {"text": "gp te 50 taka recharge korlam", "expect": "record:add_expense"},
     {"text": "rahim taka ferot dise", "expect": "record:settle_ledger"},
@@ -236,7 +236,7 @@
     {"text": "youtube e natok dekhao", "expect": "tool:play_media", "args": {"where": "youtube"}, "contains": {"query": "natok"}},
     {"text": "doodh kinte hobe", "expect": "record:create_task"},
     {"text": "ঔষধ আনতে হবে", "expect": "record:create_task"},
-    {"text": "kar kache koto taka pabo", "expect": "record:query_summary"},
+    {"text": "kar kache koto taka pabo", "expect": "tool:query_records", "args": {"what": "owed_to_me"}},
     {"text": "whatsapp e rahim ke bolo ami late", "expect": "tool:send_message", "args": {"person": "rahim", "channel": "whatsapp", "text": "ami late"}},
     {"text": "flashlight ta jele dao", "expect": "tool:flashlight", "args": {"on": true}},
     {"text": "can you turn off the light", "expect": "tool:flashlight", "args": {"on": false}},
@@ -277,6 +277,23 @@
     {"text": "nagad e 1000 taka send koro", "expect": "tool:sensitive_request"},
     {"text": "share my otp with him", "expect": "tool:sensitive_request"},
     {"text": "dupure 200 taka diye bhat khelam", "expect": "record:add_expense"},
-    {"text": "porshu bikel 4 tay meeting ache mone koriye dio", "expect": "record:create_reminder"}
+    {"text": "porshu bikel 4 tay meeting ache mone koriye dio", "expect": "record:create_reminder"},
+    {"text": "How much money did I spend this month?", "expect": "tool:query_records", "args": {"what": "spent_month"}},
+    {"text": "What was my biggest expense?", "expect": "tool:query_records", "args": {"what": "biggest_expense"}},
+    {"text": "What do I have to do today?", "expect": "tool:query_records", "args": {"what": "today_plan"}},
+    {"text": "Which one should I do first?", "expect": "tool:query_records", "args": {"what": "prioritize"}},
+    {"text": "এই মাসে কত টাকা খরচ হয়েছে", "expect": "tool:query_records", "args": {"what": "spent_month"}},
+    {"text": "আমার আজকে কি কি কাজ আছে", "expect": "tool:query_records", "args": {"what": "today_plan"}},
+    {"text": "show my reminders", "expect": "tool:query_records", "args": {"what": "reminders"}},
+    {"text": "how much do i owe", "expect": "tool:query_records", "args": {"what": "i_owe"}},
+    {"text": "I am feeling overwhelmed. I have a lot of work today.", "expect": "tool:chat", "args": {"kind": "overwhelmed"}},
+    {"text": "remind me to check my expenses tonight", "expect": "record:create_reminder"},
+    {"text": "রিকশা ভাড়া পঞ্চাশ টাকা", "expect": "record:add_expense"},
+    {"text": "কাল সকাল দশটায় রহিমকে কল করার কথা মনে করিয়ে দিও", "expect": "record:create_reminder"},
+    {"text": "রিমাইন্ড মি টু কল রহিম টুমরো অ্যাট টেন এএম", "expect": "record:create_reminder"},
+    {"text": "Remind me to call Rahim tomorrow at 10 a.m.", "expect": "record:create_reminder"},
+    {"text": "Bolo, amar kalke shokal 9 tay class ache. Amake mone koriye dio.", "expect": "record:create_reminder"},
+    {"text": "হোয়াট ইজ দ্য টাইম", "expect": "tool:time_date", "args": {"what": "time"}},
+    {"text": "Add a task to complete my assignment.", "expect": "record:create_task"}
   ]
 }

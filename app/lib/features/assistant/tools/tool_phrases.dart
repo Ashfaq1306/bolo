@@ -103,7 +103,16 @@ class ToolPhrases {
   }
 
   String navigate(String place) => en ? 'Showing the way to $place.' : 'ম্যাপে $place-এর রাস্তা দেখাচ্ছি।';
-  String search(String q) => en ? 'Searching for $q.' : '"$q" খুঁজছি।';
+  String search(String q) => en
+      ? 'Opened a web search for "$q". The results come from the web, not from Bolo.'
+      : '"$q" ওয়েবে খোঁজা হচ্ছে। ফলাফল ওয়েব থেকে আসছে, বলো থেকে নয়।';
+  String searchConsentImplicit(String q) => en
+      ? 'I can\'t answer that on the phone. Shall I search Google for "$q"? Your question will be sent to Google.'
+      : 'এটার উত্তর ফোনে নেই। "$q" কি গুগলে খুঁজব? আপনার প্রশ্নটা গুগলে যাবে।';
+  String searchConsent(String q) => en
+      ? 'Search Google for "$q"? Your words will be sent to Google.'
+      : '"$q" কি গুগলে খুঁজব? আপনার কথাগুলো গুগলে যাবে।';
+  String get searchCancelled => en ? "Okay, I didn't search. Nothing was sent." : 'ঠিক আছে, খুঁজিনি। কিছুই পাঠানো হয়নি।';
   String get noApp => en ? "No app on this phone can do that." : 'এই কাজের জন্য ফোনে কোনো অ্যাপ নেই।';
   String media(String action, {required bool verified}) => switch (action) {
         'pause' => en ? 'Paused.' : 'থামিয়ে দিলাম।',
@@ -161,13 +170,19 @@ class ToolPhrases {
         'ok' => en ? 'Okay.' : 'আচ্ছা।',
         'compliment' => en ? "Thank you! That's lovely to hear." : 'ধন্যবাদ! শুনে খুব খুশি হলাম।',
         'joke' => _jokes[now.minute % _jokes.length],
+        'debt_negated' => en
+            ? "Okay, I won't record anything. To record a debt, say for example 'Karim owes me 500 taka'."
+            : "ঠিক আছে, কিছু লিখছি না। ধার লিখতে বলুন, যেমন 'করিম আমাকে ৫০০ টাকা দেবে'।",
+        'overwhelmed' => en
+            ? "That sounds like a lot. Let's take it one step at a time: ask me 'what do I have today?', or tell me each task and I'll note it down."
+            : "অনেক চাপ মনে হচ্ছে। চলুন এক এক করে দেখি: বলুন 'আজ কী কী কাজ আছে?', অথবা একটা একটা করে কাজগুলো বলুন, আমি লিখে রাখছি।",
         'bored' => en ? "Shall I play some music? Just say 'play a song'." : "একটা গান চালাই? বলুন 'গান চালাও'।",
         'screenshot' => en
             ? "I can't take screenshots yet. Press the power and volume-down buttons together."
             : 'আমি এখনো স্ক্রিনশট নিতে পারি না। পাওয়ার আর ভলিউম-কমানোর বাটন একসাথে চাপুন।',
         _ => en
-            ? "Sorry, I didn't understand. Try saying it another way, like 'rickshaw fare 50 taka' or 'call mom'."
-            : "দুঃখিত, ঠিক বুঝতে পারিনি। অন্যভাবে বলবেন? যেমন: 'রিকশা ভাড়া ৫০ টাকা' বা 'আম্মুকে কল দাও'।",
+            ? "Sorry, I didn't understand that, and I can't chat about everything yet. Try 'rickshaw fare 50 taka', 'what do I have today?' or 'call mom'. If I misheard, tap the pencil to correct it."
+            : "দুঃখিত, ঠিক বুঝতে পারিনি, আর সব বিষয়ে এখনো কথা বলতে পারি না। বলতে পারেন: 'রিকশা ভাড়া ৫০ টাকা', 'আজ কী কী কাজ আছে?' বা 'আম্মুকে কল দাও'। ভুল শুনে থাকলে পেনসিলে ট্যাপ করে ঠিক করুন।",
       };
 
   List<String> get _jokes => en
