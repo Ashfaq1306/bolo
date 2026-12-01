@@ -135,6 +135,7 @@ class ToolExecutor {
 
       case Tools.chat:
         final kind = c.str('kind')!;
+        if (kind == 'planned') return ToolResult(ToolStatus.done, say.planned(c.str('feature')), verified: true);
         return ToolResult(kind == 'unclear' ? ToolStatus.failed : ToolStatus.done, say.chat(kind, _clock(), name: profile?.userName, goodNight: _goodNight.hasMatch(c.transcript.toLowerCase())), verified: true);
 
       case Tools.briefing:

@@ -7,6 +7,7 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Current state and migration plan: `docs/13-phase0-guest-data-audit.md`.
 - Roadmap and phases: `docs/10-milestones.md`. Open decisions: `docs/11` § 11.3–11.5.
 - Assistant, voice, languages, AI design: `docs/14-assistant-conversation-and-voice.md` (+ proposed ADR-13).
+- Product structure (Home/Plan/Finance/Explore/You) and the capability registry: `docs/16-product-structure-and-capabilities.md`.
 
 ## Toolchain
 - Flutter **3.47.7** (pinned in `.github/workflows/ci.yml`), Java 21, Node 22.
@@ -26,6 +27,7 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - **Debts:** never guess the direction. Unclear → `add_ledger` (the user chooses); negated → no record. See `debt_direction.dart`.
 - Nothing may be sent to an external service (web search, future AI) without the user's consent and the gates in docs/14 § 14.5/14.12; guest cloud AI stays off (`guestCloudAiApproved = false`).
 - Online answers (weather from Open-Meteo, Wikipedia) send only a city's coordinates or a topic, and only after the user turned "Online answers" on (one-time consent, needs an unlocked phone; docs/14 § 14.19). Never send records, contacts, names or history to them.
+- **Capability status lives only in `features/shell/feature_registry.dart`.** Never hard-code "Coming soon"/"Beta" labels in screens, never mark something `available` that doesn't work, and never show sample data for an unbuilt feature. Changing a status: update docs/16 § 16.5 and `CAPABILITY_MATRIX.md` too.
 - Don't use `ref` in a widget's `dispose()` (Riverpod 3 throws); read what you need while mounted.
 - Riverpod without code generation; feature-first folders under `app/lib/features/`.
 - Never log user text, transcripts, audio or secrets. The Anthropic key lives only in Secret Manager.

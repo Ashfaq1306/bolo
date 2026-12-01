@@ -884,4 +884,626 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onlineAnswersHint =>
       'Weather from Open-Meteo (only the city is sent) and short answers from Wikipedia (only the question\'s topic is sent). Nothing else leaves the phone. Off: Bolo asks before going online.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get navFinance => 'Finance';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navYou => 'You';
+
+  @override
+  String get statusAvailable => 'Available';
+
+  @override
+  String get statusBeta => 'Beta';
+
+  @override
+  String get statusComingSoon => 'Coming soon';
+
+  @override
+  String get statusRequiresSetup => 'Needs setup';
+
+  @override
+  String get statusUnavailable => 'Not available';
+
+  @override
+  String get statusExplainAvailable => 'This works today.';
+
+  @override
+  String get statusExplainBeta =>
+      'This works, but it is still experimental. Check the result before you rely on it.';
+
+  @override
+  String get statusExplainComingSoon =>
+      'This is planned and doesn\'t work yet. Nothing has been set up for it, and nothing about you is sent anywhere because of it.';
+
+  @override
+  String get statusExplainRequiresSetup =>
+      'This works after you turn something on.';
+
+  @override
+  String get statusExplainUnavailable =>
+      'This isn\'t available on this phone or in this version of Bolo.';
+
+  @override
+  String get setupOnlineAnswers =>
+      'Turn on Online answers in You → You and Bolo. Only the city or the question\'s topic is sent, never your records, contacts or history.';
+
+  @override
+  String get featureOpen => 'Open';
+
+  @override
+  String get featureOpenSettings => 'Open settings';
+
+  @override
+  String get featureAskBolo => 'Ask Bolo';
+
+  @override
+  String get featureTrySaying => 'Try saying';
+
+  @override
+  String get featurePermissionsTitle => 'Permissions it will use';
+
+  @override
+  String get featurePermissionsNote =>
+      'Bolo asks for these only when you first use the feature, never just because it\'s listed here.';
+
+  @override
+  String get permMicrophone => 'Microphone';
+
+  @override
+  String get permNotifications => 'Notifications';
+
+  @override
+  String get permContacts => 'Contacts';
+
+  @override
+  String get permCamera => 'Camera';
+
+  @override
+  String get permCalendar => 'Calendar';
+
+  @override
+  String get permFiles => 'Files';
+
+  @override
+  String get groupPlan => 'Plan';
+
+  @override
+  String get groupFinance => 'Finance';
+
+  @override
+  String get groupKnowledge => 'Knowledge and documents';
+
+  @override
+  String get groupCommunication => 'Communication';
+
+  @override
+  String get groupEveryday => 'Everyday help';
+
+  @override
+  String get groupLearning => 'Learning and growth';
+
+  @override
+  String get groupBusiness => 'Work and business';
+
+  @override
+  String get groupYou => 'You';
+
+  @override
+  String get comingToBolo => 'Coming to Bolo';
+
+  @override
+  String get exploreIntro =>
+      'What Bolo can do today, and what\'s on the way. Items marked Coming soon don\'t work yet.';
+
+  @override
+  String get homeTryAsking => 'Try asking';
+
+  @override
+  String get homeSuggestToday => 'What\'s my plan for today?';
+
+  @override
+  String get homeSuggestSpent => 'How much did I spend this month?';
+
+  @override
+  String get homeSuggestExpense => 'Rickshaw fare 50 taka';
+
+  @override
+  String get homeSuggestRemind => 'Remind me to call Karim tomorrow at 10 am';
+
+  @override
+  String get homeExploreLink => 'See everything Bolo can do';
+
+  @override
+  String get featureTasksName => 'Tasks';
+
+  @override
+  String get featureTasksDesc =>
+      'Add tasks by voice or by hand, with due dates, and tick them off.';
+
+  @override
+  String get featureRemindersName => 'Reminders';
+
+  @override
+  String get featureRemindersDesc =>
+      'One-time, daily or weekly reminders that ring on this phone, even offline.';
+
+  @override
+  String get featureUpcomingName => 'Upcoming';
+
+  @override
+  String get featureUpcomingDesc =>
+      'Your open reminders and tasks, including what\'s overdue.';
+
+  @override
+  String get featureDailyPlannerName => 'Daily planner';
+
+  @override
+  String get featureDailyPlannerDesc =>
+      'Plan your day hour by hour. For now, ask Bolo \"What\'s my plan for today?\" to hear your real reminders and tasks.';
+
+  @override
+  String get featureCalendarName => 'Calendar';
+
+  @override
+  String get featureCalendarDesc =>
+      'See your reminders and tasks on a calendar. For now, a reminder card can also add it to your phone\'s calendar.';
+
+  @override
+  String get featureNotesName => 'Notes';
+
+  @override
+  String get featureNotesDesc =>
+      'Quick notes by voice or text, kept on this phone.';
+
+  @override
+  String get featureRoutinesName => 'Routines';
+
+  @override
+  String get featureRoutinesDesc =>
+      'A set of steps you repeat, like a morning routine.';
+
+  @override
+  String get featureHabitsName => 'Habits';
+
+  @override
+  String get featureHabitsDesc =>
+      'Track the habits you want to build, day by day.';
+
+  @override
+  String get featureGoalsName => 'Goals';
+
+  @override
+  String get featureGoalsDesc =>
+      'Set personal goals and break them into steps.';
+
+  @override
+  String get featureCompletedName => 'Completed';
+
+  @override
+  String get featureCompletedDesc =>
+      'A history of the tasks and reminders you\'ve finished.';
+
+  @override
+  String get featureExpensesName => 'Expenses';
+
+  @override
+  String get featureExpensesDesc =>
+      'Say or type what you spent. Bolo shows a card and saves it only when you confirm.';
+
+  @override
+  String get featureDebtsName => 'Debts and dues';
+
+  @override
+  String get featureDebtsDesc =>
+      'Who owes you and whom you owe. Bolo never guesses the direction: when it\'s unclear, you choose.';
+
+  @override
+  String get featureFinanceOverviewName => 'Overview';
+
+  @override
+  String get featureFinanceOverviewDesc =>
+      'This month\'s spending and your dues, from your own records.';
+
+  @override
+  String get featureSpendingCategoriesName => 'Spending categories';
+
+  @override
+  String get featureSpendingCategoriesDesc =>
+      'This month\'s spending, by category.';
+
+  @override
+  String get featureIncomeName => 'Income';
+
+  @override
+  String get featureIncomeDesc =>
+      'Record the money you receive. Not built yet: Bolo keeps expenses and debts only.';
+
+  @override
+  String get featureRepaymentsName => 'Repayments';
+
+  @override
+  String get featureRepaymentsDesc =>
+      'Record part-payments of a debt. For now, you can mark a debt as fully settled.';
+
+  @override
+  String get featureBudgetsName => 'Budgets';
+
+  @override
+  String get featureBudgetsDesc =>
+      'Set a monthly limit for each category and see how much is left.';
+
+  @override
+  String get featureSavingsGoalsName => 'Savings goals';
+
+  @override
+  String get featureSavingsGoalsDesc =>
+      'Save towards something and follow your progress.';
+
+  @override
+  String get featureMonthlyReportsName => 'Monthly reports';
+
+  @override
+  String get featureMonthlyReportsDesc =>
+      'A summary of each month to look back on.';
+
+  @override
+  String get featureFinanceInsightsName => 'Insights';
+
+  @override
+  String get featureFinanceInsightsDesc =>
+      'Patterns in your spending, worked out on this phone.';
+
+  @override
+  String get featureKnowledgeBaseName => 'Notes and knowledge';
+
+  @override
+  String get featureKnowledgeBaseDesc =>
+      'Keep what you learn organised in one place.';
+
+  @override
+  String get featureDocumentStorageName => 'Documents';
+
+  @override
+  String get featureDocumentStorageDesc => 'Keep important documents in Bolo.';
+
+  @override
+  String get featureDocumentSummariesName => 'Document summaries';
+
+  @override
+  String get featureDocumentSummariesDesc =>
+      'Short summaries of long documents. This needs an AI service, which isn\'t connected.';
+
+  @override
+  String get featureDocumentQaName => 'Ask your documents';
+
+  @override
+  String get featureDocumentQaDesc =>
+      'Answers to your questions from a document you choose.';
+
+  @override
+  String get featurePdfAssistantName => 'PDF help';
+
+  @override
+  String get featurePdfAssistantDesc => 'Read, search and understand PDFs.';
+
+  @override
+  String get featureFileOrganizationName => 'File organisation';
+
+  @override
+  String get featureFileOrganizationDesc =>
+      'Sort your files and find them again.';
+
+  @override
+  String get featureReadingListsName => 'Reading lists';
+
+  @override
+  String get featureReadingListsDesc => 'Save things to read later.';
+
+  @override
+  String get featureEmailAssistName => 'Email drafts';
+
+  @override
+  String get featureEmailAssistDesc =>
+      'Bolo writes a simple first draft on the phone. You check and edit it before it opens in your email app.';
+
+  @override
+  String get featureEmailAssistExample =>
+      'Write an email to my teacher about tomorrow\'s class';
+
+  @override
+  String get featureMessageDraftingName => 'Messages';
+
+  @override
+  String get featureMessageDraftingDesc =>
+      'Say a message for someone. Bolo opens WhatsApp or SMS with it, and you send it.';
+
+  @override
+  String get featureMessageDraftingExample => 'Message Karim I\'m on my way';
+
+  @override
+  String get featureContactShortcutsName => 'Calls and contacts';
+
+  @override
+  String get featureContactShortcutsDesc =>
+      'Call people by name, and teach Bolo who \"Mom\" is.';
+
+  @override
+  String get featureContactShortcutsExample => 'Call mom';
+
+  @override
+  String get featureMeetingPrepName => 'Meeting preparation';
+
+  @override
+  String get featureMeetingPrepDesc => 'An agenda and notes before a meeting.';
+
+  @override
+  String get featureCommunicationOrganizerName => 'Communication hub';
+
+  @override
+  String get featureCommunicationOrganizerDesc =>
+      'Keep track of who you need to reply to.';
+
+  @override
+  String get featureCalculationsName => 'Calculations';
+
+  @override
+  String get featureCalculationsDesc =>
+      'Quick sums by voice, worked out on the phone.';
+
+  @override
+  String get featureCalculationsExample => 'What is 250 times 12?';
+
+  @override
+  String get featureWebResearchName => 'Web search';
+
+  @override
+  String get featureWebResearchDesc =>
+      'Bolo asks you first, then opens the search in your browser.';
+
+  @override
+  String get featureWebResearchExample => 'Search for Dhaka metro timings';
+
+  @override
+  String get featureGeneralQuestionsName => 'Quick answers';
+
+  @override
+  String get featureGeneralQuestionsDesc =>
+      '\"Who is…\" and \"what is…\" answers from Wikipedia. Open conversation needs an AI assistant, which isn\'t connected.';
+
+  @override
+  String get featureGeneralQuestionsExample => 'Who is Rabindranath Tagore?';
+
+  @override
+  String get featureWeatherName => 'Weather';
+
+  @override
+  String get featureWeatherDesc =>
+      'Today\'s and tomorrow\'s weather for your city, from Open-Meteo.';
+
+  @override
+  String get featureWeatherExample => 'Will it rain tomorrow?';
+
+  @override
+  String get featureTranslationName => 'Translation';
+
+  @override
+  String get featureTranslationDesc => 'Translate between Bangla and English.';
+
+  @override
+  String get featureConversionsName => 'Time and unit conversions';
+
+  @override
+  String get featureConversionsDesc =>
+      'Convert time zones, lengths, weights and more.';
+
+  @override
+  String get featureLocalDiscoveryName => 'Nearby places';
+
+  @override
+  String get featureLocalDiscoveryDesc =>
+      'Find shops, pharmacies and services near you.';
+
+  @override
+  String get featureTravelPlanningName => 'Travel planning';
+
+  @override
+  String get featureTravelPlanningDesc =>
+      'Plan trips, routes and what to pack.';
+
+  @override
+  String get featureShoppingResearchName => 'Shopping research';
+
+  @override
+  String get featureShoppingResearchDesc =>
+      'Compare products and prices before you buy.';
+
+  @override
+  String get featureStudyPlannerName => 'Study planner';
+
+  @override
+  String get featureStudyPlannerDesc => 'Plan your study time before exams.';
+
+  @override
+  String get featureLearningGoalsName => 'Learning goals';
+
+  @override
+  String get featureLearningGoalsDesc =>
+      'Choose what you want to learn and track it.';
+
+  @override
+  String get featureExplanationsName => 'Explanations';
+
+  @override
+  String get featureExplanationsDesc =>
+      'Topics explained simply, step by step.';
+
+  @override
+  String get featureLanguagePracticeName => 'Language practice';
+
+  @override
+  String get featureLanguagePracticeDesc =>
+      'Practise speaking English or Bangla with Bolo.';
+
+  @override
+  String get featureReadingProgressName => 'Reading progress';
+
+  @override
+  String get featureReadingProgressDesc =>
+      'Keep track of the books you\'re reading.';
+
+  @override
+  String get featurePersonalGrowthName => 'Personal development';
+
+  @override
+  String get featurePersonalGrowthDesc =>
+      'Small steps towards the person you want to be.';
+
+  @override
+  String get featureBusinessOrganizerName => 'Business organiser';
+
+  @override
+  String get featureBusinessOrganizerDesc =>
+      'Keep your work and business details in order.';
+
+  @override
+  String get featureMeetingNotesName => 'Meeting notes';
+
+  @override
+  String get featureMeetingNotesDesc =>
+      'Notes and action points from your meetings.';
+
+  @override
+  String get featureProfessionalWritingName => 'Professional writing';
+
+  @override
+  String get featureProfessionalWritingDesc =>
+      'Letters, applications and reports.';
+
+  @override
+  String get featureProjectPlanningName => 'Project planning';
+
+  @override
+  String get featureProjectPlanningDesc =>
+      'Break projects into milestones and tasks.';
+
+  @override
+  String get featureWorkTasksName => 'Work tasks';
+
+  @override
+  String get featureWorkTasksDesc =>
+      'Keep work tasks apart from personal ones.';
+
+  @override
+  String get featureSmallBusinessName => 'Small-business help';
+
+  @override
+  String get featureSmallBusinessDesc =>
+      'Sales, stock and customer dues for small shops.';
+
+  @override
+  String get featureProfileName => 'Profile';
+
+  @override
+  String get featureProfileDesc =>
+      'Your name and weather city, saved on this phone.';
+
+  @override
+  String get featureLanguagesName => 'App language';
+
+  @override
+  String get featureLanguagesDesc => 'Bangla or English for the whole app.';
+
+  @override
+  String get featureSpeakingName => 'Speaking and voice';
+
+  @override
+  String get featureSpeakingDesc =>
+      'The language you speak in, and whether Bolo answers aloud.';
+
+  @override
+  String get featurePersonalizationName => 'Assistant name and hands-free';
+
+  @override
+  String get featurePersonalizationDesc =>
+      'Rename the assistant, and wake it by saying its name.';
+
+  @override
+  String get featureMemoryName => 'Memory';
+
+  @override
+  String get featureMemoryDesc =>
+      'What you taught Bolo, like who \"Mom\" is. Kept on this phone; delete it any time. Long-term AI memory is not built.';
+
+  @override
+  String get featureNotificationsName => 'Notifications';
+
+  @override
+  String get featureNotificationsDesc =>
+      'Reminder alarms and the daily summary time.';
+
+  @override
+  String get featureSecurityPrivacyName => 'Privacy and security';
+
+  @override
+  String get featureSecurityPrivacyDesc =>
+      'What stays on the phone, and what Bolo does on a locked screen.';
+
+  @override
+  String get featureAccountName => 'Account';
+
+  @override
+  String get featureAccountDesc =>
+      'As a guest, your records live only on this phone.';
+
+  @override
+  String get featureAboutName => 'About Bolo';
+
+  @override
+  String get featureAboutDesc => 'Version and updates.';
+
+  @override
+  String get featurePersonalityName => 'Assistant style';
+
+  @override
+  String get featurePersonalityDesc =>
+      'Choose how Bolo talks: brief or detailed, formal or casual.';
+
+  @override
+  String get featureConnectedServicesName => 'Connected services';
+
+  @override
+  String get featureConnectedServicesDesc =>
+      'Link services like email or a calendar, only with your permission. Nothing is connected today.';
+
+  @override
+  String get featurePlansName => 'Plans';
+
+  @override
+  String get featurePlansDesc =>
+      'Bolo is free to use. Plans and pricing haven\'t been decided.';
+
+  @override
+  String get featureDataManagementName => 'Your data';
+
+  @override
+  String get featureDataManagementDesc =>
+      'Export or delete all your records in one step.';
+
+  @override
+  String get featureHelpName => 'Help and support';
+
+  @override
+  String get featureHelpDesc =>
+      'Guides and a way to contact the team. For now, ask Bolo \"What can you do?\"';
 }

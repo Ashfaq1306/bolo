@@ -2,6 +2,7 @@ import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
 import '../../command/debt_direction.dart';
 import '../../command/on_device_parser.dart';
+import '../../shell/planned_requests.dart';
 import '../online/wiki.dart';
 import 'records_query.dart';
 import 'router_extras.dart';
@@ -652,6 +653,12 @@ ToolCall? unknownFallback(String raw, {String? original}) {
   // recorded or settled; Bolo says so instead of opening an empty card.
   if (classifyDebt(lower, hasAmount: RegExp(r'\d').hasMatch(lower)) == DebtKind.negated) {
     return ToolCall(Tools.chat, {'kind': 'debt_negated'}, lang: lang, transcript: clean);
+  }
+  // "summarize this PDF", "translate…", "help me prepare for my exam": a
+  // capability that is planned but not built. Say so honestly (docs/16).
+  final planned = plannedFeatureFor(lower);
+  if (planned != null) {
+    return ToolCall(Tools.chat, {'kind': 'planned', 'feature': planned.name}, lang: lang, transcript: clean);
   }
   // "sheikh mujibur rahman ke", "পদ্মা সেতু কী": try Wikipedia first (it
   // offers the same web search when it finds nothing clearly about it).

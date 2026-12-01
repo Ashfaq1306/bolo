@@ -16,6 +16,18 @@ Status values (only these):
 "Tested on the emulator" means: a release (obfuscated, R8-shrunk) x86_64 build of v1.2.0, typed commands, results checked against Android's own state (`dumpsys`, the camera service log, the Clock app's scheduled alarms…). Typed commands were used because the emulator has no microphone input.
 
 
+## Product areas (branch `feature/complete-assistant-shell`, unreleased)
+
+The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (21 available, 2 need setup, 44 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
+
+| Capability | How | Status |
+|---|---|---|
+| Five-tab navigation, lazy tabs, Android back → Home | `AppShell` | ✅ Tested (widget tests) · 📱 phone check pending |
+| Status pages for unbuilt capabilities (Coming soon / Needs setup) | `FeatureInfoScreen`, from the registry | ✅ Tested |
+| "Try asking" suggestions on Home | fill the type box; checked against the real pipeline | ✅ Tested |
+| "Summarize this PDF", "translate…", "help me prepare for my exam", "make a budget" | Bolo says it's planned and points to Explore (fallback path only) | ✅ Tested |
+| "What do I have today?" (English, this exact phrasing) | Router doesn't recognise it; offered as a web search. "What's my plan for today?" works | 🟡 Partial (router gap, not changed in this milestone) |
+
 ## Assistant features (v1.3.0)
 
 | Capability | How | Status |
