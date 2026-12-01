@@ -4,6 +4,7 @@ import '../records/models.dart';
 import '../records/records_repository.dart';
 import '../reminders/reminder_scheduler.dart';
 import 'parsed_command.dart';
+import '../money/local_finance.dart';
 
 /// Thrown when code tries to save a financial record without the user's
 /// explicit confirmation. This is a programming error, never a user error:
@@ -29,7 +30,11 @@ class SaveResult {
 
 /// The ONLY place that turns a confirmed proposal into stored records.
 class CommandSaver {
-  CommandSaver({required this.repo, required this.scheduler, required this.now, required this.unlockCheck});
+  CommandSaver({required this.repo, required this.scheduler, required this.now, required this.unlockCheck, this.finance});
+
+  /// Income and repayment history on this phone (Finance v2). Null in
+  /// tests/builds without it: income can't be saved then, and repayments
+  /// still update the debt, just without a history row.
 
   final RecordsRepository repo;
   final ReminderScheduler scheduler;
@@ -39,6 +44,7 @@ class CommandSaver {
   /// written (or undone) while the phone is locked or its state is unknown,
   /// even if a card was somehow shown over the lock screen (docs/14 F1b).
   final Future<bool> Function() unlockCheck;
+  final LocalFinance? finance;
 
   Future<void> _requireUnlocked() async {
     var unlocked = false;
@@ -113,6 +119,22 @@ class CommandSaver {
         ));
         return SaveResult(Collections.expenses, id);
 
+      case CommandIntent.addIncome:
+        final store = finance;
+        if (store == null) throw DraftInvalid([DraftProblem.notSavable]);
+        final receivedAt = draft.date == null || draft.date == DhakaTime.isoDate(now())
+            ? now()
+            : DhakaTime.combine(draft.date, draft.time, defaultHour: 12)!;
+        final id = await store.addIncome(Income(
+          id: '',
+          amountPoisha: draft.amountPoisha!,
+          receivedAt: receivedAt,
+          category: draft.incomeCategory,
+          note: draft.title.trim(),
+          source: draft.source,
+        ));
+        return SaveResult(Collections.incomes, id);
+
       case CommandIntent.addReceivable || CommandIntent.addPayable:
         final id = repo.newId(Collections.ledger);
         await repo.saveLedgerEntry(LedgerEntry(
@@ -131,7 +153,19 @@ class CommandSaver {
       case CommandIntent.settleLedger:
         // Never guess which entry to settle: the user must have picked one.
         if (settleEntryId == null) throw DraftInvalid([DraftProblem.missingPerson]);
-        await repo.settleLedgerEntry(settleEntryId);
+        final entry = (await repo.watchOpenLedger().first).where((e) => e.id == settleEntryId).firstOrNull;
+        if (entry == null) throw DraftInvalid([DraftProblem.missingPerson]);
+        final paid = draft.amountPoisha;
+        // More than is owed is never accepted (a misheard zero, or the wrong entry).
+        if (paid != null && paid > entry.amountPoisha) throw DraftInvalid([DraftProblem.overpayment]);
+        if (paid == null || paid == entry.amountPoisha) {
+          await repo.settleLedgerEntry(entry.id);
+          await finance?.addPayment(ledgerId: entry.id, direction: entry.direction, amountPoisha: entry.amountPoisha, settled: true);
+        } else {
+          // A part-payment: the entry stays open with what is still owed.
+          await repo.setLedgerAmount(entry.id, entry.amountPoisha - paid);
+          await finance?.addPayment(ledgerId: entry.id, direction: entry.direction, amountPoisha: paid, settled: false);
+        }
         return SaveResult(Collections.ledger, settleEntryId);
 
       case CommandIntent.addLedger:

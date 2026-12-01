@@ -839,10 +839,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get partialRepaymentUnsupported =>
-      'This is less than the entry. Bolo can\'t record part-payments yet, and settling would mark the whole entry as paid, so it can\'t be saved here. Settle it when it is fully repaid.';
-
-  @override
   String get moneySome => 'some money';
 
   @override
@@ -1127,14 +1123,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureIncomeDesc =>
-      'Record the money you receive. Not built yet: Bolo keeps expenses and debts only.';
+      'Record the money you receive: salary, sales, freelance work, gifts. Saved only after you confirm, and kept on this phone.';
 
   @override
   String get featureRepaymentsName => 'Repayments';
 
   @override
   String get featureRepaymentsDesc =>
-      'Record part-payments of a debt. For now, you can mark a debt as fully settled.';
+      'Record part of a debt being paid back. What is still owed goes down, and each payment is kept in the entry\'s history.';
 
   @override
   String get featureBudgetsName => 'Budgets';
@@ -1155,7 +1151,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get featureMonthlyReportsDesc =>
-      'A summary of each month to look back on.';
+      'Each month\'s income, spending by category, what is left over and repayments, worked out on this phone from your own records.';
 
   @override
   String get featureFinanceInsightsName => 'Insights';
@@ -1593,5 +1589,106 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String completedOn(String date) {
     return 'Finished $date';
+  }
+
+  @override
+  String get intentIncome => 'Income';
+
+  @override
+  String get problemOverpayment =>
+      'That\'s more than is still owed on this entry.';
+
+  @override
+  String get incSalary => 'Salary';
+
+  @override
+  String get incBusiness => 'Business / sales';
+
+  @override
+  String get incFreelance => 'Freelance';
+
+  @override
+  String get incGift => 'Gift';
+
+  @override
+  String get incOther => 'Other';
+
+  @override
+  String get repaymentAmountLabel =>
+      'Amount paid back (leave empty for all of it)';
+
+  @override
+  String get incomeThisMonth => 'Income this month';
+
+  @override
+  String get incomeEmpty => 'No income recorded this month.';
+
+  @override
+  String get addIncome => 'Add income';
+
+  @override
+  String get recordPayment => 'Record a payment';
+
+  @override
+  String get paymentHistory => 'Payments';
+
+  @override
+  String get paymentHistoryEmpty => 'No payments recorded yet.';
+
+  @override
+  String get paymentSettled => 'settled';
+
+  @override
+  String get financeLocalNote =>
+      'Income and payment history are kept on this phone only.';
+
+  @override
+  String get reportIncome => 'Income';
+
+  @override
+  String get reportSpent => 'Spent';
+
+  @override
+  String get reportNet => 'Income minus spending';
+
+  @override
+  String get reportByCategory => 'Spending by category';
+
+  @override
+  String get reportIncomeBySource => 'Income by source';
+
+  @override
+  String get reportRepaidToYou => 'Paid back to you';
+
+  @override
+  String get reportYouRepaid => 'You paid back';
+
+  @override
+  String get reportBiggest => 'Biggest expense';
+
+  @override
+  String get reportEmpty => 'Nothing recorded in this month.';
+
+  @override
+  String get reportMonth => 'Month';
+
+  @override
+  String speakIncome(String amount, String category) {
+    return '$amount received ($category). Shall I save it?';
+  }
+
+  @override
+  String speakRepayment(String person, String amount) {
+    return '$amount paid back on $person\'s entry. Which one?';
+  }
+
+  @override
+  String partialRepaymentNote(String paid, String remaining) {
+    return 'This records a part-payment of $paid. $remaining will still be owed.';
+  }
+
+  @override
+  String paidSoFar(String amount) {
+    return 'Paid back so far: $amount';
   }
 }

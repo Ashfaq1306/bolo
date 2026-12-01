@@ -157,6 +157,10 @@ class DriftRecordsRepository implements RecordsRepository {
         LedgerEntriesCompanion(status: const Value('settled'), settledAt: Value(_nowMs)),
       );
 
+  @override
+  Future<void> setLedgerAmount(String id, int amountPoisha) async =>
+      _patch(_db.ledgerEntries, id, LedgerEntriesCompanion(amountMinor: Value(amountPoisha)));
+
   /// Deletes are tombstones: the row stays with `deleted_at` set.
   @override
   Future<void> delete(String collection, String id) async {

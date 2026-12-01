@@ -4870,6 +4870,1948 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
   }
 }
 
+class $IncomesTable extends Incomes with TableInfo<$IncomesTable, IncomeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IncomesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerScopeMeta = const VerificationMeta(
+    'ownerScope',
+  );
+  @override
+  late final GeneratedColumn<String> ownerScope = GeneratedColumn<String>(
+    'owner_scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastDeviceIdMeta = const VerificationMeta(
+    'lastDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> lastDeviceId = GeneratedColumn<String>(
+    'last_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta(
+    'syncState',
+  );
+  @override
+  late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
+    'sync_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(SyncStates.local),
+  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
+    'serverUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> serverUpdatedAt = GeneratedColumn<int>(
+    'server_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(RecordOrigins.local),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('BDT'),
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receivedAtMeta = const VerificationMeta(
+    'receivedAt',
+  );
+  @override
+  late final GeneratedColumn<int> receivedAt = GeneratedColumn<int>(
+    'received_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    amountMinor,
+    currency,
+    category,
+    note,
+    receivedAt,
+    source,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'incomes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IncomeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_scope')) {
+      context.handle(
+        _ownerScopeMeta,
+        ownerScope.isAcceptableOrUnknown(data['owner_scope']!, _ownerScopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerScopeMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('last_device_id')) {
+      context.handle(
+        _lastDeviceIdMeta,
+        lastDeviceId.isAcceptableOrUnknown(
+          data['last_device_id']!,
+          _lastDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastDeviceIdMeta);
+    }
+    if (data.containsKey('sync_state')) {
+      context.handle(
+        _syncStateMeta,
+        syncState.isAcceptableOrUnknown(data['sync_state']!, _syncStateMeta),
+      );
+    }
+    if (data.containsKey('server_updated_at')) {
+      context.handle(
+        _serverUpdatedAtMeta,
+        serverUpdatedAt.isAcceptableOrUnknown(
+          data['server_updated_at']!,
+          _serverUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noteMeta);
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(
+        _receivedAtMeta,
+        receivedAt.isAcceptableOrUnknown(data['received_at']!, _receivedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_receivedAtMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  IncomeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IncomeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerScope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_scope'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      lastDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_device_id'],
+      )!,
+      syncState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_state'],
+      )!,
+      serverUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_updated_at'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      receivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}received_at'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+    );
+  }
+
+  @override
+  $IncomesTable createAlias(String alias) {
+    return $IncomesTable(attachedDatabase, alias);
+  }
+}
+
+class IncomeRow extends DataClass implements Insertable<IncomeRow> {
+  /// Stable text id. Records migrated from Firestore keep their document id.
+  final String id;
+
+  /// `device:<deviceId>` for a guest, `account:<uid>` for a registered user.
+  final String ownerScope;
+  final int createdAt;
+  final int updatedAt;
+
+  /// Tombstone: set instead of deleting the row, so sync can propagate it.
+  final int? deletedAt;
+
+  /// Bumped on every local change.
+  final int rev;
+  final String lastDeviceId;
+
+  /// `local` (guest, never syncs), `pending`, `synced`, `conflict`.
+  final String syncState;
+
+  /// Firestore `updatedAt` of the copy this row was last reconciled with.
+  final int? serverUpdatedAt;
+
+  /// `local`, `migrated` (copied from the old Firestore guest data), `imported`.
+  final String origin;
+  final int schemaVersion;
+  final int amountMinor;
+  final String currency;
+
+  /// `salary`, `business`, `freelance`, `gift`, `other`.
+  final String category;
+  final String note;
+  final int receivedAt;
+  final String source;
+  const IncomeRow({
+    required this.id,
+    required this.ownerScope,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.rev,
+    required this.lastDeviceId,
+    required this.syncState,
+    this.serverUpdatedAt,
+    required this.origin,
+    required this.schemaVersion,
+    required this.amountMinor,
+    required this.currency,
+    required this.category,
+    required this.note,
+    required this.receivedAt,
+    required this.source,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_scope'] = Variable<String>(ownerScope);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['rev'] = Variable<int>(rev);
+    map['last_device_id'] = Variable<String>(lastDeviceId);
+    map['sync_state'] = Variable<String>(syncState);
+    if (!nullToAbsent || serverUpdatedAt != null) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt);
+    }
+    map['origin'] = Variable<String>(origin);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency'] = Variable<String>(currency);
+    map['category'] = Variable<String>(category);
+    map['note'] = Variable<String>(note);
+    map['received_at'] = Variable<int>(receivedAt);
+    map['source'] = Variable<String>(source);
+    return map;
+  }
+
+  IncomesCompanion toCompanion(bool nullToAbsent) {
+    return IncomesCompanion(
+      id: Value(id),
+      ownerScope: Value(ownerScope),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      rev: Value(rev),
+      lastDeviceId: Value(lastDeviceId),
+      syncState: Value(syncState),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdatedAt),
+      origin: Value(origin),
+      schemaVersion: Value(schemaVersion),
+      amountMinor: Value(amountMinor),
+      currency: Value(currency),
+      category: Value(category),
+      note: Value(note),
+      receivedAt: Value(receivedAt),
+      source: Value(source),
+    );
+  }
+
+  factory IncomeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IncomeRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerScope: serializer.fromJson<String>(json['ownerScope']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      lastDeviceId: serializer.fromJson<String>(json['lastDeviceId']),
+      syncState: serializer.fromJson<String>(json['syncState']),
+      serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currency: serializer.fromJson<String>(json['currency']),
+      category: serializer.fromJson<String>(json['category']),
+      note: serializer.fromJson<String>(json['note']),
+      receivedAt: serializer.fromJson<int>(json['receivedAt']),
+      source: serializer.fromJson<String>(json['source']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerScope': serializer.toJson<String>(ownerScope),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'rev': serializer.toJson<int>(rev),
+      'lastDeviceId': serializer.toJson<String>(lastDeviceId),
+      'syncState': serializer.toJson<String>(syncState),
+      'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
+      'origin': serializer.toJson<String>(origin),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'currency': serializer.toJson<String>(currency),
+      'category': serializer.toJson<String>(category),
+      'note': serializer.toJson<String>(note),
+      'receivedAt': serializer.toJson<int>(receivedAt),
+      'source': serializer.toJson<String>(source),
+    };
+  }
+
+  IncomeRow copyWith({
+    String? id,
+    String? ownerScope,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    int? rev,
+    String? lastDeviceId,
+    String? syncState,
+    Value<int?> serverUpdatedAt = const Value.absent(),
+    String? origin,
+    int? schemaVersion,
+    int? amountMinor,
+    String? currency,
+    String? category,
+    String? note,
+    int? receivedAt,
+    String? source,
+  }) => IncomeRow(
+    id: id ?? this.id,
+    ownerScope: ownerScope ?? this.ownerScope,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    rev: rev ?? this.rev,
+    lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+    syncState: syncState ?? this.syncState,
+    serverUpdatedAt: serverUpdatedAt.present
+        ? serverUpdatedAt.value
+        : this.serverUpdatedAt,
+    origin: origin ?? this.origin,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    amountMinor: amountMinor ?? this.amountMinor,
+    currency: currency ?? this.currency,
+    category: category ?? this.category,
+    note: note ?? this.note,
+    receivedAt: receivedAt ?? this.receivedAt,
+    source: source ?? this.source,
+  );
+  IncomeRow copyWithCompanion(IncomesCompanion data) {
+    return IncomeRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerScope: data.ownerScope.present
+          ? data.ownerScope.value
+          : this.ownerScope,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      lastDeviceId: data.lastDeviceId.present
+          ? data.lastDeviceId.value
+          : this.lastDeviceId,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      serverUpdatedAt: data.serverUpdatedAt.present
+          ? data.serverUpdatedAt.value
+          : this.serverUpdatedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      category: data.category.present ? data.category.value : this.category,
+      note: data.note.present ? data.note.value : this.note,
+      receivedAt: data.receivedAt.present
+          ? data.receivedAt.value
+          : this.receivedAt,
+      source: data.source.present ? data.source.value : this.source,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomeRow(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('category: $category, ')
+          ..write('note: $note, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    amountMinor,
+    currency,
+    category,
+    note,
+    receivedAt,
+    source,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IncomeRow &&
+          other.id == this.id &&
+          other.ownerScope == this.ownerScope &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.rev == this.rev &&
+          other.lastDeviceId == this.lastDeviceId &&
+          other.syncState == this.syncState &&
+          other.serverUpdatedAt == this.serverUpdatedAt &&
+          other.origin == this.origin &&
+          other.schemaVersion == this.schemaVersion &&
+          other.amountMinor == this.amountMinor &&
+          other.currency == this.currency &&
+          other.category == this.category &&
+          other.note == this.note &&
+          other.receivedAt == this.receivedAt &&
+          other.source == this.source);
+}
+
+class IncomesCompanion extends UpdateCompanion<IncomeRow> {
+  final Value<String> id;
+  final Value<String> ownerScope;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rev;
+  final Value<String> lastDeviceId;
+  final Value<String> syncState;
+  final Value<int?> serverUpdatedAt;
+  final Value<String> origin;
+  final Value<int> schemaVersion;
+  final Value<int> amountMinor;
+  final Value<String> currency;
+  final Value<String> category;
+  final Value<String> note;
+  final Value<int> receivedAt;
+  final Value<String> source;
+  final Value<int> rowid;
+  const IncomesCompanion({
+    this.id = const Value.absent(),
+    this.ownerScope = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.lastDeviceId = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.category = const Value.absent(),
+    this.note = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IncomesCompanion.insert({
+    required String id,
+    required String ownerScope,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    required String lastDeviceId,
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required int amountMinor,
+    this.currency = const Value.absent(),
+    required String category,
+    required String note,
+    required int receivedAt,
+    required String source,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerScope = Value(ownerScope),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       lastDeviceId = Value(lastDeviceId),
+       amountMinor = Value(amountMinor),
+       category = Value(category),
+       note = Value(note),
+       receivedAt = Value(receivedAt),
+       source = Value(source);
+  static Insertable<IncomeRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerScope,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rev,
+    Expression<String>? lastDeviceId,
+    Expression<String>? syncState,
+    Expression<int>? serverUpdatedAt,
+    Expression<String>? origin,
+    Expression<int>? schemaVersion,
+    Expression<int>? amountMinor,
+    Expression<String>? currency,
+    Expression<String>? category,
+    Expression<String>? note,
+    Expression<int>? receivedAt,
+    Expression<String>? source,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerScope != null) 'owner_scope': ownerScope,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rev != null) 'rev': rev,
+      if (lastDeviceId != null) 'last_device_id': lastDeviceId,
+      if (syncState != null) 'sync_state': syncState,
+      if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
+      if (origin != null) 'origin': origin,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currency != null) 'currency': currency,
+      if (category != null) 'category': category,
+      if (note != null) 'note': note,
+      if (receivedAt != null) 'received_at': receivedAt,
+      if (source != null) 'source': source,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IncomesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerScope,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rev,
+    Value<String>? lastDeviceId,
+    Value<String>? syncState,
+    Value<int?>? serverUpdatedAt,
+    Value<String>? origin,
+    Value<int>? schemaVersion,
+    Value<int>? amountMinor,
+    Value<String>? currency,
+    Value<String>? category,
+    Value<String>? note,
+    Value<int>? receivedAt,
+    Value<String>? source,
+    Value<int>? rowid,
+  }) {
+    return IncomesCompanion(
+      id: id ?? this.id,
+      ownerScope: ownerScope ?? this.ownerScope,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rev: rev ?? this.rev,
+      lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+      syncState: syncState ?? this.syncState,
+      serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
+      origin: origin ?? this.origin,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      amountMinor: amountMinor ?? this.amountMinor,
+      currency: currency ?? this.currency,
+      category: category ?? this.category,
+      note: note ?? this.note,
+      receivedAt: receivedAt ?? this.receivedAt,
+      source: source ?? this.source,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerScope.present) {
+      map['owner_scope'] = Variable<String>(ownerScope.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (lastDeviceId.present) {
+      map['last_device_id'] = Variable<String>(lastDeviceId.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(syncState.value);
+    }
+    if (serverUpdatedAt.present) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<int>(receivedAt.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IncomesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('category: $category, ')
+          ..write('note: $note, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('source: $source, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LedgerPaymentsTable extends LedgerPayments
+    with TableInfo<$LedgerPaymentsTable, LedgerPaymentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LedgerPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerScopeMeta = const VerificationMeta(
+    'ownerScope',
+  );
+  @override
+  late final GeneratedColumn<String> ownerScope = GeneratedColumn<String>(
+    'owner_scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revMeta = const VerificationMeta('rev');
+  @override
+  late final GeneratedColumn<int> rev = GeneratedColumn<int>(
+    'rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastDeviceIdMeta = const VerificationMeta(
+    'lastDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> lastDeviceId = GeneratedColumn<String>(
+    'last_device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta(
+    'syncState',
+  );
+  @override
+  late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
+    'sync_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(SyncStates.local),
+  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
+    'serverUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> serverUpdatedAt = GeneratedColumn<int>(
+    'server_updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(RecordOrigins.local),
+  );
+  static const VerificationMeta _schemaVersionMeta = const VerificationMeta(
+    'schemaVersion',
+  );
+  @override
+  late final GeneratedColumn<int> schemaVersion = GeneratedColumn<int>(
+    'schema_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _ledgerIdMeta = const VerificationMeta(
+    'ledgerId',
+  );
+  @override
+  late final GeneratedColumn<String> ledgerId = GeneratedColumn<String>(
+    'ledger_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
+  @override
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMinorMeta = const VerificationMeta(
+    'amountMinor',
+  );
+  @override
+  late final GeneratedColumn<int> amountMinor = GeneratedColumn<int>(
+    'amount_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('BDT'),
+  );
+  static const VerificationMeta _paidAtMeta = const VerificationMeta('paidAt');
+  @override
+  late final GeneratedColumn<int> paidAt = GeneratedColumn<int>(
+    'paid_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _settledMeta = const VerificationMeta(
+    'settled',
+  );
+  @override
+  late final GeneratedColumn<bool> settled = GeneratedColumn<bool>(
+    'settled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("settled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    ledgerId,
+    direction,
+    amountMinor,
+    currency,
+    paidAt,
+    settled,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ledger_payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LedgerPaymentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('owner_scope')) {
+      context.handle(
+        _ownerScopeMeta,
+        ownerScope.isAcceptableOrUnknown(data['owner_scope']!, _ownerScopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerScopeMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('rev')) {
+      context.handle(
+        _revMeta,
+        rev.isAcceptableOrUnknown(data['rev']!, _revMeta),
+      );
+    }
+    if (data.containsKey('last_device_id')) {
+      context.handle(
+        _lastDeviceIdMeta,
+        lastDeviceId.isAcceptableOrUnknown(
+          data['last_device_id']!,
+          _lastDeviceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastDeviceIdMeta);
+    }
+    if (data.containsKey('sync_state')) {
+      context.handle(
+        _syncStateMeta,
+        syncState.isAcceptableOrUnknown(data['sync_state']!, _syncStateMeta),
+      );
+    }
+    if (data.containsKey('server_updated_at')) {
+      context.handle(
+        _serverUpdatedAtMeta,
+        serverUpdatedAt.isAcceptableOrUnknown(
+          data['server_updated_at']!,
+          _serverUpdatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('schema_version')) {
+      context.handle(
+        _schemaVersionMeta,
+        schemaVersion.isAcceptableOrUnknown(
+          data['schema_version']!,
+          _schemaVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ledger_id')) {
+      context.handle(
+        _ledgerIdMeta,
+        ledgerId.isAcceptableOrUnknown(data['ledger_id']!, _ledgerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ledgerIdMeta);
+    }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_directionMeta);
+    }
+    if (data.containsKey('amount_minor')) {
+      context.handle(
+        _amountMinorMeta,
+        amountMinor.isAcceptableOrUnknown(
+          data['amount_minor']!,
+          _amountMinorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMinorMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('paid_at')) {
+      context.handle(
+        _paidAtMeta,
+        paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paidAtMeta);
+    }
+    if (data.containsKey('settled')) {
+      context.handle(
+        _settledMeta,
+        settled.isAcceptableOrUnknown(data['settled']!, _settledMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LedgerPaymentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LedgerPaymentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerScope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_scope'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      rev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rev'],
+      )!,
+      lastDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_device_id'],
+      )!,
+      syncState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_state'],
+      )!,
+      serverUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_updated_at'],
+      ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      schemaVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}schema_version'],
+      )!,
+      ledgerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ledger_id'],
+      )!,
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      )!,
+      amountMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_minor'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      paidAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paid_at'],
+      )!,
+      settled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}settled'],
+      )!,
+    );
+  }
+
+  @override
+  $LedgerPaymentsTable createAlias(String alias) {
+    return $LedgerPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class LedgerPaymentRow extends DataClass
+    implements Insertable<LedgerPaymentRow> {
+  /// Stable text id. Records migrated from Firestore keep their document id.
+  final String id;
+
+  /// `device:<deviceId>` for a guest, `account:<uid>` for a registered user.
+  final String ownerScope;
+  final int createdAt;
+  final int updatedAt;
+
+  /// Tombstone: set instead of deleting the row, so sync can propagate it.
+  final int? deletedAt;
+
+  /// Bumped on every local change.
+  final int rev;
+  final String lastDeviceId;
+
+  /// `local` (guest, never syncs), `pending`, `synced`, `conflict`.
+  final String syncState;
+
+  /// Firestore `updatedAt` of the copy this row was last reconciled with.
+  final int? serverUpdatedAt;
+
+  /// `local`, `migrated` (copied from the old Firestore guest data), `imported`.
+  final String origin;
+  final int schemaVersion;
+  final String ledgerId;
+
+  /// The entry's direction (`receivable` / `payable`), kept so reports can
+  /// tell money received back from money paid back after the entry closes.
+  final String direction;
+  final int amountMinor;
+  final String currency;
+  final int paidAt;
+
+  /// True when this payment closed the entry.
+  final bool settled;
+  const LedgerPaymentRow({
+    required this.id,
+    required this.ownerScope,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.rev,
+    required this.lastDeviceId,
+    required this.syncState,
+    this.serverUpdatedAt,
+    required this.origin,
+    required this.schemaVersion,
+    required this.ledgerId,
+    required this.direction,
+    required this.amountMinor,
+    required this.currency,
+    required this.paidAt,
+    required this.settled,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['owner_scope'] = Variable<String>(ownerScope);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['rev'] = Variable<int>(rev);
+    map['last_device_id'] = Variable<String>(lastDeviceId);
+    map['sync_state'] = Variable<String>(syncState);
+    if (!nullToAbsent || serverUpdatedAt != null) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt);
+    }
+    map['origin'] = Variable<String>(origin);
+    map['schema_version'] = Variable<int>(schemaVersion);
+    map['ledger_id'] = Variable<String>(ledgerId);
+    map['direction'] = Variable<String>(direction);
+    map['amount_minor'] = Variable<int>(amountMinor);
+    map['currency'] = Variable<String>(currency);
+    map['paid_at'] = Variable<int>(paidAt);
+    map['settled'] = Variable<bool>(settled);
+    return map;
+  }
+
+  LedgerPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return LedgerPaymentsCompanion(
+      id: Value(id),
+      ownerScope: Value(ownerScope),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      rev: Value(rev),
+      lastDeviceId: Value(lastDeviceId),
+      syncState: Value(syncState),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverUpdatedAt),
+      origin: Value(origin),
+      schemaVersion: Value(schemaVersion),
+      ledgerId: Value(ledgerId),
+      direction: Value(direction),
+      amountMinor: Value(amountMinor),
+      currency: Value(currency),
+      paidAt: Value(paidAt),
+      settled: Value(settled),
+    );
+  }
+
+  factory LedgerPaymentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LedgerPaymentRow(
+      id: serializer.fromJson<String>(json['id']),
+      ownerScope: serializer.fromJson<String>(json['ownerScope']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      rev: serializer.fromJson<int>(json['rev']),
+      lastDeviceId: serializer.fromJson<String>(json['lastDeviceId']),
+      syncState: serializer.fromJson<String>(json['syncState']),
+      serverUpdatedAt: serializer.fromJson<int?>(json['serverUpdatedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
+      schemaVersion: serializer.fromJson<int>(json['schemaVersion']),
+      ledgerId: serializer.fromJson<String>(json['ledgerId']),
+      direction: serializer.fromJson<String>(json['direction']),
+      amountMinor: serializer.fromJson<int>(json['amountMinor']),
+      currency: serializer.fromJson<String>(json['currency']),
+      paidAt: serializer.fromJson<int>(json['paidAt']),
+      settled: serializer.fromJson<bool>(json['settled']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ownerScope': serializer.toJson<String>(ownerScope),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'rev': serializer.toJson<int>(rev),
+      'lastDeviceId': serializer.toJson<String>(lastDeviceId),
+      'syncState': serializer.toJson<String>(syncState),
+      'serverUpdatedAt': serializer.toJson<int?>(serverUpdatedAt),
+      'origin': serializer.toJson<String>(origin),
+      'schemaVersion': serializer.toJson<int>(schemaVersion),
+      'ledgerId': serializer.toJson<String>(ledgerId),
+      'direction': serializer.toJson<String>(direction),
+      'amountMinor': serializer.toJson<int>(amountMinor),
+      'currency': serializer.toJson<String>(currency),
+      'paidAt': serializer.toJson<int>(paidAt),
+      'settled': serializer.toJson<bool>(settled),
+    };
+  }
+
+  LedgerPaymentRow copyWith({
+    String? id,
+    String? ownerScope,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    int? rev,
+    String? lastDeviceId,
+    String? syncState,
+    Value<int?> serverUpdatedAt = const Value.absent(),
+    String? origin,
+    int? schemaVersion,
+    String? ledgerId,
+    String? direction,
+    int? amountMinor,
+    String? currency,
+    int? paidAt,
+    bool? settled,
+  }) => LedgerPaymentRow(
+    id: id ?? this.id,
+    ownerScope: ownerScope ?? this.ownerScope,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    rev: rev ?? this.rev,
+    lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+    syncState: syncState ?? this.syncState,
+    serverUpdatedAt: serverUpdatedAt.present
+        ? serverUpdatedAt.value
+        : this.serverUpdatedAt,
+    origin: origin ?? this.origin,
+    schemaVersion: schemaVersion ?? this.schemaVersion,
+    ledgerId: ledgerId ?? this.ledgerId,
+    direction: direction ?? this.direction,
+    amountMinor: amountMinor ?? this.amountMinor,
+    currency: currency ?? this.currency,
+    paidAt: paidAt ?? this.paidAt,
+    settled: settled ?? this.settled,
+  );
+  LedgerPaymentRow copyWithCompanion(LedgerPaymentsCompanion data) {
+    return LedgerPaymentRow(
+      id: data.id.present ? data.id.value : this.id,
+      ownerScope: data.ownerScope.present
+          ? data.ownerScope.value
+          : this.ownerScope,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      rev: data.rev.present ? data.rev.value : this.rev,
+      lastDeviceId: data.lastDeviceId.present
+          ? data.lastDeviceId.value
+          : this.lastDeviceId,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      serverUpdatedAt: data.serverUpdatedAt.present
+          ? data.serverUpdatedAt.value
+          : this.serverUpdatedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      schemaVersion: data.schemaVersion.present
+          ? data.schemaVersion.value
+          : this.schemaVersion,
+      ledgerId: data.ledgerId.present ? data.ledgerId.value : this.ledgerId,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      amountMinor: data.amountMinor.present
+          ? data.amountMinor.value
+          : this.amountMinor,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
+      settled: data.settled.present ? data.settled.value : this.settled,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LedgerPaymentRow(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('ledgerId: $ledgerId, ')
+          ..write('direction: $direction, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('settled: $settled')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerScope,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    rev,
+    lastDeviceId,
+    syncState,
+    serverUpdatedAt,
+    origin,
+    schemaVersion,
+    ledgerId,
+    direction,
+    amountMinor,
+    currency,
+    paidAt,
+    settled,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LedgerPaymentRow &&
+          other.id == this.id &&
+          other.ownerScope == this.ownerScope &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.rev == this.rev &&
+          other.lastDeviceId == this.lastDeviceId &&
+          other.syncState == this.syncState &&
+          other.serverUpdatedAt == this.serverUpdatedAt &&
+          other.origin == this.origin &&
+          other.schemaVersion == this.schemaVersion &&
+          other.ledgerId == this.ledgerId &&
+          other.direction == this.direction &&
+          other.amountMinor == this.amountMinor &&
+          other.currency == this.currency &&
+          other.paidAt == this.paidAt &&
+          other.settled == this.settled);
+}
+
+class LedgerPaymentsCompanion extends UpdateCompanion<LedgerPaymentRow> {
+  final Value<String> id;
+  final Value<String> ownerScope;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rev;
+  final Value<String> lastDeviceId;
+  final Value<String> syncState;
+  final Value<int?> serverUpdatedAt;
+  final Value<String> origin;
+  final Value<int> schemaVersion;
+  final Value<String> ledgerId;
+  final Value<String> direction;
+  final Value<int> amountMinor;
+  final Value<String> currency;
+  final Value<int> paidAt;
+  final Value<bool> settled;
+  final Value<int> rowid;
+  const LedgerPaymentsCompanion({
+    this.id = const Value.absent(),
+    this.ownerScope = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    this.lastDeviceId = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    this.ledgerId = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.amountMinor = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.paidAt = const Value.absent(),
+    this.settled = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LedgerPaymentsCompanion.insert({
+    required String id,
+    required String ownerScope,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rev = const Value.absent(),
+    required String lastDeviceId,
+    this.syncState = const Value.absent(),
+    this.serverUpdatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.schemaVersion = const Value.absent(),
+    required String ledgerId,
+    required String direction,
+    required int amountMinor,
+    this.currency = const Value.absent(),
+    required int paidAt,
+    this.settled = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ownerScope = Value(ownerScope),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       lastDeviceId = Value(lastDeviceId),
+       ledgerId = Value(ledgerId),
+       direction = Value(direction),
+       amountMinor = Value(amountMinor),
+       paidAt = Value(paidAt);
+  static Insertable<LedgerPaymentRow> custom({
+    Expression<String>? id,
+    Expression<String>? ownerScope,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rev,
+    Expression<String>? lastDeviceId,
+    Expression<String>? syncState,
+    Expression<int>? serverUpdatedAt,
+    Expression<String>? origin,
+    Expression<int>? schemaVersion,
+    Expression<String>? ledgerId,
+    Expression<String>? direction,
+    Expression<int>? amountMinor,
+    Expression<String>? currency,
+    Expression<int>? paidAt,
+    Expression<bool>? settled,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerScope != null) 'owner_scope': ownerScope,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rev != null) 'rev': rev,
+      if (lastDeviceId != null) 'last_device_id': lastDeviceId,
+      if (syncState != null) 'sync_state': syncState,
+      if (serverUpdatedAt != null) 'server_updated_at': serverUpdatedAt,
+      if (origin != null) 'origin': origin,
+      if (schemaVersion != null) 'schema_version': schemaVersion,
+      if (ledgerId != null) 'ledger_id': ledgerId,
+      if (direction != null) 'direction': direction,
+      if (amountMinor != null) 'amount_minor': amountMinor,
+      if (currency != null) 'currency': currency,
+      if (paidAt != null) 'paid_at': paidAt,
+      if (settled != null) 'settled': settled,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LedgerPaymentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? ownerScope,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rev,
+    Value<String>? lastDeviceId,
+    Value<String>? syncState,
+    Value<int?>? serverUpdatedAt,
+    Value<String>? origin,
+    Value<int>? schemaVersion,
+    Value<String>? ledgerId,
+    Value<String>? direction,
+    Value<int>? amountMinor,
+    Value<String>? currency,
+    Value<int>? paidAt,
+    Value<bool>? settled,
+    Value<int>? rowid,
+  }) {
+    return LedgerPaymentsCompanion(
+      id: id ?? this.id,
+      ownerScope: ownerScope ?? this.ownerScope,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rev: rev ?? this.rev,
+      lastDeviceId: lastDeviceId ?? this.lastDeviceId,
+      syncState: syncState ?? this.syncState,
+      serverUpdatedAt: serverUpdatedAt ?? this.serverUpdatedAt,
+      origin: origin ?? this.origin,
+      schemaVersion: schemaVersion ?? this.schemaVersion,
+      ledgerId: ledgerId ?? this.ledgerId,
+      direction: direction ?? this.direction,
+      amountMinor: amountMinor ?? this.amountMinor,
+      currency: currency ?? this.currency,
+      paidAt: paidAt ?? this.paidAt,
+      settled: settled ?? this.settled,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ownerScope.present) {
+      map['owner_scope'] = Variable<String>(ownerScope.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rev.present) {
+      map['rev'] = Variable<int>(rev.value);
+    }
+    if (lastDeviceId.present) {
+      map['last_device_id'] = Variable<String>(lastDeviceId.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(syncState.value);
+    }
+    if (serverUpdatedAt.present) {
+      map['server_updated_at'] = Variable<int>(serverUpdatedAt.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (schemaVersion.present) {
+      map['schema_version'] = Variable<int>(schemaVersion.value);
+    }
+    if (ledgerId.present) {
+      map['ledger_id'] = Variable<String>(ledgerId.value);
+    }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
+    if (amountMinor.present) {
+      map['amount_minor'] = Variable<int>(amountMinor.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (paidAt.present) {
+      map['paid_at'] = Variable<int>(paidAt.value);
+    }
+    if (settled.present) {
+      map['settled'] = Variable<bool>(settled.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LedgerPaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerScope: $ownerScope, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rev: $rev, ')
+          ..write('lastDeviceId: $lastDeviceId, ')
+          ..write('syncState: $syncState, ')
+          ..write('serverUpdatedAt: $serverUpdatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('schemaVersion: $schemaVersion, ')
+          ..write('ledgerId: $ledgerId, ')
+          ..write('direction: $direction, ')
+          ..write('amountMinor: $amountMinor, ')
+          ..write('currency: $currency, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('settled: $settled, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $InboxItemsTable extends InboxItems
     with TableInfo<$InboxItemsTable, InboxRow> {
   @override
@@ -6170,6 +8112,8 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
   late final $ExpensesTable expenses = $ExpensesTable(this);
   late final $LedgerEntriesTable ledgerEntries = $LedgerEntriesTable(this);
   late final $NotesTable notes = $NotesTable(this);
+  late final $IncomesTable incomes = $IncomesTable(this);
+  late final $LedgerPaymentsTable ledgerPayments = $LedgerPaymentsTable(this);
   late final $InboxItemsTable inboxItems = $InboxItemsTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final $MigrationRunsTable migrationRuns = $MigrationRunsTable(this);
@@ -6214,6 +8158,14 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
     'notes_owner_updated',
     'CREATE INDEX notes_owner_updated ON notes (owner_scope, deleted_at, updated_at)',
   );
+  late final Index incomesOwnerTime = Index(
+    'incomes_owner_time',
+    'CREATE INDEX incomes_owner_time ON incomes (owner_scope, deleted_at, received_at)',
+  );
+  late final Index ledgerPaymentsOwnerLedger = Index(
+    'ledger_payments_owner_ledger',
+    'CREATE INDEX ledger_payments_owner_ledger ON ledger_payments (owner_scope, ledger_id, paid_at)',
+  );
   late final Index inboxOwnerTime = Index(
     'inbox_owner_time',
     'CREATE INDEX inbox_owner_time ON inbox_items (owner_scope, created_at)',
@@ -6228,6 +8180,8 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
     expenses,
     ledgerEntries,
     notes,
+    incomes,
+    ledgerPayments,
     inboxItems,
     appMeta,
     migrationRuns,
@@ -6242,6 +8196,8 @@ abstract class _$BoloDatabase extends GeneratedDatabase {
     ledgerOwnerStatus,
     ledgerSync,
     notesOwnerUpdated,
+    incomesOwnerTime,
+    ledgerPaymentsOwnerLedger,
     inboxOwnerTime,
   ];
 }
@@ -8471,6 +10427,900 @@ typedef $$NotesTableProcessedTableManager =
       NoteRow,
       PrefetchHooks Function()
     >;
+typedef $$IncomesTableCreateCompanionBuilder = IncomesCompanion Function({
+  required String id,
+  required String ownerScope,
+  required int createdAt,
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<int> rev,
+  required String lastDeviceId,
+  Value<String> syncState,
+  Value<int?> serverUpdatedAt,
+  Value<String> origin,
+  Value<int> schemaVersion,
+  required int amountMinor,
+  Value<String> currency,
+  required String category,
+  required String note,
+  required int receivedAt,
+  required String source,
+  Value<int> rowid,
+});
+typedef $$IncomesTableUpdateCompanionBuilder = IncomesCompanion Function({
+  Value<String> id,
+  Value<String> ownerScope,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<int> rev,
+  Value<String> lastDeviceId,
+  Value<String> syncState,
+  Value<int?> serverUpdatedAt,
+  Value<String> origin,
+  Value<int> schemaVersion,
+  Value<int> amountMinor,
+  Value<String> currency,
+  Value<String> category,
+  Value<String> note,
+  Value<int> receivedAt,
+  Value<String> source,
+  Value<int> rowid,
+});
+
+class $$IncomesTableFilterComposer
+    extends Composer<_$BoloDatabase, $IncomesTable> {
+  $$IncomesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$IncomesTableOrderingComposer
+    extends Composer<_$BoloDatabase, $IncomesTable> {
+  $$IncomesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$IncomesTableAnnotationComposer
+    extends Composer<_$BoloDatabase, $IncomesTable> {
+  $$IncomesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+}
+
+class $$IncomesTableTableManager
+    extends
+        RootTableManager<
+          _$BoloDatabase,
+          $IncomesTable,
+          IncomeRow,
+          $$IncomesTableFilterComposer,
+          $$IncomesTableOrderingComposer,
+          $$IncomesTableAnnotationComposer,
+          $$IncomesTableCreateCompanionBuilder,
+          $$IncomesTableUpdateCompanionBuilder,
+          (IncomeRow, BaseReferences<_$BoloDatabase, $IncomesTable, IncomeRow>),
+          IncomeRow,
+          PrefetchHooks Function()
+        > {
+  $$IncomesTableTableManager(_$BoloDatabase db, $IncomesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IncomesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IncomesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$IncomesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerScope = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<String> lastDeviceId = const Value.absent(),
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> receivedAt = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => IncomesCompanion(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                amountMinor: amountMinor,
+                currency: currency,
+                category: category,
+                note: note,
+                receivedAt: receivedAt,
+                source: source,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerScope,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                required String lastDeviceId,
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required int amountMinor,
+                Value<String> currency = const Value.absent(),
+                required String category,
+                required String note,
+                required int receivedAt,
+                required String source,
+                Value<int> rowid = const Value.absent(),
+              }) => IncomesCompanion.insert(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                amountMinor: amountMinor,
+                currency: currency,
+                category: category,
+                note: note,
+                receivedAt: receivedAt,
+                source: source,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$IncomesTable, IncomeRow>(table),
+                  BaseReferences<_$BoloDatabase, $IncomesTable, IncomeRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$IncomesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BoloDatabase,
+      $IncomesTable,
+      IncomeRow,
+      $$IncomesTableFilterComposer,
+      $$IncomesTableOrderingComposer,
+      $$IncomesTableAnnotationComposer,
+      $$IncomesTableCreateCompanionBuilder,
+      $$IncomesTableUpdateCompanionBuilder,
+      (IncomeRow, BaseReferences<_$BoloDatabase, $IncomesTable, IncomeRow>),
+      IncomeRow,
+      PrefetchHooks Function()
+    >;
+typedef $$LedgerPaymentsTableCreateCompanionBuilder =
+    LedgerPaymentsCompanion Function({
+      required String id,
+      required String ownerScope,
+      required int createdAt,
+      required int updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rev,
+      required String lastDeviceId,
+      Value<String> syncState,
+      Value<int?> serverUpdatedAt,
+      Value<String> origin,
+      Value<int> schemaVersion,
+      required String ledgerId,
+      required String direction,
+      required int amountMinor,
+      Value<String> currency,
+      required int paidAt,
+      Value<bool> settled,
+      Value<int> rowid,
+    });
+typedef $$LedgerPaymentsTableUpdateCompanionBuilder =
+    LedgerPaymentsCompanion Function({
+      Value<String> id,
+      Value<String> ownerScope,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int?> deletedAt,
+      Value<int> rev,
+      Value<String> lastDeviceId,
+      Value<String> syncState,
+      Value<int?> serverUpdatedAt,
+      Value<String> origin,
+      Value<int> schemaVersion,
+      Value<String> ledgerId,
+      Value<String> direction,
+      Value<int> amountMinor,
+      Value<String> currency,
+      Value<int> paidAt,
+      Value<bool> settled,
+      Value<int> rowid,
+    });
+
+class $$LedgerPaymentsTableFilterComposer
+    extends Composer<_$BoloDatabase, $LedgerPaymentsTable> {
+  $$LedgerPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get settled => $composableBuilder(
+    column: $table.settled,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LedgerPaymentsTableOrderingComposer
+    extends Composer<_$BoloDatabase, $LedgerPaymentsTable> {
+  $$LedgerPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rev => $composableBuilder(
+    column: $table.rev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ledgerId => $composableBuilder(
+    column: $table.ledgerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get settled => $composableBuilder(
+    column: $table.settled,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LedgerPaymentsTableAnnotationComposer
+    extends Composer<_$BoloDatabase, $LedgerPaymentsTable> {
+  $$LedgerPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerScope => $composableBuilder(
+    column: $table.ownerScope,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get rev =>
+      $composableBuilder(column: $table.rev, builder: (column) => column);
+
+  GeneratedColumn<String> get lastDeviceId => $composableBuilder(
+    column: $table.lastDeviceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<int> get serverUpdatedAt => $composableBuilder(
+    column: $table.serverUpdatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<int> get schemaVersion => $composableBuilder(
+    column: $table.schemaVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ledgerId =>
+      $composableBuilder(column: $table.ledgerId, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMinor => $composableBuilder(
+    column: $table.amountMinor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get settled =>
+      $composableBuilder(column: $table.settled, builder: (column) => column);
+}
+
+class $$LedgerPaymentsTableTableManager
+    extends
+        RootTableManager<
+          _$BoloDatabase,
+          $LedgerPaymentsTable,
+          LedgerPaymentRow,
+          $$LedgerPaymentsTableFilterComposer,
+          $$LedgerPaymentsTableOrderingComposer,
+          $$LedgerPaymentsTableAnnotationComposer,
+          $$LedgerPaymentsTableCreateCompanionBuilder,
+          $$LedgerPaymentsTableUpdateCompanionBuilder,
+          (
+            LedgerPaymentRow,
+            BaseReferences<
+              _$BoloDatabase,
+              $LedgerPaymentsTable,
+              LedgerPaymentRow
+            >,
+          ),
+          LedgerPaymentRow,
+          PrefetchHooks Function()
+        > {
+  $$LedgerPaymentsTableTableManager(
+    _$BoloDatabase db,
+    $LedgerPaymentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LedgerPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LedgerPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LedgerPaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> ownerScope = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                Value<String> lastDeviceId = const Value.absent(),
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                Value<String> ledgerId = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<int> amountMinor = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> paidAt = const Value.absent(),
+                Value<bool> settled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LedgerPaymentsCompanion(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                ledgerId: ledgerId,
+                direction: direction,
+                amountMinor: amountMinor,
+                currency: currency,
+                paidAt: paidAt,
+                settled: settled,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String ownerScope,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rev = const Value.absent(),
+                required String lastDeviceId,
+                Value<String> syncState = const Value.absent(),
+                Value<int?> serverUpdatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<int> schemaVersion = const Value.absent(),
+                required String ledgerId,
+                required String direction,
+                required int amountMinor,
+                Value<String> currency = const Value.absent(),
+                required int paidAt,
+                Value<bool> settled = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LedgerPaymentsCompanion.insert(
+                id: id,
+                ownerScope: ownerScope,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rev: rev,
+                lastDeviceId: lastDeviceId,
+                syncState: syncState,
+                serverUpdatedAt: serverUpdatedAt,
+                origin: origin,
+                schemaVersion: schemaVersion,
+                ledgerId: ledgerId,
+                direction: direction,
+                amountMinor: amountMinor,
+                currency: currency,
+                paidAt: paidAt,
+                settled: settled,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LedgerPaymentsTable, LedgerPaymentRow>(table),
+                  BaseReferences<
+                    _$BoloDatabase,
+                    $LedgerPaymentsTable,
+                    LedgerPaymentRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LedgerPaymentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$BoloDatabase,
+      $LedgerPaymentsTable,
+      LedgerPaymentRow,
+      $$LedgerPaymentsTableFilterComposer,
+      $$LedgerPaymentsTableOrderingComposer,
+      $$LedgerPaymentsTableAnnotationComposer,
+      $$LedgerPaymentsTableCreateCompanionBuilder,
+      $$LedgerPaymentsTableUpdateCompanionBuilder,
+      (
+        LedgerPaymentRow,
+        BaseReferences<_$BoloDatabase, $LedgerPaymentsTable, LedgerPaymentRow>,
+      ),
+      LedgerPaymentRow,
+      PrefetchHooks Function()
+    >;
 typedef $$InboxItemsTableCreateCompanionBuilder = InboxItemsCompanion Function({
   required String id,
   required String ownerScope,
@@ -9252,6 +12102,10 @@ class $BoloDatabaseManager {
       $$LedgerEntriesTableTableManager(_db, _db.ledgerEntries);
   $$NotesTableTableManager get notes =>
       $$NotesTableTableManager(_db, _db.notes);
+  $$IncomesTableTableManager get incomes =>
+      $$IncomesTableTableManager(_db, _db.incomes);
+  $$LedgerPaymentsTableTableManager get ledgerPayments =>
+      $$LedgerPaymentsTableTableManager(_db, _db.ledgerPayments);
   $$InboxItemsTableTableManager get inboxItems =>
       $$InboxItemsTableTableManager(_db, _db.inboxItems);
   $$AppMetaTableTableManager get appMeta =>

@@ -1,6 +1,7 @@
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
 import '../../../core/money.dart';
+import '../../money/local_finance.dart';
 import '../../records/models.dart';
 import '../../reminders/reminder_occurrence.dart';
 
@@ -23,13 +24,16 @@ abstract final class RecordQueries {
   static const owedToMe = 'owed_to_me';
   static const iOwe = 'i_owe';
 
-  static const all = {spentToday, spentWeek, spentMonth, biggestExpense, todayPlan, tasks, reminders, prioritize, owedToMe, iOwe};
+  /// Finance v2: "how much did I earn this month?"
+  static const incomeMonth = 'income_month';
+
+  static const all = {spentToday, spentWeek, spentMonth, biggestExpense, todayPlan, tasks, reminders, prioritize, owedToMe, iOwe, incomeMonth};
 }
 
 /// The records a question may look at. Built by [RecordsReader] from the
 /// same repository the screens use (local Drift for guests).
 class RecordsSnapshot {
-  const RecordsSnapshot({this.reminders = const [], this.tasks = const [], this.expenses = const [], this.openLedger = const []});
+  const RecordsSnapshot({this.reminders = const [], this.tasks = const [], this.expenses = const [], this.openLedger = const [], this.incomes = const []});
 
   final List<Reminder> reminders;
   final List<TaskItem> tasks;
@@ -37,6 +41,9 @@ class RecordsSnapshot {
   /// Expenses since the start of the month or 7 days ago, whichever is earlier.
   final List<Expense> expenses;
   final List<LedgerEntry> openLedger;
+
+  /// This month's income (Finance v2, local).
+  final List<Income> incomes;
 }
 
 typedef RecordsReader = Future<RecordsSnapshot> Function();
@@ -59,6 +66,13 @@ String? recordQuery(String raw) {
   }
 
   final spendWord = r'spen[dt]|spending|expenses?|khoroch|khorch|kharach|খরচ';
+  // "how much did I earn this month", "এই মাসে কত আয় হলো", "ei mashe koto income holo"
+  // (asked, with no amount: "salary 30000 pelam" is new income).
+  if (has(r'(^|[^a-z])(earn|earned|income|inkam|aay|aai)([^a-z]|$)|ইনকাম|(?<![ঀ-৿])আয়(?![ঀ-৿])') &&
+      has(r'how much|what.?s|what is|koto|কত|total|show|dekhao|দেখাও|bolo|বলো') &&
+      !has(r'\d|tax|ট্যাক্স')) {
+    return RecordQueries.incomeMonth;
+  }
   final askWord = r'how much|how many|what|which|show|tell|total|koto|কত|ki ki|কী কী|কি কি|কোন|kon|dekhao|দেখাও|bolo|বলো|list';
   if (has(r'biggest|largest|highest|most expensive|sobcheye beshi|sob theke beshi|সবচেয়ে বেশি|সবচেয়ে বড়|sobcheye boro|boro khoroch|বড় খরচ') &&
       has(spendWord)) {
@@ -127,6 +141,14 @@ String answerRecordQuery(String what, RecordsSnapshot s, DateTime now, String la
   int sum(Iterable<Expense> e) => e.fold(0, (a, x) => a + x.amountPoisha);
 
   switch (what) {
+    case RecordQueries.incomeMonth:
+      final list = s.incomes.where((i) => !i.receivedAt.isBefore(monthStart)).toList();
+      if (list.isEmpty) return en ? 'No income recorded this month.' : 'এ মাসে কোনো আয় লেখা নেই।';
+      final total = list.fold(0, (a, i) => a + i.amountPoisha);
+      return en
+          ? 'Income recorded this month: ${tk(total)} (${n(list.length)} ${list.length == 1 ? 'entry' : 'entries'}).'
+          : 'এ মাসে মোট ${tk(total)} আয় লেখা আছে (${n(list.length)}টি)।';
+
     case RecordQueries.spentToday:
       final list = s.expenses.where((e) => today(e.spentAt)).toList();
       if (list.isEmpty) return en ? 'You have no expenses recorded today.' : 'আজ কোনো খরচ লেখা নেই।';

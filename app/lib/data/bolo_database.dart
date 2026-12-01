@@ -133,6 +133,41 @@ class Notes extends Table with RecordColumns {
   BoolColumn get pinned => boolean().withDefault(const Constant(false))();
 }
 
+/// Money received (Finance v2, schema 3, docs/16 § 16.11). Like [Notes],
+/// kept on this phone for every user until registered sync (Phase 2).
+/// Amounts are integer poisha; saved only after the user's Confirm.
+@TableIndex(name: 'incomes_owner_time', columns: {#ownerScope, #deletedAt, #receivedAt})
+@DataClassName('IncomeRow')
+class Incomes extends Table with RecordColumns {
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+
+  /// `salary`, `business`, `freelance`, `gift`, `other`.
+  TextColumn get category => text()();
+  TextColumn get note => text()();
+  IntColumn get receivedAt => integer()();
+  TextColumn get source => text()();
+}
+
+/// One repayment of a debt (Finance v2, schema 3): the history behind a
+/// ledger entry's remaining amount. The entry's `amount` is what is still
+/// owed; the payments say what was paid and when. On this phone only.
+@TableIndex(name: 'ledger_payments_owner_ledger', columns: {#ownerScope, #ledgerId, #paidAt})
+@DataClassName('LedgerPaymentRow')
+class LedgerPayments extends Table with RecordColumns {
+  TextColumn get ledgerId => text()();
+
+  /// The entry's direction (`receivable` / `payable`), kept so reports can
+  /// tell money received back from money paid back after the entry closes.
+  TextColumn get direction => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+  IntColumn get paidAt => integer()();
+
+  /// True when this payment closed the entry.
+  BoolColumn get settled => boolean().withDefault(const Constant(false))();
+}
+
 /// Captures that could not be understood yet (usually offline). Never synced.
 @TableIndex(name: 'inbox_owner_time', columns: {#ownerScope, #createdAt})
 @DataClassName('InboxRow')
@@ -195,6 +230,8 @@ class MigrationItems extends Table {
   Expenses,
   LedgerEntries,
   Notes,
+  Incomes,
+  LedgerPayments,
   InboxItems,
   AppMeta,
   MigrationRuns,
@@ -206,19 +243,25 @@ class BoloDatabase extends _$BoloDatabase {
   /// Opens `bolo.sqlite` in the app's private documents folder.
   factory BoloDatabase.open() => BoloDatabase(driftDatabase(name: 'bolo'));
 
-  /// 1: Phase 1 records. 2: notes (Plan v2).
+  /// 1: Phase 1 records. 2: notes (Plan v2). 3: incomes, ledger payments (Finance v2).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         // Each `from < N` step only adds; existing rows are never touched.
-        // Tested from the exact v1 SQL (test/fixtures/schema_v1.sql).
+        // Tested from the exact v1 and v2 SQL (test/fixtures/schema_v*.sql).
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(notes);
             await m.createIndex(notesOwnerUpdated);
+          }
+          if (from < 3) {
+            await m.createTable(incomes);
+            await m.createIndex(incomesOwnerTime);
+            await m.createTable(ledgerPayments);
+            await m.createIndex(ledgerPaymentsOwnerLedger);
           }
         },
         beforeOpen: (details) async {

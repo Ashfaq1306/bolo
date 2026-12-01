@@ -79,7 +79,7 @@ void main() {
       });
       addTearDown(db.close);
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.data.values.first, 2);
+      expect(version.data.values.first, db.schemaVersion, reason: 'upgraded to the latest version');
       final reminders = await db.select(db.reminders).get();
       expect(reminders.single.title, 'Pay rent', reason: 'an existing record must survive the upgrade unchanged');
       await db.into(db.notes).insert(NotesCompanion.insert(

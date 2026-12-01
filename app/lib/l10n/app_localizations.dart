@@ -1544,12 +1544,6 @@ abstract class AppLocalizations {
   /// **'You owe {person}'**
   String ledgerYouOweThem(String person);
 
-  /// No description provided for @partialRepaymentUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'This is less than the entry. Bolo can\'t record part-payments yet, and settling would mark the whole entry as paid, so it can\'t be saved here. Settle it when it is fully repaid.'**
-  String get partialRepaymentUnsupported;
-
   /// No description provided for @moneySome.
   ///
   /// In en, this message translates to:
@@ -2069,7 +2063,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureIncomeDesc.
   ///
   /// In en, this message translates to:
-  /// **'Record the money you receive. Not built yet: Bolo keeps expenses and debts only.'**
+  /// **'Record the money you receive: salary, sales, freelance work, gifts. Saved only after you confirm, and kept on this phone.'**
   String get featureIncomeDesc;
 
   /// No description provided for @featureRepaymentsName.
@@ -2081,7 +2075,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureRepaymentsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Record part-payments of a debt. For now, you can mark a debt as fully settled.'**
+  /// **'Record part of a debt being paid back. What is still owed goes down, and each payment is kept in the entry\'s history.'**
   String get featureRepaymentsDesc;
 
   /// No description provided for @featureBudgetsName.
@@ -2117,7 +2111,7 @@ abstract class AppLocalizations {
   /// No description provided for @featureMonthlyReportsDesc.
   ///
   /// In en, this message translates to:
-  /// **'A summary of each month to look back on.'**
+  /// **'Each month\'s income, spending by category, what is left over and repayments, worked out on this phone from your own records.'**
   String get featureMonthlyReportsDesc;
 
   /// No description provided for @featureFinanceInsightsName.
@@ -2899,6 +2893,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finished {date}'**
   String completedOn(String date);
+
+  /// No description provided for @intentIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get intentIncome;
+
+  /// No description provided for @problemOverpayment.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s more than is still owed on this entry.'**
+  String get problemOverpayment;
+
+  /// No description provided for @incSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get incSalary;
+
+  /// No description provided for @incBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business / sales'**
+  String get incBusiness;
+
+  /// No description provided for @incFreelance.
+  ///
+  /// In en, this message translates to:
+  /// **'Freelance'**
+  String get incFreelance;
+
+  /// No description provided for @incGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift'**
+  String get incGift;
+
+  /// No description provided for @incOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get incOther;
+
+  /// No description provided for @repaymentAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid back (leave empty for all of it)'**
+  String get repaymentAmountLabel;
+
+  /// No description provided for @incomeThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Income this month'**
+  String get incomeThisMonth;
+
+  /// No description provided for @incomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No income recorded this month.'**
+  String get incomeEmpty;
+
+  /// No description provided for @addIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get addIncome;
+
+  /// No description provided for @recordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a payment'**
+  String get recordPayment;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get paymentHistory;
+
+  /// No description provided for @paymentHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments recorded yet.'**
+  String get paymentHistoryEmpty;
+
+  /// No description provided for @paymentSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'settled'**
+  String get paymentSettled;
+
+  /// No description provided for @financeLocalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and payment history are kept on this phone only.'**
+  String get financeLocalNote;
+
+  /// No description provided for @reportIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get reportIncome;
+
+  /// No description provided for @reportSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get reportSpent;
+
+  /// No description provided for @reportNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Income minus spending'**
+  String get reportNet;
+
+  /// No description provided for @reportByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get reportByCategory;
+
+  /// No description provided for @reportIncomeBySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Income by source'**
+  String get reportIncomeBySource;
+
+  /// No description provided for @reportRepaidToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back to you'**
+  String get reportRepaidToYou;
+
+  /// No description provided for @reportYouRepaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid back'**
+  String get reportYouRepaid;
+
+  /// No description provided for @reportBiggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest expense'**
+  String get reportBiggest;
+
+  /// No description provided for @reportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded in this month.'**
+  String get reportEmpty;
+
+  /// No description provided for @reportMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get reportMonth;
+
+  /// No description provided for @speakIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} received ({category}). Shall I save it?'**
+  String speakIncome(String amount, String category);
+
+  /// No description provided for @speakRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid back on {person}\'s entry. Which one?'**
+  String speakRepayment(String person, String amount);
+
+  /// No description provided for @partialRepaymentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This records a part-payment of {paid}. {remaining} will still be owed.'**
+  String partialRepaymentNote(String paid, String remaining);
+
+  /// No description provided for @paidSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back so far: {amount}'**
+  String paidSoFar(String amount);
 }
 
 class _AppLocalizationsDelegate

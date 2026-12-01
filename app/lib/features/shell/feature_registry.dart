@@ -224,11 +224,12 @@ const List<BoloFeature> featureRegistry = [
       destination: FeatureDestination.finance),
   BoloFeature(FeatureId.spendingCategories, FeatureGroup.finance, _a, Icons.category_rounded,
       destination: FeatureDestination.finance),
-  BoloFeature(FeatureId.income, FeatureGroup.finance, _soon, Icons.savings_rounded),
-  BoloFeature(FeatureId.repayments, FeatureGroup.finance, _soon, Icons.published_with_changes_rounded),
+  BoloFeature(FeatureId.income, FeatureGroup.finance, _a, Icons.savings_rounded, destination: FeatureDestination.finance),
+  BoloFeature(FeatureId.repayments, FeatureGroup.finance, _a, Icons.published_with_changes_rounded,
+      destination: FeatureDestination.finance),
   BoloFeature(FeatureId.budgets, FeatureGroup.finance, _soon, Icons.pie_chart_rounded),
   BoloFeature(FeatureId.savingsGoals, FeatureGroup.finance, _soon, Icons.track_changes_rounded),
-  BoloFeature(FeatureId.monthlyReports, FeatureGroup.finance, _soon, Icons.summarize_rounded),
+  BoloFeature(FeatureId.monthlyReports, FeatureGroup.finance, _a, Icons.summarize_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.financeInsights, FeatureGroup.finance, _soon, Icons.lightbulb_rounded),
 
   // ---------------- Explore: knowledge and documents ----------------

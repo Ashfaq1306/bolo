@@ -17,6 +17,7 @@ import '../voice/face_mood.dart';
 import '../voice/orb_face.dart';
 import 'command_saver.dart';
 import 'parsed_command.dart';
+import '../money/local_finance.dart';
 
 /// How a card closed.
 enum CardOutcome { saved, closed, correctByVoice }
@@ -38,8 +39,10 @@ class _VoiceCorrectionRequest {
 
 /// Opens the confirmation card and shows the "Saved / Undo" snackbar.
 /// Returns true only when the user saved it.
-Future<bool> showConfirmationSheet(BuildContext context, WidgetRef ref, ParsedCommand proposal) async =>
-    (await showProposalCard(context, ref, proposal)).outcome == CardOutcome.saved;
+/// [settleEntryId]: for a repayment, the ledger entry already chosen (the
+/// Finance tab's "Record a payment").
+Future<bool> showConfirmationSheet(BuildContext context, WidgetRef ref, ParsedCommand proposal, {String? settleEntryId}) async =>
+    (await showProposalCard(context, ref, proposal, settleEntryId: settleEntryId)).outcome == CardOutcome.saved;
 
 /// [showConfirmationSheet] with the full outcome. [allowVoiceCorrection]
 /// adds a "correct by voice" button (cards Bolo proposed; not manual entry).
@@ -47,7 +50,7 @@ Future<bool> showConfirmationSheet(BuildContext context, WidgetRef ref, ParsedCo
 /// The card shows personal data and can save it, so it opens only on an
 /// unlocked phone: if the phone is locked Bolo asks Android to unlock, and
 /// if that fails (or the state is unknown) no card is shown (docs/14 F1b).
-Future<CardResult> showProposalCard(BuildContext context, WidgetRef ref, ParsedCommand proposal, {bool allowVoiceCorrection = false}) async {
+Future<CardResult> showProposalCard(BuildContext context, WidgetRef ref, ParsedCommand proposal, {bool allowVoiceCorrection = false, String? settleEntryId}) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = AppLocalizations.of(context);
   if (!await ensureUnlocked(ref.read(deviceBridgeProvider))) {
@@ -60,7 +63,7 @@ Future<CardResult> showProposalCard(BuildContext context, WidgetRef ref, ParsedC
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => ConfirmationSheet(proposal: proposal, allowVoiceCorrection: allowVoiceCorrection),
+    builder: (_) => ConfirmationSheet(proposal: proposal, allowVoiceCorrection: allowVoiceCorrection, settleEntryId: settleEntryId),
   );
   if (result is _VoiceCorrectionRequest) return CardResult(CardOutcome.correctByVoice, result.draft);
   if (result is! (SaveResult, bool)) return const CardResult(CardOutcome.closed);
@@ -119,8 +122,11 @@ Future<void> ensureReminderPermissions(BuildContext context, WidgetRef ref) asyn
 }
 
 class ConfirmationSheet extends ConsumerStatefulWidget {
-  const ConfirmationSheet({super.key, required this.proposal, this.allowVoiceCorrection = false});
+  const ConfirmationSheet({super.key, required this.proposal, this.allowVoiceCorrection = false, this.settleEntryId});
   final ParsedCommand proposal;
+
+  /// A repayment's entry, when the user already chose it.
+  final String? settleEntryId;
 
   /// Show "correct by voice" (for time, date or amount) on cards Bolo proposed.
   final bool allowVoiceCorrection;
@@ -136,7 +142,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
   late final _amount = TextEditingController(
     text: widget.proposal.amountPoisha == null ? '' : _plainAmount(widget.proposal.amountPoisha!),
   );
-  String? _settleId;
+  late String? _settleId = widget.settleEntryId;
   bool _saving = false;
   bool _addToCalendar = false;
 
@@ -164,6 +170,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     CommandIntent.createReminder,
     CommandIntent.createTask,
     CommandIntent.addExpense,
+    CommandIntent.addIncome,
     CommandIntent.addReceivable,
     CommandIntent.addPayable,
     CommandIntent.settleLedger,
@@ -177,16 +184,26 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     super.dispose();
   }
 
-  /// A repayment smaller than the chosen entry ("200 of the 500"). The
-  /// ledger can only mark a whole entry as settled (no partial amounts in the
-  /// data model), so this is blocked instead of silently settling it all.
-  bool _partialSettlement() {
-    if (_draft.intent != CommandIntent.settleLedger || _settleId == null) return false;
-    final repaid = _draft.amountPoisha;
-    if (repaid == null) return false;
+  /// The chosen ledger entry of a repayment, if any.
+  LedgerEntry? _settleEntry() {
+    if (_draft.intent != CommandIntent.settleLedger || _settleId == null) return null;
     final entries = ref.read(openLedgerProvider).value ?? const <LedgerEntry>[];
-    final entry = entries.where((e) => e.id == _settleId).firstOrNull;
-    return entry != null && repaid < entry.amountPoisha;
+    return entries.where((e) => e.id == _settleId).firstOrNull;
+  }
+
+  /// "200 of the 500": recorded as a part-payment (Finance v2). The entry
+  /// stays open with the rest; nothing settles the whole entry by mistake.
+  bool _partialSettlement() {
+    final entry = _settleEntry();
+    final repaid = _draft.amountPoisha;
+    return entry != null && repaid != null && repaid < entry.amountPoisha;
+  }
+
+  /// More than is still owed: never saved.
+  bool _overpaid() {
+    final entry = _settleEntry();
+    final repaid = _draft.amountPoisha;
+    return entry != null && repaid != null && repaid > entry.amountPoisha;
   }
 
   void _sync() {
@@ -291,7 +308,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     final canSave = _draft.intent.isSavable &&
         problems.isEmpty &&
         (_draft.intent != CommandIntent.settleLedger || _settleId != null) &&
-        !_partialSettlement() &&
+        !_overpaid() &&
         !_saving;
     final financial = _draft.intent.isFinancial;
     final ambiguityText = l.ambiguity(_draft.ambiguity);
@@ -424,12 +441,13 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
           onChanged: (_) => setState(_sync),
         );
 
-    Widget amountField() => TextField(
+    Widget amountField({String? label}) => TextField(
+          key: const ValueKey('amountField'),
           controller: _amount,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
           decoration: InputDecoration(
-            labelText: l.fieldAmount,
+            labelText: label ?? l.fieldAmount,
             prefixText: '৳ ',
             helperText: _draft.amountPoisha == null ? null : Money.format(_draft.amountPoisha!, languageCode: lang),
           ),
@@ -506,6 +524,27 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
           titleField(l.fieldNote),
           dateTimeRow(withTime: false),
         ];
+      case CommandIntent.addIncome:
+        return [
+          amountField(),
+          gap(),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final c in IncomeCategory.values)
+              ChoiceChip(
+                avatar: Icon(incomeCategoryIcon(c), size: 18),
+                label: Text(l.incomeCategory(c)),
+                selected: _draft.incomeCategory == c,
+                onSelected: (_) => setState(() => _draft = _draft.copyWith(incomeCategory: c)),
+              ),
+          ]),
+          gap(),
+          titleField(l.fieldNote),
+          dateTimeRow(withTime: false),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l.financeLocalNote, style: theme.textTheme.bodySmall),
+          ),
+        ];
       case CommandIntent.addReceivable || CommandIntent.addPayable || CommandIntent.addLedger:
         final receivable = _draft.intent == CommandIntent.addReceivable;
         final unclear = _draft.intent == CommandIntent.addLedger;
@@ -557,10 +596,23 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
             .toList();
         return [
           personField(),
+          // Optional: empty = the whole entry. Shown so a misheard amount can be fixed.
+          amountField(label: l.repaymentAmountLabel),
+          gap(),
           Text(l.pickEntryToSettle, style: theme.textTheme.titleSmall),
           if (entries.isEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(l.noOpenEntries)),
-          if (_partialSettlement())
-            _Banner(icon: Icons.info_rounded, color: BoloColors.amber, text: l.partialRepaymentUnsupported),
+          if (_settleEntry() case final entry? when _partialSettlement())
+            _Banner(
+              key: const ValueKey('partialRepaymentNote'),
+              icon: Icons.info_rounded,
+              color: BoloColors.amber,
+              text: l.partialRepaymentNote(
+                Money.format(_draft.amountPoisha!, languageCode: lang),
+                Money.format(entry.amountPoisha - _draft.amountPoisha!, languageCode: lang),
+              ),
+            ),
+          if (_overpaid())
+            _Banner(icon: Icons.error_outline_rounded, color: theme.colorScheme.error, text: l.problemOverpayment),
           RadioGroup<String>(
             groupValue: _settleId,
             onChanged: (v) => setState(() => _settleId = v),
@@ -585,7 +637,7 @@ extension on ParsedCommand {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.icon, required this.color, required this.text, this.child});
+  const _Banner({super.key, required this.icon, required this.color, required this.text, this.child});
   final IconData icon;
   final Color color;
   final String text;

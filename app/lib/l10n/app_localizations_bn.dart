@@ -834,10 +834,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get partialRepaymentUnsupported =>
-      'এটা হিসাবের চেয়ে কম। বলো এখনো আংশিক পরিশোধ লিখতে পারে না, আর পরিশোধ করলে পুরো হিসাবটাই শোধ ধরা হবে, তাই এখানে সেভ করা যাবে না। পুরোটা শোধ হলে পরিশোধ করুন।';
-
-  @override
   String get moneySome => 'কিছু টাকা';
 
   @override
@@ -1120,14 +1116,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get featureIncomeDesc =>
-      'যে টাকা পান তা লিখে রাখা। এখনো তৈরি হয়নি: বলো এখন শুধু খরচ আর পাওনা-দেনা রাখে।';
+      'যে টাকা পান তা লিখে রাখুন: বেতন, বিক্রি, ফ্রিল্যান্স, উপহার। আপনি নিশ্চিত করলে তবেই রাখা হয়, আর এই ফোনেই থাকে।';
 
   @override
   String get featureRepaymentsName => 'কিস্তিতে শোধ';
 
   @override
   String get featureRepaymentsDesc =>
-      'ধারের কিছু অংশ শোধের হিসাব। আপাতত পুরো ধার শোধ হয়েছে বলে চিহ্ন দিতে পারেন।';
+      'ধারের কিছু অংশ শোধের হিসাব। যা বাকি থাকে তা কমে, আর প্রতিটি শোধ হিসাবের ইতিহাসে থাকে।';
 
   @override
   String get featureBudgetsName => 'বাজেট';
@@ -1148,7 +1144,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get featureMonthlyReportsDesc =>
-      'প্রতি মাসের হিসাবের সারাংশ, পরে দেখার জন্য।';
+      'প্রতি মাসের আয়, ধরন অনুযায়ী খরচ, কত রইল আর শোধের হিসাব, আপনার নিজের হিসাব থেকে এই ফোনেই।';
 
   @override
   String get featureFinanceInsightsName => 'খরচের ধারা';
@@ -1578,5 +1574,103 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String completedOn(String date) {
     return 'শেষ হয়েছে $date';
+  }
+
+  @override
+  String get intentIncome => 'আয়';
+
+  @override
+  String get problemOverpayment => 'এই হিসাবে যত বাকি আছে, এটা তার চেয়ে বেশি।';
+
+  @override
+  String get incSalary => 'বেতন';
+
+  @override
+  String get incBusiness => 'ব্যবসা / বিক্রি';
+
+  @override
+  String get incFreelance => 'ফ্রিল্যান্স';
+
+  @override
+  String get incGift => 'উপহার';
+
+  @override
+  String get incOther => 'অন্যান্য';
+
+  @override
+  String get repaymentAmountLabel => 'কত টাকা শোধ হলো (পুরোটা হলে খালি রাখুন)';
+
+  @override
+  String get incomeThisMonth => 'এ মাসের আয়';
+
+  @override
+  String get incomeEmpty => 'এ মাসে কোনো আয় লেখা নেই।';
+
+  @override
+  String get addIncome => 'আয় যোগ করুন';
+
+  @override
+  String get recordPayment => 'শোধ লিখুন';
+
+  @override
+  String get paymentHistory => 'শোধের হিসাব';
+
+  @override
+  String get paymentHistoryEmpty => 'এখনো কোনো শোধ লেখা হয়নি।';
+
+  @override
+  String get paymentSettled => 'পুরো শোধ';
+
+  @override
+  String get financeLocalNote => 'আয় আর শোধের হিসাব শুধু এই ফোনে থাকে।';
+
+  @override
+  String get reportIncome => 'আয়';
+
+  @override
+  String get reportSpent => 'খরচ';
+
+  @override
+  String get reportNet => 'আয় বাদ খরচ';
+
+  @override
+  String get reportByCategory => 'ধরন অনুযায়ী খরচ';
+
+  @override
+  String get reportIncomeBySource => 'উৎস অনুযায়ী আয়';
+
+  @override
+  String get reportRepaidToYou => 'আপনাকে শোধ করেছে';
+
+  @override
+  String get reportYouRepaid => 'আপনি শোধ করেছেন';
+
+  @override
+  String get reportBiggest => 'সবচেয়ে বড় খরচ';
+
+  @override
+  String get reportEmpty => 'এই মাসে কিছু লেখা নেই।';
+
+  @override
+  String get reportMonth => 'মাস';
+
+  @override
+  String speakIncome(String amount, String category) {
+    return '$amount আয় ($category)। সেভ করব?';
+  }
+
+  @override
+  String speakRepayment(String person, String amount) {
+    return '$person-এর হিসাবে $amount শোধ। কোনটা?';
+  }
+
+  @override
+  String partialRepaymentNote(String paid, String remaining) {
+    return 'এটা $paid আংশিক শোধ হিসেবে লেখা হবে। বাকি থাকবে $remaining।';
+  }
+
+  @override
+  String paidSoFar(String amount) {
+    return 'এ পর্যন্ত শোধ: $amount';
   }
 }

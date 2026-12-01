@@ -1,6 +1,6 @@
 # 16. Product structure, navigation and capability registry
 
-Status: product shell **merged to main** (PR #7, 2026-12-02). Plan v2 (§ 16.10) on branch `feature/plan-v2`. Not released in an APK yet.
+Status: product shell (PR #7) and Plan v2 (PR #8, § 16.10) **merged to main**, 2026-12-02. Finance v2 (§ 16.11) on branch `feature/finance-v2`. Not released in an APK yet.
 
 This document describes what Bolo *is structured to become*, and, separately and precisely, what of it works today. Where the two differ, the app says so on screen (§ 16.4).
 
@@ -58,9 +58,9 @@ Honesty rules (enforced by tests in `test/assistant_shell_test.dart`):
 
 Changing a status is a product decision: update this table and `CAPABILITY_MATRIX.md` in the same change.
 
-## 16.5 Capability matrix (generated from the registry, 2026-12-02, Plan v2)
+## 16.5 Capability matrix (generated from the registry, 2026-12-02, Finance v2)
 
-24 available · 2 need setup · 41 coming soon · 0 beta · 0 unavailable (67 total).
+27 available · 2 need setup · 38 coming soon · 0 beta · 0 unavailable (67 total).
 
 **Plan**
 
@@ -69,9 +69,9 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `tasks` | Tasks | ✅ Available | Plan tab | — |
 | `reminders` | Reminders | ✅ Available | Plan tab | notifications |
 | `upcoming` | Upcoming | ✅ Available | Plan tab | — |
-| `daily_planner` | Daily planner | ✅ Available | Own screen (from Plan) | — |
-| `notes` | Notes | ✅ Available | Own screen (from Plan) | — |
-| `completed` | Completed | ✅ Available | Own screen (from Plan) | — |
+| `daily_planner` | Daily planner | ✅ Available | Own screen (from its tab) | — |
+| `notes` | Notes | ✅ Available | Own screen (from its tab) | — |
+| `completed` | Completed | ✅ Available | Own screen (from its tab) | — |
 | `calendar` | Calendar | ⏳ Coming soon | Info page | calendar |
 | `routines` | Routines | ⏳ Coming soon | Info page | — |
 | `habits` | Habits | ⏳ Coming soon | Info page | — |
@@ -85,11 +85,11 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `debts` | Debts and dues | ✅ Available | Finance tab | — |
 | `finance_overview` | Overview | ✅ Available | Finance tab | — |
 | `spending_categories` | Spending categories | ✅ Available | Finance tab | — |
-| `income` | Income | ⏳ Coming soon | Info page | — |
-| `repayments` | Repayments | ⏳ Coming soon | Info page | — |
+| `income` | Income | ✅ Available | Finance tab | — |
+| `repayments` | Repayments | ✅ Available | Finance tab | — |
 | `budgets` | Budgets | ⏳ Coming soon | Info page | — |
 | `savings_goals` | Savings goals | ⏳ Coming soon | Info page | — |
-| `monthly_reports` | Monthly reports | ⏳ Coming soon | Info page | — |
+| `monthly_reports` | Monthly reports | ✅ Available | Own screen (from its tab) | — |
 | `finance_insights` | Insights | ⏳ Coming soon | Info page | — |
 
 **Explore · Knowledge and documents**
@@ -170,8 +170,7 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `help` | Help and support | ⏳ Coming soon | Info page | — |
 
 Notes on the honest edges:
-- **Income** is not a record type. Adding it needs a schema change (Drift + Firestore codec + rules), so it is Coming soon, not faked on the Finance screen.
-- **Repayments**: today a debt can only be marked fully settled; part-payments are Coming soon.
+- **Income** and **payment history** (Finance v2) are kept only on the phone, also for registered accounts, until registered sync. The Finance screens say so.
 - **Calendar**: a reminder card can add the event to the phone's calendar app; a calendar *view* in Bolo is Coming soon.
 - **Notes** are kept only on the phone, also for registered accounts (no Firestore copy until registered sync). The Notes screen says so.
 - **Quick answers / Weather** need the one-time "Online answers" consent (docs/14 § 14.19). The status is static (`requiresSetup`) even after consent; the page wording ("works after you turn something on") stays true either way.
@@ -213,7 +212,9 @@ Ordered by dependency; every step needs the founders' go-ahead (docs/10). "Schem
 | ~~Completed history, Notes, Daily planner~~ | done in Plan v2 (§ 16.10) | — |
 | Notes sync for registered accounts | registered sync (Phase 2): outbox, Firestore rules for `notes` | rules change needs approval; never before the guest migration |
 | Routines, Habits, Goals | schema (new record types), like `notes` | local-only for guests |
-| Income, partial repayments, budgets, savings goals, monthly reports, insights | schema; reports/insights computed on the phone (like the daily summary) | money keeps poisha + Confirm; never AI-written |
+| ~~Income, partial repayments, monthly reports~~ | done in Finance v2 (§ 16.11) | — |
+| Budgets, savings goals, insights | schema (budgets/goals tables); computed on the phone, like reports | money keeps poisha + Confirm; never AI-written |
+| Income / payment history sync for registered accounts | registered sync (Phase 2) | rules change needs approval |
 | Daily planner, calendar view | existing reminders/tasks; calendar read permission only if reading the phone calendar | ask permission on first use |
 | Translation, explanations, document summaries / Q&A, PDF help, professional writing, open conversation | `ConversationalAi` provider (IMPLEMENTATION_PLAN step 4): Blaze, API key in Secret Manager, deploy approval | docs/14 § 14.5/14.12 gates; guest cloud AI stays off; files only after explicit pick |
 | Document storage, file organisation, reading lists | storage decision (local vs registered sync) | no automatic file access |
@@ -223,7 +224,7 @@ Ordered by dependency; every step needs the founders' go-ahead (docs/10). "Schem
 | Assistant style (personality) | a small preference + reply templates | — |
 | Your data (export / delete all) | export format; delete path for local + any cloud data | needs an approved migration/deletion plan for Firestore data |
 
-Recommended next milestone: **"Finance v2, on the phone"**: Income as a record type, partial repayments of debts, and monthly reports computed on the phone. It reuses the schema-migration path proven by `notes` (schema 2), needs no external service, and keeps money in poisha with Confirm. Write held-out set 7 (income, part-payments) before touching the parser.
+Recommended next milestone: **"Physical-phone validation of v1.4"** (IMPLEMENTATION_PLAN step 1) before more features: the shell, Plan v2 and Finance v2 have only been tested in unit/widget tests and an emulator-free debug build. Upgrade an existing install (schema 1 → 3 on real data), run docs/15 plus the new flows, then release. After that: **Budgets and savings goals** (schema 4), the last two Finance items, with held-out set 8 first.
 
 ## 16.10 Plan v2 (branch `feature/plan-v2`, 2026-12-02)
 
@@ -243,3 +244,19 @@ Three Plan capabilities became real, from the user's own data on this phone. Not
 **Data and safety:** schema 1 → 2 only adds `notes` and its index. Notes are local for every user; there's no Firestore change, rules change, deploy or new dependency. Registered accounts' completed history uses an equality-only Firestore query sorted on the phone, so no new index.
 
 **Evaluation:** held-out set 6 (36 sentences, 12 per style; written and committed **before** any router change, commit `2ad39e3`; SHA-256 `c85adb87a70b093b9f4c11bd8e9ccdc6618b7b50994d87a2720f0793c80e3727`) scored **36/36** on its single run. It was written by the same author as the rules, so treat this as an upper bound. All earlier sets are unchanged (tuning 319/319 with 25 new development cases; held-out 1: 33/40, 3: 49/52, 4: 54/54, 5: 45/45; debt dev 45/45).
+
+## 16.11 Finance v2 (branch `feature/finance-v2`, 2026-12-02)
+
+| Capability | What it does | Where it lives |
+|---|---|---|
+| **Income** | Record money received (salary, business/sales, freelance, gift, other) through the same card as every money record: amount, source, note, date, and **Confirm**. Shown on the Finance tab ("Income this month", latest 5) | `money/local_finance.dart` (`LocalFinance`), Drift `incomes` (schema 3) |
+| **Part-payments** | "Karim returned 200 of the 500": the card now has an editable "amount paid back" (empty = all). Less than owed → the entry stays open with the rest and the card says how much remains; exactly what is owed → settled; more → refused. Each payment is kept in the entry's history (tap a debt). Until now a part-payment was blocked (the card refused to save it). The Settle button also goes through the saver now (unlock check, history) | `command_saver.dart`, `confirmation_sheet.dart`, Drift `ledger_payments`; `RecordsRepository.setLedgerAmount` |
+| **Monthly reports** | Any of the last 12 months: income, spending, income minus spending, spending by category, biggest expense, income by source, repayments received / paid. Dhaka months; real sums only | `money/monthly_report.dart` (pure, tested), `monthly_report_screen.dart` |
+
+**By voice** (on-device parser, then the confirmation card):
+- "beton pelam 30000 taka", "বোনাস পেয়েছি ১০০০০ টাকা", "Got my salary today, 45000 taka" → `add_income` (financial: always confirmed). It needs an income word, an amount and no paying word, and runs **after** the debt rules, so "bua ke 2500 taka beton dilam" and "income tax 4000 taka dilam" stay expenses and repayments stay repayments. "kal" means yesterday for income, as for expenses.
+- "How much did I earn this month?", "এই মাসে কত আয় হলো" → `query_records` `income_month`, from the local income only. If income can't be read, the other record answers still work.
+
+**Data and safety:** schema 2 → 3 only adds `incomes`, `ledger_payments` and their indexes. Income and history are local for every user. For registered (Firestore) accounts a part-payment changes `amountPoisha`, a field the current rules already allow, so there are **no rules, deploy or dependency changes**. The AI backend's schema (`functions/`) doesn't know `add_income`; the AI is off, and that's documented for when it's connected.
+
+**Evaluation:** held-out set 7 (36 sentences, 12 per style; committed before any parser change, `633073e`; SHA-256 `b04ab4c11168ab30ac444f9b3c73d06ee4ea6bfe613edff40eed310b7507c1db`) scored **35/36** on its single run: income 18/18, income questions 6/6, negatives 11/12. The miss: "Borrowed 5000 taka from Kamal" → `add_ledger` (the existing debt rules ask who owes whom instead of "I owe Kamal"). That's on the safe side and wasn't tuned. Same author as the rules, so it's an upper bound. All earlier sets are unchanged; tuning set 333/333 with 14 new development cases.
