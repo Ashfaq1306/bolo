@@ -1,8 +1,13 @@
 import 'dart:async';
+import 'dart:math';
 
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
+import '../../../core/money.dart';
 import '../memory/contact_aliases.dart';
+import '../online/online_answers.dart';
+import '../online/weather.dart';
+import '../profile/user_profile.dart';
 import 'assistant_router.dart';
 import 'email_draft.dart';
 import 'records_query.dart';
@@ -39,8 +44,24 @@ abstract class ToolUi {
 /// - Each Android call has the tool's timeout. On timeout nothing is retried:
 ///   a call/message/email might have started.
 class ToolExecutor {
-  ToolExecutor({required this.bridge, required this.aliases, required this.unlockCheck, this.records, DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+  ToolExecutor({
+    required this.bridge,
+    required this.aliases,
+    required this.unlockCheck,
+    this.records,
+    this.profile,
+    this.online,
+    Random? random,
+    DateTime Function()? clock,
+  })  : _clock = clock ?? DateTime.now,
+        _random = random ?? Random();
+
+  /// The user's name, city and online-answers consent (on this phone only).
+  final UserProfileStore? profile;
+
+  /// Weather and Wikipedia; used only after the user allowed online answers.
+  final OnlineAnswers? online;
+  final Random _random;
 
   /// Non-interactive, fail-closed "is the phone unlocked?" (unlock_gate.dart).
   /// Checked here, at execution, for every tool whose spec says
@@ -87,7 +108,10 @@ class ToolExecutor {
     _lastFingerprint = call.fingerprint;
     _lastAt = now;
     // People-facing tools wait for the user (sheets), so only device calls get the timeout.
-    final interactive = spec.risk == RiskLevel.communication || call.id == Tools.rememberContact;
+    // So do the ones that may ask for consent first; their network calls
+    // have their own timeouts (online_answers.dart).
+    final interactive = spec.risk == RiskLevel.communication ||
+        const {Tools.rememberContact, Tools.userName, Tools.weather, Tools.lookup, Tools.briefing}.contains(call.id);
     try {
       final run = _run(call, ui, say);
       return interactive ? await run : await run.timeout(spec.timeout);
@@ -111,7 +135,71 @@ class ToolExecutor {
 
       case Tools.chat:
         final kind = c.str('kind')!;
-        return ToolResult(kind == 'unclear' ? ToolStatus.failed : ToolStatus.done, say.chat(kind, _clock()), verified: true);
+        return ToolResult(kind == 'unclear' ? ToolStatus.failed : ToolStatus.done, say.chat(kind, _clock(), name: profile?.userName, goodNight: _goodNight.hasMatch(c.transcript.toLowerCase())), verified: true);
+
+      case Tools.briefing:
+        return _briefing(c, say);
+
+      case Tools.weather:
+        final gate = await _onlineGate(ui, say, c.lang);
+        if (gate != null) return gate;
+        final city = cityById(c.str('city')) ?? cityById(profile?.homeCity) ?? cities.first;
+        try {
+          final r = await online!.weather(city);
+          return ToolResult(ToolStatus.done, describeWeather(r, city, day: c.str('day') ?? 'today', lang: c.lang), verified: true);
+        } on OnlineError catch (e) {
+          return ToolResult(ToolStatus.failed, e.failure == OnlineFailure.offline ? say.offline : say.onlineServer);
+        }
+
+      case Tools.lookup:
+        final topic = c.str('topic')!;
+        final gate = await _onlineGate(ui, say, c.lang);
+        if (gate != null) return gate;
+        try {
+          final a = await online!.lookup(topic, lang: c.lang);
+          if (a != null) return ToolResult(ToolStatus.done, say.wiki(a.text, a.lang), verified: true, lang: a.lang);
+        } on OnlineError catch (e) {
+          return ToolResult(ToolStatus.failed, e.failure == OnlineFailure.offline ? say.offline : say.onlineServer);
+        }
+        // Nothing clearly about it: offer a web search (asks first, like web_search).
+        if (!await _unlocked()) return ToolResult(ToolStatus.needsUser, say.needUnlock);
+        final words = c.transcript.trim().isEmpty ? topic : c.transcript.trim();
+        final q = words.length > 200 ? words.substring(0, 200) : words;
+        if (!await ui.confirm(say.wikiNotFound(q), lang: c.lang)) return ToolResult(ToolStatus.cancelled, say.searchCancelled);
+        final searched = await _str('webSearch', {'query': q});
+        if (searched != 'search' && searched != 'web') return ToolResult(ToolStatus.unsupported, say.noApp);
+        return ToolResult(ToolStatus.handedOff, say.search(q));
+
+      case Tools.userName:
+        final store = profile;
+        if (store == null) return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+        switch (c.str('action')) {
+          case 'get':
+            final name = store.userName;
+            return ToolResult(ToolStatus.done, name == null ? say.nameUnknown : say.nameIs(name), verified: true);
+          case 'forget':
+            await store.setUserName(null);
+            return ToolResult(ToolStatus.done, say.nameForgotten, verified: true);
+          default:
+            final name = normalizeUserName(c.str('name') ?? '');
+            if (name == null) return ToolResult(ToolStatus.failed, say.nameInvalid);
+            // The recognizer may mishear a name: the user confirms it first.
+            if (!await ui.confirm(say.confirmName(name), lang: c.lang)) return ToolResult(ToolStatus.cancelled, say.cancelled);
+            await store.setUserName(name);
+            return ToolResult(ToolStatus.done, say.nameSaved(name), verified: true);
+        }
+
+      case Tools.fun:
+        switch (c.str('kind')) {
+          case 'coin':
+            return ToolResult(ToolStatus.done, say.coin(_random.nextBool()), verified: true);
+          case 'dice':
+            return ToolResult(ToolStatus.done, say.dice(1 + _random.nextInt(6)), verified: true);
+          default:
+            var lo = c.integer('min') ?? 1, hi = c.integer('max') ?? 100;
+            if (lo > hi) (lo, hi) = (hi, lo);
+            return ToolResult(ToolStatus.done, say.randomNumber(lo + _random.nextInt(hi - lo + 1), lo, hi), verified: true);
+        }
 
       case Tools.assistantReply:
         return ToolResult(ToolStatus.done, c.str('text')!);
@@ -183,7 +271,8 @@ class ToolExecutor {
           'day' => lang == 'en'
               ? 'Today is ${DhakaTime.formatDate(now, 'en').split(',').first}.'
               : 'আজ ${DhakaTime.formatDate(now, 'bn').split(',').first}।',
-          _ => lang == 'en' ? 'Today is ${DhakaTime.formatDate(now, 'en')}.' : 'আজ ${DhakaTime.formatDate(now, 'bn')}।',
+          'bangla_date' => say.banglaDate(now),
+          _ => say.dateWithBangla(now),
         };
         return ToolResult(ToolStatus.done, text, verified: true);
 
@@ -304,6 +393,72 @@ class ToolExecutor {
         return ToolResult(ToolStatus.done, say.remembered(alias, contact.name), verified: true);
     }
     return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+  }
+
+  static final _goodNight = RegExp(r'good ?night|(shuvo|subho|shubho) (ratri|rat)|শুভ রাত্রি|শুভ রাত');
+
+  /// Fail-closed: any doubt counts as locked.
+  Future<bool> _unlocked() async {
+    try {
+      return await unlockCheck();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Null when Bolo may go online; otherwise the answer to give instead.
+  /// The first time, the user is asked (consent is a setting, so only the
+  /// unlocked phone's owner can give it; Settings can take it back).
+  Future<ToolResult?> _onlineGate(ToolUi ui, ToolPhrases say, String lang) async {
+    final store = profile;
+    if (store == null || online == null) return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+    if (store.onlineAnswers) return null;
+    if (!await _unlocked()) return ToolResult(ToolStatus.needsUser, say.needUnlock);
+    if (!await ui.confirm(say.onlineConsent, lang: lang)) return ToolResult(ToolStatus.cancelled, say.onlineDeclined);
+    await store.setOnlineAnswers(true);
+    return null;
+  }
+
+  /// "Good morning": greeting, date, weather (if allowed), today's plan and
+  /// yesterday's spending (only when unlocked), and the battery when low.
+  Future<ToolResult> _briefing(ToolCall c, ToolPhrases say) async {
+    final now = _clock();
+    final lang = c.lang;
+    final parts = <String>['${say.partOfDayGreeting(now)}${profile?.userName == null ? '' : ', ${profile!.userName}'}!', say.dateWithBangla(now)];
+    final store = profile;
+    if (store != null && store.onlineAnswers && online != null) {
+      final city = cityById(store.homeCity) ?? cities.first;
+      try {
+        final r = await online!.weather(city).timeout(const Duration(seconds: 8));
+        parts.add(describeWeather(r, city, day: 'today', lang: lang).replaceAll(RegExp(r'\s*\((Source|সূত্র): Open-Meteo\)'), ''));
+      } catch (_) {
+        // No weather today: the rest of the briefing still helps.
+      }
+    }
+    final reader = records;
+    if (reader != null) {
+      if (await _unlocked()) {
+        try {
+          final s = await reader();
+          parts.add(answerRecordQuery(RecordQueries.todayPlan, s, now, lang));
+          final from = DhakaTime.startOfDay(now).subtract(const Duration(days: 1));
+          final to = DhakaTime.startOfDay(now);
+          final spent = s.expenses.where((e) => !e.spentAt.isBefore(from) && e.spentAt.isBefore(to)).fold(0, (a, e) => a + e.amountPoisha);
+          if (spent > 0) parts.add(say.spentYesterday(Money.format(spent, languageCode: lang)));
+        } catch (_) {
+          // Records unavailable: skip that part rather than guess.
+        }
+      } else {
+        parts.add(say.unlockForPlan);
+      }
+    }
+    try {
+      final b = await _map('deviceStatus');
+      final level = (b['battery'] as num?)?.toInt();
+      if (level != null && level <= 25 && b['charging'] != true) parts.add(say.lowBattery(level));
+    } catch (_) {}
+    parts.add(say.briefingEnd);
+    return ToolResult(ToolStatus.done, parts.join(' '), verified: true);
   }
 
   Future<ToolResult> _sendMessage(ToolCall c, ToolUi ui, ToolPhrases say) async {

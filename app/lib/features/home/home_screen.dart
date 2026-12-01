@@ -26,6 +26,7 @@ import '../voice/face_mood.dart';
 import '../voice/orb_face.dart';
 import '../records/models.dart';
 import '../voice/voice_orb.dart';
+import 'conversation_view.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, this.privacy = false});
@@ -294,12 +295,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       label: Text(l.typeInstead),
                     ),
                   ])
-                else if (capture.transcript.isNotEmpty && capture.pending == null && capture.recordQuestion == null && capture.correction == null)
-                  _HeardLine(
-                    text: capture.transcript,
-                    onEdit: () => _typeCommand(context, initial: capture.transcript),
-                  ),
               ],
+              // The conversation so far: what was heard (with a pencil to
+              // correct it) and Bolo's answers, readable after they're spoken.
+              ConversationView(
+                privacy: widget.privacy,
+                editable: capture.phase == CapturePhase.idle && capture.pending == null && capture.recordQuestion == null && capture.correction == null,
+                onEdit: (text) => _typeCommand(context, initial: text),
+              ),
               const SizedBox(height: 8),
               SpeechLanguageChip(enabled: capture.phase == CapturePhase.idle),
               const SizedBox(height: 4),
@@ -340,42 +343,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 Future<({bool unlocked, String speech})> announceProposal(DeviceBridge device, ParsedCommand p, AppLocalizations l, String lang) async {
   if (!await ensureUnlocked(device)) return (unlocked: false, speech: l.needUnlock);
   return (unlocked: true, speech: spokenSummary(p, l, lang));
-}
-
-/// What Bolo heard last, with a pencil to correct it (the recognizer may
-/// have misheard a name or a number). The original is never changed: the
-/// corrected text is sent as a new request.
-class _HeardLine extends StatelessWidget {
-  const _HeardLine({required this.text, required this.onEdit});
-  final String text;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Flexible(
-          child: Text(
-            '${l.heard}: “$text”',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
-        IconButton(
-          key: const ValueKey('editTranscript'),
-          tooltip: l.editTranscript,
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.edit_rounded, size: 18),
-          onPressed: onEdit,
-        ),
-      ]),
-    );
-  }
 }
 
 /// Bangla ⇄ English for the whole interface. Writes [localeProvider], the

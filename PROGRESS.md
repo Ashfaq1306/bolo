@@ -1,5 +1,35 @@
 # Progress
 
+## v1.3.0 (2026-12-01): released — v1.3 work + assistant features ("make it advanced like Jarvis")
+
+Released at the founder's request ("it is not working perfectly, test it and make it advanced like Jarvis"). It contains everything in the two v1.3 sections below (teammate's PR #4) plus the features here. Details: [docs/14 § 14.19](docs/14-assistant-conversation-and-voice.md).
+
+**Found by testing the v1.3 release build on the emulator as a user** (36 typed phrases, before any change):
+
+| Said | v1.3 before | Now |
+|---|---|---|
+| "shuvo shokal", "amar nam …", "flip a coin", "roll a dice", "ekta golpo bolo" | "দুঃখিত, ঠিক বুঝতে পারিনি…" | Briefing, name, coin, dice, a short story |
+| "ki koro", "amar nam ki", "what is my name", "who is …", "what is photosynthesis", any weather question | "Shall I search Google?" | Small talk, the saved name, Wikipedia, Open-Meteo |
+| "kal sokal 8 tay uthiye dio" (wake me) | A reminder card | A Clock alarm (when that is the next 8:00) |
+| "youtube e gaan chalao" | YouTube searched for "youtube e" | YouTube searched for "bangla gaan" |
+| "amar kaj gula dekhao" | "Didn't understand" | The open-task list |
+| Any spoken answer | A snackbar that vanished after 5 s | Chat bubbles under the robot (last 4 turns) |
+
+**New:** daily briefing, Bangla calendar date, weather (33 cities), Wikipedia answers, the user's name, coin/dice/random number, "who made you", "what are you doing", stories, good-night replies, the chat view, Settings → "You and Bolo" (name, weather city, online answers). Weather and Wikipedia are **off until the user agrees** (one-time, revocable; only the city or the topic is sent; granting needs an unlocked phone).
+
+**Checks (Flutter 3.47.7):**
+- `flutter analyze`: no issues. `flutter test`: **354 passed, 0 failed** (327 before: +25 in `jarvis_features_test.dart`, +1 briefing-language test, +1 held-out set 5 scorer).
+- **Held-out set 5** (45 sentences, written before the features, SHA-256 `2b2b592b0db314bc2617c4ea88aae5da12cc88efc4c82d00d372ac2409193095`, scored once): **45/45**. Written by the same author as the rules: an **upper bound**. Never tune on it.
+- Tuning set **294/294** (2 weather cases now expect `weather`). Held-out set 3: **49/52** (44 before). Held-out set 2: **33/40** (32 before; "tomake ke banaise" now gets the new "creator" answer where the set expects "who", counted as a miss).
+- **Changed test expectations**, each for a stated reason: "bangladesher rajdhani ki" now becomes `lookup` (Wikipedia first, then the same search offer) in 3 tests; the dataset scorer counts `lookup` as the expected `web_search` for the same reason, with the search text = the user's words.
+- **Android 17 emulator, x86_64 release build 1.3.0 (4007) installed over the v1.3 build**, starts without errors:
+  - Weather: the consent sheet appears first; after "yes": "ঢাকায় এখন ২১°, আকাশ পরিষ্কার। আজ ১৯° থেকে ২৮°…" (live Open-Meteo); "sylheter weather kemon", "kal ki brishti hobe", "how hot is it in dubai" ✔
+  - "shuvo shokal" → greeting, date + "বাংলা ১৬ অগ্রহায়ণ ১৪৩৩", Dhaka weather, "আজকের জন্য বলোতে কিছু লেখা নেই", "দিনটা ভালো কাটুক!" ✔
+  - Wikipedia (live): "who is rabindranath tagore" (English), "padma bridge somporke bolo" and "sheikh mujibur rahman ke" (Banglish → the Bangla article) ✔; "bangladesher rajdhani ki" → nothing clearly matching → the Google search offer ✔
+  - "my name is Rafi" → "Shall I call you Rafi?" → yes → "hello" → "হ্যালো, Rafi! …"; Settings shows the name, the city and the switch ✔
+  - Coin, dice, random number, "ki koro", "who made you", a story, "good night", the Bangla date, the alarm, YouTube, the task list ✔
+- **Not verified:** real speech on a physical phone (still the main gap, docs/15), the wake word with these features over the lock screen, slow or no internet on a real network.
+
 ## v1.3 finalization (2026-12-01): branch `release/v1.3-hardening`, not released
 
 On top of the v1.3 work and hardening below. **No physical-device testing yet** ([docs/15](docs/15-device-test-checklist.md)); not release-ready until it is done.

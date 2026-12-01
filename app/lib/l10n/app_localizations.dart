@@ -1573,6 +1573,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get languageOnboardingContinue;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You and Bolo'**
+  String get profileTitle;
+
+  /// No description provided for @profileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept only on this phone. Bolo uses your name when it greets you.'**
+  String get profileHint;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get profileName;
+
+  /// No description provided for @profileNameNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set. Say “my name is …” or tap to write it.'**
+  String get profileNameNone;
+
+  /// No description provided for @profileNameEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'What should Bolo call you?'**
+  String get profileNameEdit;
+
+  /// No description provided for @profileNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 1–3 words of letters (at most 30).'**
+  String get profileNameInvalid;
+
+  /// No description provided for @profileCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather city'**
+  String get profileCity;
+
+  /// No description provided for @onlineAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Online answers'**
+  String get onlineAnswers;
+
+  /// No description provided for @onlineAnswersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather from Open-Meteo (only the city is sent) and short answers from Wikipedia (only the question\'s topic is sent). Nothing else leaves the phone. Off: Bolo asks before going online.'**
+  String get onlineAnswersHint;
 }
 
 class _AppLocalizationsDelegate

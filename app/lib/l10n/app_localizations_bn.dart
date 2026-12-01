@@ -849,4 +849,34 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get languageOnboardingContinue => 'চালিয়ে যান';
+
+  @override
+  String get profileTitle => 'আপনি আর বলো';
+
+  @override
+  String get profileHint =>
+      'শুধু এই ফোনে থাকে। শুভেচ্ছা জানানোর সময় বলো আপনার নাম ব্যবহার করে।';
+
+  @override
+  String get profileName => 'আপনার নাম';
+
+  @override
+  String get profileNameNone =>
+      'দেওয়া নেই। বলুন “আমার নাম …”, অথবা ট্যাপ করে লিখুন।';
+
+  @override
+  String get profileNameEdit => 'বলো আপনাকে কী নামে ডাকবে?';
+
+  @override
+  String get profileNameInvalid => 'অক্ষর দিয়ে ১–3 শব্দ লিখুন (সর্বোচ্চ ৩০)।';
+
+  @override
+  String get profileCity => 'আবহাওয়ার শহর';
+
+  @override
+  String get onlineAnswers => 'অনলাইন উত্তর';
+
+  @override
+  String get onlineAnswersHint =>
+      'আবহাওয়া Open-Meteo থেকে (শুধু শহরের নাম যায়) আর ছোট উত্তর উইকিপিডিয়া থেকে (শুধু প্রশ্নের বিষয়টা যায়)। আর কিছুই ফোন থেকে যায় না। বন্ধ থাকলে ইন্টারনেটে যাওয়ার আগে বলো জিজ্ঞেস করবে।';
 }
