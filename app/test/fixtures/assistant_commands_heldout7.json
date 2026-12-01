@@ -1,0 +1,275 @@
+{
+  "_about": "Held-out set 7 (Finance v2: income and part-payments), written 2026-12-02 BEFORE any parser or router change for income, and before the add_income intent existed. 36 typed transcripts, 12 per style ('lang': bn = Bangla script, en = English, banglish = Bangla in Latin letters). Groups: income (record:add_income; 'amount' in taka), income_question (query_records what=income_month), negative (sentences with salary/income/repayment words that must keep their meaning: paying someone's salary or income tax is an expense, borrowing is a payable, a part-repayment is a settlement carrying the repaid amount and person). Written by the same author as the rules: the score is an upper bound. Scored once; never tuned on or edited (CLAUDE.md).",
+  "cases": [
+    {
+      "text": "এই মাসের বেতন পেলাম ৩৫০০০ টাকা",
+      "lang": "bn",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 35000
+    },
+    {
+      "text": "বোনাস পেয়েছি ১০০০০ টাকা",
+      "lang": "bn",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 10000
+    },
+    {
+      "text": "ফ্রিল্যান্সিং থেকে আজ ৮০০০ টাকা আয় হলো",
+      "lang": "bn",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 8000
+    },
+    {
+      "text": "দোকানে আজ ১২০০০ টাকা বিক্রি হয়েছে",
+      "lang": "bn",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 12000
+    },
+    {
+      "text": "টিউশনি করে ৪০০০ টাকা পেলাম",
+      "lang": "bn",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 4000
+    },
+    {
+      "text": "ঈদের সালামি পেলাম ২০০০ টাকা",
+      "lang": "bn",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 2000
+    },
+    {
+      "text": "এই মাসে কত আয় হলো",
+      "lang": "bn",
+      "group": "income_question",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "income_month"
+      }
+    },
+    {
+      "text": "এ মাসে কত টাকা ইনকাম করলাম",
+      "lang": "bn",
+      "group": "income_question",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "income_month"
+      }
+    },
+    {
+      "text": "কাজের বুয়াকে ৩০০০ টাকা বেতন দিলাম",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 3000
+    },
+    {
+      "text": "সুমন ১০০০ টাকার মধ্যে ৪০০ টাকা শোধ করেছে",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:settle_ledger",
+      "amount": 400,
+      "person": "সুমন"
+    },
+    {
+      "text": "রহিমের কাছ থেকে ২০০০ টাকা ধার নিলাম",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:add_payable",
+      "amount": 2000,
+      "person": "রহিম"
+    },
+    {
+      "text": "আয়কর বাবদ ৫০০০ টাকা দিলাম",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 5000
+    },
+    {
+      "text": "Got my salary today, 45000 taka",
+      "lang": "en",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 45000
+    },
+    {
+      "text": "Received 12000 taka from a freelance client",
+      "lang": "en",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 12000
+    },
+    {
+      "text": "I earned 3000 taka from tutoring",
+      "lang": "en",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 3000
+    },
+    {
+      "text": "Salary 60000 taka credited",
+      "lang": "en",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 60000
+    },
+    {
+      "text": "Bonus of 15000 taka came in",
+      "lang": "en",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 15000
+    },
+    {
+      "text": "Income 7000 taka from selling old books",
+      "lang": "en",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 7000
+    },
+    {
+      "text": "How much did I earn this month?",
+      "lang": "en",
+      "group": "income_question",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "income_month"
+      }
+    },
+    {
+      "text": "What's my income this month?",
+      "lang": "en",
+      "group": "income_question",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "income_month"
+      }
+    },
+    {
+      "text": "Paid the driver's salary, 12000 taka",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 12000
+    },
+    {
+      "text": "Rina paid back 300 of the 800 taka",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:settle_ledger",
+      "amount": 300,
+      "person": "rina"
+    },
+    {
+      "text": "Borrowed 5000 taka from Kamal",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:add_payable",
+      "amount": 5000,
+      "person": "kamal"
+    },
+    {
+      "text": "Income tax 8000 taka paid",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 8000
+    },
+    {
+      "text": "beton pelam 30000 taka",
+      "lang": "banglish",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 30000
+    },
+    {
+      "text": "aaj freelancing theke 9000 taka income holo",
+      "lang": "banglish",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 9000
+    },
+    {
+      "text": "bonus paisi 5000 taka",
+      "lang": "banglish",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 5000
+    },
+    {
+      "text": "tuition kore 3500 taka pelam",
+      "lang": "banglish",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 3500
+    },
+    {
+      "text": "dokane aaj 15000 taka bikri hoise",
+      "lang": "banglish",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 15000
+    },
+    {
+      "text": "eid salami pelam 1500 taka",
+      "lang": "banglish",
+      "group": "income",
+      "expect": "record:add_income",
+      "amount": 1500
+    },
+    {
+      "text": "ei mashe koto income holo",
+      "lang": "banglish",
+      "group": "income_question",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "income_month"
+      }
+    },
+    {
+      "text": "ei mase koto taka aay korlam",
+      "lang": "banglish",
+      "group": "income_question",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "income_month"
+      }
+    },
+    {
+      "text": "bua ke 2500 taka beton dilam",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 2500
+    },
+    {
+      "text": "jamal 600 er moddhe 200 taka ferot dise",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:settle_ledger",
+      "amount": 200,
+      "person": "jamal"
+    },
+    {
+      "text": "kamal er kach theke 3000 taka dhar nilam",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:add_payable",
+      "amount": 3000,
+      "person": "kamal"
+    },
+    {
+      "text": "income tax 4000 taka dilam",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 4000
+    }
+  ]
+}
