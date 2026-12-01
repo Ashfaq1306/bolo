@@ -39,6 +39,14 @@ Status values (only these):
 | Keeps listening for a follow-up after answering | Only while Bolo stays on screen; silence ends quietly | ✅ Tested (unit) · 📱 by voice |
 | Interrupt Bolo while it speaks | Tap the robot | ✅ (v1.1) |
 | Cloud / Whisper speech recognition | — | ⏳ Not yet |
+| First-launch language choice | New installs: speaking language from the phone language + a one-time choice of both; updates keep their settings (v1.3 finalization) | ✅ Tested (unit/widget) · 📱 on a phone |
+| App language button on the home screen (বাংলা / EN) | Same app-wide state as Settings; persists; the speaking language is a separate mic chip (v1.3, [docs/14](docs/14-assistant-conversation-and-voice.md)) | ✅ Tested (widget tests) · 📱 on a phone |
+| English said with the Bangla recognizer ("রিমাইন্ড মি টু কল…") | Read as English when most words are known English words (v1.3) | ✅ Tested (unit) · 📱 real speech · 🟡 ~150-word list |
+| Spoken number words ("দশটায়", "পাঁচশ পঞ্চাশ টাকা", "সাড়ে দশটা", "ten am") | Converted before a time/money unit only (v1.3) | ✅ Tested (unit) |
+| See and correct what Bolo heard | "Heard: …" with a ✎ button after each voice request; Try again / Type after speech errors (v1.3) | ✅ Implemented · 📱 on a phone |
+| "Actually, make it 11" / "change it to Friday" / "no, make it 300" | "Correct by voice" button on the card → one sentence → a new card (never revives a saved or cancelled card) (v1.3) | ✅ Tested (unit + widget) · 📱 by voice |
+| Asks for a missing deadline or reminder time (voice) | "When is it due?" → "Friday" / "লাগবে না"; the draft is never lost (v1.3) | ✅ Tested (unit) · 📱 by voice |
+| General conversation (explain, write, plan, brainstorm) | Interface + validation only; no provider connected | 🔑 Needs authorization (AI backend, docs/14 § 14.5) |
 
 ## Phone actions (tools)
 
@@ -57,7 +65,7 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Timer | "5 minute er timer" | Clock app (`ACTION_SET_TIMER`) | ✅ Tested (it rang) |
 | Wi-Fi, Bluetooth, data, location, airplane, hotspot, DND, brightness | "wifi on koro" | Opens the panel/screen; Android 10+ doesn't let apps switch these themselves | ✅ Tested (Wi-Fi panel) · ⛔ direct switching |
 | Directions | "dhanmondi kivabe jabo" | Google Maps navigation intent → geo: → web | ✅ Tested |
-| Web search / weather | "google e search koro …", "ajker weather" | Search intent; no weather provider configured | ✅ Tested · 🟡 weather = search |
+| Web search / weather | "google e search koro …", "ajker weather" | Search intent; **asks for consent first** and sends only the question (v1.3 finalization); no weather provider configured | ✅ Tested (unit) · 📱 by voice · 🟡 weather = search |
 | Pause / resume / next / previous | "gaan thamao", "next song" | Media button events; pause/resume verified by "is music playing" | ✅ Tested ("nothing is playing") · 📱 with real playback |
 | Camera / video | "camera kholo", "video record koro" | Camera intents | ✅ Tested |
 | Open an app | "youtube kholo", "ফেসবুক খোলো", "facebook e jao" | Launcher search; ~60 popular apps said in Bangla are looked up by their English names (Android lists apps in English) | ✅ Tested |
@@ -73,6 +81,9 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Remember who "Mom" is | "whenever I say mom, I mean…" or the "remember" box | On this phone only; Settings → Memory to see/delete | ✅ Tested |
 | Money transfers, passwords, OTPs | "bkash e 500 taka pathao" | Recognised only to refuse | ✅ Tested (refused) |
 | Reminders, tasks, expenses, ledger | (v1.0) | Drift database on the phone | ✅ (existing) |
+| Who owes whom ("Karim borrowed 1000 from me", "করিম আমার কাছে ৫০০ পাবে", "rahim amake dhar dilo") | Subject/object rules in Bangla, Banglish and English; negation and repayments handled; unclear → Bolo asks, never guesses; direction shown as a sentence (v1.3 finalization) | ✅ Tested (unit/widget; held-out set 4 54/54, an upper bound) · 📱 by voice |
+| Partial repayments | The ledger can only settle a whole entry; the card blocks a smaller repayment and explains | 🟡 Partial (needs a schema change, docs/11 § 11.5 #14) |
+| Questions about my records | "how much did I spend this month?", "biggest expense", "আজ কী কী কাজ আছে", "which one first?", "kar kache koto pabo" | `query_records`: read-only, from the records on this phone, needs an unlocked phone (v1.3). Before: Google search | ✅ Tested (unit; repeating reminders included since the hardening) · 🟡 "which first" uses due dates only (no screen sets "important"), docs/14 § 14.6 |
 | Several tasks in one sentence ("remind me…, email…, and call…") | Needs the AI planner | ⏳ Not yet |
 | Explain / translate what's on screen | Assist context or MediaProjection, with consent | ⏳ Not yet |
 
@@ -83,10 +94,13 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Typed tool registry: every action declared with risk level, unlock rule, confirmation rule and argument schema; unknown or malformed calls rejected | ✅ Tested |
 | Offline deterministic router (Bangla, Banglish, English) | ✅ Tested (accuracy above) |
 | Communication tools need an unlocked phone and a confirmation | ✅ Tested |
+| Unlock checks fail closed and are enforced where actions run (tool executor, record saver); no record details spoken or shown over the lock screen (v1.3 hardening) | ✅ Tested (unit/widget) · 📱 on a phone |
+| AI safeguards before any provider: account isolation, guest gate in code, reply validation (no false "done"), tool allow-list, no records in AI context (v1.3 finalization) | ✅ Tested (unit) · 🔑 no provider connected |
 | Duplicate protection (same action within 4 s refused) and no retry after a timeout | ✅ Tested |
 | Results checked after acting where Android allows (torch, volume, ringer, media) | ✅ Tested |
 | AI (Claude) for complex sentences, drafting and multi-step plans | 🔑 Needs authorization: Blaze plan + API key + deploy approval (ADR-12). The app falls back to the on-phone parser |
-| Other AI providers (OpenAI-compatible, Gemini, on-device) | 🟡 One `CommandService` interface; only Claude is implemented |
+| Other AI providers (OpenAI-compatible, Gemini, on-device) | 🟡 One `CommandService` interface and (v1.3) one `ConversationalAi` interface; no provider connected |
+| Records understood without the undeployed AI function | ✅ v1.3 default (`OnDeviceCommandService`); the AI path returns with `--dart-define=BOLO_AI_BACKEND=true` (proposed ADR-13) |
 | Voice alone never authorises sensitive actions | ✅ (they are refused outright) |
 | Speaker recognition | ⏳ Not yet (and never enough on its own) |
 | Encrypted local database | 🟡 App-private storage; SQLCipher is an open decision (docs/11 § 11.4 #4) |

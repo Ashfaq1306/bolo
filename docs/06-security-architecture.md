@@ -59,6 +59,15 @@
 | Sensitive text sent to a third party | Users are told in the privacy notice that typed or spoken *text* is sent to an AI provider for understanding. Only the utterance and the date context are sent, never past records or profile data. The function does **not** log the text. |
 | Provider data retention | Before launch, read and record Anthropic's current commercial terms on API data retention and training in `PRIVACY.md`. **Don't assume.** |
 
+### Assistant (v1.3 work) — see [docs/14 § 14.5, § 14.11, § 14.12](14-assistant-conversation-and-voice.md)
+- **AI tool proposals** must pass three independent checks: the server schema plus an allow-list (future, with any AI function), `checkAiTurn` on the phone (implemented), and `runTool`/registry validation with unlock and confirmation (implemented). The client never trusts the server's validation.
+- **What reaches an AI** (when one is approved): the user's text and recent conversation turns only. No records, contacts, aliases or memory are attached, but the text itself can contain personal information. Guests get no cloud AI without explicit approval.
+- **Lock screen (implemented):** unlock checks fail closed and are enforced where actions run (`ToolExecutor`, `CommandSaver`). Record cards, record answers and record summaries are neither shown nor spoken before a verified unlock. A locked wake session starts with an empty context (F1/F1b/F3/F5).
+- **Accounts (implemented):** the conversation context belongs to one owner (guest or account) and is cleared when that changes (F2).
+- **AI gates (implemented, no provider connected):** cloud AI needs the build flag **and** an entitled user; guests are excluded in code (F4). Model replies are rejected if empty, too long, malformed or claiming a completed action (F11). Only allow-listed tools can be proposed (F12). Record answers never enter AI context (F15).
+- **Third parties:** web searches go to the Google app only after the user's consent, and only the query is sent (F14).
+- **Money (implemented):** debt direction is never guessed (`add_ledger` must be resolved by the user), and the saver refuses unresolved debts. Amounts are spoken as words with their unit; stored values are unchanged.
+
 ### Privacy by design
 - **No audio storage.** Bolo never records audio files; it only consumes the recognizer's text result. On Android, the system recognizer (usually Google's) may process audio on-device or in the cloud depending on the device and settings. This must be disclosed.
 - **Transcripts are off by default** (`storeTranscripts: false`).

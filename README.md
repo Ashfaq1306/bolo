@@ -26,7 +26,8 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 - 🧠 **Intent and field extraction** for reminders, tasks/deadlines, expenses, receivables/payables, settling, and summaries
 - ✅ **Confirmation card**: everything is editable, and **money is never saved without an explicit Confirm**
 - 🕐 **Asia/Dhaka time** everywhere, with ambiguity handling for "৫টায়" (5 o'clock, but AM or PM?) and "kal" (yesterday or tomorrow?)
-- 📴 **Offline**: records are cached on the device, reminders fire without internet, and offline captures wait in an Inbox
+- 📴 **Offline**: records live on the device, reminders fire without internet, and requests are understood on the phone
+- 💬 **Talk naturally (v1.3, unreleased, branch `release/v1.3-hardening`)**: ask about your own records ("how much did I spend this month?", "আজ কী কী কাজ আছে?"), correct a card by voice, record debts in either direction (Bolo asks "who owes whom?" when unsure), and web searches only after you say yes ([docs/14](docs/14-assistant-conversation-and-voice.md)). Bolo is **not** a general AI chat assistant yet: no AI provider is connected
 - 📊 **Daily summary** computed on the phone (no AI cost)
 - 🔒 **Per-user isolation** enforced by tested Firestore rules, a server-side AI quota, and no audio storage
 - ♿ Bangla-first UI with Bangla digits, the bundled Hind Siliguri font, screen-reader labels, and a reduce-motion fallback
@@ -39,7 +40,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 
 **Updates are automatic to offer:** every time Bolo opens, it checks Firebase Remote Config. If a newer build exists, it shows **Update available**; one tap downloads it, and Android asks you to install it. Your data is kept, because it lives in your account. Android never lets an app replace itself without that final tap.
 
-**Without the AI server:** until the Cloud Function is deployed (Blaze plan plus an API key), Bolo understands commands with a free on-device rules parser. The card then says "Understood on your phone", so check it before saving.
+**Without the AI server:** until the Cloud Function is deployed (Blaze plan plus an API key), Bolo understands commands with a free on-device rules parser (since the v1.3 work, without even trying the server; build with `--dart-define=BOLO_AI_BACKEND=true` once it is deployed). The card then says "Understood on your phone", so check it before saving.
 
 ### Publishing an update (team)
 
@@ -70,6 +71,8 @@ The release key lives **outside git** (`app/android/key.properties` points to it
 | 11 | [Risks & open decisions](docs/11-risks-and-open-decisions.md) |
 | 12 | [AI accuracy & evaluation](docs/12-ai-accuracy.md) |
 | 13 | [Phase 0 audit: guest data & migration design](docs/13-phase0-guest-data-audit.md) |
+| 14 | [Assistant: languages, voice, conversation, AI design](docs/14-assistant-conversation-and-voice.md) |
+| 15 | [Physical-device test checklist (v1.3)](docs/15-device-test-checklist.md) |
 | ADR | [Architecture decision records (ADR-10+)](docs/adr/README.md) |
 
 ## Getting started (developers)

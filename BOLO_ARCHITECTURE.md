@@ -1,6 +1,6 @@
 # Bolo assistant architecture
 
-How a sentence becomes an action on the phone. This page covers the **assistant** (v1.2, roadmap Phase 4). The records side (Drift database, sync, migration) is in [docs/04](docs/04-system-architecture.md) and [docs/adr](docs/adr/README.md).
+How a sentence becomes an action on the phone. This page covers the **assistant** (v1.2, roadmap Phase 4). The v1.3 work (language fix, transcript preparation, conversation context, own-records questions, AI interface) is detailed in [docs/14](docs/14-assistant-conversation-and-voice.md); its pipeline supersedes the "CaptureController.submit()" steps below. The records side (Drift database, sync, migration) is in [docs/04](docs/04-system-architecture.md) and [docs/adr](docs/adr/README.md).
 
 ## Audit summary (2026-11-30)
 
@@ -24,10 +24,15 @@ What the existing code had, and what was weak before v1.2:
  wake word (Vosk service) ───┘ opens Bolo, starts listening
             │
             ▼
+ prepareTranscript()                   app/lib/features/command/transcript_normalizer.dart (v1.3)
+            │   original kept; "Bolo," removed; number words; "a.m."; English-in-Bangla-letters reading
+            ▼
  CaptureController.submit()            app/lib/features/command/capture_controller.dart
    1. a question is pending?  → fillSlot() → same ToolCall, one detail more
-   2. routeCommand()          → ToolCall      (offline router, assistant_router.dart)
-   3. otherwise               → CommandService (AI function, or the on-device record parser)
+   2. a record question / a correction of the last card (v1.3, conversation/follow_up.dart)
+   3. routeCommand()          → ToolCall      (offline router, assistant_router.dart; incl. query_records)
+   4. otherwise               → CommandService (on-device parser by default; AI function with BOLO_AI_BACKEND)
+   5. ConversationalAi (none connected) → web search for questions / honest "didn't understand"
             │                                   → ParsedCommand → confirmation card → Drift
             ▼  (ToolCall, via CaptureState.toolCall)
  runTool()                                    app/lib/features/assistant/tools/run_tool.dart
@@ -97,7 +102,7 @@ Rules: one question at a time; an unanswered question is dropped when the listen
 ## Privacy and security
 
 - Router, tools and contact search run on the phone. Contact names and messages are not sent anywhere by Bolo; WhatsApp/SMS/email apps send them only after the user taps Send.
-- Memory (`ContactAliasStore`) is app-private, visible and deletable in Settings → Memory.
+- Contact aliases (`ContactAliasStore`, shown in Settings → Memory) are app-private, visible and deletable. They only map a word to a contact; they are **not** general personal memory, which is a future, consent-based design (docs/14 § 14.7).
 - Never logged: transcripts, message text, numbers (only method names on errors).
 - Sensitive requests (money transfer, password, OTP) are recognised only to refuse them. Voice is never treated as authentication.
 - New Android permissions in v1.2 are both "normal" (no dialog): `SET_ALARM`, `ACCESS_NOTIFICATION_POLICY`. No SMS, call-log, accessibility or "all access" permissions.
@@ -112,6 +117,13 @@ Rules: one question at a time; an unanswered question is dropped when the listen
 | `lib/features/assistant/tools/tool_executor.dart` | runs tools, checks results, duplicate guard |
 | `lib/features/assistant/tools/run_tool.dart` | conversation step, unlock, sheets (confirm, contact picker, email draft) |
 | `lib/features/assistant/tools/tool_phrases.dart` | what Bolo says, in Bangla or English |
+| `lib/features/assistant/tools/records_query.dart` | v1.3: questions about the user's own records, answered from local data (read-only) |
+| `lib/features/assistant/conversation/` | v1.3: conversation context (in memory), corrections and follow-up questions, `ConversationalAi` interface |
+| `lib/features/command/transcript_normalizer.dart` | v1.3: transcript preparation (original kept) |
+| `lib/features/command/debt_direction.dart` | v1.3: who owes whom, repayments, negation; unclear → `add_ledger` (asks) |
+| `lib/features/assistant/unlock_gate.dart` | v1.3: fail-closed unlock checks used by the executor, the saver and the UI |
+| `lib/features/reminders/reminder_occurrence.dart` | v1.3: when repeating reminders actually ring |
+| `lib/features/settings/language_defaults.dart` | v1.3: first-launch speaking language + one-time language choice |
 | `lib/features/assistant/tools/email_draft.dart` | on-phone email draft (no AI) |
 | `lib/features/assistant/memory/` | contact aliases + Settings → Memory |
 | `android/.../DeviceTools.kt` | native tool methods |

@@ -26,7 +26,20 @@
 | R21 | **Guest data migration done in the wrong order** (rules tightened or existing-account sign-in added before guests are migrated) | Medium | **Critical** | Release order in docs/13 § 11; anonymous read-only grace period | Lead |
 | R22 | **Silent rollback** of rejected Firestore writes | Low | Medium | Outbox with visible `conflict` state (ADR-10) | Dev B |
 | R23 | **Toolchain drift** (local Flutter 3.50 vs CI 3.47.7: needs AGP ≥ 9.1.1, Kotlin plugin ≥ 2.4.10, rewrites `pubspec.lock`) | High | Medium | Use 3.47.7 locally; upgrade in one reviewed change | Dev A |
-| R24 | **Quota bypass** by creating new anonymous accounts (App Check off) | Medium | High | App Check, global daily ceiling, limited anonymous AI use before M6 deploy | Dev B |
+| R24 | **Quota bypass** by creating new anonymous accounts (App Check off). Also: the uid changes on reinstall, anonymous accounts accumulate in `bolo-bd` (cleanup disabled), and the app currently signs in anonymously on every start even though default builds call no function (docs/14 § 14.5, F13) | Medium | High | App Check, global daily ceiling, limited anonymous AI use before M6 deploy; the anonymous uid stays a quota token only (ADR-11); decide whether to sign in only when needed | Dev B |
+| R25 | **Bangla-script English misread** (the English reading of "রিমাইন্ড মি…" used on a sentence that was really Bangla) | Low | Medium | Used only when ≥ 60 % of the words are listed English words **and** the normal reading understood nothing; the result is still a card/tool with its usual confirmation; tests for loanword-heavy Bangla | Dev A |
+| R26 | **A voice correction applied to the wrong proposal** ("make it 11") | Low | Medium | Only the last proposal, only for 3 min, forgotten once saved (no duplicate record); without a cue word only a bare time/day counts; the new card must still be saved by tap | Dev B |
+| R27 | **Router changes without a fresh held-out set** (v1.3 tuned on the brief's sentences; held-out set 2 unchanged at 32/40) | Certain | Low | Held-out set 3 written 2026-12-01 before further tuning: 44/52 (bn 16/18, en 13/16, banglish 15/18). Write set 4 before tuning on set-3 failures | Dev A |
+| R28 | **Users expect general AI conversation** now that Bolo talks more naturally | High | Medium | Honest "I can't chat about everything yet"; no canned AI answers; § 11.5 decision on the backend | Lead |
+| R29 | **Lock-screen exposure through a voice correction** (v1.3, docs/14 F1/F1b) | Low | High | **Fixed 2026-12-01:** a locked session clears context and questions; record details are spoken/shown only after a verified unlock; the saver refuses writes while locked; cancelled cards are forgotten. Residual: needs a phone test | Dev B |
+| R30 | **Unlock check fails open** (F3/F5) | Low | High | **Fixed 2026-12-01:** fail-closed checks, also enforced in `ToolExecutor` and `CommandSaver` | Dev A |
+| R31 | **Wrong "nothing planned today"** because of repeating reminders (F7) | High | Medium | **Fixed 2026-12-01** in `query_records` and `DailySummary` | Dev B |
+| R34 | **Wrong ledger direction** ("Karim borrowed 1000 taka from me" → I owe Karim) | Low (after fix) | **High** | **Fixed 2026-12-01** (docs/14 § 14.14): direction from subject/object, negation first, "who owes whom?" instead of guessing, direction shown as a sentence; held-out set 4 54/54 (upper bound, see R35). Residual: phrasings outside the rules → `add_ledger` (asks) or a wrong direction the card shows plainly | Dev B |
+| R35 | **Self-written evaluation sets overstate accuracy** (set 4, the debt dev set and the rules share one author) | High | Medium | Report set 4 as an upper bound; founders write an independent debt set (set 5) and collect real transcripts before quoting accuracy | Lead |
+| R36 | **Partial repayments can't be recorded** (no partial amount in the ledger model) | Medium | Medium | The card blocks settling a larger entry and explains; a schema change for partial payments needs approval (§ 11.5 #14) | Dev B |
+| R37 | **Anonymous accounts accumulate** (sign-in at every start, cleanup off) | Certain | Low | Documented; future design in docs/14 § 14.15; no deletion, no auth change in v1.3 | Lead |
+| R32 | **User text leaves the phone without a clear prompt**: implicit Google searches (F14); AI requests later. The words can be personal even though no records are attached | Low (after fix) | Medium | **Fixed 2026-12-01:** web search asks first and sends only the query; guest cloud AI gated in code (F4); AI context excludes record answers (F15). Remaining: privacy notice (M6) | Lead |
+| R33 | **Endless follow-up listening** with background speech (F10) | Medium | Low | **Fixed 2026-12-01:** `FollowUpBudget` (2 unclear in a row, max 5 automatic re-listens) | Dev A |
 | R13 | **Losing the Play signing key** | Low | **Critical** | Play App Signing, two offline backups of the upload key | Lead |
 
 ## 11.2 Decisions taken in this session
@@ -72,3 +85,27 @@ From [docs/13](13-phase0-guest-data-audit.md). Phase 1 can start once 1–4 are 
 7. **Anonymous AI use:** allowed at all before sign-up, and how much.
 8. **Confirmation** for "play music" / "open app", and a stricter voice "yes" for calls.
 9. **Live aggregate count** of guest data in `bolo-bd` with a read-only service-account script (docs/13 § 6).
+
+## 11.5 Open decisions from the assistant work (2026-12-01)
+
+From [docs/14](14-assistant-conversation-and-voice.md). Nothing here is enabled; each needs an explicit answer.
+
+1. **ADR-13 (proposed):** keep records parsed on the phone by default, with the AI function only behind `BOLO_AI_BACKEND`? (Implemented that way, reversible.)
+2. **Conversational AI backend:** approve building and deploying `assistantChat` (Blaze, `ANTHROPIC_API_KEY` in Secret Manager, quotas, budget alerts, App Check)? Which model and which daily per-user limit?
+3. **Guest AI use** (also § 11.4 #7): may guests (anonymous session as a quota token, no records sent) use the cloud AI, and how much?
+4. **What may be sent to the AI:** only the current conversation's turns (proposed), or also summaries of records the user asks about? (Proposed: never records; record questions stay on the phone.)
+5. **Personal memory (designed, not built):** approve the `memories` table design (explicit "remember that…" only, local-only for guests, view/edit/delete/clear/off)?
+6. **Follow-up questions:** keep asking for a missing deadline/time on voice requests, or make it a setting? Should tasks also ask for a reminder time?
+7. ~~Default speaking language~~ **Implemented per the v1.3 brief:** new installs follow the phone language when supported (else `bn-BD`) plus a one-time choice; existing installs keep theirs. Still open: the **app**-language default (§ 11.3 #8).
+8. **Release:** version number and timing for this work (the tree still says 1.2.1+6), after the physical-phone checks in docs/14 § 14.2.
+9. ~~Review fixes F1/F1b, F3/F5, F7, F9, F10~~ **Approved and implemented 2026-12-01** (docs/14 § 14.11, hardening status). Still open before any AI provider: F2, F4, F11, F12, F15.
+13. ~~Voice corrections dormant~~ **Resolved 2026-12-01:** "correct by voice" button on proposed cards (one sentence, 2-minute limit; cancelled cards still never return), docs/14 § 14.4.
+10. ~~Implicit web search~~ **Decided by the v1.3 brief and implemented:** Bolo asks first; nothing is sent without consent.
+11. **Anonymous sign-in on every start (F13):** keep it, or sign in only when a cloud feature (legacy migration, approved AI) needs it?
+12. **Speaking amounts aloud (F16):** add a setting to show but not speak money answers?
+14. **Partial repayments:** approve a ledger schema change (e.g. a repayments table or a remaining-amount column, with a versioned migration and tests), or keep blocking part-payments?
+15. **Independent evaluation:** who writes debt set 5 and general set 5 (not the rule author), and may real (consented, anonymised) transcripts be collected from beta testers?
+16. **Anonymous sign-in on every start (F13/R37):** approve the "sign in only when a cloud feature needs it" design (docs/14 § 14.15) for a later release?
+17. **AI provider evaluation:** approve running the evaluation plan in docs/14 § 14.16 (it needs API access to candidate providers, which is a paid/credentialed step).
+18. **ADR-13:** accept, amend or reject (it stays Proposed until then).
+
