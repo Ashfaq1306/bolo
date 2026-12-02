@@ -60,6 +60,22 @@ def test_whisper_on_real_recordings():
     assert lang_ok / n >= 0.8
 
 
+def test_noise_is_never_transcribed():
+    """Pure noise and hum must come back empty, not as an invented sentence."""
+    import numpy as np
+
+    from bolo_server.stt import WhisperTranscriber
+
+    s = Settings()
+    stt = WhisperTranscriber(s.whisper_model, s.bangla_model, s.device, s.compute_type)
+    rng = np.random.default_rng(0)
+    for sd in (0.0015, 0.004, 0.01):
+        noise = rng.normal(0, sd, 16_000 * 8).astype(np.float32)
+        result = stt.transcribe(noise, "auto")
+        print(f"noise sd={sd}: {result.text!r}")
+        assert result.text == ""
+
+
 def test_ollama_tasks():
     s = Settings()
     llm = OllamaClient(s.ollama_url, os.environ.get("BOLO_OLLAMA_MODEL", s.ollama_model))

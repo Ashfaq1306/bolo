@@ -97,6 +97,21 @@ def add_cuda_dlls() -> None:
             os.environ["PATH"] = f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"
 
 
+def has_speech(audio: np.ndarray, min_seconds: float = 0.25, threshold: float = 0.6) -> bool:
+    """Silero VAD (bundled with faster-whisper) on the raw, un-boosted audio.
+
+    Chosen by measurement (2026-12-02): on the user's 17 voice commands, clean and faded
+    to a 0.008 peak in room noise, it kept 34/34; on 40 noise/hum clips it passed 0/40.
+    Without it, an 8 s noise clip came back as a made-up Bangla news sentence.
+    """
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+    stamps = get_speech_timestamps(
+        audio, VadOptions(threshold=threshold, min_speech_duration_ms=250)
+    )
+    return sum(s["end"] - s["start"] for s in stamps) / 16_000 >= min_seconds
+
+
 class _Multilingual:
     """BuzzASR keeps Whisper's language tokens, but CTranslate2 infers 'English-only' from
     its replaced vocabulary, which would make faster-whisper drop the <|bn|> prompt."""
@@ -208,8 +223,11 @@ class WhisperTranscriber:
         self.load()
         assert self._multi is not None
         started = time.monotonic()
-        audio = normalize_level(audio.astype(np.float32))
-        if speech_fraction(audio) < 0.02:
+        raw = audio.astype(np.float32)
+        audio = normalize_level(raw)
+        if speech_fraction(audio) < 0.02 or not has_speech(raw):
+            # Whisper (and BuzzASR) invent fluent sentences from noise, and their
+            # no_speech_prob stays ~0 there, so non-speech must never reach them.
             return Transcript("", "en" if language == "en" else "bn", 0.0, 0.0, "silence")
         probability = 1.0
         if language not in ("bn", "en"):

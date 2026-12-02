@@ -60,7 +60,7 @@ class KeyboardUi(private val context: Context, private val listener: Listener) {
     private val grammar = pill("Fix ✓", specialBg, textColor).apply { contentDescription = "Fix grammar" }
     private val translate = pill("অ⇄A", specialBg, textColor).apply { contentDescription = "Translate" }
     private val undo = pill("↶", specialBg, textColor).apply { contentDescription = "Undo AI change"; visibility = View.GONE }
-    private val stop = pill("⏻", specialBg, danger).apply { contentDescription = "Emergency stop: turn off voice and AI" }
+    private val stop = pill("⛔", specialBg, danger).apply { contentDescription = "Emergency stop: turn off voice and AI" }
     private val status = TextView(context).apply {
         setTextColor(subtle)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -183,7 +183,12 @@ class KeyboardUi(private val context: Context, private val listener: Listener) {
 
     fun setMode(label: String) { mode.text = label }
 
+    private var locked = false
+    private var recording = false
+
     fun setRecording(recording: Boolean) {
+        this.recording = recording
+        mic.alpha = if (locked) 0.35f else 1f
         mic.text = if (recording) "■" else "🎤"
         mic.background = pillBackground(if (recording) danger else accent)
         mic.contentDescription = if (recording) "Stop recording" else "Voice input"
@@ -191,6 +196,7 @@ class KeyboardUi(private val context: Context, private val listener: Listener) {
 
     /** Mic pulse while recording: the button's alpha follows the voice level. */
     fun setLevel(level: Double) {
+        if (!recording) return
         mic.alpha = (0.55 + minOf(level * 8, 0.45)).toFloat()
     }
 
@@ -211,6 +217,7 @@ class KeyboardUi(private val context: Context, private val listener: Listener) {
 
     /** Private field or emergency stop: voice and AI controls are disabled and say why. */
     fun setLocked(locked: Boolean) {
+        this.locked = locked
         for (v in listOf(mic, mode, grammar, translate)) {
             v.isEnabled = !locked
             v.alpha = if (locked) 0.35f else 1f

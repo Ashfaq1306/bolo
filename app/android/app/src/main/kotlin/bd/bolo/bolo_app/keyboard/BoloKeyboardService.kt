@@ -248,6 +248,7 @@ class BoloKeyboardService : InputMethodService(), KeyboardUi.Listener {
                 ui?.setRecording(false)
                 status(text.micError(code))
             },
+            logLevels = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0,
         )
         recorder = r
         ui?.setRecording(true)
@@ -260,7 +261,7 @@ class BoloKeyboardService : InputMethodService(), KeyboardUi.Listener {
         ui?.setLevel(0.0)
         recorder = null
         if (gen != generation) return
-        if (!heardSpeech) return status(text.didntHear)
+        if (!heardSpeech) return status(text.didntHear, autoHide = true)
         status(if (mode == "dictate") text.transcribing else text.thinking, busy = true)
         val wav = Wav.encode(pcm)
         val client = settings.client()
@@ -284,7 +285,7 @@ class BoloKeyboardService : InputMethodService(), KeyboardUi.Listener {
             is ServerResult.Failure -> onFailure(result.kind, offerPhone = mode == "dictate")
             is ServerResult.Ok -> {
                 val out = result.value.text
-                if (out.isBlank()) return status(text.didntHear)
+                if (out.isBlank()) return status(text.didntHear, autoHide = true)
                 if (mode == "edit" && snapshot != null) {
                     replaceTarget(snapshot, out)
                 } else {
@@ -301,7 +302,7 @@ class BoloKeyboardService : InputMethodService(), KeyboardUi.Listener {
             onPartial = { status("“$it”", busy = true) },
             onResult = { heard ->
                 ui?.setRecording(false)
-                if (heard.isBlank()) status(text.didntHear) else { insert(heard, recordUndo = false); status(null) }
+                if (heard.isBlank()) status(text.didntHear, autoHide = true) else { insert(heard, recordUndo = false); status(null) }
             },
             onError = { code ->
                 ui?.setRecording(false)

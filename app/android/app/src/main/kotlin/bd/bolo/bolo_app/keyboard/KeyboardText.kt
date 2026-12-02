@@ -55,8 +55,8 @@ class KeyboardText(private val bangla: Boolean) {
     val aiNeedsPc get() = t("এই কাজের জন্য PC-র AI লাগবে", "This needs the AI on your PC")
     val privateField get() = t("🔒 গোপন ঘর: ভয়েস ও AI বন্ধ", "🔒 Private field: voice and AI are off")
     val privateApp get() = t("🔒 গোপন অ্যাপ: ভয়েস ও AI বন্ধ", "🔒 Private app: voice and AI are off")
-    val stopped get() = t("⏻ AI বন্ধ। চালু করতে: Bolo → সেটিংস → AI কিবোর্ড", "⏻ AI stopped. Turn on in Bolo → Settings → AI keyboard")
-    val stoppedNow get() = t("⏻ জরুরি বন্ধ: মাইক, AI ও রিপ্লাই সহায়তা বন্ধ", "⏻ Emergency stop: mic, AI and reply help are off")
+    val stopped get() = t("⛔ AI বন্ধ। চালু করতে: Bolo → সেটিংস → AI কিবোর্ড", "⛔ AI stopped. Turn on in Bolo → Settings → AI keyboard")
+    val stoppedNow get() = t("⛔ জরুরি বন্ধ: মাইক, AI ও রিপ্লাই সহায়তা বন্ধ", "⛔ Emergency stop: mic, AI and reply help are off")
     val sensitive get() = t("কোড/পাসওয়ার্ডের মতো লাগছে, AI-তে পাঠাইনি", "Looks like a code or password; not sent to AI")
     val phoneFallbackHint get() = t(" 🎤 চাপলে ফোনের রিকগনাইজার চলবে", " Tap 🎤 to use the phone's recognizer")
 

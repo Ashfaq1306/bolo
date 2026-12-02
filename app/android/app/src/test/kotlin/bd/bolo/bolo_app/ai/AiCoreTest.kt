@@ -133,6 +133,17 @@ class AudioTest {
         assertFalse(d.heardSpeech)
     }
 
+    @Test fun softSpeechIsStillSentToWhisper() {
+        val d = SilenceDetector(initialTimeoutMs = 600)
+        repeat(10) { d.feed(frame(30)) } // quiet room
+        repeat(20) { d.feed(frame(200)) } // soft/distant voice, below the speech threshold
+        assertFalse(d.heardSpeech)
+        assertTrue(d.maybeSpeech)
+        val silent = SilenceDetector()
+        repeat(30) { silent.feed(frame(30)) }
+        assertFalse(silent.maybeSpeech)
+    }
+
     @Test fun stopsAtMax() {
         val d = SilenceDetector(maxMs = 200)
         var state = SilenceDetector.State.WAITING

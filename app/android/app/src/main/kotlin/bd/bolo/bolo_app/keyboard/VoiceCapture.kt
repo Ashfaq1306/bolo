@@ -12,6 +12,7 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.Log
 import bd.bolo.bolo_app.ai.SilenceDetector
 import java.io.ByteArrayOutputStream
 
@@ -25,6 +26,8 @@ class VoiceRecorder(
     private val onDone: (pcm: ByteArray, heardSpeech: Boolean) -> Unit,
     private val onError: (String) -> Unit,
     private val maxMs: Int = 60_000,
+    /** Debug builds only: log the peak level (a number; never audio or text). */
+    private val logLevels: Boolean = false,
 ) {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var stopRequested = false
@@ -84,9 +87,13 @@ class VoiceRecorder(
                 record.release()
             }
             if (cancelled) return@Thread
+            if (logLevels) {
+                // A number only (no audio, no text): helps tune the detector on real phones.
+                Log.d("BoloVoice", "peak=%.4f speech=%b".format(detector.peak, detector.heardSpeech))
+            }
             val pcm = out.toByteArray()
             main.post {
-                if (failed) onError("mic_busy") else onDone(pcm, detector.heardSpeech)
+                if (failed) onError("mic_busy") else onDone(pcm, detector.maybeSpeech)
             }
         }, "bolo-voice").also { it.start() }
     }

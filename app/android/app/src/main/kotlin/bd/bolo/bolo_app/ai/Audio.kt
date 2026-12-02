@@ -38,6 +38,16 @@ class SilenceDetector(
         private set
     var level = 0.0
         private set
+    /** Loudest frame so far (RMS); used to decide whether a quiet clip is worth sending. */
+    var peak = 0.0
+        private set
+
+    /**
+     * True if the clip may contain speech even though the detector never crossed its
+     * threshold: VOICE_RECOGNITION audio has no automatic gain, so soft or distant speech
+     * can stay below it. Such clips go to Whisper, which makes the final call.
+     */
+    val maybeSpeech get() = heardSpeech || peak > maxOf(MIN_SIGNAL, floor * 1.6)
 
     /** Feed little-endian PCM16 bytes; returns the state after this frame. */
     fun feed(pcm: ByteArray, length: Int = pcm.size): State {
@@ -58,7 +68,8 @@ class SilenceDetector(
             floor = if (calibrated == 0) rms else (floor * calibrated + rms) / (calibrated + 1)
             calibrated++
         }
-        val threshold = maxOf(0.015, floor * 2.5)
+        if (rms > peak) peak = rms
+        val threshold = maxOf(MIN_SPEECH, floor * 2.5)
         if (rms > threshold) {
             heardSpeech = true
             quietMs = 0.0
@@ -72,5 +83,11 @@ class SilenceDetector(
             heardSpeech -> State.SPEAKING
             else -> State.WAITING
         }
+    }
+
+    companion object {
+        /** Absolute RMS floors (full scale = 1.0), tuned for no-AGC microphone audio. */
+        const val MIN_SPEECH = 0.008
+        const val MIN_SIGNAL = 0.003
     }
 }
