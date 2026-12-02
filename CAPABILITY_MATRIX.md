@@ -1,6 +1,6 @@
 # Bolo capability matrix
 
-What Bolo can really do on an Android phone, and how sure we are. Updated **2026-11-30 (v1.2.0)**.
+What Bolo can really do on an Android phone, and how sure we are. Updated **2026-12-01 (v1.3.0)**.
 
 Status values (only these):
 
@@ -14,6 +14,44 @@ Status values (only these):
 | ⏳ **Not yet** | Not implemented |
 
 "Tested on the emulator" means: a release (obfuscated, R8-shrunk) x86_64 build of v1.2.0, typed commands, results checked against Android's own state (`dumpsys`, the camera service log, the Clock app's scheduled alarms…). Typed commands were used because the emulator has no microphone input.
+
+
+## Product areas (shell, Plan v2, Finance v2 on main; budgets and savings on branch `feature/budgets-savings`; unreleased)
+
+The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (29 available, 2 need setup, 36 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02-budgets-and-savings), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
+
+| Capability | How | Status |
+|---|---|---|
+| Five-tab navigation, lazy tabs, Android back → Home | `AppShell` | ✅ Tested (widget tests) · 📱 phone check pending |
+| Status pages for unbuilt capabilities (Coming soon / Needs setup) | `FeatureInfoScreen`, from the registry | ✅ Tested |
+| "Try asking" suggestions on Home | fill the type box; checked against the real pipeline | ✅ Tested |
+| "Summarize this PDF", "translate…", "help me prepare for my exam", "make a budget" | Bolo says it's planned and points to Explore (fallback path only) | ✅ Tested |
+| Daily planner, Notes, Completed (Plan v2) | Plan tab tools; local records; notes on this phone only | ✅ Tested (unit + widget) · 📱 phone check pending |
+| "Plan my day" / "আমার দিনটা সাজিয়ে দাও" / "aajker plan ta bolo" | today's plan from local records (`query_records`) | ✅ Tested (held-out set 6: 15/15) |
+| "Take a note: …" / "নোট করো …" / "note koro …", "show my notes" | `add_note` (review sheet, saved only on Save, unlock needed), `show_notes` | ✅ Tested (held-out set 6: 15/15) · 📱 phone check pending |
+| Income (Finance v2): card + Confirm, by voice "beton pelam 30000 taka" | local `incomes`; financial intent `add_income` | ✅ Tested (held-out set 7: income 18/18) · 📱 phone check pending |
+| Part-payments of debts, payment history | card "amount paid back"; overpaying refused; history per debt | ✅ Tested (unit + widget) · 📱 phone check pending |
+| Monthly reports | last 12 months, computed on the phone | ✅ Tested (unit + widget) |
+| "How much did I earn this month?" | `query_records` `income_month` | ✅ Tested (held-out set 7: 6/6) |
+| Budgets (monthly limit per category or overall; near/over warning on Finance) | local `budgets`; progress from this month's expenses | ✅ Tested (unit + widget) · 📱 phone check pending |
+| Savings goals (put in / take out with Confirm, history) | local `savings_goals`, `savings_deposits` | ✅ Tested (unit + widget) · 📱 phone check pending |
+| "Set a food budget of 6000 taka", "am I over budget?", "I want to save for a laptop", "how much have I saved?" | `show_budgets` (pre-filled editor), `show_savings`, `query_records` budget/savings status | ✅ Tested (held-out set 8: 36/36) |
+| "Borrowed 5000 taka from Kamal" (no subject) | debt rules ask who owes whom (`add_ledger`) instead of "I owe Kamal" | 🟡 Partial (safe side; found by held-out set 7, not tuned) |
+| "What do I have today?" (English, this exact phrasing) | Router doesn't recognise it; offered as a web search. "What's my plan for today?" works | 🟡 Partial (router gap, not changed in this milestone) |
+
+## Assistant features (v1.3.0)
+
+| Capability | How | Status |
+|---|---|---|
+| Daily briefing ("good morning", "brief me") | Greeting + name, date + Bangla date, weather (if allowed), today's plan and yesterday's spending (only when unlocked), low battery | ✅ Tested (unit + emulator) |
+| Bangla calendar date | Revised Bangladesh calendar (2019 rules), with the season | ✅ Tested |
+| Weather for a city, today / tomorrow | Open-Meteo (no key); 33 known cities; only after "online answers" consent | ✅ Tested (unit + emulator, live) |
+| Weather for the phone's location | Bolo doesn't read location (purpose-tied permissions only) | ⏳ Not yet (choose the city in Settings) |
+| "Who is / what is …" answers | Wikipedia (bn/en), topic only, after consent; otherwise the normal web search is offered | ✅ Tested (unit + emulator, live) · 🟡 quality depends on Wikipedia's first hits |
+| General conversation, any question | Needs the conversational AI backend (docs/14 § 14.5) | 🔑 Needs authorization |
+| Remember the user's name | "my name is …" with confirmation; Settings → You and Bolo | ✅ Tested |
+| Coin, dice, random number | On the phone | ✅ Tested |
+| Conversation shown as chat bubbles | Home screen, last 4 turns, pencil on the last request | ✅ Tested (emulator) |
 
 ## Voice, wake word, conversation
 
@@ -38,7 +76,7 @@ Status values (only these):
 | Cancel ("থাক", "বাদ দাও", "cancel") / ask once more if unclear | | ✅ Tested (unit + emulator) |
 | Keeps listening for a follow-up after answering | Only while Bolo stays on screen; silence ends quietly | ✅ Tested (unit) · 📱 by voice |
 | Interrupt Bolo while it speaks | Tap the robot | ✅ (v1.1) |
-| Whisper speech recognition | Faster-Whisper on the user's own PC (GPU), through the Bolo keyboard (docs/16) | ✅ Tested (PC, live GPU) · 📱 on a phone |
+| Whisper speech recognition | Faster-Whisper on the user's own PC (GPU), through the Bolo keyboard (docs/17) | ✅ Tested (PC, live GPU) · 📱 on a phone |
 | First-launch language choice | New installs: speaking language from the phone language + a one-time choice of both; updates keep their settings (v1.3 finalization) | ✅ Tested (unit/widget) · 📱 on a phone |
 | App language button on the home screen (বাংলা / EN) | Same app-wide state as Settings; persists; the speaking language is a separate mic chip (v1.3, [docs/14](docs/14-assistant-conversation-and-voice.md)) | ✅ Tested (widget tests) · 📱 on a phone |
 | English said with the Bangla recognizer ("রিমাইন্ড মি টু কল…") | Read as English when most words are known English words (v1.3) | ✅ Tested (unit) · 📱 real speech · 🟡 ~150-word list |
@@ -74,7 +112,7 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | SMS | "rahim ke sms koro je …" | Messages app opens with the text; **the user taps Send** | ✅ Tested |
 | WhatsApp message | "আম্মুকে WhatsApp-এ মেসেজ দাও" | Asks what to write and where; WhatsApp chat opens with the text (click-to-chat link); **the user taps Send**. No WhatsApp → SMS, and Bolo says so | ✅ Tested (fallback) · 📱 with WhatsApp |
 | Send WhatsApp/SMS without the user's tap | — | No public WhatsApp API; `SEND_SMS` is Play-restricted | ⛔ Android/Play blocks |
-| Reply suggestions for WhatsApp messages, sent from the notification | NotificationListenerService + local LLM on the PC + RemoteInput after Send and a confirmation (opt-in, docs/16) | ✅ Tested (unit) · 📱 Needs phone with WhatsApp |
+| Reply suggestions for WhatsApp messages, sent from the notification | NotificationListenerService + local LLM on the PC + RemoteInput after Send and a confirmation (opt-in, docs/17) | ✅ Tested (unit) · 📱 Needs phone with WhatsApp |
 | Read WhatsApp messages aloud | — | ⏳ Not yet |
 | Email draft | "sir ke email lekho je …", "write an email to my professor requesting…" | Draft built on the phone (template, **no AI**), user edits it, then it opens in the email app; the user taps Send | ✅ Tested (Gmail opened) · 📱 with an email account |
 | AI-written emails, read/summarise Gmail | Needs the AI backend; Gmail API needs OAuth + Google verification | 🔑 Needs authorization |
@@ -104,9 +142,9 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Records understood without the undeployed AI function | ✅ v1.3 default (`OnDeviceCommandService`); the AI path returns with `--dart-define=BOLO_AI_BACKEND=true` (proposed ADR-13) |
 | Voice alone never authorises sensitive actions | ✅ (they are refused outright) |
 | Speaker recognition | ⏳ Not yet (and never enough on its own) |
-| Encrypted local database | 🟡 App-private storage; SQLCipher is an open decision (docs/11 § 11.4 #4). The new reply-help memory, writing profile, contact preferences and pairing token are AES-GCM encrypted with a Keystore key (docs/16) |
+| Encrypted local database | 🟡 App-private storage; SQLCipher is an open decision (docs/11 § 11.4 #4). The new reply-help memory, writing profile, contact preferences and pairing token are AES-GCM encrypted with a Keystore key (docs/17) |
 
-## AI keyboard and reply help (docs/16, branch `feature/ai-keyboard-communication`)
+## AI keyboard and reply help (docs/17, branch `feature/ai-keyboard-communication`)
 
 | Capability | How | Status |
 |---|---|---|

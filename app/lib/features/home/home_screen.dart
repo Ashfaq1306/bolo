@@ -9,6 +9,8 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
+import '../shell/feature_registry.dart';
+import '../shell/feature_widgets.dart';
 import '../assistant/assistant_actions.dart';
 import '../assistant/assistant_settings.dart';
 import '../assistant/conversation/conversation_context.dart';
@@ -26,6 +28,7 @@ import '../voice/face_mood.dart';
 import '../voice/orb_face.dart';
 import '../records/models.dart';
 import '../voice/voice_orb.dart';
+import 'conversation_view.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, this.privacy = false});
@@ -294,12 +297,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       label: Text(l.typeInstead),
                     ),
                   ])
-                else if (capture.transcript.isNotEmpty && capture.pending == null && capture.recordQuestion == null && capture.correction == null)
-                  _HeardLine(
-                    text: capture.transcript,
-                    onEdit: () => _typeCommand(context, initial: capture.transcript),
-                  ),
               ],
+              // The conversation so far: what was heard (with a pencil to
+              // correct it) and Bolo's answers, readable after they're spoken.
+              ConversationView(
+                privacy: widget.privacy,
+                editable: capture.phase == CapturePhase.idle && capture.pending == null && capture.recordQuestion == null && capture.correction == null,
+                onEdit: (text) => _typeCommand(context, initial: text),
+              ),
               const SizedBox(height: 8),
               SpeechLanguageChip(enabled: capture.phase == CapturePhase.idle),
               const SizedBox(height: 4),
@@ -315,12 +320,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   label: Text(l.scanReceipt),
                 ),
               ]),
+              if (!widget.privacy && capture.phase == CapturePhase.idle)
+                SuggestedPrompts(onPick: (text) => _typeCommand(context, initial: text)),
               const SizedBox(height: 8),
             ]),
           ),
-          if (!widget.privacy)
-            const SliverPadding(padding: EdgeInsets.fromLTRB(16, 0, 16, 24), sliver: SliverToBoxAdapter(child: TodaySummaryView()))
-          else
+          if (!widget.privacy) ...[
+            const SliverPadding(padding: EdgeInsets.fromLTRB(16, 0, 16, 0), sliver: SliverToBoxAdapter(child: TodaySummaryView())),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                child: Center(
+                  child: TextButton.icon(
+                    key: const ValueKey('homeExploreLink'),
+                    onPressed: () => ref.read(shellTabProvider.notifier).select(ShellTab.explore),
+                    icon: const Icon(Icons.explore_rounded),
+                    label: Text(l.homeExploreLink),
+                  ),
+                ),
+              ),
+            ),
+          ] else
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -340,42 +360,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 Future<({bool unlocked, String speech})> announceProposal(DeviceBridge device, ParsedCommand p, AppLocalizations l, String lang) async {
   if (!await ensureUnlocked(device)) return (unlocked: false, speech: l.needUnlock);
   return (unlocked: true, speech: spokenSummary(p, l, lang));
-}
-
-/// What Bolo heard last, with a pencil to correct it (the recognizer may
-/// have misheard a name or a number). The original is never changed: the
-/// corrected text is sent as a new request.
-class _HeardLine extends StatelessWidget {
-  const _HeardLine({required this.text, required this.onEdit});
-  final String text;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Flexible(
-          child: Text(
-            '${l.heard}: “$text”',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
-        IconButton(
-          key: const ValueKey('editTranscript'),
-          tooltip: l.editTranscript,
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.edit_rounded, size: 18),
-          onPressed: onEdit,
-        ),
-      ]),
-    );
-  }
 }
 
 /// Bangla ⇄ English for the whole interface. Writes [localeProvider], the
@@ -475,6 +459,44 @@ class _TypeCommandSheetState extends State<_TypeCommandSheet> {
           tooltip: l.send,
           onPressed: () => Navigator.pop(context, _controller.text),
           icon: const Icon(Icons.send_rounded),
+        ),
+      ]),
+    );
+  }
+}
+
+/// "Try asking" on Home: things Bolo really understands today. Tapping one
+/// opens the type box with it filled in; nothing runs until the user sends
+/// it, and it then goes through the normal pipeline (and confirmation).
+class SuggestedPrompts extends StatelessWidget {
+  const SuggestedPrompts({super.key, required this.onPick});
+  final ValueChanged<String> onPick;
+
+  /// In the app language. Each one is checked against the real parser and
+  /// router in test/assistant_shell_test.dart.
+  static List<String> of(AppLocalizations l) =>
+      [l.homeSuggestToday, l.homeSuggestSpent, l.homeSuggestExpense, l.homeSuggestRemind];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(children: [
+        Text(l.homeTryAsking, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          key: const ValueKey('suggestedPrompts'),
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(children: [
+            for (final p in of(l))
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ActionChip(label: Text(p), onPressed: () => onPick(p)),
+              ),
+          ]),
         ),
       ]),
     );

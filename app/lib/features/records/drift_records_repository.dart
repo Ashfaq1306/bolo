@@ -73,6 +73,28 @@ class DriftRecordsRepository implements RecordsRepository {
       ..sort((a, b) => a.person.toLowerCase().compareTo(b.person.toLowerCase())));
   }
 
+  @override
+  Stream<List<TaskItem>> watchCompletedTasks({int limit = 100}) {
+    final q = _db.select(_db.tasks)
+      ..where((t) => t.ownerScope.equals(ownerScope) & t.deletedAt.isNull() & t.status.equals('done'))
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.completedAt, mode: OrderingMode.desc, nulls: NullsOrder.last),
+        (t) => OrderingTerm.desc(t.updatedAt),
+      ])
+      ..limit(limit);
+    return q.watch().map((rows) => rows.map(taskFromRow).toList());
+  }
+
+  @override
+  Stream<List<Reminder>> watchDoneReminders({int limit = 100}) {
+    // Marking done is the row's last change, so updated_at ≈ when it was done.
+    final q = _db.select(_db.reminders)
+      ..where((t) => t.ownerScope.equals(ownerScope) & t.deletedAt.isNull() & t.status.equals('done'))
+      ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+      ..limit(limit);
+    return q.watch().map((rows) => rows.map(reminderFromRow).toList());
+  }
+
   // ---- writes ---------------------------------------------------------
 
   @override
@@ -134,6 +156,10 @@ class DriftRecordsRepository implements RecordsRepository {
         id,
         LedgerEntriesCompanion(status: const Value('settled'), settledAt: Value(_nowMs)),
       );
+
+  @override
+  Future<void> setLedgerAmount(String id, int amountPoisha) async =>
+      _patch(_db.ledgerEntries, id, LedgerEntriesCompanion(amountMinor: Value(amountPoisha)));
 
   /// Deletes are tombstones: the row stays with `deleted_at` set.
   @override

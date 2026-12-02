@@ -12,7 +12,7 @@ that runs on your own Windows PC and gives the phone
 Nothing goes to the cloud. The server keeps **no history and no logs of what you say or
 write**; the phone owns its (encrypted) memory and sends only what one request needs.
 
-Architecture and the full feature status: [docs/16](../docs/16-ai-keyboard-and-replies.md).
+Architecture and the full feature status: [docs/17](../docs/17-ai-keyboard-and-replies.md).
 
 ## Set up (Windows, NVIDIA GPU; one time)
 

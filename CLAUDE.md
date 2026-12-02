@@ -7,13 +7,14 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Current state and migration plan: `docs/13-phase0-guest-data-audit.md`.
 - Roadmap and phases: `docs/10-milestones.md`. Open decisions: `docs/11` § 11.3–11.5.
 - Assistant, voice, languages, AI design: `docs/14-assistant-conversation-and-voice.md` (+ proposed ADR-13).
+- Product structure (Home/Plan/Finance/Explore/You) and the capability registry: `docs/16-product-structure-and-capabilities.md`.
 
 ## Toolchain
 - Flutter **3.47.7** (pinned in `.github/workflows/ci.yml`), Java 21, Node 22.
 - Don't commit `pubspec.lock` changes caused by a different local Flutter version. If your default `flutter` is newer, install 3.47.7 next to it (`git clone -b 3.47.7 --depth 1 https://github.com/flutter/flutter.git ~/flutter-3.47.7`) and use that.
 - Drift code generation (only `lib/data/`): `dart run build_runner build`. Commit the generated `*.g.dart`; CI doesn't run the generator.
 - Checks: `flutter analyze`, `flutter test` (in `app/`); `npm test`, `npm run test:rules` (in `functions/`).
-- AI keyboard / reply help (docs/16): `uv run pytest -q` and `uv run ruff check .` (in `server/`); `./gradlew :app:testDebugUnitTest` (in `app/android/`, after one `flutter build apk --config-only`).
+- AI keyboard / reply help (docs/17): `uv run pytest -q` and `uv run ruff check .` (in `server/`); `./gradlew :app:testDebugUnitTest` (in `app/android/`, after one `flutter build apk --config-only`).
 
 ## Rules that must not be broken
 - **AI only proposes.** Records are written only by app code after validation and an explicit user tap (`CommandSaver(userConfirmed: true)`). Money always needs Confirm.
@@ -23,12 +24,17 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Keep the user's original transcript; transcript rewrites must preserve meaning (`transcript_normalizer.dart`). Record questions are answered from local data (`query_records`), never by an AI.
 - The AI function is called only in builds with `--dart-define=BOLO_AI_BACKEND=true`; no AI provider is connected to `ConversationalAi` without approval.
 - The code isn't `dart format`-clean: don't reformat files you only partly change.
-- **Held-out sets** (`test/fixtures/assistant_commands_heldout*.json`) are never tuned on or edited after scoring; tune on the tuning set or `debt_dev.json`, and write the next held-out set before tuning. Set 4 is frozen (SHA-256 in docs/14 § 14.14).
+- **Held-out sets** (`test/fixtures/assistant_commands_heldout*.json`) are never tuned on or edited after scoring; tune on the tuning set or `debt_dev.json`, and write the next held-out set before tuning. Sets 4–8 are frozen (SHA-256 in docs/14 § 14.14 and PROGRESS.md: v1.3.0, Plan v2, Finance v2, Budgets and savings).
 - **Debts:** never guess the direction. Unclear → `add_ledger` (the user chooses); negated → no record. See `debt_direction.dart`.
 - Nothing may be sent to an external service (web search, future AI) without the user's consent and the gates in docs/14 § 14.5/14.12; guest cloud AI stays off (`guestCloudAiApproved = false`).
+- Online answers (weather from Open-Meteo, Wikipedia) send only a city's coordinates or a topic, and only after the user turned "Online answers" on (one-time consent, needs an unlocked phone; docs/14 § 14.19). Never send records, contacts, names or history to them.
+- Budgets and savings (`budgets`, `savings_goals`, `savings_deposits`, schema 4) are local-only too; writes go through `BudgetsSavings` with `userConfirmed: true` from a tap and an unlocked phone. Bolo never moves real money and a budget never blocks spending.
+- Income and debt-payment history (`incomes`, `ledger_payments`, schema 3) are local-only like notes. A ledger entry's amount is what is **still owed**: a part-payment lowers it through `CommandSaver` (never more than is owed) and adds a payment row.
+- Notes (`notes` table, schema 2) are local-only for every user, registered accounts included, until registered sync; never write them to Firestore without the Phase 2 plan. Voice notes are proposed and saved only after the user taps Save.
+- **Capability status lives only in `features/shell/feature_registry.dart`.** Never hard-code "Coming soon"/"Beta" labels in screens, never mark something `available` that doesn't work, and never show sample data for an unbuilt feature. Changing a status: update docs/16 § 16.5 and `CAPABILITY_MATRIX.md` too.
 - Don't use `ref` in a widget's `dispose()` (Riverpod 3 throws); read what you need while mounted.
 - Riverpod without code generation; feature-first folders under `app/lib/features/`.
 - Never log user text, transcripts, audio or secrets. The Anthropic key lives only in Secret Manager.
 - `bolo-bd` is the **development** project (ADR-12). No deploys (rules, functions, config), no billing/Blaze changes, no Firebase project creation, no anonymous-account cleanup without explicit approval.
 - Don't delete or modify existing Firestore user data without an approved migration plan.
-- **Keyboard and reply help (docs/16):** text leaves the phone only on the user's tap and only to the user's paired PC; never in password/PIN/OTP fields or private apps (`SecureFieldPolicy`); OTPs/passwords/cards are never sent, stored or suggested (`SensitiveText.kt` + `server/.../safety.py`, keep both in sync); chat messages are untrusted data in prompts; nothing is sent to WhatsApp without Send + confirmation; the emergency stop must keep switching off mic, AI, reply help and the wake word.
+- **Keyboard and reply help (docs/17):** text leaves the phone only on the user's tap and only to the user's paired PC; never in password/PIN/OTP fields or private apps (`SecureFieldPolicy`); OTPs/passwords/cards are never sent, stored or suggested (`SensitiveText.kt` + `server/.../safety.py`, keep both in sync); chat messages are untrusted data in prompts; nothing is sent to WhatsApp without Send + confirmation; the emergency stop must keep switching off mic, AI, reply help and the wake word.

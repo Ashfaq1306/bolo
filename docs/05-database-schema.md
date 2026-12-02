@@ -122,11 +122,11 @@ A record is about 300–500 bytes. A heavy user with 20 records/day for a year p
 
 `schemaVersion` on every document means the app can read v1 and v2 side by side during a migration. Changes should only add fields; renaming or deleting fields requires a one-off migration function.
 
-## 5.7 Local database (Drift), schema version 1
+## 5.7 Local database (Drift), schema version 4
 
 File: `app/lib/data/bolo_database.dart`. Code generation: `dart run build_runner build` (the generated `bolo_database.g.dart` is committed). Times are UTC milliseconds in integer columns; money is integer minor units plus `currency`.
 
-**Columns on every record table** (`reminders`, `tasks`, `expenses`, `ledger_entries`):
+**Columns on every record table** (`reminders`, `tasks`, `expenses`, `ledger_entries`, `notes`, `incomes`, `ledger_payments`, `budgets`, `savings_goals`, `savings_deposits`):
 
 | Column | Meaning |
 |---|---|
@@ -143,9 +143,17 @@ File: `app/lib/data/bolo_database.dart`. Code generation: `dart run build_runner
 
 **Per table:** `reminders` (title, remind_at, repeat, status, source, time_zone), `tasks` (title, due_at, remind_at, priority, status, completed_at, source, time_zone), `expenses` (amount_minor, currency, category, note, spent_at, source), `ledger_entries` (direction, person, amount_minor, currency, due_at, status, settled_at, note, source).
 
+**`notes`** (schema 2, Plan v2, 2026-12-02): `body`, `pinned` + the shared columns. Kept **on the phone for every user**, including registered accounts (`owner_scope = account:<uid>`), with `sync_state = local`: there is no Firestore copy and no rules change until registered sync (Phase 2) adds one. Deletes are tombstones (Undo clears `deleted_at`). Index `notes_owner_updated (owner_scope, deleted_at, updated_at)`.
+
+**`incomes`** (schema 3, Finance v2): `amount_minor`, `currency`, `category` (`salary`, `business`, `freelance`, `gift`, `other`), `note`, `received_at`, `source`. **`ledger_payments`** (schema 3): `ledger_id`, `direction`, `amount_minor`, `currency`, `paid_at`, `settled`: the history behind a debt. A ledger entry's `amount_minor` is what is **still owed**; a part-payment lowers it (an existing field, so the current Firestore rules accept it for registered accounts) and adds a payment row. Both tables are local for every user (like `notes`), with no Firestore copy until Phase 2. Indexes `incomes_owner_time (owner_scope, deleted_at, received_at)`, `ledger_payments_owner_ledger (owner_scope, ledger_id, paid_at)`.
+
+**`budgets`** (schema 4): `category` (an `ExpenseCategory` wire name, or `all`), `limit_minor`, `currency`; one live row per category per owner (Save changes the limit). **`savings_goals`** (schema 4): `name`, `target_minor`, `currency`, `deadline`. **`savings_deposits`** (schema 4): `goal_id`, `amount_minor` (positive = put in, negative = taken out; never more out than is saved), `currency`, `deposited_at`. A goal's saved amount is the sum of its deposits, never stored twice. All three are local for every user. Indexes `budgets_owner_category`, `savings_goals_owner`, `savings_deposits_owner_goal`.
+
+**Migrations:** `1 → 2` only creates `notes` and its index; `2 → 3` only creates `incomes`, `ledger_payments` and their indexes; `3 → 4` only creates `budgets`, `savings_goals`, `savings_deposits` and their indexes. No existing row or table is touched. Tested by upgrading the exact v1, v2 and v3 SQL (`app/test/fixtures/schema_v*.sql`) and comparing with a fresh install.
+
 **Other tables:** `inbox_items` (local only, max 20 per owner), `app_meta` (key/value: `device_id`, `legacy_anon_uid`, `legacy_checked`, `inbox_imported`), `migration_runs` and `migration_items` (the guest-migration journal: states, counts, ids and checksums only, never record content).
 
 **Indexes:** `(owner_scope, deleted_at, status)` on reminders, tasks and ledger; `(owner_scope, remind_at)`; `(owner_scope, spent_at)`; `(sync_state)` on every record table.
 
-**Not yet (Phase 2):** `sync_outbox`, `sync_state` cursors, `ledger_payments`. Each schema change raises `schemaVersion`, adds a step in `MigrationStrategy.onUpgrade` and a test.
+**Not yet (Phase 2):** `sync_outbox`, `sync_state` cursors. Each schema change raises `schemaVersion`, adds a step in `MigrationStrategy.onUpgrade` and a test (capture the previous version's SQL as a fixture first, as for v1).
 

@@ -123,6 +123,85 @@ class LedgerEntries extends Table with RecordColumns {
   TextColumn get source => text()();
 }
 
+/// Plain notes (Plan v2, schema 2, docs/16 § 16.10). Kept on this phone for
+/// every user, including registered accounts: they have no Firestore copy
+/// until registered sync (Phase 2) adds one. Deleting sets [deletedAt].
+@TableIndex(name: 'notes_owner_updated', columns: {#ownerScope, #deletedAt, #updatedAt})
+@DataClassName('NoteRow')
+class Notes extends Table with RecordColumns {
+  TextColumn get body => text()();
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+}
+
+/// Money received (Finance v2, schema 3, docs/16 § 16.11). Like [Notes],
+/// kept on this phone for every user until registered sync (Phase 2).
+/// Amounts are integer poisha; saved only after the user's Confirm.
+@TableIndex(name: 'incomes_owner_time', columns: {#ownerScope, #deletedAt, #receivedAt})
+@DataClassName('IncomeRow')
+class Incomes extends Table with RecordColumns {
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+
+  /// `salary`, `business`, `freelance`, `gift`, `other`.
+  TextColumn get category => text()();
+  TextColumn get note => text()();
+  IntColumn get receivedAt => integer()();
+  TextColumn get source => text()();
+}
+
+/// One repayment of a debt (Finance v2, schema 3): the history behind a
+/// ledger entry's remaining amount. The entry's `amount` is what is still
+/// owed; the payments say what was paid and when. On this phone only.
+@TableIndex(name: 'ledger_payments_owner_ledger', columns: {#ownerScope, #ledgerId, #paidAt})
+@DataClassName('LedgerPaymentRow')
+class LedgerPayments extends Table with RecordColumns {
+  TextColumn get ledgerId => text()();
+
+  /// The entry's direction (`receivable` / `payable`), kept so reports can
+  /// tell money received back from money paid back after the entry closes.
+  TextColumn get direction => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+  IntColumn get paidAt => integer()();
+
+  /// True when this payment closed the entry.
+  BoolColumn get settled => boolean().withDefault(const Constant(false))();
+}
+
+/// A monthly spending limit (schema 4, docs/16 § 16.12): one per expense
+/// category (`ExpenseCategory.wire`), or `all` for total spending. The same
+/// limit applies every month; progress is this month's real expenses.
+/// On this phone for every user, like income.
+@TableIndex(name: 'budgets_owner_category', columns: {#ownerScope, #deletedAt, #category})
+@DataClassName('BudgetRow')
+class Budgets extends Table with RecordColumns {
+  TextColumn get category => text()();
+  IntColumn get limitMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+}
+
+/// Something the user is saving towards (schema 4). The amount saved is
+/// the sum of its [SavingsDeposits], never stored twice.
+@TableIndex(name: 'savings_goals_owner', columns: {#ownerScope, #deletedAt})
+@DataClassName('SavingsGoalRow')
+class SavingsGoals extends Table with RecordColumns {
+  TextColumn get name => text()();
+  IntColumn get targetMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+  IntColumn get deadline => integer().nullable()();
+}
+
+/// Money put into (positive) or taken out of (negative) a savings goal.
+/// Each one was confirmed by the user.
+@TableIndex(name: 'savings_deposits_owner_goal', columns: {#ownerScope, #goalId, #depositedAt})
+@DataClassName('SavingsDepositRow')
+class SavingsDeposits extends Table with RecordColumns {
+  TextColumn get goalId => text()();
+  IntColumn get amountMinor => integer()();
+  TextColumn get currency => text().withDefault(const Constant('BDT'))();
+  IntColumn get depositedAt => integer()();
+}
+
 /// Captures that could not be understood yet (usually offline). Never synced.
 @TableIndex(name: 'inbox_owner_time', columns: {#ownerScope, #createdAt})
 @DataClassName('InboxRow')
@@ -184,6 +263,12 @@ class MigrationItems extends Table {
   Tasks,
   Expenses,
   LedgerEntries,
+  Notes,
+  Incomes,
+  LedgerPayments,
+  Budgets,
+  SavingsGoals,
+  SavingsDeposits,
   InboxItems,
   AppMeta,
   MigrationRuns,
@@ -195,14 +280,36 @@ class BoloDatabase extends _$BoloDatabase {
   /// Opens `bolo.sqlite` in the app's private documents folder.
   factory BoloDatabase.open() => BoloDatabase(driftDatabase(name: 'bolo'));
 
+  /// 1: Phase 1 records. 2: notes (Plan v2). 3: incomes, ledger payments
+  /// (Finance v2). 4: budgets, savings goals and deposits.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
-        // Future versions: add `from < N` steps here, each with a test.
-        onUpgrade: (m, from, to) async {},
+        // Each `from < N` step only adds; existing rows are never touched.
+        // Tested from the exact SQL of every earlier version (test/fixtures/schema_v*.sql).
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(notes);
+            await m.createIndex(notesOwnerUpdated);
+          }
+          if (from < 3) {
+            await m.createTable(incomes);
+            await m.createIndex(incomesOwnerTime);
+            await m.createTable(ledgerPayments);
+            await m.createIndex(ledgerPaymentsOwnerLedger);
+          }
+          if (from < 4) {
+            await m.createTable(budgets);
+            await m.createIndex(budgetsOwnerCategory);
+            await m.createTable(savingsGoals);
+            await m.createIndex(savingsGoalsOwner);
+            await m.createTable(savingsDeposits);
+            await m.createIndex(savingsDepositsOwnerGoal);
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },

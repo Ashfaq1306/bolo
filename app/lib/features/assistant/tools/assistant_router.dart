@@ -2,7 +2,10 @@ import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
 import '../../command/debt_direction.dart';
 import '../../command/on_device_parser.dart';
+import '../../shell/planned_requests.dart';
+import '../online/wiki.dart';
 import 'records_query.dart';
+import 'router_extras.dart';
 import 'tool_catalog.dart';
 import 'tool_types.dart';
 
@@ -32,6 +35,17 @@ ToolCall? routeCommand(String raw, DateTime now) {
   final alias = _aliasToRemember(t);
   if (alias != null) return tool(Tools.rememberContact, {'alias': alias});
 
+  // ---- "good morning" / "brief me": the daily briefing ----
+  if (isBriefingRequest(clean)) return tool(Tools.briefing);
+
+  // ---- the user's name ("my name is Rafi", "আমার নাম কী") ----
+  final name = userNameRequest(clean);
+  if (name != null) return tool(Tools.userName, {'action': name.action, 'name': ?name.name});
+
+  // ---- coin, dice, random number ----
+  final fun = funRequest(clean);
+  if (fun != null) return tool(Tools.fun, fun);
+
   // ---- talking to Bolo: hello, how are you, who are you, thanks… ----
   final talk = smallTalkKind(clean);
   if (talk != null) return tool(Tools.chat, {'kind': talk});
@@ -41,7 +55,9 @@ ToolCall? routeCommand(String raw, DateTime now) {
   if (query != null) return tool(Tools.queryRecords, {'what': query});
 
   // ---- alarm / timer (before reminders: "alarm" used to mean a reminder) ----
-  if (has(r'alarm|এলার্ম|অ্যালার্ম|অ্যালার্ম|এ্যালার্ম|এলাম দাও')) {
+  // "kal sokal 8 tay uthiye dio" / "wake me up at 6": an alarm.
+  final wakeMe = has(r'uthiye (dio|diyo|dao|diben|deben)|jagiye (dio|diyo|dao|diben)|dheke (dio|diyo)|wake me|উঠিয়ে দিও|উঠিয়ে দিয়ো|জাগিয়ে দিও|জাগিয়ে দিয়ো|ডেকে দিও|ডেকে দিয়ো|ঘুম থেকে তুলে দিও');
+  if (has(r'alarm|এলার্ম|অ্যালার্ম|অ্যালার্ম|এ্যালার্ম|এলাম দাও') || (wakeMe && mentionsClockTime(clean))) {
     // "alarm bondho koro" / "cancel my alarm": apps can't delete the Clock
     // app's alarms, so Bolo opens the alarm list.
     if (has(r'(^|[^a-z])(bondho|bondo|off|cancel|delete|remove|muche|mucho|baad|stop|dismiss|kete)([^a-z]|$)|বন্ধ|অফ|বাতিল|মুছে|মুছো|বাদ দাও|কেটে')) {
@@ -62,6 +78,20 @@ ToolCall? routeCommand(String raw, DateTime now) {
 
   // Reminders, tasks and money stay with the record parser.
   if (has(r'remind|reminder|mone kor|mone koriye|মনে কর|মনে করি|যেন ভুলে না|ভুলে না যাই')) return null;
+
+  // ---- budgets and savings goals: open the screen (pre-filled) ----
+  final money = budgetOrSavingsRequest(clean);
+  if (money != null) return tool(money.tool, money.args);
+
+  // ---- notes (Plan v2): "take a note: …", "show my notes" ----
+  final note = noteRequest(clean);
+  if (note != null) {
+    return note.action == 'show' ? tool(Tools.showNotes) : tool(Tools.addNote, {'text': ?note.text});
+  }
+
+  // ---- weather (Open-Meteo, after the user allowed online answers) ----
+  final weather = weatherRequest(clean);
+  if (weather != null) return tool(Tools.weather, weather);
 
   // ---- media buttons (before "play") ----
   final media = _mediaAction(t);
@@ -116,6 +146,7 @@ ToolCall? routeCommand(String raw, DateTime now) {
   if (!otherTime && has(r'(koyta|koita|kotay|kota) baje|কয়টা বাজে|কয়টা বাজে|কটা বাজে|what time|what(.s| is) the time|time koto|somoy koto|সময় কত|এখন কয়টা')) {
     return tool(Tools.timeDate, {'what': 'time'});
   }
+  if (isBanglaDateQuestion(clean)) return tool(Tools.timeDate, {'what': 'bangla_date'});
   if (has(r'tarikh|তারিখ|what(.s| is) (the |today.?s )?date|which date|today.?s date')) {
     return tool(Tools.timeDate, {'what': 'date'});
   }
@@ -183,13 +214,13 @@ ToolCall? routeCommand(String raw, DateTime now) {
   }
 
   // ---- web search ----
-  if (has(r'(^|[^a-z])(search|google|khojo|khujo|khuje|look up)([^a-z]|$)|সার্চ|গুগল|খোঁজো|খুঁজে|খোঁজ|weather|আবহাওয়া|আবহাওয়া|abhawa|wikipedia')) {
-    var q = _strip(clean, _searchWords);
-    if (has(r'weather|আবহাওয়া|আবহাওয়া|abhawa') && !RegExp('weather|আবহাওয়া|আবহাওয়া|abhawa', caseSensitive: false).hasMatch(q)) {
-      q = 'weather $q'.trim();
-    }
-    return tool(Tools.webSearch, {'query': q});
+  if (has(r'(^|[^a-z])(search|google|khojo|khujo|khuje|look up)([^a-z]|$)|সার্চ|গুগল|খোঁজো|খুঁজে|খোঁজ|wikipedia')) {
+    return tool(Tools.webSearch, {'query': _strip(clean, _searchWords)});
   }
+
+  // ---- "who is …", "tell me about …", "… সম্পর্কে বলো": Wikipedia ----
+  final topic = lookupTopic(clean);
+  if (topic != null) return tool(Tools.lookup, {'topic': topic});
 
   // ---- "facebook e jao", "ইউটিউবে যাও": go to an app ----
   final goTo = RegExp(r'^(?:amake\s+)?([a-z][a-z ]{0,18}?)\s*(?:e|te|a)\s+(?:jao|jaw|dhuko|dhoko|niye jao)$').firstMatch(t) ??
@@ -229,7 +260,14 @@ ToolCall? routeCommand(String raw, DateTime now) {
       // "play store kholo" opens the Play Store, it doesn't play music.
       return tool(Tools.openApp, {'name': _strip(clean, const [_openWords])});
     case 'play_media':
-      return tool(Tools.playMedia, {'query': p['title'], 'where': youtube ? 'youtube' : null});
+      var q = (p['title'] as String?) ?? '';
+      if (youtube) {
+        // "youtube e gaan chalao": "youtube e" is where, not what (it was
+        // searched for as the song in v1.3 testing).
+        q = _strip(q, const [r'(^|\s)(youtube|e|te|a|ekta|kichu)(?=\s|$)', r'(ইউটিউবে|ইউটিউব|একটা|কিছু)(?![ঀ-৿])']);
+        if (q.isEmpty && music) q = lang == 'en' ? 'music' : 'bangla gaan';
+      }
+      return tool(Tools.playMedia, {'query': q, 'where': youtube ? 'youtube' : null});
     case 'open_app':
       final name = p['title'] as String?;
       return tool(Tools.openApp, {'name': name});
@@ -569,7 +607,14 @@ String? smallTalkKind(String raw) {
   if (within(r'ki ki (?:korte )?paro|ki korte paro|ki ki paro|ki ki koro|what can you do|what do you do|how can you help|^help(?: me)?$|কী কী (?:করতে )?পার|কি কি (?:করতে )?পার|কী করতে পার|কি করতে পার|সাহায্য কর', 8)) {
     return 'help';
   }
-  if (whole(r'(?:thanks?|thank (?:you|u)(?: so much| very much)?|thx|ty|dhonnobad|dhonyobad|dhonnyobad|donnobad|dhanyavad|shukriya|sukriya|jazakallah(?: khair)?|ধন্যবাদ|শুকরিয়া|জাযাকাল্লাহ)(?: \S+){0,2}')) {
+  if (within(r'who (?:made|created|built|developed|designed) you|(?:tomake|apnake|tomay|toke) (?:ke|kara) (?:banai|banaise|banaiche|baniyeche|baniyechhe|toiri|tairi|teri)|(?:tomar|apnar) (?:creator|malik|nirmata)|তোমাকে কে (?:বানিয়েছে|বানাইছে|তৈরি করেছে)|আপনাকে কে (?:বানিয়েছে|তৈরি করেছে)|তোমার (?:মালিক|নির্মাতা)', 8)) {
+    return 'creator';
+  }
+  if (whole(r'(?:tumi |apni |tui )?(?:ki|kি) (?:koro|korcho|korchho|korchen|korteso|kortecho|korchis|korish)|what are (?:you|u) doing|wyd|(?:তুমি |আপনি )?(?:কী|কি) (?:করো|করছ|করছো|করছেন|করেন)')) {
+    return 'doing';
+  }
+  if (within(r'golpo (?:bolo|shonao|sunao|shunao)|ekta golpo|tell me a story|story (?:bolo|shonao)|গল্প (?:বলো|শোনাও|শুনাও)', 6)) return 'story';
+  if (whole(r'(?:onek |অনেক |many |thank you so much )?(?:thanks?|thank (?:you|u)(?: so much| very much)?|thx|ty|dhonnobad|dhonyobad|dhonnyobad|donnobad|dhanyavad|shukriya|sukriya|jazakallah(?: khair)?|ধন্যবাদ|শুকরিয়া|জাযাকাল্লাহ)(?: \S+){0,2}')) {
     return 'thanks';
   }
   if (whole(r'(?:bye(?: bye)?|goodbye|good bye|good night|allah hafez|allah hafiz|khoda hafez|khoda hafiz|tata|see you|pore kotha hobe|বিদায়|আল্লাহ হাফেজ|খোদা হাফেজ|বাই|শুভ রাত্রি|পরে কথা হবে)(?: \S+)?')) {
@@ -619,6 +664,16 @@ ToolCall? unknownFallback(String raw, {String? original}) {
   if (classifyDebt(lower, hasAmount: RegExp(r'\d').hasMatch(lower)) == DebtKind.negated) {
     return ToolCall(Tools.chat, {'kind': 'debt_negated'}, lang: lang, transcript: clean);
   }
+  // "summarize this PDF", "translate…", "help me prepare for my exam": a
+  // capability that is planned but not built. Say so honestly (docs/16).
+  final planned = plannedFeatureFor(lower);
+  if (planned != null) {
+    return ToolCall(Tools.chat, {'kind': 'planned', 'feature': planned.name}, lang: lang, transcript: clean);
+  }
+  // "sheikh mujibur rahman ke", "পদ্মা সেতু কী": try Wikipedia first (it
+  // offers the same web search when it finds nothing clearly about it).
+  final topic = lookupTopic(clean, loose: true);
+  if (topic != null) return ToolCall(Tools.lookup, {'topic': topic}, lang: lang, transcript: (original ?? clean).trim());
   if (looksLikeQuestion(clean)) {
     // Only *offered*: the executor asks the user before anything is sent.
     final q = (original ?? raw).trim().replaceAll(RegExp(r'\s+'), ' ');

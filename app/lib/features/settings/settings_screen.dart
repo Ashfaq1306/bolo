@@ -8,6 +8,7 @@ import '../../core/widgets/depth_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings_card.dart';
 import '../assistant/memory/memory_card.dart';
+import '../assistant/profile/profile_card.dart';
 import '../command/capture_controller.dart';
 import '../command/confirmation_sheet.dart';
 import '../communication/ai_keyboard_screen.dart';
@@ -17,7 +18,13 @@ import '../update/update_prompt.dart';
 import '../voice/voice_check_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.title, this.header});
+
+  /// Shown as the app-bar title instead of the default (the shell's tab name).
+  final String? title;
+
+  /// Shown above the screen's own content (the shell's "Coming to Bolo" strip).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,8 +39,9 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l.settingsTitle), backgroundColor: Colors.transparent),
+      appBar: AppBar(title: Text(title ?? l.settingsTitle), backgroundColor: Colors.transparent),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+        ?header,
         DepthCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const LanguageSettings(),
@@ -72,6 +80,8 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         const AssistantSettingsCard(),
+        const SizedBox(height: 12),
+        const ProfileCard(),
         const SizedBox(height: 12),
         DepthCard(
           key: const Key('ai-keyboard-entry'),

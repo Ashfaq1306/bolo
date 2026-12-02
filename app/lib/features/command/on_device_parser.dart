@@ -49,6 +49,10 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
       DebtKind.negated => 'unknown',
     };
     if (debt == DebtKind.settle) amount = partialRepaymentAmount(text) ?? amount;
+  } else if (amount != null && !question && _isIncome(text)) {
+    // Finance v2: money received ("beton pelam 30000", "বোনাস পেয়েছি").
+    // After debts, so "ferot dilo" / "dhar nilam" keep their meaning.
+    intent = 'add_income';
   } else if (amount != null && has(r'khoroch|খরচ|spent|spend|kinlam|কিনলাম|kinsi|কিনেছি|dilam|দিলাম|bill|বিল|recharge|রিচার্জ|vara|ভাড়া|paid|kharach')) {
     intent = 'add_expense';
   } else if (has(r'summary|hisab|হিসাব|koto khoroch|কত খরচ|ajke ki|আজকে কী|আজ কী|koto (taka )?(pabo|dibo|debo|dite hobe|baki)|কত (টাকা )?(পাব|দেব|দিব|দিতে হবে|বাকি)')) {
@@ -73,7 +77,7 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     // "kal" means yesterday OR tomorrow. Money already spent -> yesterday.
     // After midnight and before 5 AM people haven't slept yet: "kal sokal"
     // / "tomorrow morning" means the morning that is coming, i.e. today.
-    date = intent == 'add_expense' ? dayOffset(-1) : (today.hour < 5 ? dayOffset(0) : dayOffset(1));
+    date = intent == 'add_expense' || intent == 'add_income' ? dayOffset(-1) : (today.hour < 5 ? dayOffset(0) : dayOffset(1));
   } else if (has(r'(^|[^a-z])(aaj|aj|ajke|aajke|today|tonight)([^a-z]|$)|আজ')) {
     date = dayOffset(0);
   }
@@ -137,7 +141,7 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
       }
     }
   }
-  if (intent == 'add_expense') date ??= dayOffset(0);
+  if (intent == 'add_expense' || intent == 'add_income') date ??= dayOffset(0);
 
   final language = _language(raw, text);
 
@@ -151,14 +155,15 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
       'call_contact' => '',
       _ => _title(raw, intent),
     },
-    'amount': const {'add_expense', 'add_receivable', 'add_payable', 'settle_ledger', 'add_ledger'}.contains(intent) ? amount : null,
+    'amount': const {'add_expense', 'add_income', 'add_receivable', 'add_payable', 'settle_ledger', 'add_ledger'}.contains(intent) ? amount : null,
     'person': switch (intent) {
       'call_contact' => _callee(raw, text),
-      'add_expense' || 'create_reminder' || 'create_task' || 'query_summary' || 'play_media' || 'open_app' => null,
+      'add_expense' || 'add_income' || 'create_reminder' || 'create_task' || 'query_summary' || 'play_media' || 'open_app' => null,
       'add_receivable' || 'add_payable' || 'settle_ledger' || 'add_ledger' => debtPerson(raw, text) ?? _person(raw, text),
       _ => _person(raw, text),
     },
     'category': intent == 'add_expense' ? _category(text) : null,
+    'incomeCategory': intent == 'add_income' ? _incomeCategory(text) : null,
     'date': date,
     'time': time,
     'ambiguity': ambiguity,
@@ -272,7 +277,13 @@ String _title(String raw, String intent) {
     ci(r'\b(aaj|aj|ajke|aajke|today|tonight|kal|kalke|tomorrow|porshu|gotokal|yesterday|sokal|shokal|bikal|bikel|dupur|rat|shondha|sondha|bhor|morning|evening|afternoon|night)\b( e)?'),
     ci(r'(আজকে|আজ|আগামীকাল|গতকাল|পরশু|কাল|সকালে|সকাল|বিকালে|বিকাল|বিকেলে|দুপুরে|দুপুর|রাতে|রাত|সন্ধ্যায়|সন্ধ্যা|ভোরে)(?![ঀ-৿])'),
   ];
-  if (intent == 'add_expense' || intent == 'add_receivable' || intent == 'add_payable' || intent == 'settle_ledger' || intent == 'add_ledger') {
+  if (intent == 'add_income') {
+    drop.addAll([
+      ci(r'\b(pelam|paisi|peyechi|pailam|received|got|credited|came in|holo|hoise|hoyeche)\b'),
+      ci(r'(পেলাম|পেয়েছি|পেয়েছি|পাইছি|হলো|হয়েছে|হয়েছে)(?![ঀ-৿])'),
+    ]);
+  }
+  if (intent == 'add_expense' || intent == 'add_income' || intent == 'add_receivable' || intent == 'add_payable' || intent == 'settle_ledger' || intent == 'add_ledger') {
     drop.addAll([
       ci('(৳ ?)?$d+(\\.$d+)? ?(k|hajar|hazar|lakh|হাজার|লাখ)? ?(taka|tk|টাকা|/-)?'),
       ci(r'\b(khoroch|kharach|holo|hoise|hoyeche|korlam|dilam|disi|kinlam|kinsi|spent|spend|on|for|e)\b'),
@@ -287,6 +298,32 @@ String _title(String raw, String intent) {
   t = t.replaceAll(RegExp(r'^(e|te|ke|-|,)\s+|\s+(e|te|-|,)$', caseSensitive: false), '').trim();
   if (t.isEmpty) t = raw.trim();
   return t.length > 80 ? t.substring(0, 80) : t;
+}
+
+// ---------- income (Finance v2) ----------
+
+/// Money received: an income word, and no word for paying it out
+/// ("bua ke 2500 taka beton dilam" is an expense; "income tax" too).
+bool _isIncome(String text) {
+  bool has(String p) => RegExp(p).hasMatch(text);
+  final incomeWord = has(
+    r'salary|(^|[^a-z])(beton|betan|bonus|income|inkam|aay|aai|commission|salami|bikri|sales?|sold|earned|earn|kamai|credited|tuition|tution|tutoring|gift|upohar|clients?|customers?)([^a-z]|$)|freelanc'
+    r'|বেতন|মাইনে|ইনকাম|(?<![ঀ-৿])আয়(?![ঀ-৿])|বোনাস|কমিশন|ফ্রিল্যান্স|টিউশন|টিউশনি|সালামি|বিক্রি|কামাই|উপহার|ক্লায়েন্ট|কাস্টমার',
+  );
+  if (!incomeWord) return false;
+  final paidOut = has(
+    r'(^|[^a-z])(dilam|disi|diyechi|dichi|paid|pay|paying|khoroch|kharach|spent|spend|kinlam|tax)([^a-z]|$)|দিলাম|দিয়েছি|দিয়েছি|দিছি|খরচ|কিনলাম|ট্যাক্স|কর বাবদ',
+  );
+  return !paidOut;
+}
+
+String _incomeCategory(String text) {
+  bool has(String p) => RegExp(p).hasMatch(text);
+  if (has(r'salary|beton|betan|bonus|বেতন|মাইনে|বোনাস')) return 'salary';
+  if (has(r'freelanc|client|fiverr|upwork|tuition|tution|tutoring|ফ্রিল্যান্স|ক্লায়েন্ট|টিউশন')) return 'freelance';
+  if (has(r'bikri|sale|sold|dokan|business|bebsa|biznes|বিক্রি|দোকান|ব্যবসা')) return 'business';
+  if (has(r'salami|gift|upohar|সালামি|উপহার')) return 'gift';
+  return 'other';
 }
 
 // ---------- assistant actions ----------

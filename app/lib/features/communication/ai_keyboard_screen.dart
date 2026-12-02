@@ -7,7 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings.dart';
 import 'ai_bridge.dart';
 
-/// Settings → AI keyboard & replies (docs/16).
+/// Settings → AI keyboard & replies (docs/17).
 ///
 /// Everything here is stored natively (AiSettings.kt); this screen only reads and
 /// changes it. Nothing is sent to the PC from here except the health check.

@@ -1,7 +1,7 @@
-# 16. AI keyboard, voice dictation and WhatsApp reply help
+# 17. AI keyboard, voice dictation and WhatsApp reply help
 
 Status: **implemented on branch `feature/ai-keyboard-communication` (2026-12-01)**, unit-
-and integration-tested on the PC; **not yet tested on a physical phone** (see
+and integration-tested on the PC, and **partly tested on a Galaxy A12** (2026-12-02; see
 [DEV_CHECKLIST.md](../DEV_CHECKLIST.md)).
 
 This extends Bolo from an in-app assistant into a system-wide communication assistant:
@@ -17,7 +17,7 @@ This extends Bolo from an in-app assistant into a system-wide communication assi
 4. **Encrypted conversation memory**, **personal writing profile**, **per-contact
    preferences and exclusions**, **private apps**, and an **emergency stop**.
 
-## 16.1 Audit (what existed, what was reused)
+## 17.1 Audit (what existed, what was reused)
 
 | Area | Before | Now |
 |---|---|---|
@@ -28,7 +28,7 @@ This extends Bolo from an in-app assistant into a system-wide communication assi
 | WhatsApp | click-to-chat with the user tapping Send (v1.2) | + notification reply suggestions (plan step 3) |
 | Reused from Sohayok | — | its tested Bangla/English language rule, hallucination filters and BuzzASR loading (`server/stt.py`), its Ollama client pattern |
 
-## 16.2 Architecture
+## 17.2 Architecture
 
 ```
  PHONE (Android, one APK)                                      PC (Windows, RTX 4060)
@@ -74,7 +74,7 @@ run in the app process without the Flutter engine). Flutter is the settings UI.
 | `app/lib/features/communication/` | Flutter bridge, models, settings screen |
 | `server/src/bolo_server/` | `app.py` API, `stt.py`, `llm.py`, `tasks.py` prompts, `safety.py`, `audio.py`, `cli.py` |
 
-## 16.3 Keyboard behaviour
+## 17.3 Keyboard behaviour
 
 | Action | What happens |
 |---|---|
@@ -93,7 +93,7 @@ Results that arrive after the field changed, the keyboard closed or the user can
 dropped (generation counter), and replacements check that the field still holds the text
 that was sent.
 
-## 16.4 Privacy and security
+## 17.4 Privacy and security
 
 | Rule | Where enforced |
 |---|---|
@@ -116,7 +116,7 @@ Platform rules respected: no Accessibility service, no reading other apps' scree
 `SEND_SMS`, no automated WhatsApp sending, no bypass of `FLAG_SECURE`, notification access
 granted by the user in Android settings, microphone permission asked through Android.
 
-## 16.5 Status: completed, experimental, unsupported
+## 17.5 Status: completed, experimental, unsupported
 
 | Feature | Status |
 |---|---|
@@ -124,7 +124,7 @@ granted by the user in Android settings, microphone permission asked through And
 | Bangla/English detection + BuzzASR Bangla + exact dictation | ✅ Completed (PC): language 18/20 on the user's recordings |
 | Kotlin core: secure fields, secrets, URL rule, WAV, silence detection, client, memory, personalization, layouts | ✅ Completed: 38 JVM unit tests + 3 live client↔server tests |
 | Flutter settings screen (pairing, steps, voice options, style, people, reply help, memory, private apps, stop) | ✅ Completed: 10 widget tests; full app suite 337/337 |
-| Keyboard on a real phone (typing, voice, AI tools, undo, secure fields) | 🧪 Experimental: compiles and is unit-tested; **not yet run on a device** (the test emulator kept crashing under host load) |
+| Keyboard on a real phone (typing, voice, AI tools, undo, secure fields) | 🧪 Experimental. **Tested on a Galaxy A12 (Android 12), 2026-12-02:** EN + BN typing, password-field lock, emergency stop/resume, pairing over Wi-Fi, dictation reaching the GPU server and inserted into another app. Not yet: dictation accuracy with a real voice, AI tools (LLM), undo |
 | WhatsApp reply help (listener, suggestions, RemoteInput send) | 🧪 Experimental: needs a phone with WhatsApp; WhatsApp may change its notifications |
 | Writing, translation, grammar, voice edit, reply suggestions (LLM) | 🧪 Experimental: wired and tested with a mocked LLM; on this PC Ollama 0.40.13 failed to load the pulled model (see server README) so live LLM output is not yet verified |
 | Banglish output from Bangla speech | 🧪 Experimental (LLM romanisation) |
@@ -135,7 +135,7 @@ granted by the user in Android settings, microphone permission asked through And
 | Reply if WhatsApp's notification is gone | 🟡 Text copied + chat opened; the user pastes and sends |
 | Speech on the phone without the PC | 🟡 Android's recognizer (exact dictation only; quality varies by phone) |
 
-## 16.6 How to try it
+## 17.6 How to try it
 
 1. PC: follow [server/README.md](../server/README.md) and run `uv run bolo-server`.
 2. Phone: install the build, open **Settings → AI keyboard & replies**, pair with the
@@ -143,7 +143,7 @@ granted by the user in Android settings, microphone permission asked through And
 3. Open any app, tap a text field, switch to Bolo keyboard, tap 🎤 and speak.
 4. For reply help: switch it on, grant notification access, and wait for a WhatsApp message.
 
-## 16.7 Tests
+## 17.7 Tests
 
 | Suite | Command | Count |
 |---|---|---|

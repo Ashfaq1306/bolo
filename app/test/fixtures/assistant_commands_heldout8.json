@@ -1,0 +1,275 @@
+{
+  "_about": "Held-out set 8 (budgets and savings goals), written 2026-12-02 BEFORE any router or parser change for them and before the show_budgets/show_savings tools existed. 36 typed transcripts, 12 per style ('lang': bn = Bangla script, en = English, banglish = Bangla in Latin letters). Groups: show_budgets (open Budgets; when a category and amount are said, args category (ExpenseCategory wire name) and amount (taka) pre-fill the editor), budget_status (query_records what=budget_status), show_savings (open Savings goals, also for 'I want to save for X'), savings_status (query_records what=savings_status), negative (sentences with budget/savings words that must keep their meaning: a 'budget hotel' or 'budget phone' or money spent from savings is an expense, a budget meeting reminder is a reminder). Written by the same author as the rules: the score is an upper bound. Scored once; never tuned on or edited (CLAUDE.md).",
+  "cases": [
+    {
+      "text": "আমার বাজেট দেখাও",
+      "lang": "bn",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets"
+    },
+    {
+      "text": "খাবারের জন্য মাসে ৬০০০ টাকা বাজেট ঠিক করো",
+      "lang": "bn",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets",
+      "args": {
+        "category": "food",
+        "amount": 6000
+      }
+    },
+    {
+      "text": "একটা বাজেট বানাতে চাই",
+      "lang": "bn",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets"
+    },
+    {
+      "text": "খাবারের বাজেটের কত বাকি আছে",
+      "lang": "bn",
+      "group": "budget_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "budget_status"
+      }
+    },
+    {
+      "text": "এই মাসে বাজেট পার হয়ে গেছে কি",
+      "lang": "bn",
+      "group": "budget_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "budget_status"
+      }
+    },
+    {
+      "text": "আমার সঞ্চয়ের লক্ষ্যগুলো দেখাও",
+      "lang": "bn",
+      "group": "show_savings",
+      "expect": "tool:show_savings"
+    },
+    {
+      "text": "ল্যাপটপ কেনার জন্য টাকা জমাতে চাই",
+      "lang": "bn",
+      "group": "show_savings",
+      "expect": "tool:show_savings"
+    },
+    {
+      "text": "এ পর্যন্ত কত টাকা জমালাম",
+      "lang": "bn",
+      "group": "savings_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "savings_status"
+      }
+    },
+    {
+      "text": "আমার সঞ্চয় কত হলো",
+      "lang": "bn",
+      "group": "savings_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "savings_status"
+      }
+    },
+    {
+      "text": "বাজেট হোটেলে থাকতে ৩০০০ টাকা খরচ হলো",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 3000
+    },
+    {
+      "text": "বাজেট মিটিংয়ের কথা কাল সকাল ১০টায় মনে করিয়ে দিও",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "জমানো টাকা থেকে ২০০০ টাকা দিয়ে ফোন কিনলাম",
+      "lang": "bn",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 2000
+    },
+    {
+      "text": "Show my budgets",
+      "lang": "en",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets"
+    },
+    {
+      "text": "Set a transport budget of 3000 taka a month",
+      "lang": "en",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets",
+      "args": {
+        "category": "transport",
+        "amount": 3000
+      }
+    },
+    {
+      "text": "I want to make a budget",
+      "lang": "en",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets"
+    },
+    {
+      "text": "How much is left in my food budget?",
+      "lang": "en",
+      "group": "budget_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "budget_status"
+      }
+    },
+    {
+      "text": "Am I over budget this month?",
+      "lang": "en",
+      "group": "budget_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "budget_status"
+      }
+    },
+    {
+      "text": "Show my savings goals",
+      "lang": "en",
+      "group": "show_savings",
+      "expect": "tool:show_savings"
+    },
+    {
+      "text": "I want to start saving for a laptop",
+      "lang": "en",
+      "group": "show_savings",
+      "expect": "tool:show_savings"
+    },
+    {
+      "text": "How much have I saved so far?",
+      "lang": "en",
+      "group": "savings_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "savings_status"
+      }
+    },
+    {
+      "text": "What are my savings?",
+      "lang": "en",
+      "group": "savings_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "savings_status"
+      }
+    },
+    {
+      "text": "Bought a budget phone for 12000 taka",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 12000
+    },
+    {
+      "text": "Remind me about the budget meeting tomorrow at 10",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "Spent 1500 taka from my savings on medicine",
+      "lang": "en",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 1500
+    },
+    {
+      "text": "amar budget gula dekhao",
+      "lang": "banglish",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets"
+    },
+    {
+      "text": "bazar er jonno mashe 8000 taka budget set koro",
+      "lang": "banglish",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets",
+      "args": {
+        "category": "food",
+        "amount": 8000
+      }
+    },
+    {
+      "text": "ekta budget banabo",
+      "lang": "banglish",
+      "group": "show_budgets",
+      "expect": "tool:show_budgets"
+    },
+    {
+      "text": "khabar er budget koto baki",
+      "lang": "banglish",
+      "group": "budget_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "budget_status"
+      }
+    },
+    {
+      "text": "ei mashe budget er baire chole gesi naki",
+      "lang": "banglish",
+      "group": "budget_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "budget_status"
+      }
+    },
+    {
+      "text": "amar savings goal gula dekhao",
+      "lang": "banglish",
+      "group": "show_savings",
+      "expect": "tool:show_savings"
+    },
+    {
+      "text": "bike kinar jonno taka jomate chai",
+      "lang": "banglish",
+      "group": "show_savings",
+      "expect": "tool:show_savings"
+    },
+    {
+      "text": "ekhon porjonto koto taka jomalam",
+      "lang": "banglish",
+      "group": "savings_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "savings_status"
+      }
+    },
+    {
+      "text": "amar savings koto",
+      "lang": "banglish",
+      "group": "savings_status",
+      "expect": "tool:query_records",
+      "args": {
+        "what": "savings_status"
+      }
+    },
+    {
+      "text": "budget hotel e 2500 taka khoroch holo",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 2500
+    },
+    {
+      "text": "kal 10 tay budget meeting mone koriye dio",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:create_reminder"
+    },
+    {
+      "text": "jomano taka theke 3000 taka diye phone kinlam",
+      "lang": "banglish",
+      "group": "negative",
+      "expect": "record:add_expense",
+      "amount": 3000
+    }
+  ]
+}

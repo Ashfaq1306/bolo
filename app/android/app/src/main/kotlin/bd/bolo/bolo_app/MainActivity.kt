@@ -62,7 +62,7 @@ class MainActivity : FlutterActivity() {
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
             it.setMethodCallHandler(::onCall)
         }
-        // AI keyboard and reply assistant settings (docs/16).
+        // AI keyboard and reply assistant settings (docs/17).
         aiChannel = AiChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 

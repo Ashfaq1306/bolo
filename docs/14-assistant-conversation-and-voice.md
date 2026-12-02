@@ -491,3 +491,52 @@ Results go to docs/12 and a new ADR. A provider is chosen only after that, with 
 ## 14.18 Decisions for the founders
 
 See [docs/11 § 11.5](11-risks-and-open-decisions.md#115-open-decisions-from-the-assistant-work-2026-12-01).
+
+## 14.19 Assistant features in v1.3.0 (briefing, weather, Wikipedia, name, chat view)
+
+Asked for by the founders on 2026-12-01 ("make it advanced, like Jarvis"). Everything below is **implemented and unit-tested**; the emulator results are in PROGRESS.md. Nothing here uses an AI.
+
+| Feature | Says / does | Data used | Leaves the phone |
+|---|---|---|---|
+| **Daily briefing** (`briefing`): "good morning", "শুভ সকাল", "brief me", "aajker update dao" | Greeting by time of day (with the user's name), the date and the **Bangla date**, the weather (only if online answers are on), today's plan and yesterday's spending (**only after a verified unlock**, otherwise "unlock and I'll tell you today's plan too"), a low-battery warning (≤ 25 %, not charging) | Local records via `RecordsReader`; battery from Android | Only the weather request, and only if allowed |
+| **Bangla calendar**: "আজ বাংলা কত তারিখ", and the normal date answer | "আজ মঙ্গলবার, ১৬ অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ। এখন হেমন্তকাল।" Bangladesh's revised calendar (2019): বৈশাখ–আশ্বিন 31 days, ফাল্গুন 29 (30 in a leap year), the rest 30; year starts 14 April | `core/bangla_calendar.dart` | Nothing |
+| **Weather** (`weather`): "dhakar weather kemon", "কাল কি বৃষ্টি হবে", "how hot is it" | Now + today's or tomorrow's range and rain chance, with "(সূত্র: Open-Meteo)" | A fixed list of 33 cities (Bangladesh's divisional and major towns, and cities where many Bangladeshis live); default = Settings → weather city (Dhaka) | The **city's coordinates** to `api.open-meteo.com` (no key, no account) |
+| **Wikipedia** (`lookup`): "who is …", "tell me about …", "… সম্পর্কে বলো", and (only after nothing else understood) "… কে", "… কী" | The first one or two sentences, without brackets, "উইকিপিডিয়া থেকে: …". Bangla question → bn.wikipedia; Banglish → the Bangla article when there is one, else English (spoken in English) | — | The **topic** only ("Padma Bridge"), to `*.wikipedia.org`, with an app User-Agent (never the user) |
+| **Your name** (`user_name`): "my name is …", "আমার নাম কী", "forget my name" | Saves only after "Shall I call you …?" → yes; used in greetings | SharedPreferences `assistant.userName` | Nothing |
+| **Fun** (`fun`): coin, dice, random number (with a range) | — | — | Nothing |
+| **Small talk** | "who made you", "ki koro", "ekta golpo bolo" (two short original stories), "good night" said as good night | — | Nothing |
+| **Chat view** on the home screen | The last 4 turns as bubbles (the user right, Bolo left); the pencil to correct moved onto the last user bubble. Replaces the 5-second snackbar, which was gone before a longer answer could be read. Over the lock screen only Bolo's non-record replies are shown | The in-memory conversation (§ 14.4) | Nothing |
+
+**Online answers: consent (Implemented).** Weather and Wikipedia need the internet, so they follow the rule in CLAUDE.md ("nothing may be sent … without the user's consent"):
+
+- Settings → "আপনি আর বলো / You and Bolo" → **Online answers**, **off** by default. The switch says exactly what is sent (city to Open-Meteo, topic to Wikipedia) and that nothing else leaves the phone.
+- While it is off, the first weather or "who is" question asks: "এর উত্তর ইন্টারনেট থেকে আনতে হবে … অনলাইন উত্তর চালু করব? পরে সেটিংস থেকে বন্ধ করা যাবে।" **Yes** turns the switch on; **no** sends nothing and Bolo says so.
+- Giving consent is a settings change, so it needs a **verified unlock** (over the lock screen Bolo asks to unlock instead of asking for consent). Once on, weather and Wikipedia also work from the wake word over the lock screen; they never read records.
+- This is a **one-time opt-in**, unlike `web_search`, which still asks every time (the query is the user's whole sentence and goes to Google under Google's terms). The difference is deliberate: only a city or a topic is sent, to services without accounts. It is listed for the founders in docs/11 § 11.5 #19.
+- When Wikipedia has nothing clearly about the topic, Bolo **offers the normal web search** (asked first, the user's own words, § 14.12). A hit must really be about the question: most of the title's words are in the question, or the article's first sentence contains every word of the question ("বাংলাদেশের রাজধানী" → "ঢাকা বাংলাদেশের রাজধানী …"). Otherwise it is treated as not found rather than reading an unrelated article.
+- Offline / a broken response: "এখন ইন্টারনেট পাচ্ছি না" / "অনলাইন সার্ভিস ঠিকমতো উত্তর দিল না"; never made-up numbers (`parseOpenMeteo` throws on a missing field).
+
+**Router (`router_extras.dart`, `lookupTopic` in `online/wiki.dart`).** Briefing, name and fun are checked before small talk ("good morning" used to be a plain greeting); weather after the reminder check (a reminder or an expense that mentions rain or an umbrella stays a record); the Bangla date before the normal date; explicit Wikipedia questions after the web-search words; loose "X কে / X কী" only in `unknownFallback`. Also fixed from the emulator run: "kal sokal 8 tay uthiye dio" (wake me) → a Clock alarm when that is the next 8:00; "youtube e gaan chalao" no longer searches YouTube for "youtube e"; "amar kaj gula dekhao" → the task list.
+
+**Measured (2026-12-01).** Held-out set 5 (45 sentences, 15 per style) was written **before** these features and scored once: **45/45**. The same person then wrote the rules, so this is an **upper bound**, not an estimate of real use (R35). The dataset scorer now counts a `lookup` where a `web_search` was expected as correct, because a lookup offers that same search when Wikipedia has nothing; with that, held-out set 3 is 49/52 (44/52 before; "who is the president of France" is one of the five) and set 2 is 33/40. Not measured: real speech, real phones, how often Wikipedia's first hit is the right one for real questions.
+
+## 14.20 Plan v2 by voice: plan the day, notes (2026-12-02)
+
+- "Plan my day", "help me organise my day", "আমার দিনটা সাজিয়ে দাও", "aajker plan ta bolo" → `query_records` `today_plan`: the same answer as "what's my plan for today?", from the local records only. "What's my day like" stays the briefing.
+- "Take a note: …", "নোট করো, …", "note koro …", "… নোট করে রাখো" → `add_note` (`text` = the words after the trigger, as said; missing → "What should I note down?"). The executor shows the text in a review sheet; **only the user's Save writes it** (`NotesRepository.add`). Needs an unlocked phone; not AI-proposable. "Show my notes" → `show_notes`.
+- Recognised in `noteRequest()` (`router_extras.dart`), after the router hands anything with "remind / mone koriye / মনে করি" to the record parser, so "remind me to bring my notes" stays a reminder.
+- Evaluated on **held-out set 6** (written before the change; SHA-256 `c85adb87a70b093b9f4c11bd8e9ccdc6618b7b50994d87a2720f0793c80e3727`): 36/36, an upper bound (same author). Details: [docs/16 § 16.10](16-product-structure-and-capabilities.md).
+
+## 14.21 Finance v2 by voice: income (2026-12-02)
+
+- "beton pelam 30000 taka", "বোনাস পেয়েছি ১০০০০ টাকা", "Got my salary today, 45000 taka" → record `add_income` (financial: the card and Confirm, like every money record). Recognised in `on_device_parser.dart` (`_isIncome`): an income word, an amount, no paying word, checked **after** the debt rules.
+- "How much did I earn this month?" / "এই মাসে কত আয় হলো" → `query_records` `income_month` (local income only).
+- A repayment with an amount smaller than the chosen entry is now a part-payment (the card shows what remains); larger is refused.
+- **Held-out set 7** (written before the change; SHA-256 `b04ab4c11168ab30ac444f9b3c73d06ee4ea6bfe613edff40eed310b7507c1db`): 35/36, an upper bound. Miss: "Borrowed 5000 taka from Kamal" → `add_ledger`. Details: [docs/16 § 16.11](16-product-structure-and-capabilities.md).
+
+## 14.22 Budgets and savings by voice (2026-12-02)
+
+- "Set a food budget of 6000 taka" / "খাবারের জন্য মাসে ৬০০০ টাকা বাজেট ঠিক করো" → `show_budgets` with `category` + `amount`: the editor opens pre-filled; **only Save writes it**. "Show my budgets" opens it plain. Recognised in `budgetOrSavingsRequest()` (`router_extras.dart`), after reminders are handed to the parser and never for sentences with a spending word.
+- "Am I over budget?", "How much is left in my food budget?" → `query_records` `budget_status`; "How much have I saved?" → `savings_status` (checked before the "save = create" exclusion in `recordQuery`, with its own no-amount guard).
+- "I want to save for a laptop", "show my savings goals" → `show_savings`.
+- **Held-out set 8** (written before the change; SHA-256 `70a97a71ffe8031c0680fe05e87808b7fa604abb87c4cab88f92cb158e050384`): 36/36, an upper bound. Details: [docs/16 § 16.12](16-product-structure-and-capabilities.md).

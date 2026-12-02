@@ -18,6 +18,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _now = DateTime.utc(2026, 11, 30, 4, 0);
 
 class FakeUi implements ToolUi {
+  @override
+  Future<bool> openPage(String page, {Map<String, Object?> args = const {}}) async => false;
+
+  // Plan v2 note tools (not used by these tests).
+  @override
+  Future<String?> reviewNote(String text, {required String lang}) async => null;
+  @override
+  Future<bool> openNotes() async => false;
+
   FakeUi({this.contact, this.confirmAnswer = true, this.emailEdit});
   ContactChoice? contact;
   bool confirmAnswer;
@@ -73,11 +82,19 @@ double scoreDataset(String name, List<Map<String, dynamic>> cases) {
       final id = expected.substring(5);
       if (call == null) {
         problem = 'no tool (record parser: ${recordIntent()})';
-      } else if (call.id != id) {
+      } else if (call.id != id && !(id == Tools.webSearch && call.id == Tools.lookup)) {
+        // (A lookup counts as the expected search: it tries Wikipedia first
+        // and, when nothing clearly matches, offers the same web search.)
         problem = 'got ${call.id}';
       } else {
+        // For a lookup standing in for a search, the search text is what
+        // the user said (the transcript).
+        final found = call;
+        final asSearch = found.id != id;
+        Object? arg(String key) => asSearch && key == 'query' ? found.transcript : found.args[key];
         for (final e in ((c['args'] as Map?) ?? const {}).entries) {
-          final got = call.args[e.key];
+          if (asSearch && e.key == 'implicit') continue;
+          final got = arg(e.key);
           final want = e.value;
           final same = want == null
               ? got == null
@@ -85,7 +102,7 @@ double scoreDataset(String name, List<Map<String, dynamic>> cases) {
           if (!same) problem = '${e.key}: got $got, want $want';
         }
         for (final e in ((c['contains'] as Map?) ?? const {}).entries) {
-          final got = '${call.args[e.key] ?? ''}'.toLowerCase();
+          final got = '${arg(e.key) ?? ''}'.toLowerCase();
           if (!got.contains('${e.value}'.toLowerCase())) problem = '${e.key}: "$got" lacks "${e.value}"';
         }
       }
@@ -134,6 +151,10 @@ const heldOut4Floor = 1.0; // 54 / 54 on 2026-12-01 (bn 18/18, en 18/18, banglis
 /// The debt development set may be tuned on; this guards against regressions.
 const debtDevFloor = 1.0; // 45 / 45 (tuned on)
 
+const heldOut5Floor = 1.0; // 45 / 45 on 2026-12-01 (bn 15/15, en 15/15, banglish 15/15); same author as the rules: an upper bound
+const heldOut6Floor = 1.0; // 36 / 36 on 2026-12-02 (bn 12/12, en 12/12, banglish 12/12); same author as the rules: an upper bound
+const heldOut7Floor = 0.97; // 35 / 36 on 2026-12-02 (bn 12/12, en 11/12, banglish 12/12); miss: "Borrowed 5000 taka from Kamal" -> add_ledger (debt rules ask who owes whom; safe side). Same author: an upper bound
+const heldOut8Floor = 1.0; // 36 / 36 on 2026-12-02 (bn 12/12, en 12/12, banglish 12/12); same author as the rules: an upper bound
 const heldOut3Floor = 0.84; // 44 / 52 on 2026-12-01 (bn 16/18, en 13/16, banglish 15/18)
 
 void main() {
@@ -183,6 +204,51 @@ void main() {
       }
       // Regression guard at the first measured score (PROGRESS.md), not a target.
       expect(total, greaterThanOrEqualTo(heldOut3Floor));
+    });
+
+    test('held-out set 5 (assistant features), per style: written before the features, scored once', () {
+      final all = load('test/fixtures/assistant_commands_heldout5.json');
+      final total = scoreDataset('Held-out set 5 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 5 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      expect(total, greaterThanOrEqualTo(heldOut5Floor));
+    });
+
+    test('held-out set 6 (Plan v2: plan the day, notes), per style and group: written before tuning, scored once', () {
+      final all = load('test/fixtures/assistant_commands_heldout6.json');
+      final total = scoreDataset('Held-out set 6 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 6 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      for (final group in {for (final c in all) c['group'] as String}) {
+        scoreDataset('Held-out set 6 <$group>', all.where((c) => c['group'] == group).toList());
+      }
+      expect(total, greaterThanOrEqualTo(heldOut6Floor));
+    });
+
+    test('held-out set 7 (Finance v2: income, part-payments), per style and group: written before tuning, scored once', () {
+      final all = load('test/fixtures/assistant_commands_heldout7.json');
+      final total = scoreDataset('Held-out set 7 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 7 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      for (final group in {for (final c in all) c['group'] as String}) {
+        scoreDataset('Held-out set 7 <$group>', all.where((c) => c['group'] == group).toList());
+      }
+      expect(total, greaterThanOrEqualTo(heldOut7Floor));
+    });
+
+    test('held-out set 8 (budgets, savings goals), per style and group: written before tuning, scored once', () {
+      final all = load('test/fixtures/assistant_commands_heldout8.json');
+      final total = scoreDataset('Held-out set 8 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 8 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      for (final group in {for (final c in all) c['group'] as String}) {
+        scoreDataset('Held-out set 8 <$group>', all.where((c) => c['group'] == group).toList());
+      }
+      expect(total, greaterThanOrEqualTo(heldOut8Floor));
     });
 
     test('held-out set: phrasing the router was not tuned on', () {
@@ -260,7 +326,8 @@ void main() {
     });
 
     test('unknown input: questions are searched, chit-chat is not an empty record card', () {
-      expect(unknownFallback('bangladesher rajdhani ki')?.id, Tools.webSearch);
+      // "X ki" is tried on Wikipedia first, which offers the same search.
+      expect(unknownFallback('bangladesher rajdhani ki')?.id, Tools.lookup);
       expect(unknownFallback('ঢাকার জনসংখ্যা কত')?.id, Tools.webSearch);
       expect(unknownFallback('is it going to rain')?.id, Tools.webSearch);
       final huh = unknownFallback('office er presentation');

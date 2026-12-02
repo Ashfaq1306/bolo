@@ -116,12 +116,23 @@ void main() {
     expect(c.read(captureControllerProvider).toolCall?.lang, 'bn'); // Banglish
   });
 
+  test('"good morning" in a Bangla app gets the briefing in Bangla', () async {
+    final (c, commands) = await _container();
+    await c.read(captureControllerProvider.notifier).submit('good morning', source: RecordSource.voice);
+    final s = c.read(captureControllerProvider);
+    expect(s.toolCall?.id, Tools.briefing);
+    expect(s.toolCall?.lang, 'bn');
+    expect(commands.texts, isEmpty);
+    await c.read(captureControllerProvider.notifier).submit('give me my daily briefing please', source: RecordSource.voice);
+    expect(c.read(captureControllerProvider).toolCall?.lang, 'en'); // a real English sentence
+  });
+
   test('when nothing understood it, a question is searched and chit-chat gets "didn\'t understand"', () async {
     final (c, commands) = await _container(unknown: true);
     final ctl = c.read(captureControllerProvider.notifier);
     await ctl.submit('bangladesher rajdhani ki', source: RecordSource.voice);
     var s = c.read(captureControllerProvider);
-    expect(s.toolCall?.id, Tools.webSearch);
+    expect(s.toolCall?.id, Tools.lookup); // Wikipedia first; it offers the search if nothing matches
     expect(s.proposalSerial, 0); // no card
 
     await ctl.submit('office er presentation', source: RecordSource.voice);

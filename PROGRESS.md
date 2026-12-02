@@ -1,5 +1,102 @@
 # Progress
 
+## Budgets and savings goals (2026-12-02): branch `feature/budgets-savings`, not released
+
+Built on main after Finance v2 was merged (PR #9, `7ee39d7`). Details: [docs/16 § 16.12](docs/16-product-structure-and-capabilities.md).
+
+- **Budgets** (Finance → Budgets): a monthly limit per category or for all spending; under / near (80 %) / over from this month's real expenses, said in words; the Finance tab warns when a budget is near or over. A budget never blocks spending.
+- **Savings goals** (Finance → Savings goals): target, optional deadline, put money in or take it out (amount, then Confirm; never more out than saved), history, "Reached". The monthly report shows what was put into savings. Bolo never moves money.
+- **By voice:** "set a food budget of 6000 taka" opens Budgets with the editor pre-filled (saved only on Save); "am I over budget?", "how much is left in my food budget?"; "I want to save for a laptop"; "how much have I saved?". Unlock needed; not AI-proposable.
+- **Schema 3 → 4**: adds `budgets`, `savings_goals`, `savings_deposits` only (tested from the exact v3 SQL and against a fresh install). No Firebase, rules, functions or dependency change.
+- Registry: 29 available, 2 need setup, 36 coming soon. Finance now lacks only Insights.
+- **Fixed on the way:** the savings amount dialog used its text controller after disposing it (would have thrown on phones; found by a widget test); the Finance tab's category bars overflowed with 2× text on a 320 dp screen (older bug).
+
+**Changed test expectations (stated reasons):** budgets and savings goals are no longer "coming soon", so (1) the shell and Finance v2 registry tests list them as available and use Insights as the coming-soon example; (2) the "make a monthly budget for me → that's planned" case was replaced by a test that it now opens Budgets and is no longer called planned; (3) the v2 migration test expects the latest version.
+
+**Held-out set 8** (budgets and savings, 36 sentences, 12 per style), committed before any router change (`b744b4b`), SHA-256 `70a97a71ffe8031c0680fe05e87808b7fa604abb87c4cab88f92cb158e050384`, scored once: **36/36** (bn 12/12, en 12/12, banglish 12/12; show_budgets 9/9 incl. pre-fill, budget_status 6/6, show_savings 6/6, savings_status 6/6, negatives 9/9). Same author as the rules: an **upper bound**. Other sets unchanged: tuning **352/352** (333 + 19 new cases), held-out 1 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, 7 35/36, debt dev 45/45.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **454 passed, 0 failed, 0 skipped** (437 before: +16 in `budgets_savings_test.dart`, +1 held-out set 8 scorer, +1 "budgets now open Budgets", −1 retired "budgets are planned" case). `flutter build apk --debug`: built. Physical phone: not yet checked.
+
+**Not done:** Finance insights; sync of budgets/goals for registered accounts (Phase 2).
+
+## Finance v2 (2026-12-02): merged to main (PR #9)
+
+Built on main after Plan v2 was merged (PR #8, `117e7cf`). Details: [docs/16 § 16.11](docs/16-product-structure-and-capabilities.md).
+
+- **Income**: a new money record (salary, business/sales, freelance, gift, other), by voice ("beton pelam 30000 taka") or the Finance tab, always through the card and **Confirm**. Local to the phone for every user. "How much did I earn this month?" is answered from it.
+- **Part-payments**: the repayment card has an editable "amount paid back". Less than owed lowers what is still owed (the entry stays open, and the card says how much remains); more than owed is refused. Each payment is kept in the entry's history (tap a debt on the Finance tab, or "Record a payment"). Before, the card **blocked** part-payments. The Settle button now goes through the saver too.
+- **Monthly reports** (Finance tab → Monthly reports): any of the last 12 months, from real records only.
+- **Schema 2 → 3**: adds `incomes` and `ledger_payments` only (tested from the exact v2 SQL and against a fresh install). No Firebase, rules, functions or dependency change.
+- Registry: Income, Repayments, Monthly reports available (27 available, 2 need setup, 38 coming soon).
+- **Robustness:** if income can't be read, Bolo's other record answers still work (before, one failing read would have failed them all).
+
+**Changed test expectations (stated reasons):** (1) `debt_direction_test`: "a partial repayment cannot settle the whole entry" checked that the card blocked part-payments. It now checks the new behaviour: the amount owed goes from ৳400 to ৳300 and the entry is **not** settled. A new test checks that overpaying is blocked. (2) The shell tests listed Income and Monthly reports as not available, and used Income as the "Coming soon" example; they now use Budgets. (3) The Plan v2 migration test expected v1 to upgrade to version 2; it now expects the latest version.
+
+**Held-out set 7** (Finance v2, 36 sentences, 12 per style), committed before any parser change (`633073e`), SHA-256 `b04ab4c11168ab30ac444f9b3c73d06ee4ea6bfe613edff40eed310b7507c1db`, scored once: **35/36** (bn 12/12, en 11/12, banglish 12/12; income 18/18, income questions 6/6, negatives 11/12). The miss: "Borrowed 5000 taka from Kamal" → `add_ledger` (the existing debt rules ask who owes whom; safe side; not tuned). Same author as the rules: an **upper bound**. Other sets unchanged: tuning **333/333** (319 + 14 new cases), held-out 1 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, debt dev 45/45.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **437 passed, 0 failed, 0 skipped** (415 before: +20 in `finance_v2_test.dart`, +1 held-out set 7 scorer, +1 overpayment test). `flutter build apk --debug`: built. Physical phone: not yet checked.
+
+**Not done:** budgets, savings goals, insights; income/payment sync for registered accounts (Phase 2); the AI backend's schema doesn't know `add_income` (AI off).
+
+## Plan v2 (2026-12-02): merged to main (PR #8)
+
+Built on main after the product shell was merged (PR #7, `6a4bad1`). Details: [docs/16 § 16.10](docs/16-product-structure-and-capabilities.md).
+
+- **Daily planner** (Plan → Daily planner): overdue, today in time order, any-time tasks, tomorrow's count, all from the user's own reminders and tasks. Ticking does what the Tasks screen does; repeating reminders aren't tickable there.
+- **Notes** (Plan → Notes): write, edit, pin, search, delete with confirmation and Undo; on this phone only (also for registered accounts). New Drift table `notes`, **schema 1 → 2** (only adds the table; tested from the exact v1 SQL).
+- **Completed** (Plan → Completed): finished tasks (with "Mark as not done", which also puts a future alarm back) and done reminders.
+- **By voice:** "plan my day" (and Bangla/Banglish) → today's plan from local records; "take a note: …" → a review sheet, saved only on Save; "show my notes". Both note tools need an unlocked phone and aren't AI-proposable.
+- Registry: Daily planner, Notes, Completed are now **available** (24 available, 2 need setup, 41 coming soon). Plan tab shows them as tool buttons above "Coming to Bolo". Bolo's "what can you do" answer mentions them.
+- **Changed test expectation (stated reason):** the shell test that listed Notes and Completed as "not available" now lists them as available, because they now exist. One new tuning case ("what's my day like") was corrected to expect the briefing, which is how v1.3 deliberately handles that phrase.
+
+**Held-out set 6** (Plan v2, 36 sentences, 12 per style), written and committed before any router change (`2ad39e3`), SHA-256 `c85adb87a70b093b9f4c11bd8e9ccdc6618b7b50994d87a2720f0793c80e3727`, scored once: **36/36** (bn 12/12, en 12/12, banglish 12/12; plan_day 15/15, add_note 12/12, show_notes 3/3, negatives 6/6). Same author as the rules: an **upper bound**. Never tune on it. Other sets unchanged: tuning **319/319** (294 + 25 new development cases), held-out 1 33/40, 3 49/52, 4 54/54, 5 45/45, debt dev 45/45.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **415 passed, 0 failed, 0 skipped** (389 before: +25 in `plan_v2_test.dart`, +1 held-out set 6 scorer). `flutter build apk --debug`: built. Physical phone: not yet checked (planner/notes on a real device, the voice note sheet, upgrade of an existing v1 database on the phone).
+
+**Not done:** notes sync (Phase 2), voice reading of notes, calendar view, routines/habits/goals.
+
+## Product shell (2026-12-02): merged to main (PR #7)
+
+Bolo is now organised as one assistant with five areas: **Home, Plan, Finance, Explore, You** ([docs/16](docs/16-product-structure-and-capabilities.md)). Built on v1.3.0 (`origin/main` a4d4925).
+
+- **Kept as they were:** Home assistant, reminders and tasks (now the Plan tab), expenses and debts (Finance), all settings (You), the lock-screen view, the wake word, the pipeline and confirmation, guest local-only data.
+- **New:** a capability registry (67 entries: 21 available, 2 need setup, 44 coming soon), the Explore screen, a "Coming to Bolo" strip on Plan/Finance/You, honest status pages, "Try asking" suggestions on Home, a Home → Explore link, and "that's planned" answers for document summaries, PDFs, translation, study planning and budgets. Tabs are built only when first opened; Android back returns to Home first; wide screens get a navigation rail.
+- **Fixed on the way:** Tasks section headings overflowed at 2× text on a 320 dp screen.
+- **Found, not changed:** in English, "What do I have today?" isn't recognised (offered as a web search), although Bolo's own help text suggests it. Fixing it means changing the router, which should be done with a new held-out set first (CLAUDE.md). Home suggests "What's my plan for today?", which works.
+- **Not done (by design):** no new record types (income, notes…), no AI provider, no external services, no subscriptions, no Firebase, rules or schema changes.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **389 passed, 0 failed, 0 skipped** (354 before: +35 in `assistant_shell_test.dart`; no existing test or expectation changed; held-out sets untouched). `flutter build apk --debug`: built (`app-debug.apk`; existing Gradle/Kotlin plugin warnings only). Physical phone: not yet checked.
+
+## v1.3.0 (2026-12-01): released — v1.3 work + assistant features ("make it advanced like Jarvis")
+
+Released at the founder's request ("it is not working perfectly, test it and make it advanced like Jarvis"). It contains everything in the two v1.3 sections below (teammate's PR #4) plus the features here. Details: [docs/14 § 14.19](docs/14-assistant-conversation-and-voice.md).
+
+**Found by testing the v1.3 release build on the emulator as a user** (36 typed phrases, before any change):
+
+| Said | v1.3 before | Now |
+|---|---|---|
+| "shuvo shokal", "amar nam …", "flip a coin", "roll a dice", "ekta golpo bolo" | "দুঃখিত, ঠিক বুঝতে পারিনি…" | Briefing, name, coin, dice, a short story |
+| "ki koro", "amar nam ki", "what is my name", "who is …", "what is photosynthesis", any weather question | "Shall I search Google?" | Small talk, the saved name, Wikipedia, Open-Meteo |
+| "kal sokal 8 tay uthiye dio" (wake me) | A reminder card | A Clock alarm (when that is the next 8:00) |
+| "youtube e gaan chalao" | YouTube searched for "youtube e" | YouTube searched for "bangla gaan" |
+| "amar kaj gula dekhao" | "Didn't understand" | The open-task list |
+| Any spoken answer | A snackbar that vanished after 5 s | Chat bubbles under the robot (last 4 turns) |
+
+**New:** daily briefing, Bangla calendar date, weather (33 cities), Wikipedia answers, the user's name, coin/dice/random number, "who made you", "what are you doing", stories, good-night replies, the chat view, Settings → "You and Bolo" (name, weather city, online answers). Weather and Wikipedia are **off until the user agrees** (one-time, revocable; only the city or the topic is sent; granting needs an unlocked phone).
+
+**Checks (Flutter 3.47.7):**
+- `flutter analyze`: no issues. `flutter test`: **354 passed, 0 failed** (327 before: +25 in `jarvis_features_test.dart`, +1 briefing-language test, +1 held-out set 5 scorer).
+- **Held-out set 5** (45 sentences, written before the features, SHA-256 `2b2b592b0db314bc2617c4ea88aae5da12cc88efc4c82d00d372ac2409193095`, scored once): **45/45**. Written by the same author as the rules: an **upper bound**. Never tune on it.
+- Tuning set **294/294** (2 weather cases now expect `weather`). Held-out set 3: **49/52** (44 before). Held-out set 2: **33/40** (32 before; "tomake ke banaise" now gets the new "creator" answer where the set expects "who", counted as a miss).
+- **Changed test expectations**, each for a stated reason: "bangladesher rajdhani ki" now becomes `lookup` (Wikipedia first, then the same search offer) in 3 tests; the dataset scorer counts `lookup` as the expected `web_search` for the same reason, with the search text = the user's words.
+- **Android 17 emulator, x86_64 release build 1.3.0 (4007) installed over the v1.3 build**, starts without errors:
+  - Weather: the consent sheet appears first; after "yes": "ঢাকায় এখন ২১°, আকাশ পরিষ্কার। আজ ১৯° থেকে ২৮°…" (live Open-Meteo); "sylheter weather kemon", "kal ki brishti hobe", "how hot is it in dubai" ✔
+  - "shuvo shokal" → greeting, date + "বাংলা ১৬ অগ্রহায়ণ ১৪৩৩", Dhaka weather, "আজকের জন্য বলোতে কিছু লেখা নেই", "দিনটা ভালো কাটুক!" ✔
+  - Wikipedia (live): "who is rabindranath tagore" (English), "padma bridge somporke bolo" and "sheikh mujibur rahman ke" (Banglish → the Bangla article) ✔; "bangladesher rajdhani ki" → nothing clearly matching → the Google search offer ✔
+  - "my name is Rafi" → "Shall I call you Rafi?" → yes → "hello" → "হ্যালো, Rafi! …"; Settings shows the name, the city and the switch ✔
+  - Coin, dice, random number, "ki koro", "who made you", a story, "good night", the Bangla date, the alarm, YouTube, the task list ✔
+- **Not verified:** real speech on a physical phone (still the main gap, docs/15), the wake word with these features over the lock screen, slow or no internet on a real network.
+
 ## v1.3 finalization (2026-12-01): branch `release/v1.3-hardening`, not released
 
 On top of the v1.3 work and hardening below. **No physical-device testing yet** ([docs/15](docs/15-device-test-checklist.md)); not release-ready until it is done.

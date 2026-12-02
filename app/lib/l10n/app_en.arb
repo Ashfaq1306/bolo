@@ -472,11 +472,403 @@
       }
     }
   },
-  "partialRepaymentUnsupported": "This is less than the entry. Bolo can't record part-payments yet, and settling would mark the whole entry as paid, so it can't be saved here. Settle it when it is fully repaid.",
   "moneySome": "some money",
   "languageOnboardingTitle": "Choose your languages",
   "languageOnboardingBody": "The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.",
   "languageOnboardingContinue": "Continue",
+  "profileTitle": "You and Bolo",
+  "profileHint": "Kept only on this phone. Bolo uses your name when it greets you.",
+  "profileName": "Your name",
+  "profileNameNone": "Not set. Say “my name is …” or tap to write it.",
+  "profileNameEdit": "What should Bolo call you?",
+  "profileNameInvalid": "Use 1–3 words of letters (at most 30).",
+  "profileCity": "Weather city",
+  "onlineAnswers": "Online answers",
+  "onlineAnswersHint": "Weather from Open-Meteo (only the city is sent) and short answers from Wikipedia (only the question's topic is sent). Nothing else leaves the phone. Off: Bolo asks before going online.",
+  "navHome": "Home",
+  "navPlan": "Plan",
+  "navFinance": "Finance",
+  "navExplore": "Explore",
+  "navYou": "You",
+  "statusAvailable": "Available",
+  "statusBeta": "Beta",
+  "statusComingSoon": "Coming soon",
+  "statusRequiresSetup": "Needs setup",
+  "statusUnavailable": "Not available",
+  "statusExplainAvailable": "This works today.",
+  "statusExplainBeta": "This works, but it is still experimental. Check the result before you rely on it.",
+  "statusExplainComingSoon": "This is planned and doesn't work yet. Nothing has been set up for it, and nothing about you is sent anywhere because of it.",
+  "statusExplainRequiresSetup": "This works after you turn something on.",
+  "statusExplainUnavailable": "This isn't available on this phone or in this version of Bolo.",
+  "setupOnlineAnswers": "Turn on Online answers in You → You and Bolo. Only the city or the question's topic is sent, never your records, contacts or history.",
+  "featureOpen": "Open",
+  "featureOpenSettings": "Open settings",
+  "featureAskBolo": "Ask Bolo",
+  "featureTrySaying": "Try saying",
+  "featurePermissionsTitle": "Permissions it will use",
+  "featurePermissionsNote": "Bolo asks for these only when you first use the feature, never just because it's listed here.",
+  "permMicrophone": "Microphone",
+  "permNotifications": "Notifications",
+  "permContacts": "Contacts",
+  "permCamera": "Camera",
+  "permCalendar": "Calendar",
+  "permFiles": "Files",
+  "groupPlan": "Plan",
+  "groupFinance": "Finance",
+  "groupKnowledge": "Knowledge and documents",
+  "groupCommunication": "Communication",
+  "groupEveryday": "Everyday help",
+  "groupLearning": "Learning and growth",
+  "groupBusiness": "Work and business",
+  "groupYou": "You",
+  "comingToBolo": "Coming to Bolo",
+  "exploreIntro": "What Bolo can do today, and what's on the way. Items marked Coming soon don't work yet.",
+  "homeTryAsking": "Try asking",
+  "homeSuggestToday": "What's my plan for today?",
+  "homeSuggestSpent": "How much did I spend this month?",
+  "homeSuggestExpense": "Rickshaw fare 50 taka",
+  "homeSuggestRemind": "Remind me to call Karim tomorrow at 10 am",
+  "homeExploreLink": "See everything Bolo can do",
+  "featureTasksName": "Tasks",
+  "featureTasksDesc": "Add tasks by voice or by hand, with due dates, and tick them off.",
+  "featureRemindersName": "Reminders",
+  "featureRemindersDesc": "One-time, daily or weekly reminders that ring on this phone, even offline.",
+  "featureUpcomingName": "Upcoming",
+  "featureUpcomingDesc": "Your open reminders and tasks, including what's overdue.",
+  "featureDailyPlannerName": "Daily planner",
+  "featureDailyPlannerDesc": "Today at a glance: what's overdue, what rings or is due today in time order, and tasks for any time. Built only from your own reminders and tasks. You can also say \"Plan my day\".",
+  "featureCalendarName": "Calendar",
+  "featureCalendarDesc": "See your reminders and tasks on a calendar. For now, a reminder card can also add it to your phone's calendar.",
+  "featureNotesName": "Notes",
+  "featureNotesDesc": "Write quick notes, pin the important ones and search them, or say \"Take a note: …\" and check it before it's saved. Kept only on this phone.",
+  "featureRoutinesName": "Routines",
+  "featureRoutinesDesc": "A set of steps you repeat, like a morning routine.",
+  "featureHabitsName": "Habits",
+  "featureHabitsDesc": "Track the habits you want to build, day by day.",
+  "featureGoalsName": "Goals",
+  "featureGoalsDesc": "Set personal goals and break them into steps.",
+  "featureCompletedName": "Completed",
+  "featureCompletedDesc": "The tasks and reminders you've finished, newest first. A finished task can be moved back.",
+  "featureExpensesName": "Expenses",
+  "featureExpensesDesc": "Say or type what you spent. Bolo shows a card and saves it only when you confirm.",
+  "featureDebtsName": "Debts and dues",
+  "featureDebtsDesc": "Who owes you and whom you owe. Bolo never guesses the direction: when it's unclear, you choose.",
+  "featureFinanceOverviewName": "Overview",
+  "featureFinanceOverviewDesc": "This month's spending and your dues, from your own records.",
+  "featureSpendingCategoriesName": "Spending categories",
+  "featureSpendingCategoriesDesc": "This month's spending, by category.",
+  "featureIncomeName": "Income",
+  "featureIncomeDesc": "Record the money you receive: salary, sales, freelance work, gifts. Saved only after you confirm, and kept on this phone.",
+  "featureRepaymentsName": "Repayments",
+  "featureRepaymentsDesc": "Record part of a debt being paid back. What is still owed goes down, and each payment is kept in the entry's history.",
+  "featureBudgetsName": "Budgets",
+  "featureBudgetsDesc": "Set a monthly limit for a category or for all spending, and see how this month is going. Bolo warns when you're close to or over the limit; it never blocks spending.",
+  "featureSavingsGoalsName": "Savings goals",
+  "featureSavingsGoalsDesc": "Save towards something: set a target, put money in or take it out (each one confirmed), and follow your progress. Bolo only keeps track; it doesn't move money.",
+  "featureMonthlyReportsName": "Monthly reports",
+  "featureMonthlyReportsDesc": "Each month's income, spending by category, what is left over and repayments, worked out on this phone from your own records.",
+  "featureFinanceInsightsName": "Insights",
+  "featureFinanceInsightsDesc": "Patterns in your spending, worked out on this phone.",
+  "featureKnowledgeBaseName": "Notes and knowledge",
+  "featureKnowledgeBaseDesc": "Keep what you learn organised in one place.",
+  "featureDocumentStorageName": "Documents",
+  "featureDocumentStorageDesc": "Keep important documents in Bolo.",
+  "featureDocumentSummariesName": "Document summaries",
+  "featureDocumentSummariesDesc": "Short summaries of long documents. This needs an AI service, which isn't connected.",
+  "featureDocumentQaName": "Ask your documents",
+  "featureDocumentQaDesc": "Answers to your questions from a document you choose.",
+  "featurePdfAssistantName": "PDF help",
+  "featurePdfAssistantDesc": "Read, search and understand PDFs.",
+  "featureFileOrganizationName": "File organisation",
+  "featureFileOrganizationDesc": "Sort your files and find them again.",
+  "featureReadingListsName": "Reading lists",
+  "featureReadingListsDesc": "Save things to read later.",
+  "featureEmailAssistName": "Email drafts",
+  "featureEmailAssistDesc": "Bolo writes a simple first draft on the phone. You check and edit it before it opens in your email app.",
+  "featureEmailAssistExample": "Write an email to my teacher about tomorrow's class",
+  "featureMessageDraftingName": "Messages",
+  "featureMessageDraftingDesc": "Say a message for someone. Bolo opens WhatsApp or SMS with it, and you send it.",
+  "featureMessageDraftingExample": "Message Karim I'm on my way",
+  "featureContactShortcutsName": "Calls and contacts",
+  "featureContactShortcutsDesc": "Call people by name, and teach Bolo who \"Mom\" is.",
+  "featureContactShortcutsExample": "Call mom",
+  "featureMeetingPrepName": "Meeting preparation",
+  "featureMeetingPrepDesc": "An agenda and notes before a meeting.",
+  "featureCommunicationOrganizerName": "Communication hub",
+  "featureCommunicationOrganizerDesc": "Keep track of who you need to reply to.",
+  "featureCalculationsName": "Calculations",
+  "featureCalculationsDesc": "Quick sums by voice, worked out on the phone.",
+  "featureCalculationsExample": "What is 250 times 12?",
+  "featureWebResearchName": "Web search",
+  "featureWebResearchDesc": "Bolo asks you first, then opens the search in your browser.",
+  "featureWebResearchExample": "Search for Dhaka metro timings",
+  "featureGeneralQuestionsName": "Quick answers",
+  "featureGeneralQuestionsDesc": "\"Who is…\" and \"what is…\" answers from Wikipedia. Open conversation needs an AI assistant, which isn't connected.",
+  "featureGeneralQuestionsExample": "Who is Rabindranath Tagore?",
+  "featureWeatherName": "Weather",
+  "featureWeatherDesc": "Today's and tomorrow's weather for your city, from Open-Meteo.",
+  "featureWeatherExample": "Will it rain tomorrow?",
+  "featureTranslationName": "Translation",
+  "featureTranslationDesc": "Translate between Bangla and English.",
+  "featureConversionsName": "Time and unit conversions",
+  "featureConversionsDesc": "Convert time zones, lengths, weights and more.",
+  "featureLocalDiscoveryName": "Nearby places",
+  "featureLocalDiscoveryDesc": "Find shops, pharmacies and services near you.",
+  "featureTravelPlanningName": "Travel planning",
+  "featureTravelPlanningDesc": "Plan trips, routes and what to pack.",
+  "featureShoppingResearchName": "Shopping research",
+  "featureShoppingResearchDesc": "Compare products and prices before you buy.",
+  "featureStudyPlannerName": "Study planner",
+  "featureStudyPlannerDesc": "Plan your study time before exams.",
+  "featureLearningGoalsName": "Learning goals",
+  "featureLearningGoalsDesc": "Choose what you want to learn and track it.",
+  "featureExplanationsName": "Explanations",
+  "featureExplanationsDesc": "Topics explained simply, step by step.",
+  "featureLanguagePracticeName": "Language practice",
+  "featureLanguagePracticeDesc": "Practise speaking English or Bangla with Bolo.",
+  "featureReadingProgressName": "Reading progress",
+  "featureReadingProgressDesc": "Keep track of the books you're reading.",
+  "featurePersonalGrowthName": "Personal development",
+  "featurePersonalGrowthDesc": "Small steps towards the person you want to be.",
+  "featureBusinessOrganizerName": "Business organiser",
+  "featureBusinessOrganizerDesc": "Keep your work and business details in order.",
+  "featureMeetingNotesName": "Meeting notes",
+  "featureMeetingNotesDesc": "Notes and action points from your meetings.",
+  "featureProfessionalWritingName": "Professional writing",
+  "featureProfessionalWritingDesc": "Letters, applications and reports.",
+  "featureProjectPlanningName": "Project planning",
+  "featureProjectPlanningDesc": "Break projects into milestones and tasks.",
+  "featureWorkTasksName": "Work tasks",
+  "featureWorkTasksDesc": "Keep work tasks apart from personal ones.",
+  "featureSmallBusinessName": "Small-business help",
+  "featureSmallBusinessDesc": "Sales, stock and customer dues for small shops.",
+  "featureProfileName": "Profile",
+  "featureProfileDesc": "Your name and weather city, saved on this phone.",
+  "featureLanguagesName": "App language",
+  "featureLanguagesDesc": "Bangla or English for the whole app.",
+  "featureSpeakingName": "Speaking and voice",
+  "featureSpeakingDesc": "The language you speak in, and whether Bolo answers aloud.",
+  "featurePersonalizationName": "Assistant name and hands-free",
+  "featurePersonalizationDesc": "Rename the assistant, and wake it by saying its name.",
+  "featureMemoryName": "Memory",
+  "featureMemoryDesc": "What you taught Bolo, like who \"Mom\" is. Kept on this phone; delete it any time. Long-term AI memory is not built.",
+  "featureNotificationsName": "Notifications",
+  "featureNotificationsDesc": "Reminder alarms and the daily summary time.",
+  "featureSecurityPrivacyName": "Privacy and security",
+  "featureSecurityPrivacyDesc": "What stays on the phone, and what Bolo does on a locked screen.",
+  "featureAccountName": "Account",
+  "featureAccountDesc": "As a guest, your records live only on this phone.",
+  "featureAboutName": "About Bolo",
+  "featureAboutDesc": "Version and updates.",
+  "featurePersonalityName": "Assistant style",
+  "featurePersonalityDesc": "Choose how Bolo talks: brief or detailed, formal or casual.",
+  "featureConnectedServicesName": "Connected services",
+  "featureConnectedServicesDesc": "Link services like email or a calendar, only with your permission. Nothing is connected today.",
+  "featurePlansName": "Plans",
+  "featurePlansDesc": "Bolo is free to use. Plans and pricing haven't been decided.",
+  "featureDataManagementName": "Your data",
+  "featureDataManagementDesc": "Export or delete all your records in one step.",
+  "featureHelpName": "Help and support",
+  "featureHelpDesc": "Guides and a way to contact the team. For now, ask Bolo \"What can you do?\"",
+  "plannerToday": "Today",
+  "plannerAnytime": "Any time",
+  "plannerEmpty": "Nothing planned for today. Add a task or a reminder, or just tell Bolo.",
+  "plannerHighPriority": "High priority",
+  "notesNew": "New note",
+  "notesEdit": "Edit note",
+  "notesHint": "Write your note…",
+  "notesEmpty": "No notes yet. Tap + to write one.",
+  "notesSearch": "Search notes",
+  "notesNoMatch": "No notes match.",
+  "notesPin": "Pin to top",
+  "notesUnpin": "Unpin",
+  "notesPinned": "Pinned",
+  "notesDeleteConfirm": "Delete this note?",
+  "notesDeleted": "Note deleted",
+  "notesLocalOnly": "Notes are kept only on this phone. They are not backed up or synced.",
+  "notesDiscardTitle": "Discard your changes?",
+  "notesDiscard": "Discard",
+  "notesKeepEditing": "Keep editing",
+  "completedTasks": "Finished tasks",
+  "completedReminders": "Done reminders",
+  "completedEmpty": "Nothing finished yet. Tasks and reminders you tick appear here.",
+  "completedRestore": "Mark as not done",
+  "completedRestored": "Moved back to your tasks",
+  "completedShowingLatest": "Showing the latest 100.",
+  "plannerTomorrow": "Tomorrow: {count} planned",
+  "@plannerTomorrow": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "completedOn": "Finished {date}",
+  "@completedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "intentIncome": "Income",
+  "problemOverpayment": "That's more than is still owed on this entry.",
+  "incSalary": "Salary",
+  "incBusiness": "Business / sales",
+  "incFreelance": "Freelance",
+  "incGift": "Gift",
+  "incOther": "Other",
+  "repaymentAmountLabel": "Amount paid back (leave empty for all of it)",
+  "incomeThisMonth": "Income this month",
+  "incomeEmpty": "No income recorded this month.",
+  "addIncome": "Add income",
+  "recordPayment": "Record a payment",
+  "paymentHistory": "Payments",
+  "paymentHistoryEmpty": "No payments recorded yet.",
+  "paymentSettled": "settled",
+  "financeLocalNote": "Income and payment history are kept on this phone only.",
+  "reportIncome": "Income",
+  "reportSpent": "Spent",
+  "reportNet": "Income minus spending",
+  "reportByCategory": "Spending by category",
+  "reportIncomeBySource": "Income by source",
+  "reportRepaidToYou": "Paid back to you",
+  "reportYouRepaid": "You paid back",
+  "reportBiggest": "Biggest expense",
+  "reportEmpty": "Nothing recorded in this month.",
+  "reportMonth": "Month",
+  "speakIncome": "{amount} received ({category}). Shall I save it?",
+  "@speakIncome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "speakRepayment": "{amount} paid back on {person}'s entry. Which one?",
+  "@speakRepayment": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "partialRepaymentNote": "This records a part-payment of {paid}. {remaining} will still be owed.",
+  "@partialRepaymentNote": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "paidSoFar": "Paid back so far: {amount}",
+  "@paidSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetsEmpty": "No budgets yet. Set a monthly limit for a category, or for all your spending.",
+  "budgetSet": "Set a budget",
+  "budgetEdit": "Change budget",
+  "budgetAll": "All spending",
+  "budgetCategory": "Category",
+  "budgetLimit": "Monthly limit",
+  "budgetNear": "Close to the limit",
+  "budgetHonest": "A budget doesn't block spending. It shows how this month is going, from the expenses you record.",
+  "budgetDeleteConfirm": "Delete this budget?",
+  "savingsEmpty": "No savings goals yet. Add one, then put money in when you can.",
+  "savingsNewGoal": "New goal",
+  "savingsGoalName": "What are you saving for?",
+  "savingsTarget": "Target amount",
+  "savingsDeadline": "By when (optional)",
+  "savingsReached": "Reached",
+  "savingsAddMoney": "Put money in",
+  "savingsTakeOut": "Take money out",
+  "savingsTooMuch": "That's more than is saved in this goal.",
+  "savingsHistory": "History",
+  "savingsHistoryEmpty": "Nothing put in yet.",
+  "savingsDeleteConfirm": "Delete this goal and its history?",
+  "savingsHonest": "This only keeps track. Bolo doesn't move money in any bank or wallet.",
+  "reportSaved": "Put into savings",
+  "budgetSpentOf": "{spent} of {limit} spent",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "Over by {amount}",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsSavedOf": "{saved} of {target} saved",
+  "@savingsSavedOf": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsBy": "By {date}",
+  "@savingsBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsConfirmIn": "Put {amount} into “{goal}”?",
+  "@savingsConfirmIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "savingsConfirmOut": "Take {amount} out of “{goal}”?",
+  "@savingsConfirmOut": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "aiTitle": "AI keyboard & replies",
   "aiSubtitle": "Voice typing, writing help and WhatsApp reply suggestions, powered by your own PC.",
   "aiStop": "Emergency stop",

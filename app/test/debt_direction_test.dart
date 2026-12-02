@@ -149,6 +149,10 @@ void main() {
   group('the card', () {
     Future<FakeRecordsRepository> pump(WidgetTester tester, ParsedCommand p, {List<LedgerEntry> open = const []}) async {
       final repo = FakeRecordsRepository();
+      // The saver reads the chosen entry from the repository (Finance v2).
+      for (final e in open) {
+        repo.ledger[e.id] = e;
+      }
       final scheduler = NoopReminderScheduler();
       await tester.pumpWidget(
         ProviderScope(
@@ -202,7 +206,10 @@ void main() {
       expect(find.text(en.ledgerYouOweThem('Mitu')), findsOneWidget);
     });
 
-    testWidgets('a partial repayment cannot settle the whole entry', (tester) async {
+    // Until Finance v2 a part-payment was blocked here. Now it is recorded as
+    // a part-payment: what is still owed goes down, and the whole entry is
+    // never settled by mistake (docs/16 § 16.11).
+    testWidgets('a partial repayment lowers what is owed and never settles the whole entry', (tester) async {
       final repo = await pump(
         tester,
         const ParsedCommand(intent: CommandIntent.settleLedger, amountPoisha: 10000, person: 'Imran'),
@@ -210,10 +217,27 @@ void main() {
       );
       await tester.tap(find.byType(RadioListTile<String>));
       await tester.pumpAndSettle();
-      expect(find.text(en.partialRepaymentUnsupported), findsOneWidget);
+      expect(find.byKey(const ValueKey('partialRepaymentNote')), findsOneWidget);
+      final confirm = find.widgetWithText(FilledButton, en.confirm);
+      await tester.ensureVisible(confirm);
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      expect(repo.ledger['l1']!.amountPoisha, 30000, reason: '৳400 owed, ৳100 repaid: ৳300 still owed');
+      expect(repo.ledger['l1']!.settled, isFalse, reason: 'never settled by a part-payment');
+    });
+
+    testWidgets('a repayment larger than what is owed cannot be confirmed', (tester) async {
+      final repo = await pump(
+        tester,
+        const ParsedCommand(intent: CommandIntent.settleLedger, amountPoisha: 50000, person: 'Imran'),
+        open: [const LedgerEntry(id: 'l1', direction: LedgerDirection.receivable, person: 'Imran', amountPoisha: 40000)],
+      );
+      await tester.tap(find.byType(RadioListTile<String>));
+      await tester.pumpAndSettle();
+      expect(find.text(en.problemOverpayment), findsOneWidget);
       final confirm = find.widgetWithText(FilledButton, en.confirm);
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
-      expect(repo.ledger, isEmpty, reason: 'nothing written or settled');
+      expect(repo.ledger['l1']!.amountPoisha, 40000, reason: 'nothing written');
     });
   });
 

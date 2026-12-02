@@ -1,4 +1,11 @@
+import 'package:flutter/widgets.dart' show Locale;
+
+import '../../../core/bangla_calendar.dart';
 import '../../../core/bangla_digits.dart';
+import '../../../core/dhaka_time.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../shell/feature_registry.dart';
+import '../../shell/feature_text.dart';
 
 /// What Bolo says while using tools, in the language the user spoke.
 ///
@@ -17,6 +24,7 @@ class ToolPhrases {
         ('set_timer', _) => en ? 'How long should the timer be?' : 'কতক্ষণের টাইমার দেব?',
         ('send_message', 'person') => en ? 'Who should I message?' : 'কাকে মেসেজ পাঠাব?',
         ('send_message', 'text') => en ? 'What should the message say?' : 'কী লিখব?',
+        ('add_note', _) => en ? 'What should I note down?' : 'কী নোট করব?',
         ('send_message', 'channel') => en ? 'Should I send it on WhatsApp or by SMS?' : 'WhatsApp-এ পাঠাব, নাকি SMS-এ?',
         ('send_email', 'recipient') => en ? 'Who is the email for?' : 'কাকে ইমেইল লিখব?',
         ('send_email', 'about') => en ? 'What should the email say?' : 'ইমেইলে কী লিখব?',
@@ -146,6 +154,66 @@ class ToolPhrases {
       en ? 'Got it: "$alias" means $name.' : 'মনে রাখলাম: "$alias" মানে $name।';
   String get failed => en ? 'That didn\'t work.' : 'কাজটা হলো না।';
 
+  // ---- the user, the day, online answers (v1.3 "Jarvis" features) ----
+  String _to(String? name) => name == null || name.isEmpty ? '' : ', $name';
+  bool _night(DateTime now) {
+    final h = DhakaTime.toDhaka(now).hour;
+    return h >= 20 || h < 4;
+  }
+
+  String partOfDayGreeting(DateTime now) => switch (DhakaTime.greetingKey(now)) {
+        'morning' => en ? 'Good morning' : 'শুভ সকাল',
+        'afternoon' => en ? 'Good afternoon' : 'শুভ অপরাহ্ন',
+        'evening' => en ? 'Good evening' : 'শুভ সন্ধ্যা',
+        _ => en ? 'Hello' : 'হ্যালো',
+      };
+
+  /// "আজ মঙ্গলবার, ১ ডিসেম্বর, বাংলা ১৬ অগ্রহায়ণ ১৪৩৩।"
+  String dateWithBangla(DateTime now) {
+    final b = BanglaDate.of(now);
+    return en
+        ? 'Today is ${DhakaTime.formatDate(now, 'en')} (${b.format('en')} in the Bangla calendar).'
+        : 'আজ ${DhakaTime.formatDate(now, 'bn')}, বাংলা ${b.format('bn')}।';
+  }
+
+  String banglaDate(DateTime now) {
+    final b = BanglaDate.of(now);
+    final day = DhakaTime.formatDate(now, lang).split(',').first;
+    return en
+        ? "Today is $day, ${b.format('en')} in the Bangla calendar. It's ${b.season('en')}."
+        : 'আজ $day, ${b.format('bn')} বঙ্গাব্দ। এখন ${b.season('bn')}।';
+  }
+
+  String get onlineConsent => en
+      ? 'For this I need the internet: weather comes from Open-Meteo (only the city is sent) and facts from Wikipedia (only the topic is sent). Allow online answers? You can turn this off in Settings.'
+      : 'এর উত্তর ইন্টারনেট থেকে আনতে হবে: আবহাওয়া Open-Meteo থেকে (শুধু শহরের নাম যায়), আর তথ্য উইকিপিডিয়া থেকে (শুধু প্রশ্নের বিষয়টা যায়)। অনলাইন উত্তর চালু করব? পরে সেটিংস থেকে বন্ধ করা যাবে।';
+  String get onlineDeclined => en ? "Okay, I won't go online. Nothing was sent." : 'ঠিক আছে, ইন্টারনেটে যাইনি। কিছুই পাঠানো হয়নি।';
+  String get offline => en ? "I can't reach the internet right now. Please check your connection." : 'এখন ইন্টারনেট পাচ্ছি না। কানেকশনটা একবার দেখুন।';
+  String get onlineServer => en ? "The online service didn't answer properly. Please try again later." : 'অনলাইন সার্ভিস ঠিকমতো উত্তর দিল না। একটু পরে আবার চেষ্টা করুন।';
+
+  /// A Wikipedia summary, said in the article's language [textLang].
+  String wiki(String text, String textLang) => textLang == 'en' ? 'From Wikipedia: $text' : 'উইকিপিডিয়া থেকে: $text';
+  String wikiNotFound(String q) => en
+      ? 'I didn\'t find a clear answer on Wikipedia. Shall I search Google for "$q"? Your question will be sent to Google.'
+      : 'উইকিপিডিয়াতে পরিষ্কার উত্তর পাইনি। "$q" কি গুগলে খুঁজব? আপনার প্রশ্নটা গুগলে যাবে।';
+
+  String confirmName(String name) => en ? 'Shall I call you $name?' : 'আপনাকে "$name" বলে ডাকব, ঠিক আছে?';
+  String nameSaved(String name) => en ? "Nice to meet you, $name! I'll remember your name on this phone." : 'আপনার সাথে পরিচিত হয়ে ভালো লাগল, $name! নামটা এই ফোনে মনে রাখলাম।';
+  String nameIs(String name) => en ? 'Your name is $name.' : 'আপনার নাম $name।';
+  String get nameUnknown => en ? "I don't know your name yet. Say 'my name is …'." : "আপনার নাম এখনো জানি না। বলুন 'আমার নাম …'।";
+  String get nameForgotten => en ? 'Okay, I forgot your name.' : 'ঠিক আছে, আপনার নাম ভুলে গেলাম।';
+  String get nameInvalid => en ? "Sorry, I couldn't catch the name. Please say it again, or set it in Settings." : 'দুঃখিত, নামটা ধরতে পারিনি। আবার বলুন, অথবা সেটিংসে লিখে দিন।';
+
+  String coin(bool heads) => en ? (heads ? 'I tossed a coin: heads!' : 'I tossed a coin: tails!') : (heads ? 'টস করলাম: হেড!' : 'টস করলাম: টেল!');
+  String dice(int v) => en ? 'I rolled a dice: $v!' : 'ছক্কা ঘোরালাম: ${n(v)}!';
+  String randomNumber(int v, int min, int max) => en ? 'A random number from $min to $max: $v.' : '${n(min)} থেকে ${n(max)}-এর মধ্যে একটা সংখ্যা: ${n(v)}।';
+
+  // Briefing pieces.
+  String get unlockForPlan => en ? "Unlock the phone and I'll tell you today's plan too." : 'ফোন আনলক করলে আজকের কাজও বলে দেব।';
+  String spentYesterday(String amount) => en ? 'Yesterday you spent $amount.' : 'গতকাল খরচ হয়েছে $amount।';
+  String lowBattery(int level) => en ? 'Battery is at $level%, so charge it soon.' : 'ব্যাটারি ${n(level)}%, চার্জ দিয়ে নিন।';
+  String get briefingEnd => en ? 'Have a great day!' : 'দিনটা ভালো কাটুক!';
+
   // ---- talking ----
   String alarmList({required bool off}) => off
       ? (en
@@ -153,23 +221,53 @@ class ToolPhrases {
           : 'অ্যাপ নিজে ঘড়ির এলার্ম বন্ধ করতে পারে না, তাই এলার্মের তালিকা খুলে দিলাম। ওখান থেকে বন্ধ করুন।')
       : (en ? 'Here are your alarms.' : 'আপনার এলার্মগুলো দেখাচ্ছি।');
 
+  String get noteSaved => en ? 'Saved to your notes.' : 'নোটে রেখে দিলাম।';
+  String get noteNotSaved => en ? "Okay, I didn't save it." : 'ঠিক আছে, নোটটা রাখিনি।';
+  String get budgetsShown =>
+      en ? "Here are your budgets. Set or change one, and it's saved when you tap Save." : 'এই যে আপনার বাজেট। ঠিক করুন বা বদলান; সেভ চাপলে তবেই রাখা হবে।';
+  String get savingsShown => en ? 'Here are your savings goals.' : 'এই যে আপনার সঞ্চয়ের লক্ষ্যগুলো।';
+  String get notesShown => en ? 'Here are your notes.' : 'এই যে আপনার নোটগুলো।';
+
+  /// A request for a capability that is planned but not built ([feature] is
+  /// a [FeatureId] name). Named in the reply language, never pretending.
+  String planned(String? feature) {
+    final id = FeatureId.values.where((f) => f.name == feature).firstOrNull;
+    final name = id == null ? null : featureName(lookupAppLocalizations(Locale(en ? 'en' : 'bn')), id);
+    if (name == null) return notUnderstood;
+    return en
+        ? "$name isn't available in Bolo yet. It's planned; you can see what's coming in Explore."
+        : '$name এখনো বলোতে নেই। এটা পরিকল্পনায় আছে; কী কী আসছে তা এক্সপ্লোরে দেখতে পারেন।';
+  }
+
   /// Bolo's own answer for small talk. [now] picks a joke so they vary.
-  String chat(String kind, DateTime now) => switch (kind) {
-        'salam' => en ? 'Wa alaikum assalam! How can I help?' : 'ওয়ালাইকুম আসসালাম! বলুন, কী করতে পারি?',
-        'greeting' => en ? "Hello! I'm Bolo. How can I help?" : 'হ্যালো! আমি বলো। বলুন, কী করতে পারি?',
+  /// [name]: what the user asked Bolo to call them, if anything.
+  String chat(String kind, DateTime now, {String? name, bool goodNight = false}) => switch (kind) {
+        'salam' => en ? 'Wa alaikum assalam${_to(name)}! How can I help?' : 'ওয়ালাইকুম আসসালাম${_to(name)}! বলুন, কী করতে পারি?',
+        'greeting' => en
+            ? "${partOfDayGreeting(now)}${_to(name)}! I'm Bolo. How can I help?"
+            : '${partOfDayGreeting(now)}${_to(name)}! আমি বলো। বলুন, কী করতে পারি?',
+        'creator' => en
+            ? "A small team of students in Bangladesh made me. I'm still learning something new every day!"
+            : 'আমাকে বানিয়েছে বাংলাদেশের কয়েকজন শিক্ষার্থীর একটা ছোট দল। আমি প্রতিদিন নতুন কিছু শিখছি!',
+        'doing' => en
+            ? "Just waiting for you${_to(name)}! Tell me what you need."
+            : 'আপনার কথার অপেক্ষায় আছি${_to(name)}! বলুন, কী করতে পারি?',
         'how_are_you' => en ? "I'm doing well, thanks! How about you?" : 'আমি ভালো আছি, ধন্যবাদ! আপনি কেমন আছেন?',
         'fine' => en ? 'Glad to hear it! What can I do for you?' : 'শুনে ভালো লাগল! বলুন, কী করতে পারি?',
         'who' => en
             ? "I'm Bolo, your Bangla voice assistant. Tell me your expenses and reminders, or ask me to call, message, play music, set alarms and more."
             : 'আমি বলো, আপনার বাংলা ভয়েস অ্যাসিস্ট্যান্ট। খরচ, রিমাইন্ডার, কল, মেসেজ, গান, এলার্মসহ ফোনের অনেক কাজ মুখে বললেই করে দিই।',
         'help' => en
-            ? "I can keep track of expenses and money you owe or are owed, set reminders and tasks, call and message people, play music and YouTube, set alarms and timers, turn on the torch, change the volume, show the way on the map and search Google. Try: 'rickshaw fare 50 taka' or 'call mom'."
-            : "আমি পারি: খরচ আর পাওনা-দেনার হিসাব, রিমাইন্ডার আর কাজের তালিকা, কল আর মেসেজ, গান আর ইউটিউব, এলার্ম-টাইমার, টর্চ, ভলিউম, ম্যাপে রাস্তা আর গুগলে খোঁজা। যেমন বলুন: 'রিকশা ভাড়া ৫০ টাকা' বা 'আম্মুকে কল দাও'।",
+            ? "I can keep track of expenses and money you owe or are owed, set reminders and tasks, plan your day, take notes, give you a morning briefing, tell you the weather, answer 'who is…' questions from Wikipedia, call and message people, play music and YouTube, set alarms and timers, turn on the torch, change the volume and show the way on the map. Try: 'good morning', 'will it rain tomorrow?' or 'rickshaw fare 50 taka'."
+            : "আমি পারি: খরচ আর পাওনা-দেনার হিসাব, রিমাইন্ডার আর কাজের তালিকা, দিনের পরিকল্পনা, নোট, সকালের আপডেট, আবহাওয়া, উইকিপিডিয়া থেকে 'কে/কী' প্রশ্নের উত্তর, কল আর মেসেজ, গান আর ইউটিউব, এলার্ম-টাইমার, টর্চ, ভলিউম আর ম্যাপে রাস্তা। যেমন বলুন: 'শুভ সকাল', 'কাল কি বৃষ্টি হবে?' বা 'রিকশা ভাড়া ৫০ টাকা'।",
         'thanks' => en ? "You're welcome! Just call me if you need anything." : 'আপনাকেও ধন্যবাদ! আর কিছু লাগলে বলবেন।',
-        'bye' => en ? 'Bye! Call me whenever you need me.' : 'আচ্ছা, পরে কথা হবে। দরকার হলে ডাকবেন!',
+        'bye' => _night(now) || goodNight
+            ? (en ? 'Good night${_to(name)}! Sleep well. Call me whenever you need me.' : 'শুভ রাত্রি${_to(name)}! ভালো ঘুম হোক। দরকার হলে ডাকবেন।')
+            : (en ? 'Bye${_to(name)}! Call me whenever you need me.' : 'আচ্ছা, পরে কথা হবে। দরকার হলে ডাকবেন!'),
         'ok' => en ? 'Okay.' : 'আচ্ছা।',
         'compliment' => en ? "Thank you! That's lovely to hear." : 'ধন্যবাদ! শুনে খুব খুশি হলাম।',
         'joke' => _jokes[now.minute % _jokes.length],
+        'story' => _stories[now.minute % _stories.length],
         'debt_negated' => en
             ? "Okay, I won't record anything. To record a debt, say for example 'Karim owes me 500 taka'."
             : "ঠিক আছে, কিছু লিখছি না। ধার লিখতে বলুন, যেমন 'করিম আমাকে ৫০০ টাকা দেবে'।",
@@ -184,6 +282,16 @@ class ToolPhrases {
             ? "Sorry, I didn't understand that, and I can't chat about everything yet. Try 'rickshaw fare 50 taka', 'what do I have today?' or 'call mom'. If I misheard, tap the pencil to correct it."
             : "দুঃখিত, ঠিক বুঝতে পারিনি, আর সব বিষয়ে এখনো কথা বলতে পারি না। বলতে পারেন: 'রিকশা ভাড়া ৫০ টাকা', 'আজ কী কী কাজ আছে?' বা 'আম্মুকে কল দাও'। ভুল শুনে থাকলে পেনসিলে ট্যাপ করে ঠিক করুন।",
       };
+
+  List<String> get _stories => en
+      ? const [
+          "A crow found a pot with a little water at the bottom. It couldn't reach it, so it dropped in pebble after pebble until the water rose. Moral: patience and thinking find a way.",
+          "A farmer planted one mango seed every year. His neighbours laughed: 'You won't eat those mangoes.' He smiled: 'My grandchildren will.' Years later the whole village ate from his trees.",
+        ]
+      : const [
+          'এক কাকের খুব পানির তেষ্টা পেল। একটা কলসির তলায় একটু পানি ছিল, কিন্তু ঠোঁট পৌঁছায় না। কাক একটা একটা করে নুড়ি ফেলতে লাগল, পানি উপরে উঠে এল। শিক্ষা: ধৈর্য আর বুদ্ধি থাকলে উপায় হয়।',
+          'এক কৃষক প্রতি বছর একটা করে আমের চারা লাগাতেন। প্রতিবেশীরা হাসত, "এই আম তো আপনি খেতে পারবেন না।" তিনি হেসে বলতেন, "আমার নাতি-নাতনিরা খাবে।" বহু বছর পর পুরো গ্রাম তাঁর গাছের আম খেল।',
+        ];
 
   List<String> get _jokes => en
       ? const [

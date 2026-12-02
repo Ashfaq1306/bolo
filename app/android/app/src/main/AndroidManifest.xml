@@ -61,7 +61,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Bolo keyboard: typing, voice dictation and AI writing (docs/16). -->
+        <!-- Bolo keyboard: typing, voice dictation and AI writing (docs/17). -->
         <service
             android:name=".keyboard.BoloKeyboardService"
             android:label="@string/kb_name"

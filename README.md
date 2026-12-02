@@ -1,6 +1,8 @@
 # বলো Bolo
 
 **A Bangla-first voice-to-action personal assistant for Bangladesh.**
+
+The app is organised as one assistant with five areas: **Home** (talk to Bolo), **Plan**, **Finance**, **Explore** and **You**. Every capability shown in the app carries an honest status (available, needs setup, coming soon). Today 29 of the 67 listed capabilities work (Plan v2 added a daily planner, notes and completed history; Finance v2 added income, part-payments of debts and monthly reports; then budgets and savings goals); the rest are clearly marked as planned ([docs/16](docs/16-product-structure-and-capabilities.md)).
 Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a reminder, task, expense, or money-owed record, checks it with you, and keeps working offline.
 
 > *"kal sokal 10 tay rent dite hobe mone koriye dio"* → ⏰ Reminder · Friday 21 Nov, 10:00 AM → **Save**
@@ -21,6 +23,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 - 🤖 **A real phone assistant:** say "Bolo" (or your own name for it) even with the screen off or locked. It wakes up, asks "জি, বলুন", and can **call people** ("ammu ke phone dao", with confirmation), **play music** ("arijit singh er gaan bajao"), **open apps** ("youtube kholo"), and set reminders ("10 minute pore..."). The wake word runs **offline on the phone** (Vosk); nothing is recorded
 - 🛠️ **Phone actions, offline (v1.2):** "torch jalao", "volume komao", "phone silent koro", "battery koto?", "সকাল ৬টায় এলার্ম দাও", "10 minute er timer", "wifi on koro" (opens the panel), "dhanmondi kivabe jabo", "google e search koro…", "gaan thamao", "camera kholo", "save 017… as Karim". Understood **on the phone**, with the result checked against Android ([CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md))
 - 💬 **Talks back (v1.2.1):** "hello", "kemon acho", "tumi ke", "ki ki korte paro", "dhonnobad", "ekta joke bolo" get a spoken answer; questions it can't answer itself ("bangladesher rajdhani ki") are searched on Google
+- 🤖 **Assistant features (v1.3.0):** "good morning" gives a daily briefing (date and Bangla date, weather, today's plan, yesterday's spending); weather for 33 cities; "who is…" answered from Wikipedia; it remembers your name; coin/dice; the conversation stays on screen as chat bubbles. Weather and Wikipedia work only after you allow online answers, and send only the city or the topic
 - 💬 **Messages and email that ask first:** "আম্মুকে একটা মেসেজ দাও" → "কী লিখব?" → "WhatsApp-এ পাঠাব, নাকি SMS-এ?" → "ঠিক আছে?" Then WhatsApp/SMS/email opens with the text and **you tap Send**. Bolo remembers who "Mom" is if you want (Settings → Memory). Money transfers, passwords and OTPs are always refused
 - 📅 **Calendar, 🧾 receipt scan:** a calendar intent and on-device text recognition (the photo is deleted right after)
 - 🧠 **Intent and field extraction** for reminders, tasks/deadlines, expenses, receivables/payables, settling, and summaries
@@ -28,7 +31,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 - 🕐 **Asia/Dhaka time** everywhere, with ambiguity handling for "৫টায়" (5 o'clock, but AM or PM?) and "kal" (yesterday or tomorrow?)
 - 📴 **Offline**: records live on the device, reminders fire without internet, and requests are understood on the phone
 - 💬 **Talk naturally (v1.3, unreleased, branch `release/v1.3-hardening`)**: ask about your own records ("how much did I spend this month?", "আজ কী কী কাজ আছে?"), correct a card by voice, record debts in either direction (Bolo asks "who owes whom?" when unsure), and web searches only after you say yes ([docs/14](docs/14-assistant-conversation-and-voice.md)). Bolo is **not** a general AI chat assistant yet: no AI provider is connected
-- ⌨️ **Bolo keyboard + your own PC as the AI (new, branch `feature/ai-keyboard-communication`, experimental):** a system-wide Android keyboard (English + Bangla) with voice typing in Bangla, English, Banglish and mixed speech, transcribed by **Faster-Whisper on your PC's GPU** and inserted where you type; ✨ write-for-me, translate, fix grammar and edit by voice with a **local LLM (Ollama)**; never in password/OTP fields or banking apps; ⏻ emergency stop. **WhatsApp reply help** suggests replies in your style; you edit, tap Send and confirm. Setup: [server/README.md](server/README.md) · design and status: [docs/16](docs/16-ai-keyboard-and-replies.md) · checklist: [DEV_CHECKLIST.md](DEV_CHECKLIST.md)
+- ⌨️ **Bolo keyboard + your own PC as the AI (new, branch `feature/ai-keyboard-communication`, experimental):** a system-wide Android keyboard (English + Bangla) with voice typing in Bangla, English, Banglish and mixed speech, transcribed by **Faster-Whisper on your PC's GPU** and inserted where you type; ✨ write-for-me, translate, fix grammar and edit by voice with a **local LLM (Ollama)**; never in password/OTP fields or banking apps; ⏻ emergency stop. **WhatsApp reply help** suggests replies in your style; you edit, tap Send and confirm. Setup: [server/README.md](server/README.md) · design and status: [docs/17](docs/17-ai-keyboard-and-replies.md) · checklist: [DEV_CHECKLIST.md](DEV_CHECKLIST.md)
 - 📊 **Daily summary** computed on the phone (no AI cost)
 - 🔒 **Per-user isolation** enforced by tested Firestore rules, a server-side AI quota, and no audio storage
 - ♿ Bangla-first UI with Bangla digits, the bundled Hind Siliguri font, screen-reader labels, and a reduce-motion fallback
@@ -74,7 +77,8 @@ The release key lives **outside git** (`app/android/key.properties` points to it
 | 13 | [Phase 0 audit: guest data & migration design](docs/13-phase0-guest-data-audit.md) |
 | 14 | [Assistant: languages, voice, conversation, AI design](docs/14-assistant-conversation-and-voice.md) |
 | 15 | [Physical-device test checklist (v1.3)](docs/15-device-test-checklist.md) |
-| 16 | [AI keyboard, voice dictation and WhatsApp reply help](docs/16-ai-keyboard-and-replies.md) ([checklist](DEV_CHECKLIST.md), [PC server](server/README.md)) |
+| 16 | [Product structure, navigation and capability registry](docs/16-product-structure-and-capabilities.md) |
+| 17 | [AI keyboard, voice dictation and WhatsApp reply help](docs/17-ai-keyboard-and-replies.md) ([checklist](DEV_CHECKLIST.md), [PC server](server/README.md)) |
 | ADR | [Architecture decision records (ADR-10+)](docs/adr/README.md) |
 
 ## Getting started (developers)

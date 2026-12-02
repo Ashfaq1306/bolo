@@ -2,14 +2,14 @@
     "parameters":  {
                        "latest_build_code":  {
                                                  "defaultValue":  {
-                                                                      "value":  "6"
+                                                                      "value":  "7"
                                                                   },
                                                  "valueType":  "NUMBER",
                                                  "description":  "Build number (the +N in pubspec version) of the newest APK on GitHub Releases. Apps with a lower build number show \u0027Update available\u0027. Set by scripts/release.ps1."
                                              },
                        "latest_version_name":  {
                                                    "defaultValue":  {
-                                                                        "value":  "1.2.1"
+                                                                        "value":  "1.3.0"
                                                                     },
                                                    "valueType":  "STRING",
                                                    "description":  "Human-readable version shown in the update dialog."
@@ -30,14 +30,14 @@
                                    },
                        "update_notes_bn":  {
                                                "defaultValue":  {
-                                                                    "value":  "ঠিক করা হয়েছে: ভয়েস আর ২ সেকেন্ডে থেমে যায় না; হ্যালো/কেমন আছো/ধন্যবাদ-এর উত্তর দেয়; প্রশ্ন গুগলে খোঁজে; \u0027এলার্ম বন্ধ করো\u0027 এলার্মের তালিকা খোলে; বাংলায় বলা অ্যাপ খোলে"
+                                                                    "value":  "নতুন সহকারী: \u0027শুভ সকাল\u0027 বললে দিনের আপডেট (তারিখ, বাংলা তারিখ, আবহাওয়া, আজকের কাজ); ৩৩টি শহরের আবহাওয়া; \u0027কে/কী\u0027 প্রশ্নের উত্তর উইকিপিডিয়া থেকে; বলো আপনার নাম মনে রাখে; টস আর ছক্কা; উত্তরগুলো চ্যাটের মতো স্ক্রিনে থাকে। আবহাওয়া আর উইকিপিডিয়া চলবে আপনি অনলাইন উত্তর চালু করার পর।"
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (Bangla)."
                                            },
                        "update_notes_en":  {
                                                "defaultValue":  {
-                                                                    "value":  "Fixes: voice no longer gives up after 2 seconds; Bolo answers hello/how are you/thanks; questions are searched on Google; \u0027alarm bondho koro\u0027 opens your alarms; apps said in Bangla open; early-morning \u0027kal sokal\u0027 alarms"
+                                                                    "value":  "Assistant upgrade: say \u0027good morning\u0027 for a daily briefing (date and Bangla date, weather, today\u0027s plan); weather for 33 cities; \u0027who is…\u0027 answered from Wikipedia; Bolo remembers your name; coin and dice; answers stay on screen as chat. Weather and Wikipedia work only after you allow online answers."
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (English)."

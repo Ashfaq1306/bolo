@@ -14,7 +14,13 @@ import '../records/records_repository.dart';
 
 /// Reminders and tasks. Everything here also works without voice.
 class TasksScreen extends ConsumerWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.title, this.header});
+
+  /// Shown as the app-bar title instead of the default (the shell's tab name).
+  final String? title;
+
+  /// Shown above the screen's own content (the shell's "Coming to Bolo" strip).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +34,7 @@ class TasksScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l.tasksTitle), backgroundColor: Colors.transparent),
+      appBar: AppBar(title: Text(title ?? l.tasksTitle), backgroundColor: Colors.transparent),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'addTask',
         onPressed: () => _addMenu(context, ref),
@@ -36,6 +42,7 @@ class TasksScreen extends ConsumerWidget {
         label: Text(l.addManually),
       ),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), children: [
+        ?header,
         _Section(title: l.remindersTitle, icon: Icons.alarm_rounded, color: BoloColors.amber),
         if (reminders.isEmpty) _Empty(l.noReminders),
         for (final r in reminders)
@@ -129,7 +136,7 @@ class _Section extends StatelessWidget {
         child: Row(children: [
           Icon(icon, color: color),
           const SizedBox(width: 8),
-          Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Flexible(child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
         ]),
       );
 }

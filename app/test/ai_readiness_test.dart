@@ -75,6 +75,15 @@ class _FakeAi implements ConversationalAi {
 }
 
 class _Ui implements ToolUi {
+  @override
+  Future<bool> openPage(String page, {Map<String, Object?> args = const {}}) async => false;
+
+  // Plan v2 note tools (not used by these tests).
+  @override
+  Future<String?> reviewNote(String text, {required String lang}) async => null;
+  @override
+  Future<bool> openNotes() async => false;
+
   _Ui(this.answer);
   final bool answer;
   final asked = <String>[];
@@ -409,11 +418,18 @@ void main() {
     test('typed and spoken questions are only offered, never sent at once', () async {
       for (final source in [RecordSource.text, RecordSource.voice]) {
         final c = await _container();
-        await c.ctl.submit('bangladesher rajdhani ki', source: source);
+        await c.ctl.submit('namaz er time koto', source: source);
         final call = c.cap.toolCall!;
         expect(call.id, Tools.webSearch);
         expect(call.args['implicit'], isTrue);
-        expect(call.args['query'], 'bangladesher rajdhani ki', reason: 'the question exactly as asked');
+        expect(call.args['query'], 'namaz er time koto', reason: 'the question exactly as asked');
+        // "X ki" is tried on Wikipedia first (v1.3); that also asks before
+        // anything is sent, and offers this same search if nothing matches.
+        await c.ctl.submit('bangladesher rajdhani ki', source: source);
+        final lookup = c.cap.toolCall!;
+        expect(lookup.id, Tools.lookup);
+        expect(lookup.args['topic'], 'bangladesher rajdhani');
+        expect(lookup.transcript, 'bangladesher rajdhani ki', reason: 'a search would use the question exactly as asked');
       }
     });
 
