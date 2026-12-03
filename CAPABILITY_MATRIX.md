@@ -1,6 +1,6 @@
 # Bolo capability matrix
 
-What Bolo can really do on an Android phone, and how sure we are. Updated **2026-12-01 (v1.3.0)**.
+What Bolo can really do on an Android phone, and how sure we are. Updated **2026-12-04 (v1.4.0)**.
 
 Status values (only these):
 
@@ -38,6 +38,26 @@ The app now has five areas: Home, Plan, Finance, Explore, You. Every capability 
 | "Set a food budget of 6000 taka", "am I over budget?", "I want to save for a laptop", "how much have I saved?" | `show_budgets` (pre-filled editor), `show_savings`, `query_records` budget/savings status | ✅ Tested (held-out set 8: 36/36) |
 | "Borrowed 5000 taka from Kamal" (no subject) | debt rules ask who owes whom (`add_ledger`) instead of "I owe Kamal" | 🟡 Partial (safe side; found by held-out set 7, not tuned) |
 | "What do I have today?" (English, this exact phrasing) | Router doesn't recognise it; offered as a web search. "What's my plan for today?" works | 🟡 Partial (router gap, not changed in this milestone) |
+
+## Phone access and background (v1.4.0)
+
+Every item is opt-in: Android's own dialog/page on first use, or You → Phone access. Details and safety rules: [docs/16 § 16.13](docs/16-product-structure-and-capabilities.md), policy: docs/03.
+
+| Capability | How | Status |
+|---|---|---|
+| "Where am I", "share my location", weather where you are | coarse location; share sheet (confirmed); weather rounded ~10 km | ✅ Tested (emulator, mock location) · 📱 phone check pending |
+| "What's on my calendar today/tomorrow/this week"; events in the briefing | `READ_CALENDAR` | ✅ Tested (emulator, test calendar) |
+| "Who called me", missed calls, "call back the last caller" | `READ_CALL_LOG`; call back confirmed | ✅ Tested (emulator, simulated call) |
+| "Read my notifications", "who messaged me on WhatsApp" | notification access; OTPs, private apps, excluded contacts skipped | ✅ Tested (emulator, posted notifications) · 📱 real WhatsApp pending |
+| "Read my latest SMS" | `READ_SMS`; OTP/PIN messages dropped on the phone | ✅ Tested (emulator SMS) |
+| Money SMS: bKash/Nagad/Rocket/bank SMS → cards you confirm; optional alert | `READ_SMS`, `RECEIVE_SMS`; parser `money_sms.dart` | ✅ Tested (unit: 8 formats; emulator: bKash, Rocket, alert → screen → card → saved) · 📱 real bank formats pending |
+| Screen control: back, home, recents, notifications, quick settings, screenshot, lock, read, scroll, tap by name | accessibility service (user-enabled); risky buttons/private apps/settings refused | ✅ Tested (emulator, Messages app) · 📱 phone check pending |
+| Brightness up/down/%/max/min/auto | "Modify system settings" | ✅ Tested (emulator; value read back) |
+| Keep running in the background | battery-optimisation dialog | ✅ Tested (emulator) |
+| Hands-free back after a restart/update | notification → one tap | ✅ Tested (emulator, app update) · 📱 real reboot pending |
+| "Ask Bolo" quick settings tile | `TileService` → Bolo listens | ✅ Tested (emulator) |
+| Reading OTPs, sending SMS by itself, paying or confirming in other apps | — | ⛔ Never (by design) |
+| Google Play listing with SMS / call log / accessibility | needs Google's declarations | 🔑 Needs authorization (docs/11 § 11.5 #21) |
 
 ## Assistant features (v1.3.0)
 

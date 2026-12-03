@@ -32,10 +32,12 @@ class BoloNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         connected = true
+        instance = this
     }
 
     override fun onListenerDisconnected() {
         connected = false
+        if (instance === this) instance = null
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -65,12 +67,50 @@ class BoloNotificationListener : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        if (instance === this) instance = null
         worker.shutdownNow()
         super.onDestroy()
     }
 
+    /**
+     * "Read my notifications" (v1.4): the notifications on the phone right now,
+     * newest first, read only when the user asks. Nothing is kept: this reads
+     * Android's current list each time. Skipped: Bolo's own, ongoing ones
+     * (music, downloads), group summaries, private apps (banking, bKash…),
+     * excluded contacts, and anything with an OTP/PIN/password/card number.
+     */
+    fun current(limit: Int, onlyPackages: Set<String>?): List<Map<String, Any?>> {
+        val settings = AiSettings(this)
+        if (settings.stopped) return emptyList()
+        val private = settings.privateApps + bd.bolo.bolo_app.ai.SecureFieldPolicy.DEFAULT_PRIVATE_APPS
+        val list = runCatching { activeNotifications }.getOrNull() ?: return emptyList()
+        return list.asSequence()
+            .filter { it.packageName != packageName && !it.isOngoing && it.packageName !in private }
+            .filter { onlyPackages == null || it.packageName in onlyPackages }
+            .filter { (it.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY) == 0 }
+            .sortedByDescending { it.postTime }
+            .mapNotNull { sbn ->
+                val e = sbn.notification.extras
+                val title = e.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
+                val text = (e.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT) ?: e.getCharSequence(android.app.Notification.EXTRA_TEXT))
+                    ?.toString()?.trim().orEmpty()
+                if (text.isEmpty() && title.isEmpty()) return@mapNotNull null
+                if (SensitiveText.isSensitive(title) || SensitiveText.isSensitive(text)) return@mapNotNull null
+                if (Personalization.isExcluded(settings.contacts, title)) return@mapNotNull null
+                val app = runCatching {
+                    packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
+                }.getOrDefault(sbn.packageName)
+                mapOf("app" to app, "package" to sbn.packageName, "title" to title.take(80), "text" to text.take(300), "time" to sbn.postTime)
+            }
+            .take(limit.coerceIn(1, 20))
+            .toList()
+    }
+
     companion object {
         @Volatile var connected = false
+            private set
+
+        @Volatile var instance: BoloNotificationListener? = null
             private set
 
         fun memory(context: Context) =

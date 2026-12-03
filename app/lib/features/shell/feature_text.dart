@@ -2,7 +2,10 @@
 // a new FeatureId without a name and description in both languages does
 // not compile. (Generated once from the registry; edit by hand from now on.)
 import '../../l10n/app_localizations.dart';
+import '../phone/phone_text.dart';
 import 'feature_registry.dart';
+
+PhoneText _p(AppLocalizations l) => PhoneText(l.localeName.startsWith('en'));
 
 String featureName(AppLocalizations l, FeatureId id) => switch (id) {
       FeatureId.tasks => l.featureTasksName,
@@ -72,6 +75,15 @@ String featureName(AppLocalizations l, FeatureId id) => switch (id) {
       FeatureId.about => l.featureAboutName,
       FeatureId.account => l.featureAccountName,
       FeatureId.dataManagement => l.featureDataManagementName,
+      FeatureId.phoneAccess => _p(l).title,
+      FeatureId.moneySms => _p(l).moneyTitle,
+      FeatureId.screenControl => _p(l).t('স্ক্রিন কন্ট্রোল', 'Screen control'),
+      FeatureId.locationHelp => _p(l).t('লোকেশন', 'Location'),
+      FeatureId.phoneCalendar => _p(l).t('ফোনের ক্যালেন্ডার', 'Phone calendar'),
+      FeatureId.callHistory => _p(l).t('কল হিস্ট্রি', 'Call history'),
+      FeatureId.notificationReading => _p(l).t('নোটিফিকেশন পড়া', 'Read notifications'),
+      FeatureId.smsReading => _p(l).t('এসএমএস পড়া', 'Read SMS'),
+      FeatureId.brightnessControl => _p(l).t('উজ্জ্বলতা', 'Brightness'),
     };
 
 String featureDescription(AppLocalizations l, FeatureId id) => switch (id) {
@@ -142,6 +154,15 @@ String featureDescription(AppLocalizations l, FeatureId id) => switch (id) {
       FeatureId.about => l.featureAboutDesc,
       FeatureId.account => l.featureAccountDesc,
       FeatureId.dataManagement => l.featureDataManagementDesc,
+      FeatureId.phoneAccess => _p(l).intro,
+      FeatureId.moneySms => _p(l).moneyIntro,
+      FeatureId.screenControl => _p(l).purpose('accessibility'),
+      FeatureId.locationHelp => _p(l).purpose('location'),
+      FeatureId.phoneCalendar => _p(l).purpose('calendar'),
+      FeatureId.callHistory => _p(l).purpose('call_log'),
+      FeatureId.notificationReading => _p(l).purpose('notification_access'),
+      FeatureId.smsReading => _p(l).purpose('sms'),
+      FeatureId.brightnessControl => _p(l).purpose('write_settings'),
     };
 
 /// Something to say to Bolo, for capabilities used by asking (null otherwise).
@@ -153,6 +174,13 @@ String? featureExample(AppLocalizations l, FeatureId id) => switch (id) {
       FeatureId.webResearch => l.featureWebResearchExample,
       FeatureId.calculations => l.featureCalculationsExample,
       FeatureId.weather => l.featureWeatherExample,
+      FeatureId.screenControl => _p(l).t('স্ক্রিনশট নাও', 'Take a screenshot'),
+      FeatureId.locationHelp => _p(l).t('আমি এখন কোথায়?', 'Where am I?'),
+      FeatureId.phoneCalendar => _p(l).t('আজ ক্যালেন্ডারে কী আছে?', "What's on my calendar today?"),
+      FeatureId.callHistory => _p(l).t('কে ফোন করেছিল?', 'Who called me?'),
+      FeatureId.notificationReading => _p(l).t('নোটিফিকেশনগুলো পড়ে শোনাও', 'Read my notifications'),
+      FeatureId.smsReading => _p(l).t('শেষ এসএমএস পড়ো', 'Read my latest SMS'),
+      FeatureId.brightnessControl => _p(l).t('ব্রাইটনেস কমাও', 'Set brightness to 50 percent'),
       _ => null,
     };
 
@@ -180,6 +208,7 @@ String featureGroupName(AppLocalizations l, FeatureGroup g) => switch (g) {
       FeatureGroup.everyday => l.groupEveryday,
       FeatureGroup.learning => l.groupLearning,
       FeatureGroup.business => l.groupBusiness,
+      FeatureGroup.phone => _p(l).t('ফোন চালানো', 'Phone control'),
       FeatureGroup.you => l.groupYou,
     };
 
@@ -194,4 +223,10 @@ String permissionName(AppLocalizations l, FeaturePermission p) => switch (p) {
       FeaturePermission.camera => l.permCamera,
       FeaturePermission.calendar => l.permCalendar,
       FeaturePermission.files => l.permFiles,
+      FeaturePermission.location => _p(l).name('location'),
+      FeaturePermission.sms => _p(l).name('sms'),
+      FeaturePermission.callLog => _p(l).name('call_log'),
+      FeaturePermission.accessibility => _p(l).t('অ্যাক্সেসিবিলিটি (স্ক্রিন কন্ট্রোল)', 'Accessibility (screen control)'),
+      FeaturePermission.notificationAccess => _p(l).t('নোটিফিকেশন অ্যাক্সেস', 'Notification access'),
+      FeaturePermission.systemSettings => _p(l).t('সিস্টেম সেটিংস বদলানো', 'Modify system settings'),
     };

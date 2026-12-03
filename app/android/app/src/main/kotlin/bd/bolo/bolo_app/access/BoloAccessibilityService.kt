@@ -1,0 +1,208 @@
+package bd.bolo.bolo_app.access
+
+import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import bd.bolo.bolo_app.ai.AiSettings
+import bd.bolo.bolo_app.ai.SecureFieldPolicy
+import bd.bolo.bolo_app.ai.SensitiveText
+
+/**
+ * "Screen control" (v1.4): lets the user drive the phone by voice after they
+ * switch Bolo on in Android's Accessibility settings themselves.
+ *
+ * What it can do, only when the user asks:
+ * - system buttons: back, home, recent apps, notifications, quick settings,
+ *   screenshot, lock screen;
+ * - read the text of the app behind Bolo aloud;
+ * - scroll that app, or tap a button in it by its label (Bolo asks first).
+ *
+ * What it never does (enforced here, not only in Flutter):
+ * - read or tap password fields, private apps (banking, bKash, Nagad,
+ *   authenticators, the user's list) or Android's own settings, permission
+ *   and installer screens;
+ * - tap buttons that send, pay, buy, confirm, delete, install, allow or sign
+ *   in (Bolo never completes those for the user);
+ * - keep anything: screen text is returned once and dropped, never stored,
+ *   logged or sent. It listens only to "window changed" events, to know
+ *   which app is in front.
+ */
+class BoloAccessibilityService : AccessibilityService() {
+
+    companion object {
+        @Volatile var instance: BoloAccessibilityService? = null
+            private set
+
+        fun isEnabled(context: Context): Boolean {
+            val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+            val me = ComponentName(context, BoloAccessibilityService::class.java)
+            return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
+        }
+
+        /** Packages Bolo never reads or taps, whatever the user says. */
+        private val protectedPackages = setOf(
+            "com.android.settings", "com.android.permissioncontroller", "com.google.android.permissioncontroller",
+            "com.android.packageinstaller", "com.google.android.packageinstaller", "com.android.vending",
+            "com.google.android.gms", "com.android.systemui",
+        )
+
+        /** Buttons Bolo refuses to press: sending, paying, confirming, deleting, granting. */
+        val riskyLabel = Regex(
+            "\\b(send|pay|payment|buy|purchase|order|checkout|confirm|transfer|cash ?out|delete|remove|erase|uninstall|install|" +
+                "submit|allow|accept|agree|grant|sign ?in|log ?in|login|password|pin|otp|unlock|reset)\\b|" +
+                "পাঠান|পাঠাও|পেমেন্ট|পে করুন|কিনুন|অর্ডার|নিশ্চিত|কনফার্ম|ট্রান্সফার|মুছুন|মুছে|ডিলিট|সাবমিট|" +
+                "অনুমতি|সম্মতি|লগ ?ইন|সাইন ?ইন|পাসওয়ার্ড|পিন",
+            RegexOption.IGNORE_CASE,
+        )
+    }
+
+    /** The last app the user had in front (not Bolo, not the system bars). */
+    @Volatile var lastApp: String? = null
+        private set
+
+    override fun onServiceConnected() {
+        instance = this
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        val pkg = event.packageName?.toString() ?: return
+        if (pkg != packageName && pkg != "com.android.systemui") lastApp = pkg
+    }
+
+    override fun onInterrupt() {}
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        if (instance === this) instance = null
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    // ---------------- system buttons ----------------
+
+    fun global(action: String): String {
+        val code = when (action) {
+            "back" -> GLOBAL_ACTION_BACK
+            "home" -> GLOBAL_ACTION_HOME
+            "recents" -> GLOBAL_ACTION_RECENTS
+            "notifications" -> GLOBAL_ACTION_NOTIFICATIONS
+            "quick_settings" -> GLOBAL_ACTION_QUICK_SETTINGS
+            "power_menu" -> GLOBAL_ACTION_POWER_DIALOG
+            "screenshot" -> if (Build.VERSION.SDK_INT >= 28) GLOBAL_ACTION_TAKE_SCREENSHOT else return "unsupported"
+            "lock" -> if (Build.VERSION.SDK_INT >= 28) GLOBAL_ACTION_LOCK_SCREEN else return "unsupported"
+            else -> return "invalid"
+        }
+        return if (performGlobalAction(code)) "done" else "failed"
+    }
+
+    // ---------------- the app in front ----------------
+
+    private fun privateApps(): Set<String> =
+        runCatching { AiSettings(this).privateApps }.getOrDefault(SecureFieldPolicy.DEFAULT_PRIVATE_APPS) + SecureFieldPolicy.DEFAULT_PRIVATE_APPS
+
+    private fun launcherPackage(): String? = packageManager.resolveActivity(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY,
+    )?.activityInfo?.packageName
+
+    private fun appLabel(pkg: String): String = runCatching {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
+
+    /** The window in front, or a reason why Bolo won't touch it. */
+    private fun frontWindow(): Pair<AccessibilityNodeInfo?, String> {
+        val root = rootInActiveWindow ?: return null to "no_window"
+        val pkg = root.packageName?.toString() ?: return null to "no_window"
+        // Protected and private first: Settings also registers a fallback home
+        // screen, so it can look like "the launcher" on some phones.
+        return when {
+            pkg == packageName -> null to "bolo_in_front"
+            pkg in protectedPackages -> null to "protected"
+            pkg in privateApps() -> null to "private_app"
+            pkg == launcherPackage() -> null to "no_app"
+            else -> root to "ok"
+        }
+    }
+
+    /** The visible text of the app in front, top to bottom (max ~1500 characters). */
+    fun readScreen(): Map<String, Any?> {
+        val (root, why) = frontWindow()
+        if (root == null) return mapOf("status" to why)
+        val lines = mutableListOf<String>()
+        var size = 0
+        fun walk(n: AccessibilityNodeInfo?, depth: Int) {
+            if (n == null || depth > 40 || size > 1500) return
+            if (!n.isVisibleToUser) return
+            if (n.isPassword) return
+            val t = (n.text ?: n.contentDescription)?.toString()?.trim()
+            if (!t.isNullOrEmpty() && !SensitiveText.isSensitive(t) && lines.lastOrNull() != t) {
+                lines += t.take(300)
+                size += t.length
+            }
+            for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
+        }
+        walk(root, 0)
+        val pkg = root.packageName.toString()
+        return mapOf("status" to if (lines.isEmpty()) "empty" else "done", "app" to appLabel(pkg), "text" to lines.joinToString("\n").take(1600))
+    }
+
+    fun scroll(forward: Boolean): Map<String, Any?> {
+        val (root, why) = frontWindow()
+        if (root == null) return mapOf("status" to why)
+        val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+        var seen = 0
+        while (queue.isNotEmpty() && seen < 400) {
+            val n = queue.removeFirst()
+            seen++
+            if (n.isScrollable && n.isVisibleToUser) {
+                val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                return mapOf("status" to if (n.performAction(action)) "done" else "edge")
+            }
+            for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
+        }
+        return mapOf("status" to "not_scrollable")
+    }
+
+    /** Finds a button by its visible label in the app in front and presses it. */
+    fun tap(label: String): Map<String, Any?> {
+        val wanted = label.trim().lowercase()
+        if (wanted.isEmpty()) return mapOf("status" to "invalid")
+        if (riskyLabel.containsMatchIn(wanted)) return mapOf("status" to "risky")
+        val (root, why) = frontWindow()
+        if (root == null) return mapOf("status" to why)
+        var exact: AccessibilityNodeInfo? = null
+        var partial: AccessibilityNodeInfo? = null
+        val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+        var seen = 0
+        while (queue.isNotEmpty() && seen < 800 && exact == null) {
+            val n = queue.removeFirst()
+            seen++
+            if (n.isVisibleToUser && !n.isPassword && !n.isEditable) {
+                val t = (n.text ?: n.contentDescription)?.toString()?.trim()?.lowercase()
+                if (!t.isNullOrEmpty() && t.length <= 60) {
+                    if (t == wanted) exact = n else if (partial == null && t.contains(wanted)) partial = n
+                }
+            }
+            for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
+        }
+        val target = exact ?: partial ?: return mapOf("status" to "not_found")
+        val shown = (target.text ?: target.contentDescription)?.toString()?.trim() ?: label
+        if (riskyLabel.containsMatchIn(shown)) return mapOf("status" to "risky", "label" to shown)
+        var clickable: AccessibilityNodeInfo? = target
+        var hops = 0
+        while (clickable != null && !clickable.isClickable && hops < 6) {
+            clickable = clickable.parent
+            hops++
+        }
+        if (clickable == null || !clickable.isClickable) return mapOf("status" to "not_clickable", "label" to shown)
+        return mapOf("status" to if (clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK)) "done" else "failed", "label" to shown)
+    }
+}

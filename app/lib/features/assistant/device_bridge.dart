@@ -45,6 +45,13 @@ abstract class DeviceBridge {
   /// Fires when the user says the wake word while Bolo is open
   /// (locked = it was shown over the lock screen).
   set onWake(void Function(bool locked)? handler);
+
+  /// A tap on one of Bolo's background notifications ("money_sms",
+  /// "hands_free") while Bolo is running.
+  set onAction(void Function(String action)? handler);
+
+  /// The notification tap that started Bolo, if any (once).
+  Future<String?> consumeAction();
 }
 
 class ChannelDeviceBridge implements DeviceBridge {
@@ -53,12 +60,21 @@ class ChannelDeviceBridge implements DeviceBridge {
       if (call.method == 'onWake') {
         final locked = (call.arguments as Map?)?['locked'] == true;
         _onWake?.call(locked);
+      } else if (call.method == 'onAction' && call.arguments is String) {
+        _onAction?.call(call.arguments as String);
       }
     });
   }
 
   static const _channel = MethodChannel('bolo/device');
   void Function(bool locked)? _onWake;
+  void Function(String action)? _onAction;
+
+  @override
+  set onAction(void Function(String action)? handler) => _onAction = handler;
+
+  @override
+  Future<String?> consumeAction() => _call<String>('consumeAction');
 
   @override
   set onWake(void Function(bool locked)? handler) => _onWake = handler;
@@ -173,6 +189,10 @@ class FakeDeviceBridge implements DeviceBridge {
   Future<void> endWakeSession() async => calls.add('endWake');
   @override
   Future<({bool wake, bool locked})> consumeWake() async => (wake: false, locked: false);
+  @override
+  set onAction(void Function(String action)? handler) {}
+  @override
+  Future<String?> consumeAction() async => null;
   @override
   Future<void> wakeStart({required String name, required String label, required double threshold}) async =>
       calls.add('wakeStart:$name');

@@ -764,6 +764,12 @@ abstract class AppLocalizations {
   /// **'Bolo never records audio. The text of what you say is sent to an AI service only to understand it, and is not stored. Your records are visible only to you.'**
   String get privacyBody;
 
+  /// No description provided for @privacyBodyOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo never records audio. What you say is understood on this phone; this version sends it to no AI service. Online answers (weather, Wikipedia), if you turn them on, send only a city or a topic. Your records, messages and calls stay on your phone and are visible only to you.'**
+  String get privacyBodyOnDevice;
+
   /// No description provided for @inbox.
   ///
   /// In en, this message translates to:
@@ -923,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicePowersBody.
   ///
   /// In en, this message translates to:
-  /// **'Bolo only uses what you ask for. Phone actions (flashlight, volume, alarms, timers, battery, directions…) are understood on the phone itself and never sent anywhere. Contacts are searched on the phone; calls, SMS, WhatsApp and email always ask you first, and messages are only prepared: you tap Send in that app. Money transfers, passwords and OTPs are never handled. The only background access is the optional \"Bolo\" listener, which runs on the phone and shows a notification while it is on.'**
+  /// **'Bolo only uses what you ask for and what you allow in You → Phone access. Phone actions (flashlight, volume, alarms, battery, brightness, screenshots…) are understood on the phone itself and never sent anywhere. Calls, SMS, notifications, calendar, location and screen text are read on the phone only when you ask, and never uploaded. Calls, messages and taps in other apps always ask you first; messages are only prepared: you tap Send. Money transfers, passwords and OTPs are never handled. In the background Bolo only listens for its name (if hands-free is on) and, if you turn it on, notices transaction SMS; both show a notification.'**
   String get devicePowersBody;
 
   /// No description provided for @updateTitle.
@@ -1217,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @handsFreeLimits.
   ///
   /// In en, this message translates to:
-  /// **'Works while the phone is on (screen off or locked is fine), not when it is switched off. Uses a little more battery and shows a permanent notification. After restarting the phone, open Bolo once.'**
+  /// **'Works while the phone is on (screen off or locked is fine), not when it is switched off. Uses a little more battery and shows a permanent notification. After a restart or an update Bolo shows a notification: tap it to switch hands-free back on. For the most reliable listening, allow \"Keep running in the background\" in You → Phone access.'**
   String get handsFreeLimits;
 
   /// No description provided for @assistantCanDo.

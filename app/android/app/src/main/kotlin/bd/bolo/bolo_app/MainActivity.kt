@@ -23,6 +23,12 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import bd.bolo.bolo_app.ai.AiChannel
+import bd.bolo.bolo_app.access.AccessSettings
+import bd.bolo.bolo_app.access.BackgroundNotices
+import bd.bolo.bolo_app.access.BoloAccessibilityService
+import bd.bolo.bolo_app.access.PhoneAccess
+import bd.bolo.bolo_app.access.PhoneData
+import bd.bolo.bolo_app.comms.BoloNotificationListener
 
 /**
  * Bolo's bridge to the phone ("bolo/device" channel): calling, playing music,
@@ -37,6 +43,9 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val EXTRA_WAKE = "bolo.wake"
+
+        /** What a background notification asks Bolo to show ("money_sms", "hands_free"). */
+        const val EXTRA_ACTION = "bolo.action"
         private const val CHANNEL = "bolo/device"
         private const val REQ_PERMISSION = 4100
 
@@ -56,12 +65,15 @@ class MainActivity : FlutterActivity() {
     private var pendingPermission: MethodChannel.Result? = null
     private var wakeSessionOverLock = false
     private var aiChannel: AiChannel? = null
+    private var pendingAction: String? = null
+    private val phoneData by lazy { PhoneData(this) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
             it.setMethodCallHandler(::onCall)
         }
+        // A notification tap that started the app: Flutter asks for it with consumeAction.
         // AI keyboard and reply assistant settings (docs/17).
         aiChannel = AiChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     }
@@ -75,12 +87,25 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent?.getBooleanExtra(EXTRA_WAKE, false) == true) prepareWake()
+        takeAction(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.getBooleanExtra(EXTRA_WAKE, false)) handleWake()
+        takeAction(intent)
+        pendingAction?.let { a -> channel?.let { it.invokeMethod("onAction", a); pendingAction = null } }
+    }
+
+    /** A tap on one of Bolo's background notifications (BackgroundNotices). */
+    private fun takeAction(intent: Intent?) {
+        val action = intent?.getStringExtra(EXTRA_ACTION) ?: return
+        intent.removeExtra(EXTRA_ACTION)
+        getSystemService(NotificationManager::class.java).cancel(
+            if (action == "money_sms") BackgroundNotices.ID_MONEY_SMS else BackgroundNotices.ID_HANDS_FREE,
+        )
+        pendingAction = action
     }
 
     override fun onResume() {
@@ -135,6 +160,43 @@ class MainActivity : FlutterActivity() {
                 return
             }
             when (call.method) {
+                "consumeAction" -> {
+                    result.success(pendingAction)
+                    pendingAction = null
+                }
+                "accessStatus" -> result.success(PhoneAccess.status(this))
+                "openAccess" -> result.success(PhoneAccess.open(this, call.argument<String>("name") ?: ""))
+                "setMoneySmsAlerts" -> {
+                    AccessSettings(this).moneySmsAlerts = call.argument<Boolean>("on") == true
+                    result.success(null)
+                }
+                "location" -> phoneData.location { result.success(it) }
+                "calendarEvents" -> {
+                    val from = (call.argument<Number>("from") ?: 0).toLong()
+                    val to = (call.argument<Number>("to") ?: 0).toLong()
+                    PhoneData.background(this, { phoneData.calendarEvents(from, to) }) { result.success(it) }
+                }
+                "callLog" -> {
+                    val limit = call.argument<Int>("limit") ?: 5
+                    val missed = call.argument<Boolean>("missed") == true
+                    PhoneData.background(this, { phoneData.callLog(limit, missed) }) { result.success(it) }
+                }
+                "sms" -> {
+                    val limit = call.argument<Int>("limit") ?: 3
+                    val financial = call.argument<Boolean>("financial") == true
+                    val since = (call.argument<Number>("since") ?: 0).toLong()
+                    PhoneData.background(this, { phoneData.sms(limit, financial, since) }) { result.success(it) }
+                }
+                "notificationsNow" -> {
+                    val listener = BoloNotificationListener.instance
+                    if (listener == null) {
+                        result.success(mapOf("status" to if (PhoneAccess.status(this)["notification_access"] == true) "not_connected" else "needs_access"))
+                    } else {
+                        val only = call.argument<List<String>>("packages")?.toSet()
+                        result.success(mapOf("status" to "done", "items" to listener.current(call.argument<Int>("limit") ?: 5, only)))
+                    }
+                }
+                "screenAction" -> screenAction(call.argument<String>("action") ?: "", call.argument<String>("label") ?: "", result)
                 "consumeWake" -> {
                     val had = pendingWake
                     pendingWake = false
@@ -160,9 +222,12 @@ class MainActivity : FlutterActivity() {
                         .putExtra(WakeWordService.EXTRA_LABEL, call.argument<String>("label") ?: "Bolo")
                         .putExtra(WakeWordService.EXTRA_THRESHOLD, (call.argument<Double>("threshold") ?: 0.6).toFloat())
                     ContextCompat.startForegroundService(this, i)
+                    AccessSettings(this).handsFreeWanted = true
+                    getSystemService(NotificationManager::class.java).cancel(BackgroundNotices.ID_HANDS_FREE)
                     result.success(true)
                 }
                 "wakeStop" -> {
+                    AccessSettings(this).handsFreeWanted = false
                     if (WakeWordService.running) startService(WakeWordService.intent(this, WakeWordService.ACTION_STOP))
                     result.success(null)
                 }
@@ -223,36 +288,66 @@ class MainActivity : FlutterActivity() {
 
     // ---------------- permissions ----------------
 
-    private fun permissionFor(name: String): String? = when (name) {
-        "phone" -> Manifest.permission.CALL_PHONE
-        "microphone" -> Manifest.permission.RECORD_AUDIO
-        "contacts" -> Manifest.permission.READ_CONTACTS
-        "notifications" -> if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null
-        else -> null
-    }
-
-    private fun hasPermission(name: String): Boolean {
-        val p = permissionFor(name) ?: return true
-        return ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasPermission(name: String): Boolean = PhoneAccess.hasPermission(this, name)
 
     private fun requestPermission(name: String, result: MethodChannel.Result) {
-        val p = permissionFor(name)
-        if (p == null || hasPermission(name)) {
+        val ps = PhoneAccess.permissionsFor(name)
+        if (ps == null || hasPermission(name)) {
             result.success(true)
             return
         }
         pendingPermission?.success(false)
         pendingPermission = result
-        ActivityCompat.requestPermissions(this, arrayOf(p), REQ_PERMISSION)
+        ActivityCompat.requestPermissions(this, ps, REQ_PERMISSION)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_PERMISSION) {
+            // SMS asks for two (read + receive): reading is what the feature needs.
             pendingPermission?.success(grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)
             pendingPermission = null
         }
+    }
+
+    // ---------------- screen control (accessibility, v1.4) ----------------
+
+    /**
+     * Back, scroll, tap, read and screenshot act on the app behind Bolo, so
+     * Bolo first steps aside (moves its task back), waits for that app to be
+     * in front, then acts. Home, recents, notifications, quick settings and
+     * lock act right away.
+     */
+    private fun screenAction(action: String, label: String, result: MethodChannel.Result) {
+        val service = BoloAccessibilityService.instance
+        if (service == null) {
+            result.success(mapOf("status" to if (BoloAccessibilityService.isEnabled(this)) "not_connected" else "needs_access"))
+            return
+        }
+        val behind = action in setOf("back", "scroll_down", "scroll_up", "tap", "read", "screenshot")
+        fun act(): Map<String, Any?> = when (action) {
+            "read" -> service.readScreen()
+            "scroll_down" -> service.scroll(true)
+            "scroll_up" -> service.scroll(false)
+            "tap" -> service.tap(label)
+            else -> mapOf("status" to service.global(action))
+        }
+        if (!behind) {
+            result.success(act())
+            return
+        }
+        moveTaskToBack(true)
+        val view = window.decorView
+        fun attempt(left: Int) {
+            val r = try { act() } catch (e: Exception) { mapOf("status" to "failed") }
+            // The app behind may still be coming forward (slow phones): try again once.
+            if (left > 0 && r["status"] in setOf("bolo_in_front", "no_window")) {
+                view.postDelayed({ attempt(left - 1) }, 700L)
+            } else {
+                result.success(r)
+            }
+        }
+        view.postDelayed({ attempt(1) }, if (action == "screenshot") 900L else 700L)
     }
 
     // ---------------- actions ----------------

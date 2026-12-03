@@ -19,6 +19,7 @@ import '../conversation/conversation_context.dart';
 import '../memory/contact_aliases.dart';
 import '../unlock_gate.dart';
 import 'email_draft.dart';
+import 'phone_tools.dart';
 import 'tool_catalog.dart';
 import 'tool_executor.dart';
 import 'tool_phrases.dart';
@@ -28,6 +29,8 @@ import '../../notes/note_review_sheet.dart';
 import '../../notes/notes_screen.dart';
 import '../../money/budgets_screen.dart';
 import '../../money/savings_screen.dart';
+import '../../phone/money_sms_screen.dart';
+import '../../phone/phone_access_screen.dart';
 
 /// Runs one step of a phone action conversation (BOLO_ARCHITECTURE.md § Flow):
 /// validate → ask for a missing detail (and listen) → unlock if needed →
@@ -40,7 +43,9 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   final lang = proposed.lang;
   final say = ToolPhrases(lang);
   // Answers about the user's records stay out of any future AI context (F15).
-  final fromRecords = proposed.id == Tools.queryRecords || proposed.id == Tools.briefing;
+  // So do calls, SMS, notifications, calendar, location and screen text (v1.4):
+  // never shown over the lock screen, never AI context.
+  final fromRecords = proposed.id == Tools.queryRecords || proposed.id == Tools.briefing || privatePhoneTools.contains(proposed.id);
 
   // The reply becomes Bolo's turn in the conversation, which the home
   // screen shows as a chat bubble (it used to be a 5-second snackbar that
@@ -268,6 +273,8 @@ class FlutterToolUi implements ToolUi {
           openEditor: args['category'] != null || args['amount'] != null,
         ),
       'savings' => const SavingsScreen(),
+      'phone_access' => const PhoneAccessScreen(),
+      'money_sms' => const MoneySmsScreen(),
       _ => null,
     };
     if (screen == null) return false;

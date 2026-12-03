@@ -6,6 +6,7 @@ import '../../shell/planned_requests.dart';
 import '../online/wiki.dart';
 import 'records_query.dart';
 import 'router_extras.dart';
+import 'router_phone.dart';
 import 'tool_catalog.dart';
 import 'tool_types.dart';
 
@@ -45,6 +46,11 @@ ToolCall? routeCommand(String raw, DateTime now) {
   // ---- coin, dice, random number ----
   final fun = funRequest(clean);
   if (fun != null) return tool(Tools.fun, fun);
+
+  // ---- phone access (v1.4): location, calendar, calls, notifications, SMS,
+  // screen control, brightness. Before small talk ("screenshot nao").
+  final phone = phoneRequest(clean);
+  if (phone != null) return tool(phone.tool, phone.args);
 
   // ---- talking to Bolo: hello, how are you, who are you, thanks… ----
   final talk = smallTalkKind(clean);

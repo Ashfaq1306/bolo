@@ -155,6 +155,7 @@ const heldOut5Floor = 1.0; // 45 / 45 on 2026-12-01 (bn 15/15, en 15/15, banglis
 const heldOut6Floor = 1.0; // 36 / 36 on 2026-12-02 (bn 12/12, en 12/12, banglish 12/12); same author as the rules: an upper bound
 const heldOut7Floor = 0.97; // 35 / 36 on 2026-12-02 (bn 12/12, en 11/12, banglish 12/12); miss: "Borrowed 5000 taka from Kamal" -> add_ledger (debt rules ask who owes whom; safe side). Same author: an upper bound
 const heldOut8Floor = 1.0; // 36 / 36 on 2026-12-02 (bn 12/12, en 12/12, banglish 12/12); same author as the rules: an upper bound
+const heldOut9Floor = 1.0; // 60 / 60 on 2026-12-04 (bn 20/20, en 20/20, banglish 20/20; negatives 12/12); same author as the rules: an upper bound
 const heldOut3Floor = 0.84; // 44 / 52 on 2026-12-01 (bn 16/18, en 13/16, banglish 15/18)
 
 void main() {
@@ -237,6 +238,18 @@ void main() {
         scoreDataset('Held-out set 7 <$group>', all.where((c) => c['group'] == group).toList());
       }
       expect(total, greaterThanOrEqualTo(heldOut7Floor));
+    });
+
+    test('held-out set 9 (phone access and control), per style and group: written before tuning, scored once', () {
+      final all = load('test/fixtures/assistant_commands_heldout9.json');
+      final total = scoreDataset('Held-out set 9 (all)', all);
+      for (final style in const ['bn', 'en', 'banglish']) {
+        scoreDataset('Held-out set 9 [$style]', all.where((c) => c['lang'] == style).toList());
+      }
+      for (final group in {for (final c in all) c['group'] as String}) {
+        scoreDataset('Held-out set 9 <$group>', all.where((c) => c['group'] == group).toList());
+      }
+      expect(total, greaterThanOrEqualTo(heldOut9Floor));
     });
 
     test('held-out set 8 (budgets, savings goals), per style and group: written before tuning, scored once', () {

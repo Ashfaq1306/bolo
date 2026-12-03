@@ -418,5 +418,5 @@ int? relativeMinutes(String text) {
 bool _looksBanglish(String text) => RegExp(
       r'(^|[^a-z])(ami|amar|amake|taka|kal|aaj|ajke|hobe|korte|dite|khoroch|kinlam|dilam|pabo|mone|koriye|dio|ta|tay|ke|er|kache|sokal|bikal|rat'
       r'|koro|kor|dao|daw|kholo|khulo|jalao|nibhao|barao|komao|bajao|chalao|thamao|shunao|bolo|lekho|likho|pathao|koto|koyta|baje|ache|ase|baki|hocche|kivabe|jabo|tolo|ekta|akta|bondho|chalu|tumi|kemon|ki|e|te'
-      r'|dhonnobad|dhonyobad|dhonnyobad|donnobad|khobor|acho|achen|bhalo|valo|achi|accha|achha|thik|assalamu|alaikum|assalamualaikum|salam|apni|tomar|apnar|nam|naam|paro|shuvo|subho|allah|hafez|khoda)([^a-z]|$)',
+      r'|dhonnobad|dhonyobad|dhonnyobad|donnobad|khobor|acho|achen|bhalo|valo|achi|accha|achha|thik|assalamu|alaikum|assalamualaikum|salam|apni|tomar|apnar|nam|naam|paro|shuvo|subho|allah|hafez|khoda|gula|gulo|guli|pore|poro|porho|shonao|sunao|dekhao|dekhaw|dise|disilo|dicchilo|diyechilo|korechilo|aschhe|asche|esheche|eseche|nao|niye|jao|kothay|kothai|kar|kara|ei|oi|shob|sob|notun|shesh|ekhon|akhon|koi)([^a-z]|$)',
     ).hasMatch(text);
