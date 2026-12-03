@@ -2,14 +2,14 @@
     "parameters":  {
                        "latest_build_code":  {
                                                  "defaultValue":  {
-                                                                      "value":  "7"
+                                                                      "value":  "8"
                                                                   },
                                                  "valueType":  "NUMBER",
                                                  "description":  "Build number (the +N in pubspec version) of the newest APK on GitHub Releases. Apps with a lower build number show \u0027Update available\u0027. Set by scripts/release.ps1."
                                              },
                        "latest_version_name":  {
                                                    "defaultValue":  {
-                                                                        "value":  "1.3.0"
+                                                                        "value":  "1.4.0"
                                                                     },
                                                    "valueType":  "STRING",
                                                    "description":  "Human-readable version shown in the update dialog."
@@ -30,14 +30,14 @@
                                    },
                        "update_notes_bn":  {
                                                "defaultValue":  {
-                                                                    "value":  "নতুন সহকারী: \u0027শুভ সকাল\u0027 বললে দিনের আপডেট (তারিখ, বাংলা তারিখ, আবহাওয়া, আজকের কাজ); ৩৩টি শহরের আবহাওয়া; \u0027কে/কী\u0027 প্রশ্নের উত্তর উইকিপিডিয়া থেকে; বলো আপনার নাম মনে রাখে; টস আর ছক্কা; উত্তরগুলো চ্যাটের মতো স্ক্রিনে থাকে। আবহাওয়া আর উইকিপিডিয়া চলবে আপনি অনলাইন উত্তর চালু করার পর।"
+                                                                    "value":  "নতুন: হোম/পরিকল্পনা/টাকা/এক্সপ্লোর/আপনি ট্যাব, দিনের পরিকল্পনা, নোট, আয়, বাজেট ও সঞ্চয়ের লক্ষ্য, আর বলো কিবোর্ড (পরীক্ষামূলক)। আপনার অনুমতিতে ফোনের কাজ: আমি কোথায়, ক্যালেন্ডার, কে ফোন করেছিল ও কল ব্যাক, নোটিফিকেশন ও এসএমএস পড়া, বিকাশ/নগদ/ব্যাংকের এসএমএস থেকে খরচ-আয় (আপনি নিশ্চিত করলে), স্ক্রিন কন্ট্রোল (স্ক্রিনশট, লক, পেছনে, পড়া, বোতাম চাপা), উজ্জ্বলতা। ব্যাকগ্রাউন্ডেও চালু থাকে। সব কিছুর আগে অনুমতি চাওয়া হয়; দেখুন আপনি \u003e ফোনের অনুমতি।"
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (Bangla)."
                                            },
                        "update_notes_en":  {
                                                "defaultValue":  {
-                                                                    "value":  "Assistant upgrade: say \u0027good morning\u0027 for a daily briefing (date and Bangla date, weather, today\u0027s plan); weather for 33 cities; \u0027who is…\u0027 answered from Wikipedia; Bolo remembers your name; coin and dice; answers stay on screen as chat. Weather and Wikipedia work only after you allow online answers."
+                                                                    "value":  "New: Home/Plan/Finance/Explore/You tabs, daily planner, notes, income, budgets and savings goals, and the Bolo keyboard (experimental). Phone access with your permission: where am I, your calendar, who called and call back, read notifications and SMS, money SMS from bKash/Nagad/banks as cards you confirm, screen control (screenshot, lock, back, read, tap), brightness. Keeps running in the background. Everything is asked first; see You \u003e Phone access."
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (English)."
