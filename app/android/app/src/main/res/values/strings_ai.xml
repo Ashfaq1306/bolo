@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kb_name">Bolo keyboard</string>
+    <string name="kb_subtype_en">English</string>
+    <string name="kb_subtype_bn">Bangla</string>
+    <string name="reply_listener_name">Bolo reply help</string>
+    <string name="reply_channel">Reply suggestions</string>
+    <string name="reply_suggest_title">Reply to %1$s?</string>
+    <string name="reply_suggest_text">Bolo can suggest a reply. Nothing is sent without you.</string>
+    <string name="reply_suggest_action">Suggest a reply</string>
+</resources>

@@ -22,6 +22,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import bd.bolo.bolo_app.ai.AiChannel
 
 /**
  * Bolo's bridge to the phone ("bolo/device" channel): calling, playing music,
@@ -54,12 +55,21 @@ class MainActivity : FlutterActivity() {
     private var pendingWake = false
     private var pendingPermission: MethodChannel.Result? = null
     private var wakeSessionOverLock = false
+    private var aiChannel: AiChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).also {
             it.setMethodCallHandler(::onCall)
         }
+        // AI keyboard and reply assistant settings (docs/17).
+        aiChannel = AiChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        aiChannel?.dispose()
+        aiChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

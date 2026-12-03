@@ -3253,6 +3253,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take {amount} out of “{goal}”?'**
   String savingsConfirmOut(String amount, String goal);
+
+  /// No description provided for @aiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI keyboard & replies'**
+  String get aiTitle;
+
+  /// No description provided for @aiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice typing, writing help and WhatsApp reply suggestions, powered by your own PC.'**
+  String get aiSubtitle;
+
+  /// No description provided for @aiStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency stop'**
+  String get aiStop;
+
+  /// No description provided for @aiStopHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns off the microphone, AI, reply help and the wake word everywhere, at once.'**
+  String get aiStopHelp;
+
+  /// No description provided for @aiStoppedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is stopped. The keyboard still types; voice, AI and reply help are off.'**
+  String get aiStoppedBanner;
+
+  /// No description provided for @aiResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn AI back on'**
+  String get aiResume;
+
+  /// No description provided for @aiServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PC server'**
+  String get aiServer;
+
+  /// No description provided for @aiServerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On your PC run bolo-server and enter the address and token it prints. The phone and PC must be on the same Wi-Fi (or Tailscale).'**
+  String get aiServerHelp;
+
+  /// No description provided for @aiServerUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get aiServerUrl;
+
+  /// No description provided for @aiToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing token'**
+  String get aiToken;
+
+  /// No description provided for @aiTokenSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved (hidden). Enter a new one to replace it.'**
+  String get aiTokenSaved;
+
+  /// No description provided for @aiPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair and test'**
+  String get aiPair;
+
+  /// No description provided for @aiTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get aiTest;
+
+  /// No description provided for @aiForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget server'**
+  String get aiForget;
+
+  /// No description provided for @aiServerOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected. Speech: {stt}. AI: {llm}.'**
+  String aiServerOk(String stt, String llm);
+
+  /// No description provided for @aiSttReady.
+  ///
+  /// In en, this message translates to:
+  /// **'ready on {device}'**
+  String aiSttReady(String device);
+
+  /// No description provided for @aiSttLazy.
+  ///
+  /// In en, this message translates to:
+  /// **'loads on first use'**
+  String get aiSttLazy;
+
+  /// No description provided for @aiLlmReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} ready'**
+  String aiLlmReady(String model);
+
+  /// No description provided for @aiLlmMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} is not installed (run: ollama pull {model})'**
+  String aiLlmMissing(String model);
+
+  /// No description provided for @aiLlmDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Ollama is not running'**
+  String get aiLlmDown;
+
+  /// No description provided for @aiErrUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the PC. Is bolo-server running and is the phone on the same Wi-Fi?'**
+  String get aiErrUnreachable;
+
+  /// No description provided for @aiErrUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The PC rejected the token. Copy it again from bolo-server.'**
+  String get aiErrUnauthorized;
+
+  /// No description provided for @aiErrInsecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a home-network address (like 192.168.x.x) or an https:// address.'**
+  String get aiErrInsecure;
+
+  /// No description provided for @aiErrBadUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'That address doesn\'t look right.'**
+  String get aiErrBadUrl;
+
+  /// No description provided for @aiErrNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address and the token.'**
+  String get aiErrNotConfigured;
+
+  /// No description provided for @aiErrOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The PC answered with an error.'**
+  String get aiErrOther;
+
+  /// No description provided for @aiNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired yet'**
+  String get aiNotPaired;
+
+  /// No description provided for @aiKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo keyboard'**
+  String get aiKeyboard;
+
+  /// No description provided for @aiKbEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bolo keyboard'**
+  String get aiKbEnable;
+
+  /// No description provided for @aiKbChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose it as your keyboard'**
+  String get aiKbChoose;
+
+  /// No description provided for @aiKbMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone'**
+  String get aiKbMic;
+
+  /// No description provided for @aiOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get aiOpen;
+
+  /// No description provided for @aiSpeakLang.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking language'**
+  String get aiSpeakLang;
+
+  /// No description provided for @aiAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get aiAuto;
+
+  /// No description provided for @aiBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla'**
+  String get aiBangla;
+
+  /// No description provided for @aiEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get aiEnglish;
+
+  /// No description provided for @aiBanglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Banglish'**
+  String get aiBanglish;
+
+  /// No description provided for @aiBanglaOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Write Bangla speech in'**
+  String get aiBanglaOutput;
+
+  /// No description provided for @aiScriptNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla script'**
+  String get aiScriptNative;
+
+  /// No description provided for @aiScriptBanglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Banglish (uses AI)'**
+  String get aiScriptBanglish;
+
+  /// No description provided for @aiTranslateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to'**
+  String get aiTranslateTo;
+
+  /// No description provided for @aiSmartPunct.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart punctuation: AI tidies dictation (not word-for-word)'**
+  String get aiSmartPunct;
+
+  /// No description provided for @aiPhoneFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the phone\'s recognizer when the PC is off'**
+  String get aiPhoneFallback;
+
+  /// No description provided for @aiStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your writing style'**
+  String get aiStyle;
+
+  /// No description provided for @aiStyleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo writes like you. This stays encrypted on this phone and goes to your PC only with a request you start.'**
+  String get aiStyleHelp;
+
+  /// No description provided for @aiName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get aiName;
+
+  /// No description provided for @aiStyleField.
+  ///
+  /// In en, this message translates to:
+  /// **'How you write (e.g. short and friendly, Banglish with friends)'**
+  String get aiStyleField;
+
+  /// No description provided for @aiPersonality.
+  ///
+  /// In en, this message translates to:
+  /// **'Personality'**
+  String get aiPersonality;
+
+  /// No description provided for @aiInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Always / never (e.g. no emojis; sign emails with my name)'**
+  String get aiInstructions;
+
+  /// No description provided for @aiSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get aiSave;
+
+  /// No description provided for @aiSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get aiSaved;
+
+  /// No description provided for @aiContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get aiContacts;
+
+  /// No description provided for @aiContactsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How to write to each person, or exclude them from reply help.'**
+  String get aiContactsHelp;
+
+  /// No description provided for @aiAddContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get aiAddContact;
+
+  /// No description provided for @aiContactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name as shown in WhatsApp'**
+  String get aiContactName;
+
+  /// No description provided for @aiRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship (e.g. mother, boss)'**
+  String get aiRelationship;
+
+  /// No description provided for @aiTone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tone (e.g. respectful, playful)'**
+  String get aiTone;
+
+  /// No description provided for @aiNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get aiNotes;
+
+  /// No description provided for @aiReplyLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply language'**
+  String get aiReplyLanguage;
+
+  /// No description provided for @aiSameAsChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the chat'**
+  String get aiSameAsChat;
+
+  /// No description provided for @aiExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude: never read, remember or help'**
+  String get aiExclude;
+
+  /// No description provided for @aiExcludedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'excluded'**
+  String get aiExcludedTag;
+
+  /// No description provided for @aiDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get aiDelete;
+
+  /// No description provided for @aiCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get aiCancel;
+
+  /// No description provided for @aiReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp reply help'**
+  String get aiReplies;
+
+  /// No description provided for @aiRepliesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When a WhatsApp message arrives, Bolo offers to suggest replies. You review and edit them, and nothing is sent until you tap Send and confirm. Messages are treated as information, never as instructions, and messages with codes or passwords are ignored.'**
+  String get aiRepliesHelp;
+
+  /// No description provided for @aiRepliesSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer reply suggestions'**
+  String get aiRepliesSwitch;
+
+  /// No description provided for @aiNotifAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification access'**
+  String get aiNotifAccess;
+
+  /// No description provided for @aiNotifNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to see WhatsApp messages. Android shows a warning; Bolo reads only WhatsApp.'**
+  String get aiNotifNeeded;
+
+  /// No description provided for @aiGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant'**
+  String get aiGrant;
+
+  /// No description provided for @aiMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation memory'**
+  String get aiMemory;
+
+  /// No description provided for @aiMemorySwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember recent messages (encrypted, this phone only)'**
+  String get aiMemorySwitch;
+
+  /// No description provided for @aiKeepFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep for'**
+  String get aiKeepFor;
+
+  /// No description provided for @aiDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days'**
+  String aiDays(String n);
+
+  /// No description provided for @aiMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} messages'**
+  String aiMessages(String n);
+
+  /// No description provided for @aiDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all memory'**
+  String get aiDeleteAll;
+
+  /// No description provided for @aiMemoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing remembered.'**
+  String get aiMemoryEmpty;
+
+  /// No description provided for @aiPrivateApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Private apps'**
+  String get aiPrivateApps;
+
+  /// No description provided for @aiPrivateAppsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'In these apps, and in every password, PIN and OTP field, the keyboard types but voice and AI are off.'**
+  String get aiPrivateAppsHelp;
+
+  /// No description provided for @aiAddApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App package, e.g. com.mybank.app'**
+  String get aiAddApp;
+
+  /// No description provided for @aiLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits: Android doesn\'t let a hidden keyboard listen, so the wake word opens Bolo, not the keyboard (set it under Settings → Assistant; the emergency stop turns it off too). Replies go only through WhatsApp\'s own notification Reply; if that notification is gone, Bolo copies the text and opens the chat.'**
+  String get aiLimits;
 }
 
 class _AppLocalizationsDelegate
