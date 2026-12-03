@@ -276,8 +276,8 @@ class ToolPhrases {
             : "অনেক চাপ মনে হচ্ছে। চলুন এক এক করে দেখি: বলুন 'আজ কী কী কাজ আছে?', অথবা একটা একটা করে কাজগুলো বলুন, আমি লিখে রাখছি।",
         'bored' => en ? "Shall I play some music? Just say 'play a song'." : "একটা গান চালাই? বলুন 'গান চালাও'।",
         'screenshot' => en
-            ? "I can't take screenshots yet. Press the power and volume-down buttons together."
-            : 'আমি এখনো স্ক্রিনশট নিতে পারি না। পাওয়ার আর ভলিউম-কমানোর বাটন একসাথে চাপুন।',
+            ? "To take screenshots by voice, turn on Screen control in You → Phone access. Or press the power and volume-down buttons together."
+            : 'মুখে বলে স্ক্রিনশট নিতে আপনি ট্যাবের “ফোনের অনুমতি” থেকে স্ক্রিন কন্ট্রোল চালু করুন। অথবা পাওয়ার আর ভলিউম-কমানোর বাটন একসাথে চাপুন।',
         _ => en
             ? "Sorry, I didn't understand that, and I can't chat about everything yet. Try 'rickshaw fare 50 taka', 'what do I have today?' or 'call mom'. If I misheard, tap the pencil to correct it."
             : "দুঃখিত, ঠিক বুঝতে পারিনি, আর সব বিষয়ে এখনো কথা বলতে পারি না। বলতে পারেন: 'রিকশা ভাড়া ৫০ টাকা', 'আজ কী কী কাজ আছে?' বা 'আম্মুকে কল দাও'। ভুল শুনে থাকলে পেনসিলে ট্যাপ করে ঠিক করুন।",

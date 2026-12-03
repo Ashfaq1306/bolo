@@ -40,6 +40,8 @@ enum FeatureGroup {
   everyday(ShellTab.explore),
   learning(ShellTab.explore),
   business(ShellTab.explore),
+  /// Phone control (v1.4): what Bolo can do on the phone with the user's permission.
+  phone(ShellTab.explore),
   you(ShellTab.you);
 
   const FeatureGroup(this.tab);
@@ -83,7 +85,11 @@ enum SetupRequirement {
 /// Device permissions a capability uses. Shown for information only: Bolo
 /// never asks for a permission just because a section is visible; each one
 /// is requested at the moment the user first uses the feature.
-enum FeaturePermission { microphone, notifications, contacts, camera, calendar, files }
+enum FeaturePermission {
+  microphone, notifications, contacts, camera, calendar, files,
+  // v1.4 phone access
+  location, sms, callLog, accessibility, notificationAccess, systemSettings,
+}
 
 /// Stable identifiers. Never rename one (tests, docs and future entitlements
 /// refer to them); add new ones at the end of their group.
@@ -110,6 +116,7 @@ enum FeatureId {
   monthlyReports,
   spendingCategories,
   financeInsights,
+  moneySms,
   // Explore: knowledge and documents
   knowledgeBase,
   documentStorage,
@@ -148,6 +155,14 @@ enum FeatureId {
   projectPlanning,
   workTasks,
   smallBusiness,
+  // Explore: phone control (v1.4)
+  screenControl,
+  locationHelp,
+  phoneCalendar,
+  callHistory,
+  notificationReading,
+  smsReading,
+  brightnessControl,
   // You
   profile,
   languages,
@@ -163,6 +178,7 @@ enum FeatureId {
   about,
   account,
   dataManagement,
+  phoneAccess,
 }
 
 @immutable
@@ -231,6 +247,8 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.savingsGoals, FeatureGroup.finance, _a, Icons.track_changes_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.monthlyReports, FeatureGroup.finance, _a, Icons.summarize_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.financeInsights, FeatureGroup.finance, _soon, Icons.lightbulb_rounded),
+  BoloFeature(FeatureId.moneySms, FeatureGroup.finance, _a, Icons.sms_rounded,
+      destination: FeatureDestination.page, permissions: {FeaturePermission.sms}),
 
   // ---------------- Explore: knowledge and documents ----------------
   BoloFeature(FeatureId.knowledgeBase, FeatureGroup.knowledge, _soon, Icons.menu_book_rounded),
@@ -288,6 +306,24 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.workTasks, FeatureGroup.business, _soon, Icons.work_history_rounded),
   BoloFeature(FeatureId.smallBusiness, FeatureGroup.business, _soon, Icons.storefront_rounded),
 
+  // ---------------- Explore: phone control (v1.4) ----------------
+  // Each works when asked: Android's permission dialog (or the special-access
+  // page) appears the first time. You → Phone access lists them all.
+  BoloFeature(FeatureId.screenControl, FeatureGroup.phone, _a, Icons.touch_app_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.accessibility}),
+  BoloFeature(FeatureId.locationHelp, FeatureGroup.phone, _a, Icons.my_location_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.location}),
+  BoloFeature(FeatureId.phoneCalendar, FeatureGroup.phone, _a, Icons.event_note_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.calendar}),
+  BoloFeature(FeatureId.callHistory, FeatureGroup.phone, _a, Icons.history_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.callLog}),
+  BoloFeature(FeatureId.notificationReading, FeatureGroup.phone, _a, Icons.mark_chat_unread_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.notificationAccess}),
+  BoloFeature(FeatureId.smsReading, FeatureGroup.phone, _a, Icons.sms_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.sms}),
+  BoloFeature(FeatureId.brightnessControl, FeatureGroup.phone, _a, Icons.brightness_6_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.systemSettings}),
+
   // ---------------- You ----------------
   BoloFeature(FeatureId.profile, FeatureGroup.you, _a, Icons.person_rounded, destination: FeatureDestination.you),
   BoloFeature(FeatureId.languages, FeatureGroup.you, _a, Icons.language_rounded, destination: FeatureDestination.you),
@@ -300,6 +336,8 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.securityPrivacy, FeatureGroup.you, _a, Icons.shield_rounded, destination: FeatureDestination.you),
   BoloFeature(FeatureId.account, FeatureGroup.you, _a, Icons.account_circle_rounded, destination: FeatureDestination.you),
   BoloFeature(FeatureId.about, FeatureGroup.you, _a, Icons.info_rounded, destination: FeatureDestination.you),
+  BoloFeature(FeatureId.phoneAccess, FeatureGroup.you, _a, Icons.admin_panel_settings_rounded,
+      destination: FeatureDestination.page),
   BoloFeature(FeatureId.personality, FeatureGroup.you, _soon, Icons.mood_rounded),
   BoloFeature(FeatureId.connectedServices, FeatureGroup.you, _soon, Icons.hub_rounded),
   BoloFeature(FeatureId.plans, FeatureGroup.you, _soon, Icons.workspace_premium_rounded),

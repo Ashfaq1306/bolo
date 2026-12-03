@@ -10,10 +10,12 @@ import '../online/weather.dart';
 import '../profile/user_profile.dart';
 import 'assistant_router.dart';
 import 'email_draft.dart';
+import 'phone_tools.dart';
 import 'records_query.dart';
 import 'tool_bridge.dart';
 import 'tool_catalog.dart';
 import 'tool_phrases.dart';
+import 'tool_phrases_phone.dart';
 import 'tool_types.dart';
 
 enum ContactKind { phone, email }
@@ -23,8 +25,9 @@ enum CallResult { called, dialer, cancelled, failed }
 
 /// The parts of a tool run that need the screen or the user's voice.
 /// The Flutter implementation is in run_tool.dart; tests use a fake.
-abstract class ToolUi {
+abstract class ToolUi implements PhoneToolUi {
   /// Says [question] and waits for yes/no (tap or voice). False = no/cancel.
+  @override
   Future<bool> confirm(String question, {required String lang});
 
   /// Finds who "[person]" is (memory → contacts → the user picks). Null = cancelled.
@@ -41,6 +44,7 @@ abstract class ToolUi {
 
   /// Opens a feature's own screen ('budgets', 'savings'); [args] pre-fill it.
   /// False when it couldn't be shown.
+  @override
   Future<bool> openPage(String page, {Map<String, Object?> args = const {}});
 
   /// The call sheet: search, confirm (voice or tap), call.
@@ -126,7 +130,9 @@ class ToolExecutor {
     // So do the ones that may ask for consent first; their network calls
     // have their own timeouts (online_answers.dart).
     final interactive = spec.risk == RiskLevel.communication ||
-        const {Tools.rememberContact, Tools.userName, Tools.weather, Tools.lookup, Tools.briefing, Tools.addNote}.contains(call.id);
+        const {Tools.rememberContact, Tools.userName, Tools.weather, Tools.lookup, Tools.briefing, Tools.addNote}.contains(call.id) ||
+        // They may show Android's permission dialog first, which waits for the user.
+        phoneToolIds.contains(call.id);
     try {
       final run = _run(call, ui, say);
       return interactive ? await run : await run.timeout(spec.timeout);
@@ -144,6 +150,7 @@ class ToolExecutor {
       (await bridge.invoke(method, args))?.toString() ?? 'failed';
 
   Future<ToolResult> _run(ToolCall c, ToolUi ui, ToolPhrases say) async {
+    if (phoneToolIds.contains(c.id)) return PhoneTools(bridge, _clock).run(c, ui, say);
     switch (c.id) {
       case Tools.sensitiveRequest:
         return ToolResult(ToolStatus.unsupported, say.sensitive);
@@ -159,7 +166,16 @@ class ToolExecutor {
       case Tools.weather:
         final gate = await _onlineGate(ui, say, c.lang);
         if (gate != null) return gate;
-        final city = cityById(c.str('city')) ?? cityById(profile?.homeCity) ?? cities.first;
+        var city = cityById(c.str('city')) ?? cityById(profile?.homeCity) ?? cities.first;
+        // No city named and location allowed: the weather where the phone is
+        // (rounded to about 10 km; never asks for the permission here).
+        if (c.str('city') == null) {
+          final phone = PhoneTools(bridge, _clock);
+          if (await phone.has('location')) {
+            final p = await phone.position(say, ask: false);
+            if (p.pos != null) city = cityHere(p.pos!.lat, p.pos!.lon);
+          }
+        }
         try {
           final r = await online!.weather(city);
           return ToolResult(ToolStatus.done, describeWeather(r, city, day: c.str('day') ?? 'today', lang: c.lang), verified: true);
@@ -485,6 +501,7 @@ class ToolExecutor {
         } catch (_) {
           // Records unavailable: skip that part rather than guess.
         }
+        parts.addAll(await _briefingPhone(now, say));
       } else {
         parts.add(say.unlockForPlan);
       }
@@ -496,6 +513,37 @@ class ToolExecutor {
     } catch (_) {}
     parts.add(say.briefingEnd);
     return ToolResult(ToolStatus.done, parts.join(' '), verified: true);
+  }
+
+  /// Today's calendar events and missed calls, only if the user already
+  /// allowed them (the briefing never asks for a permission).
+  Future<List<String>> _briefingPhone(DateTime now, ToolPhrases say) async {
+    final out = <String>[];
+    final phone = PhoneTools(bridge, _clock);
+    try {
+      if (await phone.has('calendar')) {
+        final start = DhakaTime.startOfDay(now);
+        final r = await _map('calendarEvents', {
+          'from': now.millisecondsSinceEpoch,
+          'to': start.add(const Duration(days: 1)).millisecondsSinceEpoch,
+        });
+        final events = (r['events'] as List? ?? const []).whereType<Map>().toList();
+        if (events.isNotEmpty) {
+          final e = events.first;
+          final at = e['allDay'] == true ? '' : ' ${DhakaTime.formatTime(DateTime.fromMillisecondsSinceEpoch((e['begin'] as num).toInt()), say.lang)}';
+          out.add(say.briefingCalendar(events.length, '${e['title'] ?? ''}$at'.trim()));
+        }
+      }
+      if (await phone.has('call_log')) {
+        final r = await _map('callLog', {'limit': 10, 'missed': true});
+        final since = now.subtract(const Duration(hours: 24)).millisecondsSinceEpoch;
+        final missed = (r['calls'] as List? ?? const []).whereType<Map>().where((x) => ((x['date'] as num?) ?? 0) >= since).length;
+        if (missed > 0) out.add(say.briefingMissed(missed));
+      }
+    } catch (_) {
+      // The phone parts are extras; the briefing works without them.
+    }
+    return out;
   }
 
   Future<ToolResult> _sendMessage(ToolCall c, ToolUi ui, ToolPhrases say) async {

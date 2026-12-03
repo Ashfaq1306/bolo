@@ -74,11 +74,65 @@ abstract final class Tools {
 
   /// "show my savings goals" / "I want to save for a laptop": opens Savings.
   static const showSavings = 'show_savings';
+
+  // ---- phone access (v1.4): each needs a permission the user granted ----
+  /// "Where am I": the nearest town from the phone's approximate location.
+  static const whereAmI = 'where_am_i';
+
+  /// "Share my location": Android's share sheet with a map link; the user picks who.
+  static const shareLocation = 'share_location';
+
+  /// "What's on my calendar today": events from the phone's calendars.
+  static const calendarEvents = 'calendar_events';
+
+  /// "Who called me", missed calls, "call back the last caller".
+  static const callHistory = 'call_history';
+
+  /// "Read my notifications", "who messaged me on WhatsApp".
+  static const readNotifications = 'read_notifications';
+
+  /// "Read my latest SMS" (OTPs and PINs are never read).
+  static const readSms = 'read_sms';
+
+  /// "Add my bKash SMS": transaction SMS become cards the user confirms.
+  static const moneySms = 'money_sms';
+
+  /// Screen control (accessibility): back, home, screenshot, lock, read, scroll, tap.
+  static const screenControl = 'screen_control';
+  static const brightness = 'brightness';
+
+  /// Opens You → Phone access ("give Bolo access", "permissions").
+  static const phoneAccess = 'phone_access';
 }
 
 const chatKinds = {
   'greeting', 'salam', 'how_are_you', 'fine', 'who', 'help', 'thanks', 'bye', 'ok', 'compliment', 'joke', 'bored',
   'screenshot', 'unclear', 'overwhelmed', 'debt_negated', 'creator', 'doing', 'story',
+  // "that's planned" (docs/16 § 16.6), with the capability in 'feature'.
+  'planned',
+};
+
+/// Apps "read my notifications" can be narrowed to, by the names people say.
+const notificationApps = <String, List<String>>{
+  'whatsapp': ['com.whatsapp', 'com.whatsapp.w4b'],
+  'messenger': ['com.facebook.orca', 'com.facebook.mlite'],
+  'facebook': ['com.facebook.katana', 'com.facebook.lite'],
+  'telegram': ['org.telegram.messenger', 'org.telegram.messenger.web'],
+  'imo': ['com.imo.android.imoim', 'com.imo.android.imoimbeta'],
+  'viber': ['com.viber.voip'],
+  'signal': ['org.thoughtcrime.securesms'],
+  'gmail': ['com.google.android.gm'],
+  'instagram': ['com.instagram.android'],
+  'messages': ['com.google.android.apps.messaging', 'com.samsung.android.messaging'],
+};
+
+const notificationAppNames = {
+  'whatsapp', 'messenger', 'facebook', 'telegram', 'imo', 'viber', 'signal', 'gmail', 'instagram', 'messages',
+};
+
+const screenActions = {
+  'back', 'home', 'recents', 'notifications', 'quick_settings', 'screenshot', 'lock', 'read', 'scroll_down',
+  'scroll_up', 'tap', 'power_menu',
 };
 
 const settingsTargets = {
@@ -331,7 +385,10 @@ const toolSpecs = <ToolSpec>[
     id: Tools.chat,
     description: 'A spoken reply only: greetings, how are you, who are you, help, thanks, a joke, or "I didn\'t understand".',
     risk: RiskLevel.low,
-    args: {'kind': ArgSpec(ArgType.string, required: true, allowed: chatKinds)},
+    args: {
+      'kind': ArgSpec(ArgType.string, required: true, allowed: chatKinds),
+      'feature': ArgSpec(ArgType.string, maxLength: 40),
+    },
   ),
   ToolSpec(
     id: Tools.addNote,
@@ -363,6 +420,87 @@ const toolSpecs = <ToolSpec>[
     risk: RiskLevel.low,
     needsUnlock: true,
   ),
+  // ---- phone access (v1.4). Personal data: never over the lock screen. ----
+  ToolSpec(
+    id: Tools.whereAmI,
+    description: "Say roughly where the phone is (nearest town), from the approximate location. Nothing is sent anywhere.",
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    permissions: ['ACCESS_COARSE_LOCATION'],
+  ),
+  ToolSpec(
+    id: Tools.shareLocation,
+    description: "Open Android's share sheet with a map link to the current location; the user picks the app and the person and sends it.",
+    risk: RiskLevel.communication,
+    confirm: ConfirmPolicy.always,
+    needsUnlock: true,
+    permissions: ['ACCESS_COARSE_LOCATION'],
+  ),
+  ToolSpec(
+    id: Tools.calendarEvents,
+    description: "Read today's, tomorrow's or this week's events from the phone's calendars.",
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {'day': ArgSpec(ArgType.string, allowed: {'today', 'tomorrow', 'week'})},
+    permissions: ['READ_CALENDAR'],
+  ),
+  ToolSpec(
+    id: Tools.callHistory,
+    description: 'Say who called recently or the missed calls; or call back the last caller (always confirmed).',
+    risk: RiskLevel.communication,
+    needsUnlock: true,
+    args: {'action': ArgSpec(ArgType.string, required: true, allowed: {'list', 'missed', 'call_back'})},
+    permissions: ['READ_CALL_LOG', 'CALL_PHONE (otherwise the dialer opens)'],
+  ),
+  ToolSpec(
+    id: Tools.readNotifications,
+    description: "Read the phone's current notifications aloud (optionally one app's). Never banking apps, OTPs or excluded contacts.",
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {'app': ArgSpec(ArgType.string, allowed: notificationAppNames)},
+    permissions: ['Notification access (user-granted)'],
+  ),
+  ToolSpec(
+    id: Tools.readSms,
+    description: 'Read the latest received SMS aloud. OTPs, PINs, passwords and card numbers are never read.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    permissions: ['READ_SMS'],
+  ),
+  ToolSpec(
+    id: Tools.moneySms,
+    description: 'Find bKash/Nagad/bank transaction SMS from the last 30 days and show them as expense/income cards the user confirms.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    permissions: ['READ_SMS'],
+  ),
+  ToolSpec(
+    id: Tools.screenControl,
+    description: 'Control the phone with the accessibility service the user switched on: back, home, recent apps, notifications, quick settings, screenshot, lock, read the app in front, scroll, or tap a button by its label (asked first). Never passwords, banking apps or send/pay/confirm buttons.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {
+      'action': ArgSpec(ArgType.string, required: true, allowed: screenActions),
+      'label': ArgSpec(ArgType.string, maxLength: 60),
+    },
+    permissions: ['Accessibility service (user-granted)'],
+  ),
+  ToolSpec(
+    id: Tools.brightness,
+    description: 'Change the screen brightness (up, down, a percentage, max, min, auto).',
+    risk: RiskLevel.low,
+    args: {
+      'action': ArgSpec(ArgType.string, required: true, allowed: {'up', 'down', 'set', 'max', 'min', 'auto'}),
+      'percent': ArgSpec(ArgType.integer, min: 1, max: 100),
+    },
+    permissions: ['Modify system settings (user-granted)'],
+  ),
+  ToolSpec(
+    id: Tools.phoneAccess,
+    description: 'Open You → Phone access, where the user allows or checks each permission.',
+    risk: RiskLevel.low,
+    needsUnlock: true,
+  ),
   ToolSpec(
     id: Tools.sensitiveRequest,
     description: 'Money transfers, passwords, OTPs. Never executed.',
@@ -381,6 +519,7 @@ const aiProposableTools = <String>{
   Tools.flashlight, Tools.volume, Tools.ringerMode, Tools.deviceStatus, Tools.timeDate, Tools.calculate,
   Tools.setAlarm, Tools.setTimer, Tools.showAlarms, Tools.openSettings, Tools.navigate, Tools.mediaControl,
   Tools.openCamera, Tools.openApp, Tools.playMedia, Tools.queryRecords, Tools.briefing, Tools.fun,
+  Tools.brightness,
   // People-facing: always confirmed by the user, then handed to another app.
   Tools.call, Tools.sendMessage, Tools.sendEmail, Tools.saveContact,
   // Needs the user's explicit consent before any text leaves the phone.

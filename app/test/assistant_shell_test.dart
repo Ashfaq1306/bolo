@@ -81,9 +81,9 @@ void main() {
     test('each area has the subsections the product structure lists', () {
       int count(ShellTab t) => featureRegistry.where((f) => f.group.tab == t).length;
       expect(count(ShellTab.plan), 10);
-      expect(count(ShellTab.finance), 10);
-      expect(count(ShellTab.explore), 33);
-      expect(count(ShellTab.you), 14);
+      expect(count(ShellTab.finance), 11); // + Money SMS (v1.4)
+      expect(count(ShellTab.explore), 40); // + Phone control (7, v1.4)
+      expect(count(ShellTab.you), 15); // + Phone access (v1.4)
       // Explore lists every group that belongs to it.
       expect(ExploreScreen.groups.toSet(), {for (final g in FeatureGroup.values) if (g.tab == ShellTab.explore) g});
     });
@@ -189,6 +189,14 @@ void main() {
           FeatureId.webResearch: ['tool:${Tools.webSearch}'],
           FeatureId.generalQuestions: ['tool:${Tools.lookup}'],
           FeatureId.weather: ['tool:${Tools.weather}'],
+          // Phone control (v1.4).
+          FeatureId.screenControl: ['tool:${Tools.screenControl}'],
+          FeatureId.locationHelp: ['tool:${Tools.whereAmI}'],
+          FeatureId.phoneCalendar: ['tool:${Tools.calendarEvents}'],
+          FeatureId.callHistory: ['tool:${Tools.callHistory}'],
+          FeatureId.notificationReading: ['tool:${Tools.readNotifications}'],
+          FeatureId.smsReading: ['tool:${Tools.readSms}'],
+          FeatureId.brightnessControl: ['tool:${Tools.brightness}'],
         };
         for (final f in featureRegistry.where((f) => f.destination == FeatureDestination.assistant)) {
           final example = featureExample(l, f.id)!;
@@ -216,6 +224,9 @@ void main() {
         expect(call?.str('kind'), 'planned');
         expect(call?.str('feature'), feature.name);
         expect(_pipeline(text), 'tool:${Tools.chat}', reason: 'no working capability may claim it first');
+        // The chat tool must accept it, or the user hears "I can't do that yet"
+        // instead of the planned answer (found testing 1.4 on the emulator).
+        expect(() => toolRegistry.validate(call!), returnsNormally);
       });
     });
 

@@ -11,11 +11,13 @@ import 'core/providers.dart';
 import 'core/theme.dart';
 import 'features/assistant/assistant_settings.dart';
 import 'features/assistant/conversation/conversation_context.dart';
+import 'features/assistant/unlock_gate.dart';
 import 'features/command/capture_controller.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/migration/guest_migration.dart';
 import 'features/money/money_screen.dart';
+import 'features/phone/money_sms_screen.dart';
 import 'features/settings/language_defaults.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/app_shell.dart';
@@ -207,6 +209,18 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // Opened by the wake word from the background / lock screen?
     final launch = await device.consumeWake();
     if (launch.wake) await _onWake(locked: launch.locked);
+    // Opened from one of Bolo's background notifications (v1.4)?
+    device.onAction = _onAction;
+    final action = await device.consumeAction();
+    if (action != null) await _onAction(action);
+  }
+
+  /// "New transaction SMS": open Money SMS (it asks to unlock before any card).
+  /// "Hands-free is off": opening Bolo already switched it back on (above).
+  Future<void> _onAction(String action) async {
+    if (!mounted || action != 'money_sms') return;
+    if (!await ensureUnlocked(ref.read(deviceBridgeProvider)) || !mounted) return;
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MoneySmsScreen())));
   }
 
   /// The user said the assistant's name: come forward, greet, and listen.

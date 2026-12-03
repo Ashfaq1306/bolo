@@ -1,6 +1,6 @@
 # 16. Product structure, navigation and capability registry
 
-Status: product shell (PR #7), Plan v2 (PR #8, § 16.10) and Finance v2 (PR #9, § 16.11) **merged to main**, 2026-12-02. Budgets and savings goals (§ 16.12) on branch `feature/budgets-savings`. Not released in an APK yet.
+Status: product shell (PR #7), Plan v2 (PR #8, § 16.10), Finance v2 (PR #9, § 16.11) and budgets and savings goals (PR #10, § 16.12) merged 2026-12-02; phone access (§ 16.13) added 2026-12-04. **Released in v1.4.0** (2026-12-04).
 
 This document describes what Bolo *is structured to become*, and, separately and precisely, what of it works today. Where the two differ, the app says so on screen (§ 16.4).
 
@@ -58,9 +58,9 @@ Honesty rules (enforced by tests in `test/assistant_shell_test.dart`):
 
 Changing a status is a product decision: update this table and `CAPABILITY_MATRIX.md` in the same change.
 
-## 16.5 Capability matrix (generated from the registry, 2026-12-02, budgets and savings)
+## 16.5 Capability matrix (generated from the registry, 2026-12-04, v1.4 phone access)
 
-29 available · 2 need setup · 36 coming soon · 0 beta · 0 unavailable (67 total).
+38 available · 2 need setup · 36 coming soon · 0 beta · 0 unavailable (76 total).
 
 **Plan**
 
@@ -91,6 +91,7 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `savings_goals` | Savings goals | ✅ Available | Own screen (from its tab) | — |
 | `monthly_reports` | Monthly reports | ✅ Available | Own screen (from its tab) | — |
 | `finance_insights` | Insights | ⏳ Coming soon | Info page | — |
+| `money_sms` | Money SMS (v1.4) | ✅ Available | Own screen (from its tab) | sms |
 
 **Explore · Knowledge and documents**
 
@@ -150,6 +151,18 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `work_tasks` | Work tasks | ⏳ Coming soon | Info page | — |
 | `small_business` | Small-business help | ⏳ Coming soon | Info page | — |
 
+**Explore · Phone control (v1.4)**
+
+| Id | Name | Status | Opens | Permissions (asked on first use) |
+|---|---|---|---|---|
+| `screen_control` | Screen control | ✅ Available | Ask Bolo (Home) | accessibility |
+| `location_help` | Location | ✅ Available | Ask Bolo (Home) | location |
+| `phone_calendar` | Phone calendar | ✅ Available | Ask Bolo (Home) | calendar |
+| `call_history` | Call history | ✅ Available | Ask Bolo (Home) | call history |
+| `notification_reading` | Read notifications | ✅ Available | Ask Bolo (Home) | notification access |
+| `sms_reading` | Read SMS | ✅ Available | Ask Bolo (Home) | sms |
+| `brightness_control` | Brightness | ✅ Available | Ask Bolo (Home) | modify system settings |
+
 **You**
 
 | Id | Name | Status | Opens | Permissions (asked on first use) |
@@ -168,6 +181,7 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `plans` | Plans | ⏳ Coming soon | Info page | — |
 | `data_management` | Your data | ⏳ Coming soon | Info page | — |
 | `help` | Help and support | ⏳ Coming soon | Info page | — |
+| `phone_access` | Phone access (v1.4) | ✅ Available | Own screen (from its tab) | — (it is where each one is allowed) |
 
 Notes on the honest edges:
 - **Income** and **payment history** (Finance v2) are kept only on the phone, also for registered accounts, until registered sync. The Finance screens say so.
@@ -281,3 +295,22 @@ Three Plan capabilities became real, from the user's own data on this phone. Not
 **Fixed on the way:** (1) the savings amount dialog disposed its text controller while the dialog was still closing, which would have thrown on real phones (found by a widget test); (2) the Finance tab's category bars used a fixed-width label and overflowed with 2× text on a 320 dp screen (an older bug); the label is now flexible and the amount is never cut.
 
 **Evaluation:** held-out set 8 (36 sentences, 12 per style; committed before any router change, `b744b4b`; SHA-256 `70a97a71ffe8031c0680fe05e87808b7fa604abb87c4cab88f92cb158e050384`) scored **36/36** on its single run, including the pre-filled category and amount. Same author as the rules, so it's an upper bound. All earlier sets are unchanged (6: 36/36, 7: 35/36); tuning set 352/352 with 19 new development cases.
+
+## 16.13 Phone access and background (v1.4, 2026-12-04)
+
+The founder asked for Bolo to "take access of any user's phone by their permissions" and "run in background", and chose to include SMS, call history and accessibility control after being told they are Google Play-restricted (docs/11 § 11.5 #21). Everything is opt-in and purpose-tied: Android's own dialog or settings page the first time it is used, or **You → Phone access**, which lists every permission and special access with its purpose and live status (refreshed when the user comes back from Android settings) and explains Android 13+'s "restricted setting" block for apps installed from a link.
+
+| Capability | What it does | Where it lives |
+|---|---|---|
+| Location | "Where am I" (nearest town, offline), "share my location" (confirmed, Android's share sheet: the user picks who), weather where you are (rounded ~10 km, only after online-answers consent) | `access/PhoneData.kt`, `tools/phone_tools.dart` |
+| Calendar | "What's on my calendar today / tomorrow / this week"; today's events in the morning briefing | `PhoneData.calendarEvents` |
+| Call history | "Who called me", missed calls, "call back the last caller" (always asked first; numbers read as "…678") | `PhoneData.callLog` |
+| Notifications | "Read my notifications", "who messaged me on WhatsApp": Android's current list, read only when asked | `BoloNotificationListener.current` (PR #5's listener) |
+| SMS | "Read my latest SMS"; **Money SMS**: bKash/Nagad/Rocket/bank SMS of the last 30 days become expense/income cards the user confirms; ids of added/ignored ones are remembered, never the text | `PhoneData.sms`, `phone/money_sms.dart`, `money_sms_screen.dart` |
+| Screen control | Back, home, recents, notifications, quick settings, screenshot, lock, read the app in front, scroll, tap a button by name. Bolo steps aside (moves its task back) and acts on the app behind | `access/BoloAccessibilityService.kt` |
+| Brightness | Up, down, a percentage, max, min, auto; reads the value back | `DeviceTools.brightness` |
+| Background | Hands-free keeps running (battery allowlist via Android's dialog); after a restart or update a notification turns it back on with one tap; optional money-SMS alert; "Ask Bolo" quick settings tile | `access/BackgroundReceivers.kt`, `BoloTileService.kt` |
+
+**Safety rules (enforced in code, tested):** OTP/PIN/password/card-number SMS and notifications are dropped on the phone (`SensitiveText`); screen control never reads password fields, private apps (banking, bKash, Nagad, authenticators, the user's list) or Android's settings/permission/installer screens, and never presses send, pay, confirm, delete, install, allow or sign-in (refused before asking, and again on the phone); every tap and call-back is confirmed; nothing read is stored, logged or sent; answers are private conversation turns (hidden over the lock screen) and the tools are not AI-proposable; all but brightness need an unlocked phone.
+
+**Evaluation:** held-out set 9 (60 sentences, 12 negatives; written and committed before the router rules) scored 60/60 once: an upper bound (same author). Every earlier set is unchanged. Emulator (Android 17, release build): every capability above was exercised, including the permission dialogs and settings pages, a simulated missed call and call-back, emulator SMS from "bKash" and "16216", posted notifications with an OTP, the Messages app behind Bolo for read/tap/scroll/screenshot, lock, the update notice and the quick tile (PROGRESS.md v1.4.0). **Not tested on a physical phone**, and not under Android 13+'s restricted-settings block (adb installs aren't restricted).

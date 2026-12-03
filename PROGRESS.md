@@ -1,6 +1,37 @@
 # Progress
 
-## Budgets and savings goals (2026-12-02): branch `feature/budgets-savings`, not released
+## v1.4.0 (2026-12-04): released — teammate's v1.4 work + AI keyboard (PR #5) + phone access and background
+
+The founder asked: "release this, test it yourself, make it more advanced; it can take access of any user's phone by their permissions and run in the background". Asked about the Google Play-restricted kinds, they chose SMS, call history and accessibility control too (docs/11 § 11.5 #21).
+
+**In this release**
+- Teammate's work since 1.3.0 (PRs #7–#10): five tabs, Plan v2, Finance v2, budgets and savings goals.
+- PR #5 (AI keyboard, PC speech/LLM server, WhatsApp reply help), merged after its CI and an emulator run.
+- **Phone access** (docs/16 § 16.13): where am I / share location / weather where you are; calendar events; call history and call back; read notifications; read SMS; **Money SMS** (bKash/Nagad/Rocket/bank SMS → cards the user confirms, optional alert); **screen control** (back, home, recents, notifications, quick settings, screenshot, lock, read the app in front, scroll, tap by name); brightness; **You → Phone access** screen listing every permission with its purpose and status.
+- **Background:** battery-allowlist dialog; hands-free notice after a restart or update (one tap turns it back on); money-SMS alert; "Ask Bolo" quick-settings tile.
+
+**Fixed (found by testing as a user)**
+- "Summarize this document" said "Sorry, I can't do that yet" instead of "that's planned": the chat tool rejected the `planned` kind (PR #7). Now validated; a test checks it through the registry.
+- Banglish requests with "gula/pore/shonao/dekhao/kothay…" were answered in English: added those words to the Banglish detector.
+- The Privacy card said speech is sent to an AI service; in this build nothing is (no AI connected). It now says so (the old text stays for AI-backend builds).
+- Hands-free text said "after a restart open Bolo once"; it now describes the notice.
+
+**Checks (Flutter 3.47.7):** `flutter analyze`: no issues. `flutter test`: **491 passed** (464 on main + PR #5 before: +25 in `phone_access_test.dart`, +1 held-out set 9 scorer, +1 planned-reply validation; registry counts updated). Kotlin compiles (`:app:compileReleaseKotlin`).
+
+**Held-out set 9** (phone access, 60 sentences, 20 per style, 12 negatives), committed before any router rule (`90f9c85`), SHA-256 `f9f2cf53f37884b028d33661abcc6c300090580a8659f43265d4308a71693e62`, scored once: **60/60**. Same author as the rules: an upper bound. Earlier sets unchanged (tuning 410/410 with 58 new development cases; held-out 2: 33/40, 3: 49/52, 4: 54/54, 5: 45/45, 6: 36/36, 7: 35/36, 8: 36/36; debt dev 45/45).
+
+**Emulator (Android 17, release x86_64 build)**
+- Upgrade 1.3.0 → 1.4.0 with real data (expenses, debts, reminder, task, settings): all kept; schema 1 → 4 migration ran.
+- Teammate's features: plan my day, notes, income card, part-payment card, budget editor pre-filled, savings, monthly report, AI keyboard screen.
+- Location (mock Dhaka): "আপনি এখন ঢাকা এলাকায় আছেন"; share sheet with the map link; weather for the phone's position.
+- Calendar (test calendar): today's events in Bangla and English. Call history (simulated missed call): list, missed, call back → confirm → Android's call permission → call placed.
+- Notifications: Android's access page opened by Bolo, enabled, read aloud; an OTP notification skipped. SMS: latest read, verification-code SMS skipped. Money SMS: bKash and Rocket SMS found, bKash added through the card ("সেভ হয়েছে"); alert posted for a new SMS (no amount shown) and its tap opened Money SMS.
+- Screen control (enabled in Accessibility): read the Messages app, tapped "Use Messages without an account", screenshot saved, scroll, back, notification shade, recents, lock; refused Android Settings and "tap on send".
+- Brightness: "Modify system settings" page, then 15 % and 80 % (read back). Battery dialog → allowlisted. App update with Bolo in the background → "Hands-free is off" notice → tap → listening again. Quick tile → Bolo listens.
+
+**Not verified:** a physical phone (real voice, real bKash/bank SMS formats, real WhatsApp, a real reboot); Android 13+'s "restricted setting" block for link-installed apps (adb installs aren't restricted; the Phone access screen explains the fix); Play Store declarations (not filed).
+
+## Budgets and savings goals (2026-12-02): merged (PR #10), released in v1.4.0
 
 Built on main after Finance v2 was merged (PR #9, `7ee39d7`). Details: [docs/16 § 16.12](docs/16-product-structure-and-capabilities.md).
 

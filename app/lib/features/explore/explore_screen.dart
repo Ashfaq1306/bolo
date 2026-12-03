@@ -14,6 +14,7 @@ class ExploreScreen extends StatelessWidget {
 
   static const groups = [
     FeatureGroup.everyday,
+    FeatureGroup.phone,
     FeatureGroup.communication,
     FeatureGroup.knowledge,
     FeatureGroup.learning,

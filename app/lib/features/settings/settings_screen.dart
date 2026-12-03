@@ -199,7 +199,8 @@ class SettingsScreen extends ConsumerWidget {
               Text(l.privacy, style: theme.textTheme.titleMedium),
             ]),
             const SizedBox(height: 8),
-            Text(l.privacyBody),
+            // This build understands speech on the phone unless the AI backend is on.
+            Text(ref.watch(cloudAiEligibleProvider) ? l.privacyBody : l.privacyBodyOnDevice),
           ]),
         ),
       ]),

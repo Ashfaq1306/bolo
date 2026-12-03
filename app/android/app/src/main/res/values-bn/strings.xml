@@ -7,4 +7,12 @@
     <string name="wake_heard_text">কথা বলতে ট্যাপ করুন</string>
     <string name="wake_channel_listen">হ্যান্ডস-ফ্রি শোনা</string>
     <string name="wake_channel_alert">যখন বলোকে ডাকবেন</string>
+    <string name="access_service_label">বলো স্ক্রিন কন্ট্রোল</string>
+    <string name="access_service_description">মুখে বলে ফোন চালান: পেছনে যাওয়া, হোম, সাম্প্রতিক অ্যাপ, নোটিফিকেশন, স্ক্রিনশট, স্ক্রিন লক, সামনের অ্যাপের লেখা পড়ে শোনানো, স্ক্রল, বা নাম ধরে বোতাম চাপা। আপনি বললেই শুধু কাজ করে। পাসওয়ার্ডের ঘর, ব্যাংক ও মোবাইল ব্যাংকিং অ্যাপ বা অ্যান্ড্রয়েড সেটিংস কখনো পড়ে না; পাঠান, পেমেন্ট, নিশ্চিত, মুছুন বা অনুমতি দিন কখনো চাপে না; স্ক্রিনের কিছুই রাখে বা পাঠায় না।</string>
+    <string name="tile_label">বলোকে বলুন</string>
+    <string name="bg_channel">ব্যাকগ্রাউন্ডে বলো</string>
+    <string name="bg_hands_free_title">হ্যান্ডস-ফ্রি বন্ধ হয়ে গেছে</string>
+    <string name="bg_hands_free_text">ফোন রিস্টার্ট বা বলো আপডেট হয়েছে। আবার চালু করতে ট্যাপ করুন।</string>
+    <string name="bg_money_sms_title">নতুন লেনদেনের এসএমএস</string>
+    <string name="bg_money_sms_text">দেখে নিয়ে টাকার হিসাবে যোগ করতে ট্যাপ করুন।</string>
 </resources>

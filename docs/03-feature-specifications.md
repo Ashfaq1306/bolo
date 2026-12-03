@@ -190,6 +190,8 @@ Every field on the card is editable inline: title, amount, person, date, time, c
 
 Bolo asks for **purpose-specific** access only, at the moment of use, and prefers system pickers that need no permission. In v1.1 the user asked for a real phone assistant (calls, music, "Bolo" hands-free), so the table grew. Each new item is still tied to one feature the user switches on or asks for by voice.
 
+**v1.4 (2026-12-04, founder decision, docs/11 § 11.5 #21):** the founder asked for Bolo to "take access of the user's phone by their permissions" and run in the background, and chose to add SMS, call history and accessibility control despite the Google Play risk. Each is still asked with Android's own screen the first time it's used (or from You → Phone access), read on the phone only when the user asks, never uploaded, logged or stored, and kept out of any AI context. All of it is listed, with its purpose and status, in **You → Phone access**.
+
 | Capability | Permission | When it is asked | Status |
 |---|---|---|---|
 | Microphone (voice input) | `RECORD_AUDIO` | first tap on the robot | ✅ |
@@ -205,13 +207,23 @@ Bolo asks for **purpose-specific** access only, at the moment of use, and prefer
 | **Alarms and timers in the Clock app (v1.2)** | `SET_ALARM` (normal, granted at install) | | ✅ v1.2 |
 | **Silent mode (v1.2)** | `ACCESS_NOTIFICATION_POLICY` (normal) + the user turns on "Do Not Disturb access" in Android settings | first "phone silent koro" | ✅ v1.2 |
 | **WhatsApp / SMS / email drafts (v1.2)** | none: the message opens in that app and the **user taps Send** | | ✅ v1.2 |
-| Calendar | none (calendar app intent) | | ✅ |
+| Calendar: add an event | none (calendar app intent) | | ✅ |
+| **Calendar: read today's events (v1.4)** ("aaj calendar e ki ache", morning briefing) | `READ_CALENDAR` | first calendar question | ✅ v1.4 |
+| **Location (v1.4)**: where am I, share my location, weather where you are | `ACCESS_COARSE_LOCATION` (approximate, while using the app) | first "where am I" | ✅ v1.4. Weather sends only a position rounded to ~10 km, after the online-answers consent; sharing opens Android's share sheet and the user picks who |
+| **Call history (v1.4)**: who called, missed calls, call back the last caller (always confirmed) | `READ_CALL_LOG` (Play: restricted to default dialers) | first "who called me" | ✅ v1.4 (founder accepted the Play risk) |
+| **SMS (v1.4)**: read the latest SMS; money SMS from bKash/Nagad/Rocket/banks become expense/income cards the user confirms; optional alert when one arrives | `READ_SMS`, `RECEIVE_SMS` (Play: restricted to default SMS apps) | first SMS question, or turning on the alert | ✅ v1.4 (founder accepted the Play risk). OTP/PIN/password/card-number messages are dropped on the phone before Flutter sees them; the alert shows no amount |
+| **Read notifications aloud (v1.4)** | Notification access (user-granted in Android settings; shared with the v1.4 reply help) | first "read my notifications" | ✅ v1.4. Reads Android's current list only when asked; skips private apps (banking, bKash…), excluded contacts and OTPs |
+| **Screen control (v1.4)**: back, home, recents, notifications, quick settings, screenshot, lock, read the app in front, scroll, tap a button by its name (asked first) | Accessibility service (user-granted; Play requires a declaration) | first "screenshot nao" | ✅ v1.4 (founder accepted the Play risk). Never reads password fields, private apps or Android's settings/permission/installer screens; never presses send/pay/confirm/delete/allow/sign-in; listens only to "window changed" events |
+| **Brightness (v1.4)** | "Modify system settings" (user-granted) | first brightness command | ✅ v1.4 |
+| **Keep running in the background (v1.4)** | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (Android's own yes/no dialog) | You → Phone access | ✅ v1.4 |
+| **After a restart/update (v1.4)** | `RECEIVE_BOOT_COMPLETED` (already used by reminders) | automatic | ✅ v1.4: a notification "tap to switch hands-free back on" (Android forbids starting a microphone service from the background) |
+| **"Ask Bolo" quick settings tile (v1.4)** | none (the user adds the tile) | | ✅ v1.4 |
 | Camera (receipts) | none (camera app intent) | | ✅ |
-| **SMS (bKash/Nagad transaction SMS)** | `READ_SMS` is a Google Play *restricted* permission | | ❌ Not added. Needs a separate Play policy review |
+| ~~SMS (bKash/Nagad transaction SMS)~~ | | | Added in v1.4 (above). **Before any Play Store listing** it needs Google's Permissions Declaration, or must be removed |
 | Sending SMS/WhatsApp/email without the user's tap | `SEND_SMS` (restricted), no public WhatsApp send API, Gmail API needs OAuth | | ❌ Not added; messages are prepared, the user sends |
-| Reading WhatsApp notifications / replying from them | Notification access (user-granted) | | ⏳ Planned (IMPLEMENTATION_PLAN.md, step 3) |
+| Reading WhatsApp notifications / replying from them | Notification access (user-granted) | | ✅ v1.4 (PR #5 reply help, docs/17; reading aloud above) |
 | Money transfers, passwords, OTPs | — | | ❌ Never: Bolo refuses (`sensitive_request`) |
-| Call logs, location, files/photos, accessibility service, "all access" | restricted, or no product purpose | | ❌ Will not be added |
+| Files/photos, "all access" in one switch, sending SMS without the user's tap, reading OTPs | restricted, or no product purpose | | ❌ Will not be added (call logs, location and accessibility were added in v1.4, above) |
 
 ### Hands-free wake word (F19)
 

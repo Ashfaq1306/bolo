@@ -97,6 +97,8 @@ class DeviceTools(private val activity: Activity) {
             args["to"] as? String ?: "", args["subject"] as? String ?: "", args["body"] as? String ?: "",
         )
         "insertContact" -> insertContact(args["name"] as? String ?: "", args["phone"] as? String ?: "", args["email"] as? String ?: "")
+        "brightness" -> brightness(args["action"] as? String ?: "", (args["percent"] as? Number)?.toInt())
+        "shareText" -> shareText(args["text"] as? String ?: "")
         "assistantRole" -> assistantRole()
         "openAssistantSettings" -> start(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
             .let { if (it == "opened") it else start(Intent(Settings.ACTION_SETTINGS)) }
@@ -334,6 +336,44 @@ class DeviceTools(private val activity: Activity) {
         return start(i)
     }
 
+    /**
+     * Screen brightness (v1.4). Needs "Modify system settings", which only the
+     * user can allow in Android settings; without it: "needs_access".
+     * Reads the value back to report what Android really set.
+     */
+    private fun brightness(action: String, percent: Int?): Map<String, Any?> {
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.System.canWrite(activity)) return mapOf("status" to "needs_access")
+        val cr = activity.contentResolver
+        return try {
+            if (action == "auto") {
+                Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC)
+                return mapOf("status" to "done", "auto" to true)
+            }
+            val now = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128) * 100 / 255
+            val target = when (action) {
+                "up" -> now + 25
+                "down" -> now - 25
+                "max" -> 100
+                "min" -> 1
+                "set" -> percent ?: return mapOf("status" to "invalid")
+                else -> return mapOf("status" to "invalid")
+            }.coerceIn(1, 100)
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, ((target * 255 + 50) / 100).coerceIn(1, 255))
+            val read = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, -1)
+            mapOf("status" to "done", "percent" to (read * 100 + 127) / 255)
+        } catch (e: SecurityException) {
+            mapOf("status" to "needs_access")
+        }
+    }
+
+    /** Android's share sheet with [text]; the user picks the app and the person and sends it. */
+    private fun shareText(text: String): String {
+        if (text.isBlank()) return "invalid"
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        return start(Intent.createChooser(send, null))
+    }
+
     private fun assistantRole(): Map<String, Any?> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return mapOf("available" to false, "held" to null)
         val rm = activity.getSystemService(RoleManager::class.java)
@@ -355,7 +395,7 @@ class DeviceTools(private val activity: Activity) {
             "torch", "torchState", "volume", "ringerMode", "deviceStatus", "musicActive", "mediaKey",
             "setAlarm", "setTimer", "showAlarms", "openSettings", "navigate", "webSearch", "openCamera",
             "composeSms", "whatsappInstalled", "composeWhatsapp", "composeEmail", "insertContact",
-            "assistantRole", "openAssistantSettings",
+            "assistantRole", "openAssistantSettings", "brightness", "shareText",
         )
     }
 }

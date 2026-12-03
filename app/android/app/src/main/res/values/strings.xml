@@ -7,4 +7,12 @@
     <string name="wake_heard_text">Tap to talk</string>
     <string name="wake_channel_listen">Hands-free listening</string>
     <string name="wake_channel_alert">When you call Bolo</string>
+    <string name="access_service_label">Bolo screen control</string>
+    <string name="access_service_description">Lets you control this phone by voice: go back, home, recent apps, notifications, take a screenshot, lock the screen, read the app in front aloud, scroll it, or tap a button by its name. Bolo acts only when you ask. It never reads password fields, banking and mobile-money apps or Android settings, never presses send, pay, confirm, delete or allow, and never stores or sends what is on your screen.</string>
+    <string name="tile_label">Ask Bolo</string>
+    <string name="bg_channel">Bolo in the background</string>
+    <string name="bg_hands_free_title">Hands-free is off</string>
+    <string name="bg_hands_free_text">The phone restarted or Bolo updated. Tap to switch hands-free back on.</string>
+    <string name="bg_money_sms_title">New transaction SMS</string>
+    <string name="bg_money_sms_text">Tap to check it and add it to your money records.</string>
 </resources>

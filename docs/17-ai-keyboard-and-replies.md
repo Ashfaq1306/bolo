@@ -112,7 +112,7 @@ that was sent.
 | Transport | `http://` only to private/LAN/Tailscale/localhost addresses (enforced in code); `https://` otherwise. On home Wi-Fi the LAN traffic is not encrypted; use Tailscale (WireGuard) when that matters |
 | Emergency stop | one tap (keyboard ⏻ or Settings): mic, AI, reply help, wake word off; active reply notifications cleared; re-enabled only from Bolo settings |
 
-Platform rules respected: no Accessibility service, no reading other apps' screens, no
+Platform rules respected: the keyboard and reply help use no Accessibility service and don't read other apps' screens (Bolo's separate, opt-in v1.4 "screen control" does, only when asked: docs/03, docs/16 § 16.13), no
 `SEND_SMS`, no automated WhatsApp sending, no bypass of `FLAG_SECURE`, notification access
 granted by the user in Android settings, microphone permission asked through Android.
 

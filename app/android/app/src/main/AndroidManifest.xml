@@ -25,8 +25,26 @@
          "Do Not Disturb access" so Bolo can switch the phone to silent. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+    <!-- Phone access (v1.4, docs/03 device access policy). Each one is asked with
+         Android's own dialog the first time the user uses the feature, or from
+         You > Phone access. Data is read on the phone only, never uploaded. -->
+    <!-- "Where am I", "share my location", weather where you are (approximate only). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- "What's on my calendar today" and the morning briefing (read only). -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <!-- "Who called me", "call back the last caller". -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG"/>
+    <!-- Money SMS: bKash/Nagad/bank transaction SMS become expense/income cards the
+         user confirms; "read my latest SMS". OTPs and PINs are never read out. -->
+    <uses-permission android:name="android.permission.READ_SMS"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <!-- Screen brightness by voice (the user allows "Modify system settings"). -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <!-- "Keep Bolo running in the background": shows Android's own dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- Calling is optional: Bolo still installs on tablets without a phone. -->
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
 
     <application
         android:label="বলো Bolo"
@@ -104,6 +122,46 @@
             android:name=".WakeWordService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <!-- Screen control (v1.4): only after the user switches it on in Android's
+             Accessibility settings. See access/BoloAccessibilityService.kt. -->
+        <service
+            android:name=".access.BoloAccessibilityService"
+            android:label="@string/access_service_label"
+            android:exported="false"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_config" />
+        </service>
+        <!-- "Ask Bolo" quick settings tile (the user adds it to their panel). -->
+        <service
+            android:name=".access.BoloTileService"
+            android:label="@string/tile_label"
+            android:icon="@drawable/ic_stat_bolo"
+            android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <!-- After a restart/update: remind the user to switch hands-free back on. -->
+        <receiver android:name=".access.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- Money SMS alerts (off until the user turns them on). -->
+        <receiver
+            android:name=".access.MoneySmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
+            </intent-filter>
+        </receiver>
         <!-- Scheduled notifications + re-scheduling after reboot. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
@@ -194,6 +252,11 @@
         </intent>
         <intent>
             <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+        </intent>
+        <!-- "Share my location": Android's share sheet. -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
         </intent>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />

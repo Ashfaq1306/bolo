@@ -247,7 +247,7 @@ void main() {
       expect(featureById(id).status, FeatureStatus.available);
       expect(featurePage(id), isNotNull);
     }
-    expect(toolsIn(FeatureGroup.finance).map((f) => f.id), [FeatureId.budgets, FeatureId.savingsGoals, FeatureId.monthlyReports]);
+    expect(toolsIn(FeatureGroup.finance).map((f) => f.id), [FeatureId.budgets, FeatureId.savingsGoals, FeatureId.monthlyReports, FeatureId.moneySms]);
   });
 
   group('screens', () {
