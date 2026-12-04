@@ -213,9 +213,22 @@ class BudgetsSavings {
     return id;
   }
 
+  /// Deletes the goal and its history ("Delete this goal and its history?"):
+  /// both are tombstoned together, never removed from the file.
   Future<void> deleteGoal(String id) async {
     await _requireUnlocked();
-    await _tombstone(_db.savingsGoals, id);
+    await _db.transaction(() async {
+      await _tombstone(_db.savingsGoals, id);
+      final now = _nowMs;
+      await (_db.update(_db.savingsDeposits)
+            ..where((t) => t.goalId.equals(id) & t.ownerScope.equals(ownerScope) & t.deletedAt.isNull()))
+          .write(RawValuesInsertable<SavingsDepositRow>({
+        'deleted_at': Variable<int>(now),
+        'updated_at': Variable<int>(now),
+        'rev': _db.savingsDeposits.rev + const Constant(1),
+        'last_device_id': Variable<String>(deviceId),
+      }));
+    });
   }
 
   /// Puts money in (positive) or takes it out (negative). Money: only after
@@ -256,11 +269,16 @@ class BudgetsSavings {
       .watch()
       .map((rows) => rows.map(_deposit).toList());
 
-  Stream<List<SavingsDeposit>> watchDepositsSince(DateTime since) => (_db.select(_db.savingsDeposits)
-        ..where((t) =>
-            t.ownerScope.equals(ownerScope) & t.deletedAt.isNull() & t.depositedAt.isBiggerOrEqualValue(since.toUtc().millisecondsSinceEpoch)))
-      .watch()
-      .map((rows) => rows.map(_deposit).toList());
+  /// Deposits of goals that still exist (a goal deleted by v1.4.0 left its
+  /// deposits untouched; the join keeps them out of the monthly report).
+  Stream<List<SavingsDeposit>> watchDepositsSince(DateTime since) {
+    final d = _db.savingsDeposits, g = _db.savingsGoals;
+    final q = _db.select(d).join([
+      innerJoin(g, g.id.equalsExp(d.goalId) & g.ownerScope.equalsExp(d.ownerScope) & g.deletedAt.isNull(), useColumns: false),
+    ])
+      ..where(d.ownerScope.equals(ownerScope) & d.deletedAt.isNull() & d.depositedAt.isBiggerOrEqualValue(since.toUtc().millisecondsSinceEpoch));
+    return q.watch().map((rows) => rows.map((r) => _deposit(r.readTable(d))).toList());
+  }
 
   static SavingsDeposit _deposit(SavingsDepositRow r) =>
       SavingsDeposit(id: r.id, goalId: r.goalId, amountPoisha: r.amountMinor, at: _at(r.depositedAt));

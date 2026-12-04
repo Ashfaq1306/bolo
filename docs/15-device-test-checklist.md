@@ -1,5 +1,7 @@
 # 15. Physical-device test checklist (v1.3 release candidate)
 
+> **v1.4.1:** run these together with [docs/18 § 18.6](18-v1.4-reliability-audit.md), which says which tests may run on a founder's real data and which only on an emulator or a disposable install. Item 2 now means "update over the version currently installed" (v1.4.0). For item 12, part-payments are no longer blocked: follow § 18.6 P9. Never uninstall Bolo on a phone with real data: there is no backup.
+
 **Status: NOT VERIFIED.** Every item below is pending until a founder runs it on a real Android phone and records the result. Automated tests (`flutter test`) and the emulator don't count: there is no real microphone, lock screen behaviour differs, and fonts and OEM skins differ. **Bolo v1.3 is not release-ready until this checklist is done on both founders' phones.**
 
 Record for each phone: model, Android version, OEM skin, Bolo build number, Google app / speech services version (Settings → Voice check), date, tester.

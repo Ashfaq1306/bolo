@@ -59,6 +59,32 @@ class BoloAccessibilityService : AccessibilityService() {
                 "অনুমতি|সম্মতি|লগ ?ইন|সাইন ?ইন|পাসওয়ার্ড|পিন",
             RegexOption.IGNORE_CASE,
         )
+
+        /**
+         * The first risky label among everything the click would press: the
+         * clickable node and what it contains. The label the user asked for
+         * may be plain text ("1200") inside a "Place order" button.
+         */
+        fun firstRisky(labels: Iterable<String?>): String? =
+            labels.firstOrNull { !it.isNullOrBlank() && riskyLabel.containsMatchIn(it) }
+
+        /**
+         * The labels of [root] and everything under it, or null when there are
+         * more than [maxNodes] nodes: then Bolo can't know what the click
+         * presses and refuses (fail closed).
+         */
+        fun <N> labelsUnder(root: N, children: (N) -> List<N?>, labelsOf: (N) -> List<String?>, maxNodes: Int = 60): List<String?>? {
+            val out = mutableListOf<String?>()
+            val queue = ArrayDeque<N>().apply { add(root) }
+            var seen = 0
+            while (queue.isNotEmpty()) {
+                if (++seen > maxNodes) return null
+                val n = queue.removeFirst()
+                out += labelsOf(n)
+                children(n).forEach { c -> if (c != null) queue.add(c) }
+            }
+            return out
+        }
     }
 
     /** The last app the user had in front (not Bolo, not the system bars). */
@@ -203,6 +229,12 @@ class BoloAccessibilityService : AccessibilityService() {
             hops++
         }
         if (clickable == null || !clickable.isClickable) return mapOf("status" to "not_clickable", "label" to shown)
+        val pressed = labelsUnder(
+            clickable,
+            children = { n -> (0 until n.childCount).map { n.getChild(it) } },
+            labelsOf = { n -> listOf(n.text?.toString(), n.contentDescription?.toString()) },
+        ) ?: return mapOf("status" to "risky", "label" to shown)
+        firstRisky(pressed)?.let { return mapOf("status" to "risky", "label" to it.trim()) }
         return mapOf("status" to if (clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK)) "done" else "failed", "label" to shown)
     }
 }

@@ -33,6 +33,30 @@ import '../features/money/local_finance.dart';
 /// Features must use this instead of DateTime.now() so tests can fake time.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
+/// The start of today in Dhaka. The app calls [DhakaDay.refresh] at Dhaka
+/// midnight and when it comes back to the foreground, so "this month" and
+/// "today" views don't keep yesterday's or last month's numbers while Bolo
+/// keeps running in the background. Watch it instead of reading
+/// [clockProvider] once in a long-lived provider.
+final dhakaDayProvider = NotifierProvider<DhakaDay, DateTime>(DhakaDay.new);
+
+class DhakaDay extends Notifier<DateTime> {
+  @override
+  DateTime build() => DhakaTime.startOfDay(ref.watch(clockProvider)());
+
+  /// Re-reads the clock; listeners are told only when the date changed.
+  void refresh() {
+    final today = DhakaTime.startOfDay(ref.read(clockProvider)());
+    if (today != state) state = today;
+  }
+
+  /// How long until the next Dhaka midnight (for the app's timer).
+  Duration untilTomorrow() {
+    final wait = DhakaTime.endOfDay(state).difference(ref.read(clockProvider)());
+    return wait.isNegative ? Duration.zero : wait + const Duration(seconds: 1);
+  }
+}
+
 final sharedPreferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('Overridden in main()'),
 );
@@ -201,21 +225,24 @@ final tasksProvider = StreamProvider<List<TaskItem>>((ref) {
 });
 
 final monthExpensesProvider = StreamProvider<List<Expense>>((ref) {
-  final now = ref.watch(clockProvider)();
-  return ref.watch(recordsRepositoryProvider).watchExpensesSince(DhakaTime.startOfMonth(now));
+  final today = ref.watch(dhakaDayProvider);
+  return ref.watch(recordsRepositoryProvider).watchExpensesSince(DhakaTime.startOfMonth(today));
 });
 
 final openLedgerProvider = StreamProvider<List<LedgerEntry>>((ref) {
   return ref.watch(recordsRepositoryProvider).watchOpenLedger();
 });
 
-final dailySummaryProvider = Provider<DailySummary>((ref) => DailySummary.compute(
+final dailySummaryProvider = Provider<DailySummary>((ref) {
+  ref.watch(dhakaDayProvider); // recompute when the day changes
+  return DailySummary.compute(
       now: ref.watch(clockProvider)(),
       reminders: ref.watch(remindersProvider).value ?? const [],
       tasks: ref.watch(tasksProvider).value ?? const [],
       monthExpenses: ref.watch(monthExpensesProvider).value ?? const [],
       openLedger: ref.watch(openLedgerProvider).value ?? const [],
-    ));
+    );
+});
 
 // ---- Settings -----------------------------------------------------------
 

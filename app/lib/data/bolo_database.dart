@@ -287,33 +287,61 @@ class BoloDatabase extends _$BoloDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
+        // Same as `m.createAll()` (same objects, same order), but safe to
+        // run again: a first launch cut short leaves user_version at 0, so
+        // the next launch creates everything again over what exists.
+        onCreate: (m) async {
+          for (final entity in allSchemaEntities) {
+            if (entity is Index) {
+              await _createIndexIfMissing(m, entity);
+            } else {
+              await m.create(entity);
+            }
+          }
+        },
         // Each `from < N` step only adds; existing rows are never touched.
         // Tested from the exact SQL of every earlier version (test/fixtures/schema_v*.sql).
+        // Every step must be safe to run again: Drift writes the new
+        // user_version only after onUpgrade, so an upgrade cut short (app
+        // killed, phone off) runs again from the start on the next launch.
+        // Tables are `CREATE TABLE IF NOT EXISTS`; indexes go through
+        // [_createIndexIfMissing] (test/migration_safety_test.dart). The
+        // same holds for onCreate above.
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(notes);
-            await m.createIndex(notesOwnerUpdated);
+            await _createIndexIfMissing(m, notesOwnerUpdated);
           }
           if (from < 3) {
             await m.createTable(incomes);
-            await m.createIndex(incomesOwnerTime);
+            await _createIndexIfMissing(m, incomesOwnerTime);
             await m.createTable(ledgerPayments);
-            await m.createIndex(ledgerPaymentsOwnerLedger);
+            await _createIndexIfMissing(m, ledgerPaymentsOwnerLedger);
           }
           if (from < 4) {
             await m.createTable(budgets);
-            await m.createIndex(budgetsOwnerCategory);
+            await _createIndexIfMissing(m, budgetsOwnerCategory);
             await m.createTable(savingsGoals);
-            await m.createIndex(savingsGoalsOwner);
+            await _createIndexIfMissing(m, savingsGoalsOwner);
             await m.createTable(savingsDeposits);
-            await m.createIndex(savingsDepositsOwnerGoal);
+            await _createIndexIfMissing(m, savingsDepositsOwnerGoal);
           }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// Drift's generated `CREATE INDEX` has no `IF NOT EXISTS`, so a retried
+  /// upgrade would fail on an index the interrupted run already made, and
+  /// the database would never open again.
+  Future<void> _createIndexIfMissing(Migrator m, Index index) async {
+    final existing = await customSelect(
+      "SELECT 1 FROM sqlite_master WHERE type = 'index' AND name = ?",
+      variables: [Variable<String>(index.entityName)],
+    ).getSingleOrNull();
+    if (existing == null) await m.createIndex(index);
+  }
 
   Future<String?> meta(String key) async =>
       (await (select(appMeta)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;

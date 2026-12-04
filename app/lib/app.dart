@@ -139,6 +139,7 @@ class HomeShell extends ConsumerStatefulWidget {
 
 class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserver {
   StreamSubscription<AppUpdate?>? _liveUpdates;
+  Timer? _dayTimer;
   int _shownUpdateBuild = 0;
   VoidCallback? _speakingListener;
   ValueListenable<bool>? _speaking;
@@ -155,6 +156,19 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       _resyncNotifications();
       _checkForUpdate();
       _setUpWakeWord();
+      _scheduleDayChange();
+    });
+  }
+
+  /// At Dhaka midnight "today" and "this month" move on (budgets, Finance,
+  /// the Home summary), even if Bolo is on screen at that moment.
+  void _scheduleDayChange() {
+    _dayTimer?.cancel();
+    final day = ref.read(dhakaDayProvider.notifier);
+    _dayTimer = Timer(day.untilTomorrow(), () {
+      if (!mounted) return;
+      day.refresh();
+      _scheduleDayChange();
     });
   }
 
@@ -262,6 +276,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   @override
   void dispose() {
     _liveUpdates?.cancel();
+    _dayTimer?.cancel();
     if (_speakingListener != null) _speaking?.removeListener(_speakingListener!);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -292,6 +307,10 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // Back in the app: finish an interrupted migration or session (maybe
     // the phone is online now).
     if (state == AppLifecycleState.resumed) {
+      // A new day or month may have started while Bolo was in the background
+      // (the timer runs late after the phone slept).
+      ref.read(dhakaDayProvider.notifier).refresh();
+      _scheduleDayChange();
       final phase = ref.read(migrationStatusProvider)?.phase;
       if (phase == MigrationPhase.cacheOnly || phase == MigrationPhase.failed || ref.read(currentUserProvider) == null) {
         _startSession();

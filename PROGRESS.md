@@ -1,5 +1,22 @@
 # Progress
 
+## v1.4.1 (2026-12-04): reliability fixes, test candidate not yet built — not released, not tested on a phone
+
+Audit and two reviews: [docs/18](docs/18-v1.4-reliability-audit.md). Build/install/test handoff: [docs/19](docs/19-v1.4.1-test-handoff.md).
+
+**Fixed (each reproduced by a failing test first)**
+- Interrupted database upgrade or first launch could never finish ("index … already exists" on every launch; the obvious recovery, clearing data, deletes guest records). Indexes are now created only if missing, in `onUpgrade` and `onCreate`. No schema change.
+- Finance tab, budget warnings and Home kept last month's numbers after midnight on the 1st while Bolo ran in the background: "today" now moves at Dhaka midnight and on resume.
+- Deleting a savings goal left its deposits in the monthly report: they're tombstoned with it, and goals deleted by v1.4.0 are excluded.
+- Screen control checked the label the user said, not the button actually pressed (a price inside "Place order"); now checks the pressed node and everything in it, refusing above 60 nodes.
+- Two quick taps on Save could save two reminders with two alarms.
+
+**Version** `1.4.1+9` (split APKs: versionCode 2009 / 1009). Remote Config unchanged (build 8). The release-signed candidate must be built on the release PC (docs/19 § 19.2), **not** with `release.ps1`.
+
+**Checks (Flutter 3.47.7, Java 21):** `flutter analyze`: no issues. `flutter test`: **535 passed, 0 failed, 0 skipped** (491 before: +37 `migration_safety_test`, +7 `reliability_v14_test`; no existing test changed). Kotlin `:app:testDebugUnitTest`: 47, 44 passed, 3 skipped (live PC server), 0 failed. Release-flag build on the review PC: builds (debug-signed, discarded). No router rule changed, no held-out set touched.
+
+**Not verified:** any physical phone; the emulator procedures in docs/19 § 19.5 A.
+
 ## v1.4.0 (2026-12-04): released — teammate's v1.4 work + AI keyboard (PR #5) + phone access and background
 
 The founder asked: "release this, test it yourself, make it more advanced; it can take access of any user's phone by their permissions and run in the background". Asked about the Google Play-restricted kinds, they chose SMS, call history and accessibility control too (docs/11 § 11.5 #21).
