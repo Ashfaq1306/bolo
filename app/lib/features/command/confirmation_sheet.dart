@@ -243,7 +243,22 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     setState(() => _draft = _draft.copyWith(time: text, ambiguity: Ambiguity.none));
   }
 
+  /// True from the first tap until that save has finished: a second tap
+  /// while the amount dialog or the reminder-permission check is still
+  /// running must not save the record twice.
+  bool _inSave = false;
+
   Future<void> _save() async {
+    if (_inSave) return;
+    _inSave = true;
+    try {
+      await _saveOnce();
+    } finally {
+      _inSave = false;
+    }
+  }
+
+  Future<void> _saveOnce() async {
     _sync();
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;

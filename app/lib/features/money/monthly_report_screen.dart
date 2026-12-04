@@ -17,7 +17,7 @@ import 'monthly_report.dart';
 /// How many months the report can look back (including this one).
 const reportMonths = 12;
 
-DateTime _since(Ref ref) => MonthReport.monthStart(ref.watch(clockProvider)(), offset: reportMonths - 1);
+DateTime _since(Ref ref) => MonthReport.monthStart(ref.watch(dhakaDayProvider), offset: reportMonths - 1);
 
 final _reportExpensesProvider = StreamProvider<List<Expense>>(
   (ref) => ref.watch(recordsRepositoryProvider).watchExpensesSince(_since(ref)),
