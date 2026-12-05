@@ -6,6 +6,7 @@ import 'tool_bridge.dart';
 import 'tool_catalog.dart';
 import 'tool_phrases.dart';
 import 'tool_phrases_phone.dart';
+import 'tool_phrases_v15.dart';
 import 'tool_types.dart';
 
 /// The parts of the phone-access tools (v1.4) the executor needs from the
@@ -211,6 +212,7 @@ class PhoneTools {
       case Tools.screenControl:
         final action = c.str('action')!;
         final label = c.str('label');
+        if (action == 'type') return _type(c, ui, say);
         if (action == 'tap') {
           if (label == null) return ToolResult(ToolStatus.needsUser, say.askLabel);
           // Send, pay, confirm, delete, allow…: refused before even asking
@@ -258,6 +260,31 @@ class PhoneTools {
     return ToolResult(ToolStatus.unsupported, say.notUnderstood);
   }
 
+  /// v1.5: writes the user's words into the text box of the app in front.
+  /// Asked first; refused for secret-looking text before asking; Android
+  /// side refuses password/PIN/OTP boxes, private apps and Settings again.
+  /// Never presses Send.
+  Future<ToolResult> _type(ToolCall c, PhoneToolUi ui, ToolPhrases say) async {
+    final text = c.str('text');
+    if (text == null) return ToolResult(ToolStatus.needsUser, say.askTypeText);
+    if (looksSecret(text)) return ToolResult(ToolStatus.unsupported, say.typeSensitive);
+    if (!await ui.confirm(say.typeConfirm(text), lang: c.lang)) return ToolResult(ToolStatus.cancelled, say.cancelled);
+    final r = await _map('screenAction', {'action': 'type', 'text': text});
+    return switch (r['status']) {
+      'done' => ToolResult(ToolStatus.handedOff, say.typed('${r['app'] ?? ''}')),
+      'needs_access' => await _openAccessibility(say),
+      'not_connected' => ToolResult(ToolStatus.needsUser, say.notConnected),
+      'no_field' => ToolResult(ToolStatus.failed, say.typeNoField),
+      'which_field' => ToolResult(ToolStatus.failed, say.typeWhichField),
+      'secure_field' => ToolResult(ToolStatus.unsupported, say.typeSecure),
+      'sensitive' => ToolResult(ToolStatus.unsupported, say.typeSensitive),
+      'no_app' || 'bolo_in_front' || 'no_window' => ToolResult(ToolStatus.failed, say.screenNoApp),
+      'private_app' => ToolResult(ToolStatus.unsupported, say.screenPrivate),
+      'protected' => ToolResult(ToolStatus.unsupported, say.screenProtected),
+      _ => ToolResult(ToolStatus.failed, say.failed),
+    };
+  }
+
   Future<ToolResult> _openAccessibility(ToolPhrases say) async {
     await bridge.invoke('openAccess', {'name': 'accessibility'});
     return ToolResult(ToolStatus.needsUser, say.specialAccessOff('accessibility'));
@@ -291,6 +318,17 @@ final riskyTapLabel = RegExp(
   r'submit|allow|accept|agree|grant|sign ?in|log ?in|login|password|pin|otp|unlock|reset)\b|'
   r'পাঠান|পাঠাও|পেমেন্ট|পে করুন|কিনুন|অর্ডার|নিশ্চিত|কনফার্ম|ট্রান্সফার|মুছুন|মুছে|ডিলিট|সাবমিট|অনুমতি|সম্মতি|লগ ?ইন|সাইন ?ইন|পাসওয়ার্ড|পিন',
 );
+
+/// Text Bolo won't type for the user (mirrors SensitiveText.kt's words):
+/// passwords, PINs, one-time codes, card numbers.
+bool looksSecret(String text) {
+  final t = text.toLowerCase();
+  if (RegExp(r'\b(otp|one[- ]time|verification code|security code|passcode|password|passwd|pin(?: code| number)?|cvv|cvc|card number|2fa)\b|ওটিপি|পাসওয়ার্ড|পাসওয়ার্ড|পিন নম্বর|পিন কোড|ভেরিফিকেশন কোড|গোপন কোড').hasMatch(t)) {
+    return true;
+  }
+  final digits = t.replaceAll(RegExp(r'[\s-]'), '');
+  return RegExp(r'^\d{13,19}$').hasMatch(digits);
+}
 
 /// Screen lines read as sentences: "Welcome!" stays, "Inbox" becomes "Inbox.".
 String joinScreenLines(String text) => text

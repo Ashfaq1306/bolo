@@ -24,6 +24,8 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import bd.bolo.bolo_app.ai.AiChannel
 import bd.bolo.bolo_app.access.AccessSettings
+import bd.bolo.bolo_app.access.BackupCrypto
+import bd.bolo.bolo_app.access.FindPhone
 import bd.bolo.bolo_app.access.BackgroundNotices
 import bd.bolo.bolo_app.access.BoloAccessibilityService
 import bd.bolo.bolo_app.access.PhoneAccess
@@ -48,6 +50,8 @@ class MainActivity : FlutterActivity() {
         const val EXTRA_ACTION = "bolo.action"
         private const val CHANNEL = "bolo/device"
         private const val REQ_PERMISSION = 4100
+        private const val REQ_SAVE_BACKUP = 4101
+        private const val REQ_OPEN_BACKUP = 4102
 
         @Volatile private var visible: MainActivity? = null
 
@@ -196,7 +200,25 @@ class MainActivity : FlutterActivity() {
                         result.success(mapOf("status" to "done", "items" to listener.current(call.argument<Int>("limit") ?: 5, only)))
                     }
                 }
-                "screenAction" -> screenAction(call.argument<String>("action") ?: "", call.argument<String>("label") ?: "", result)
+                "screenAction" -> screenAction(
+                    call.argument<String>("action") ?: "",
+                    call.argument<String>("label") ?: "",
+                    call.argument<String>("text") ?: "",
+                    result,
+                )
+                // v1.5: "where is my phone?"
+                "findPhone" -> result.success(FindPhone.start(this))
+                "findPhoneStop" -> {
+                    FindPhone.stop(this)
+                    result.success(null)
+                }
+                "findPhoneRinging" -> result.success(FindPhone.ringing)
+                // v1.5: backup files (Android's own file picker; Bolo never chooses the place).
+                "saveBackupFile" -> saveBackupFile(call.argument<String>("name") ?: "bolo-backup.bolo", call.argument<ByteArray>("bytes"), result)
+                "openBackupFile" -> openBackupFile(result)
+                "encryptBackup" -> crypt(call.argument<ByteArray>("bytes"), call.argument<String>("password"), encrypt = true, result)
+                "decryptBackup" -> crypt(call.argument<ByteArray>("bytes"), call.argument<String>("password"), encrypt = false, result)
+                "isEncryptedBackup" -> result.success(call.argument<ByteArray>("bytes")?.let(BackupCrypto::isEncrypted) == true)
                 "consumeWake" -> {
                     val had = pendingWake
                     pendingWake = false
@@ -318,18 +340,19 @@ class MainActivity : FlutterActivity() {
      * in front, then acts. Home, recents, notifications, quick settings and
      * lock act right away.
      */
-    private fun screenAction(action: String, label: String, result: MethodChannel.Result) {
+    private fun screenAction(action: String, label: String, text: String, result: MethodChannel.Result) {
         val service = BoloAccessibilityService.instance
         if (service == null) {
             result.success(mapOf("status" to if (BoloAccessibilityService.isEnabled(this)) "not_connected" else "needs_access"))
             return
         }
-        val behind = action in setOf("back", "scroll_down", "scroll_up", "tap", "read", "screenshot")
+        val behind = action in setOf("back", "scroll_down", "scroll_up", "tap", "read", "screenshot", "type")
         fun act(): Map<String, Any?> = when (action) {
             "read" -> service.readScreen()
             "scroll_down" -> service.scroll(true)
             "scroll_up" -> service.scroll(false)
             "tap" -> service.tap(label)
+            "type" -> service.typeText(text)
             else -> mapOf("status" to service.global(action))
         }
         if (!behind) {
@@ -348,6 +371,115 @@ class MainActivity : FlutterActivity() {
             }
         }
         view.postDelayed({ attempt(1) }, if (action == "screenshot") 900L else 700L)
+    }
+
+    // ---------------- backup files (v1.5) ----------------
+
+    private var pendingFile: MethodChannel.Result? = null
+    private var pendingSave: ByteArray? = null
+
+    /** Android's "save as" screen; the user picks where. "saved", "cancelled" or "failed". */
+    private fun saveBackupFile(name: String, bytes: ByteArray?, result: MethodChannel.Result) {
+        if (bytes == null || bytes.isEmpty()) {
+            result.success("failed")
+            return
+        }
+        pendingFile?.success("cancelled")
+        pendingFile = result
+        pendingSave = bytes
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/octet-stream")
+            .putExtra(Intent.EXTRA_TITLE, name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQ_SAVE_BACKUP)
+        } catch (e: ActivityNotFoundException) {
+            pendingFile = null
+            pendingSave = null
+            result.success("no_app")
+        }
+    }
+
+    /** Android's file picker; the chosen file's bytes (at most 50 MB), or null. */
+    private fun openBackupFile(result: MethodChannel.Result) {
+        pendingFile?.success(null)
+        pendingFile = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQ_OPEN_BACKUP)
+        } catch (e: ActivityNotFoundException) {
+            pendingFile = null
+            result.success(null)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_SAVE_BACKUP && requestCode != REQ_OPEN_BACKUP) return
+        val result = pendingFile ?: return
+        pendingFile = null
+        val uri = data?.data
+        if (requestCode == REQ_SAVE_BACKUP) {
+            val bytes = pendingSave
+            pendingSave = null
+            if (resultCode != RESULT_OK || uri == null || bytes == null) {
+                result.success("cancelled")
+                return
+            }
+            Thread {
+                val ok = try {
+                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
+                } catch (e: Exception) {
+                    false
+                }
+                runOnUiThread { result.success(if (ok) "saved" else "failed") }
+            }.start()
+        } else {
+            if (resultCode != RESULT_OK || uri == null) {
+                result.success(null)
+                return
+            }
+            Thread {
+                val bytes = try {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(64 * 1024)
+                        var total = 0
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            total += n
+                            if (total > 50 * 1024 * 1024) return@use null
+                            out.write(buf, 0, n)
+                        }
+                        out.toByteArray()
+                    }
+                } catch (e: Exception) {
+                    null
+                }
+                runOnUiThread { result.success(bytes) }
+            }.start()
+        }
+    }
+
+    /** Password protection, off the UI thread (the key derivation takes a moment). */
+    private fun crypt(bytes: ByteArray?, password: String?, encrypt: Boolean, result: MethodChannel.Result) {
+        if (bytes == null || password.isNullOrEmpty()) {
+            result.success(null)
+            return
+        }
+        Thread {
+            val out = try {
+                if (encrypt) BackupCrypto.encrypt(bytes, password.toCharArray()) else BackupCrypto.decrypt(bytes, password.toCharArray())
+            } catch (e: Exception) {
+                null
+            }
+            runOnUiThread { result.success(out) }
+        }.start()
     }
 
     // ---------------- actions ----------------

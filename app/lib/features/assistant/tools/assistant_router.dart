@@ -6,7 +6,9 @@ import '../../shell/planned_requests.dart';
 import '../online/wiki.dart';
 import 'records_query.dart';
 import 'router_extras.dart';
+import 'conversions.dart';
 import 'router_phone.dart';
+import 'router_v15.dart';
 import 'tool_catalog.dart';
 import 'tool_types.dart';
 
@@ -21,7 +23,7 @@ import 'tool_types.dart';
 /// Order matters: specific patterns are checked before generic ones (an
 /// "alarm" before a reminder, "camera kholo" before "open app", "gaan
 /// thamao" before "play").
-ToolCall? routeCommand(String raw, DateTime now) {
+ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   final clean = normalizeBangla(raw).trim().replaceAll(RegExp(r'\s+'), ' ');
   if (clean.isEmpty) return null;
   final t = toAsciiDigits(clean).toLowerCase();
@@ -31,6 +33,27 @@ ToolCall? routeCommand(String raw, DateTime now) {
 
   // ---- never: money transfers, passwords, OTPs (Level 3) ----
   if (_isSensitive(t)) return tool(Tools.sensitiveRequest);
+
+  // ---- v1.5: several phone actions in one sentence ("torch jalao tarpor
+  // volume barao"). Only when every part is a complete phone action on its own.
+  if (split) {
+    final steps = sequenceSteps(clean, now);
+    if (steps != null) return tool(Tools.sequence, {'count': steps.length});
+  }
+
+  // ---- v1.5: numbers in words, unit conversions, find my phone, typing
+  // into the app in front, backup, routines ----
+  final words = numberWordsRequest(clean);
+  if (words != null) return tool(Tools.numberWords, words);
+  final conversion = conversionRequest(clean);
+  if (conversion != null) return tool(Tools.convert, conversion);
+  if (isFindPhoneRequest(clean)) return tool(Tools.findPhone);
+  final typed = typeTextRequest(clean);
+  if (typed != null) return tool(Tools.screenControl, {'action': 'type', 'text': typed});
+  final backup = backupRequest(clean);
+  if (backup != null) return tool(Tools.dataBackup, {'action': backup});
+  final routine = routineRequest(clean);
+  if (routine != null) return tool(Tools.routine, {'name': routine});
 
   // ---- memory: "whenever I say Mom, I mean this contact" ----
   final alias = _aliasToRemember(t);
@@ -282,6 +305,33 @@ ToolCall? routeCommand(String raw, DateTime now) {
 }
 
 const _openWords = r'(^|[^a-z])(open|kholo|khulo|launch)([^a-z]|$)|খোলো|খুলো|খুলুন';
+
+/// The phone actions in a sentence that holds several ("টর্চ জ্বালাও তারপর
+/// ভলিউম কমাও", "set an alarm for 7 and turn off the torch"), or null.
+///
+/// Every part must be a complete action Bolo can do while staying on screen
+/// ([sequenceTools]); one that opens another app ([sequenceLastTools]) may
+/// only come last. Anything else ("ভাত আর ডাল ১২০ টাকা", "songs by Arijit
+/// and Shreya") is not split and keeps its old meaning.
+List<ToolCall>? sequenceSteps(String clean, DateTime now) {
+  final parts = splitActions(clean);
+  if (parts == null) return null;
+  final steps = <ToolCall>[];
+  for (var i = 0; i < parts.length; i++) {
+    final call = routeCommand(parts[i], now, split: false);
+    if (call == null) return null;
+    final last = i == parts.length - 1;
+    if (!sequenceTools.contains(call.id) && !(last && sequenceLastTools.contains(call.id))) return null;
+    try {
+      final valid = toolRegistry.validate(call);
+      if (toolRegistry.missingArg(valid) != null) return null;
+      steps.add(valid);
+    } on ToolValidationError {
+      return null;
+    }
+  }
+  return steps;
+}
 
 /// Uses the user's answer to a question ("কী লিখব?") to fill [slot].
 /// Returns the call unchanged if the answer didn't contain the detail.

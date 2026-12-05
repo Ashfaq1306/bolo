@@ -269,11 +269,12 @@ void main() {
   });
 
   group('registry', () {
-    test('income, repayments and monthly reports are available; insights is not', () {
+    test('income, repayments, monthly reports and (v1.5) insights are available', () {
       for (final id in [FeatureId.income, FeatureId.repayments, FeatureId.monthlyReports]) {
         expect(featureById(id).status, FeatureStatus.available, reason: id.name);
       }
-      expect(featureById(FeatureId.financeInsights).status, FeatureStatus.comingSoon);
+      expect(featureById(FeatureId.financeInsights).status, FeatureStatus.available);
+      expect(featurePage(FeatureId.financeInsights), isNotNull);
       expect(featurePage(FeatureId.monthlyReports), isNotNull);
       expect(toolsIn(FeatureGroup.finance).map((f) => f.id), contains(FeatureId.monthlyReports));
     });

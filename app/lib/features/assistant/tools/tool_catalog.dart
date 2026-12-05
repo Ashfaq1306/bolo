@@ -1,4 +1,6 @@
+import 'conversions.dart';
 import 'records_query.dart';
+import 'router_v15.dart';
 import 'tool_types.dart';
 
 /// Every action Bolo can take on the phone. The same list is the contract
@@ -103,6 +105,27 @@ abstract final class Tools {
 
   /// Opens You → Phone access ("give Bolo access", "permissions").
   static const phoneAccess = 'phone_access';
+
+  // ---- v1.5 ----
+  /// Unit conversion on the phone ("৫ কাঠা কত বর্গফুট", "10 kg to pounds").
+  static const convert = 'convert';
+
+  /// A number in words, the way cheques are written ("১২৫০০ কথায় লেখো").
+  static const numberWords = 'number_words';
+
+  /// A routine: several phone settings at once ("ghumate jacchi").
+  static const routine = 'routine';
+
+  /// Several phone actions said in one sentence ("torch jalao tarpor volume
+  /// barao"); the steps are routed again from the transcript and each one
+  /// goes through the registry, unlock and confirmation rules on its own.
+  static const sequence = 'sequence';
+
+  /// "Where is my phone?": rings loudly (alarm sound) until the user taps "Found it".
+  static const findPhone = 'find_phone';
+
+  /// Backup / restore of the records on this phone (opens You → Backup).
+  static const dataBackup = 'data_backup';
 }
 
 const chatKinds = {
@@ -133,6 +156,22 @@ const notificationAppNames = {
 const screenActions = {
   'back', 'home', 'recents', 'notifications', 'quick_settings', 'screenshot', 'lock', 'read', 'scroll_down',
   'scroll_up', 'tap', 'power_menu',
+  // v1.5: write text into the box in front (confirmed first; never presses Send).
+  'type',
+};
+
+/// Tools that may be steps of a [Tools.sequence]: phone settings and
+/// answers that keep Bolo on screen. People-facing tools (calls, messages),
+/// screen control and anything that asks for a page never are.
+const sequenceTools = {
+  Tools.flashlight, Tools.volume, Tools.ringerMode, Tools.brightness, Tools.setAlarm, Tools.setTimer,
+  Tools.mediaControl, Tools.deviceStatus, Tools.timeDate, Tools.calculate, Tools.weather, Tools.queryRecords,
+  Tools.fun, Tools.convert, Tools.numberWords,
+};
+
+/// These take Bolo off the screen, so they may only be the last step.
+const sequenceLastTools = {
+  Tools.openSettings, Tools.openApp, Tools.playMedia, Tools.navigate, Tools.openCamera, Tools.showAlarms,
 };
 
 const settingsTargets = {
@@ -476,12 +515,14 @@ const toolSpecs = <ToolSpec>[
   ),
   ToolSpec(
     id: Tools.screenControl,
-    description: 'Control the phone with the accessibility service the user switched on: back, home, recent apps, notifications, quick settings, screenshot, lock, read the app in front, scroll, or tap a button by its label (asked first). Never passwords, banking apps or send/pay/confirm buttons.',
+    description: 'Control the phone with the accessibility service the user switched on: back, home, recent apps, notifications, quick settings, screenshot, lock, read the app in front, scroll, tap a button by its label, or type text into the box in front (both asked first). Never passwords, banking apps or send/pay/confirm buttons.',
     risk: RiskLevel.low,
     needsUnlock: true,
     args: {
       'action': ArgSpec(ArgType.string, required: true, allowed: screenActions),
       'label': ArgSpec(ArgType.string, maxLength: 60),
+      // For 'type': what to write into the box in front.
+      'text': ArgSpec(ArgType.string, maxLength: 500),
     },
     permissions: ['Accessibility service (user-granted)'],
   ),
@@ -501,6 +542,50 @@ const toolSpecs = <ToolSpec>[
     risk: RiskLevel.low,
     needsUnlock: true,
   ),
+  // ---- v1.5 ----
+  ToolSpec(
+    id: Tools.convert,
+    description: 'Convert a number between units of the same kind: land (katha, bigha, decimal, acre, square feet), weight (maund, seer, tola/bhori, kg, pound), length, volume, temperature, data.',
+    risk: RiskLevel.low,
+    args: {
+      'value': ArgSpec(ArgType.string, required: true, maxLength: 20),
+      'from': ArgSpec(ArgType.string, required: true, allowed: unitIds),
+      'to': ArgSpec(ArgType.string, required: true, allowed: unitIds),
+    },
+  ),
+  ToolSpec(
+    id: Tools.numberWords,
+    description: 'Write a number in words (Bangla or English, lakh/crore), e.g. for a cheque.',
+    risk: RiskLevel.low,
+    args: {
+      'value': ArgSpec(ArgType.string, required: true, maxLength: 15),
+      'taka': ArgSpec(ArgType.boolean),
+    },
+  ),
+  ToolSpec(
+    id: Tools.routine,
+    description: "Run one of the user's routines (night, morning, meeting/class, focus, back to normal): ringer, brightness, music, torch, alarm, timer and briefing steps the user set in Plan → Routines.",
+    risk: RiskLevel.low,
+    args: {'name': ArgSpec(ArgType.string, required: true, allowed: routineNames)},
+  ),
+  ToolSpec(
+    id: Tools.sequence,
+    description: 'Several phone actions said in one sentence (2–3), run one after another.',
+    risk: RiskLevel.low,
+    args: {'count': ArgSpec(ArgType.integer, min: 2, max: 3)},
+  ),
+  ToolSpec(
+    id: Tools.findPhone,
+    description: 'Ring the phone loudly with the alarm sound (also in silent mode) until the user taps "Found it" or 30 seconds pass.',
+    risk: RiskLevel.low,
+  ),
+  ToolSpec(
+    id: Tools.dataBackup,
+    description: "Open You → Backup to save the records on this phone to a file the user picks, or restore them from one.",
+    risk: RiskLevel.low,
+    needsUnlock: true,
+    args: {'action': ArgSpec(ArgType.string, allowed: {'backup', 'restore'})},
+  ),
   ToolSpec(
     id: Tools.sensitiveRequest,
     description: 'Money transfers, passwords, OTPs. Never executed.',
@@ -519,7 +604,7 @@ const aiProposableTools = <String>{
   Tools.flashlight, Tools.volume, Tools.ringerMode, Tools.deviceStatus, Tools.timeDate, Tools.calculate,
   Tools.setAlarm, Tools.setTimer, Tools.showAlarms, Tools.openSettings, Tools.navigate, Tools.mediaControl,
   Tools.openCamera, Tools.openApp, Tools.playMedia, Tools.queryRecords, Tools.briefing, Tools.fun,
-  Tools.brightness,
+  Tools.brightness, Tools.convert, Tools.numberWords, Tools.routine, Tools.findPhone,
   // People-facing: always confirmed by the user, then handed to another app.
   Tools.call, Tools.sendMessage, Tools.sendEmail, Tools.saveContact,
   // Needs the user's explicit consent before any text leaves the phone.
