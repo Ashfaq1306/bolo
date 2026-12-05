@@ -18,6 +18,7 @@ import 'package:bolo_app/features/assistant/tools/tool_catalog.dart';
 import 'package:bolo_app/features/assistant/tools/tool_executor.dart';
 import 'package:bolo_app/features/assistant/tools/tool_types.dart';
 import 'package:bolo_app/features/backup/backup_service.dart';
+import 'package:bolo_app/features/command/on_device_parser.dart';
 import 'package:bolo_app/features/money/budgets_savings.dart';
 import 'package:bolo_app/features/money/spending_insights.dart';
 import 'package:bolo_app/features/records/drift_records_repository.dart';
@@ -376,6 +377,16 @@ void main() {
       await expectLater(service.restore(evil), throwsA(anything));
       expect(await db.customSelect('SELECT COUNT(*) AS n FROM expenses').getSingle().then((r) => r.data['n']), 0);
     });
+  });
+
+  test('Banglish routine words get a Bangla reply; "remind koro" is not part of the title (found on the emulator)', () {
+    expect(replyLanguage('ghumate jacchi'), 'bn');
+    expect(replyLanguage('meeting sesh'), 'bn');
+    expect(replyLanguage("I'm going to sleep now"), 'en');
+    expect(parseOnDevice('kal sokal 9 tay doctor er kache jete hobe remind koro', now)['title'], 'doctor er kache jete hobe');
+    // "4 tay e…" took the first letter of the next word ("lectric bill").
+    expect(parseOnDevice('porshu bikal 4 tay electric bill dite hobe remind koro', now)['title'], 'electric bill dite hobe');
+    expect(parseOnDevice('kal sokal e office jabo mone koriye dio', now)['title'], 'office jabo');
   });
 
   test('budget model used by insights is the same one Budgets uses', () {

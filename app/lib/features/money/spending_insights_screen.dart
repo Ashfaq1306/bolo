@@ -112,10 +112,12 @@ class SpendingInsightsScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(4),
                               child: LinearProgressIndicator(value: e.value / maxCat, minHeight: 8),
                             ),
-                            Text(
-                              t('গত মাসে এই সময়ে: ${tk(i.lastByCategory[e.key] ?? 0)}', 'This point last month: ${tk(i.lastByCategory[e.key] ?? 0)}'),
-                              style: theme.textTheme.bodySmall,
-                            ),
+                            // Only when there is last month to compare with.
+                            if (i.lastMonthTotal > 0)
+                              Text(
+                                t('গত মাসে এই সময়ে: ${tk(i.lastByCategory[e.key] ?? 0)}', 'This point last month: ${tk(i.lastByCategory[e.key] ?? 0)}'),
+                                style: theme.textTheme.bodySmall,
+                              ),
                           ]),
                         ),
                     ]),

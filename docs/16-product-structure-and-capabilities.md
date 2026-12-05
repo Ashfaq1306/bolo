@@ -1,6 +1,6 @@
 # 16. Product structure, navigation and capability registry
 
-Status: product shell (PR #7), Plan v2 (PR #8, § 16.10), Finance v2 (PR #9, § 16.11) and budgets and savings goals (PR #10, § 16.12) merged 2026-12-02; phone access (§ 16.13) added 2026-12-04. **Released in v1.4.0** (2026-12-04).
+Status: product shell (PR #7), Plan v2 (PR #8, § 16.10), Finance v2 (PR #9, § 16.11) and budgets and savings goals (PR #10, § 16.12) merged 2026-12-02; phone access (§ 16.13) added 2026-12-04 (**released in v1.4.0**); insights, conversions, routines, several actions at once, find my phone, type by voice and backup (§ 16.14) added 2026-12-06 (**v1.5.0**).
 
 This document describes what Bolo *is structured to become*, and, separately and precisely, what of it works today. Where the two differ, the app says so on screen (§ 16.4).
 
@@ -58,9 +58,9 @@ Honesty rules (enforced by tests in `test/assistant_shell_test.dart`):
 
 Changing a status is a product decision: update this table and `CAPABILITY_MATRIX.md` in the same change.
 
-## 16.5 Capability matrix (generated from the registry, 2026-12-04, v1.4 phone access)
+## 16.5 Capability matrix (generated from the registry, 2026-12-06, v1.5)
 
-38 available · 2 need setup · 36 coming soon · 0 beta · 0 unavailable (76 total).
+45 available · 2 need setup · 32 coming soon · 0 beta · 0 unavailable (79 total).
 
 **Plan**
 
@@ -73,7 +73,7 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `notes` | Notes | ✅ Available | Own screen (from its tab) | — |
 | `completed` | Completed | ✅ Available | Own screen (from its tab) | — |
 | `calendar` | Calendar | ⏳ Coming soon | Info page | calendar |
-| `routines` | Routines | ⏳ Coming soon | Info page | — |
+| `routines` | Routines (v1.5) | ✅ Available | Own screen (from its tab) | — (each step's own access: Do Not Disturb, brightness) |
 | `habits` | Habits | ⏳ Coming soon | Info page | — |
 | `goals` | Goals | ⏳ Coming soon | Info page | — |
 
@@ -90,7 +90,7 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `budgets` | Budgets | ✅ Available | Own screen (from its tab) | — |
 | `savings_goals` | Savings goals | ✅ Available | Own screen (from its tab) | — |
 | `monthly_reports` | Monthly reports | ✅ Available | Own screen (from its tab) | — |
-| `finance_insights` | Insights | ⏳ Coming soon | Info page | — |
+| `finance_insights` | Spending insights (v1.5) | ✅ Available | Own screen (from its tab) | — |
 | `money_sms` | Money SMS (v1.4) | ✅ Available | Own screen (from its tab) | sms |
 
 **Explore · Knowledge and documents**
@@ -124,7 +124,7 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `general_questions` | Quick answers | 🔑 Needs setup | Ask Bolo (Home) | — |
 | `weather` | Weather | 🔑 Needs setup | Ask Bolo (Home) | — |
 | `translation` | Translation | ⏳ Coming soon | Info page | — |
-| `conversions` | Time and unit conversions | ⏳ Coming soon | Info page | — |
+| `conversions` | Conversions (v1.5) | ✅ Available | Ask Bolo (Home) | — |
 | `local_discovery` | Nearby places | ⏳ Coming soon | Info page | — |
 | `travel_planning` | Travel planning | ⏳ Coming soon | Info page | — |
 | `shopping_research` | Shopping research | ⏳ Coming soon | Info page | — |
@@ -162,6 +162,9 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `notification_reading` | Read notifications | ✅ Available | Ask Bolo (Home) | notification access |
 | `sms_reading` | Read SMS | ✅ Available | Ask Bolo (Home) | sms |
 | `brightness_control` | Brightness | ✅ Available | Ask Bolo (Home) | modify system settings |
+| `find_phone` | Find my phone (v1.5) | ✅ Available | Ask Bolo (Home) | — |
+| `type_by_voice` | Type by voice (v1.5) | ✅ Available | Ask Bolo (Home) | accessibility |
+| `multi_command` | Several actions at once (v1.5) | ✅ Available | Ask Bolo (Home) | — |
 
 **You**
 
@@ -179,7 +182,7 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `personality` | Assistant style | ⏳ Coming soon | Info page | — |
 | `connected_services` | Connected services | ⏳ Coming soon | Info page | — |
 | `plans` | Plans | ⏳ Coming soon | Info page | — |
-| `data_management` | Your data | ⏳ Coming soon | Info page | — |
+| `data_management` | Backup & restore (v1.5) | ✅ Available | Own screen (from its tab) | — (Android's file picker) |
 | `help` | Help and support | ⏳ Coming soon | Info page | — |
 | `phone_access` | Phone access (v1.4) | ✅ Available | Own screen (from its tab) | — (it is where each one is allowed) |
 
@@ -314,3 +317,23 @@ The founder asked for Bolo to "take access of any user's phone by their permissi
 **Safety rules (enforced in code, tested):** OTP/PIN/password/card-number SMS and notifications are dropped on the phone (`SensitiveText`); screen control never reads password fields, private apps (banking, bKash, Nagad, authenticators, the user's list) or Android's settings/permission/installer screens, and never presses send, pay, confirm, delete, install, allow or sign-in (refused before asking, and again on the phone); every tap and call-back is confirmed; nothing read is stored, logged or sent; answers are private conversation turns (hidden over the lock screen) and the tools are not AI-proposable; all but brightness need an unlocked phone.
 
 **Evaluation:** held-out set 9 (60 sentences, 12 negatives; written and committed before the router rules) scored 60/60 once: an upper bound (same author). Every earlier set is unchanged. Emulator (Android 17, release build): every capability above was exercised, including the permission dialogs and settings pages, a simulated missed call and call-back, emulator SMS from "bKash" and "16216", posted notifications with an OTP, the Messages app behind Bolo for read/tap/scroll/screenshot, lock, the update notice and the quick tile (PROGRESS.md v1.4.0). **Not tested on a physical phone**, and not under Android 13+'s restricted-settings block (adb installs aren't restricted).
+
+## 16.14 v1.5: insights, conversions, routines, several actions, find my phone, typing, backup (2026-12-06)
+
+The founder asked to "make it more advanced … at the highest level" and to test it. Everything below runs on the phone; nothing new leaves it.
+
+| Capability | What it does | Where it lives |
+|---|---|---|
+| Spending insights | Finance → Insights and "where is my money going?", "am I spending more than last month?", "খরচের বিশ্লেষণ দাও": this month so far, daily average, change against the **same point** of last month, where the money goes (by category, with last month alongside), the category that grew most (≥ ৳500 and ≥ 30 %), what is left of this month's income, budgets over/near, and a month-end **estimate** shown only after a week with ≥ 5 expenses and labelled as one | `money/spending_insights.dart`, `spending_insights_screen.dart`, `query_records` `spending_insights` |
+| Conversions | "৫ কাঠা কত বর্গফুট", "1 mon e koto kg", "convert 10 kg to pounds", "100 °F in Celsius", "5 feet 6 inch koto cm": land (কাঠা 720 sq ft, বিঘা 20 কাঠা, শতাংশ 435.6 sq ft, acre, hectare; the answer says local sizes differ), weight (মণ 37.3242 kg, সের, ছটাক, ভরি/তোলা 11.664 g, kg, lb), length (হাত, গজ, ফুট…), volume, temperature, data. Numbers in words for cheques ("১২৫০০ কথায় লেখো" → "বারো হাজার পাঁচশত টাকা মাত্র", plus English) | `tools/conversions.dart`, tools `convert`, `number_words` |
+| Routines | Plan → Routines: night ("ঘুমাতে যাচ্ছি"), morning ("ঘুম থেকে উঠলাম"), meeting/class/prayer ("মিটিংয়ে আছি", "class e dhukchi", "namaz e jacchi"), focus ("পড়তে বসছি"), back to normal ("meeting sesh"). Steps the user switches on: ringer, brightness, pause music, torch off, an alarm or timer in the Clock app, the briefing. No alarm unless the user sets a time. Silent falls back to vibrate without Do Not Disturb access, and no settings page opens in the middle of a routine; the reply says what really changed | `assistant/routines/`, tool `routine` |
+| Several actions at once | "টর্চ জ্বালাও তারপর ভলিউম কমাও", "set an alarm for 7 and turn off the torch": split on then/and/তারপর/আর/ar/comma only when **every** part is a complete phone action Bolo does while staying on screen; one that opens another app may only come last; calls, messages and screen control never. Each step goes through the registry, unlock and confirmation rules on its own | `assistant_router.dart` `sequenceSteps`, tool `sequence` |
+| Find my phone | "আমার ফোন কোথায়", "ring my phone": alarm sound at full alarm volume (heard on silent too) and vibration for up to 30 s, a "পেয়েছি / Found it" screen; the alarm volume is put back. Works over the lock screen (nothing private is shown) | `access/FindPhone.kt`, `phone/find_phone_screen.dart` |
+| Type by voice | "এখানে লেখো আমি আসছি", "type koro happy birthday": after a confirmation, writes into the focused box of the app in front (or the only box on screen). Never password/PIN/OTP/card boxes (the keyboard's `SecureFieldPolicy`), private apps or Android settings; secret-looking text is refused before asking; **never presses Send**. The typed text is the user's own words, not the number-normalised transcript | `BoloAccessibilityService.typeText`, `phone_tools.dart` |
+| Backup & restore | You → Backup ("backup nao", "restore my data"): every record of this phone (tombstones included) in one file saved where the **user** chooses (Android's file picker), optionally protected with a password (AES-256-GCM, PBKDF2-SHA256 120k, `BackupCrypto.kt`). Restore only adds and updates (newer `updated_at` wins), never deletes, in one transaction; only real column names reach the SQL; reminders are rescheduled. Answers docs/18's "a lost or reset phone loses everything" | `backup/backup_service.dart`, `backup_screen.dart`, `MainActivity` |
+
+**Evaluation:** held-out set 10 (66 sentences, 22 per style, 12 negatives; committed before any router change, `a60b8ad`; SHA-256 `1f8b069ba5a348c55eb0af5a1e87aaf4e795823dacf9858e89ad2e7a6a620e61`) scored **65/66** on its single run. The miss was real: "এখানে লেখো আমি পাঁচ মিনিটে আসছি" would have typed "5 মিনিটে" (the number reader runs before routing); capture now types the user's own words. Same author as the rules: an upper bound. Every earlier set is unchanged; tuning set 461/461 with 51 new development cases.
+
+**Emulator (Android 17, release build, 2026-12-06):** v1.4.0 → v1.5.0 update kept every record; ten force-stops during the first launch of a fresh install, then a normal start (docs/19 A2); insights screen and voice answer; conversions and numbers in words; a two-action sentence; night, morning and back-to-normal routines (ringer read back from Android); find my phone (alarm player started, stopped on "Found it", volume restored); typing into Messages (text appeared, nothing sent); a password-protected backup (file starts with `BOLOENC1`, no readable text), then uninstall, reinstall and restore (wrong password refused; all 5 records back, reminder rescheduled). **Not tested on a physical phone.**
+
+**Fixed on the way (found on the emulator):** Banglish routine words ("ghumate jacchi", "meeting sesh") were answered in English; reminder titles kept "remind koro"; "4 tay electric bill" lost the "e" of "electric" (an older bug in the title cleaner).

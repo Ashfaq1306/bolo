@@ -59,6 +59,21 @@ Every item is opt-in: Android's own dialog/page on first use, or You → Phone a
 | Reading OTPs, sending SMS by itself, paying or confirming in other apps | — | ⛔ Never (by design) |
 | Google Play listing with SMS / call log / accessibility | needs Google's declarations | 🔑 Needs authorization (docs/11 § 11.5 #21) |
 
+## v1.5.0: insights, conversions, routines, several actions, find my phone, typing, backup
+
+Details: [docs/16 § 16.14](docs/16-product-structure-and-capabilities.md). Held-out set 10: 65/66 (upper bound).
+
+| Capability | How | Status |
+|---|---|---|
+| "Where is my money going?", "am I spending more than last month?", Finance → Insights | This month vs the same point last month, by category, what grew, income left, budgets; month-end estimate only after a week (labelled) | ✅ Tested (unit + emulator) |
+| "৫ কাঠা কত বর্গফুট", "1 mon e koto kg", "10 kg to pounds", "100 °F in Celsius" | Bangladeshi land/weight units + metric/imperial, temperature, data, on the phone | ✅ Tested (unit + emulator) |
+| "১২৫০০ কথায় লেখো" (cheque words) | Bangla (শত, হাজার, লক্ষ, কোটি) and English (lakh/crore) | ✅ Tested (unit + emulator) |
+| Routines: "ঘুমাতে যাচ্ছি", "ghum theke uthlam", "মিটিংয়ে আছি", "porte boshchi", "meeting sesh" | Plan → Routines; ringer, brightness, pause music, torch off, Clock alarm/timer, briefing; silent → vibrate without DND access | ✅ Tested (emulator, ringer read back) |
+| Several phone actions in one sentence ("torch jalao tarpor volume barao") | 2–3 complete phone actions, each checked on its own; never calls/messages; app-opening step only last | 🟡 Partial (phone actions only; records and messages in one sentence still need the AI planner) · ✅ Tested |
+| "আমার ফোন কোথায়?" / "ring my phone" | Alarm sound at full alarm volume, also on silent, 30 s or "Found it"; volume restored | ✅ Tested (emulator) · 📱 by hands-free voice |
+| "এখানে লেখো …" / "type …" into another app | Accessibility `ACTION_SET_TEXT` after a confirmation; never secret boxes, private apps, Settings; never presses Send | ✅ Tested (emulator, Messages) · 📱 Needs phone (other apps' boxes) |
+| Backup & restore (You → Backup, "backup nao") | File the user saves via Android's picker; optional password (AES-256-GCM); restore adds/updates, never deletes | ✅ Tested (unit + emulator: backup, reinstall, restore) |
+
 ## Assistant features (v1.3.0)
 
 | Capability | How | Status |
@@ -66,7 +81,7 @@ Every item is opt-in: Android's own dialog/page on first use, or You → Phone a
 | Daily briefing ("good morning", "brief me") | Greeting + name, date + Bangla date, weather (if allowed), today's plan and yesterday's spending (only when unlocked), low battery | ✅ Tested (unit + emulator) |
 | Bangla calendar date | Revised Bangladesh calendar (2019 rules), with the season | ✅ Tested |
 | Weather for a city, today / tomorrow | Open-Meteo (no key); 33 known cities; only after "online answers" consent | ✅ Tested (unit + emulator, live) |
-| Weather for the phone's location | Bolo doesn't read location (purpose-tied permissions only) | ⏳ Not yet (choose the city in Settings) |
+| Weather for the phone's location | v1.4: with the location permission, rounded to about 10 km | ✅ Tested (emulator, mock location) |
 | "Who is / what is …" answers | Wikipedia (bn/en), topic only, after consent; otherwise the normal web search is offered | ✅ Tested (unit + emulator, live) · 🟡 quality depends on Wikipedia's first hits |
 | General conversation, any question | Needs the conversational AI backend (docs/14 § 14.5) | 🔑 Needs authorization |
 | Remember the user's name | "my name is …" with confirmation; Settings → You and Bolo | ✅ Tested |
@@ -143,7 +158,7 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Who owes whom ("Karim borrowed 1000 from me", "করিম আমার কাছে ৫০০ পাবে", "rahim amake dhar dilo") | Subject/object rules in Bangla, Banglish and English; negation and repayments handled; unclear → Bolo asks, never guesses; direction shown as a sentence (v1.3 finalization) | ✅ Tested (unit/widget; held-out set 4 54/54, an upper bound) · 📱 by voice |
 | Partial repayments | The ledger can only settle a whole entry; the card blocks a smaller repayment and explains | 🟡 Partial (needs a schema change, docs/11 § 11.5 #14) |
 | Questions about my records | "how much did I spend this month?", "biggest expense", "আজ কী কী কাজ আছে", "which one first?", "kar kache koto pabo" | `query_records`: read-only, from the records on this phone, needs an unlocked phone (v1.3). Before: Google search | ✅ Tested (unit; repeating reminders included since the hardening) · 🟡 "which first" uses due dates only (no screen sets "important"), docs/14 § 14.6 |
-| Several tasks in one sentence ("remind me…, email…, and call…") | Needs the AI planner | ⏳ Not yet |
+| Several tasks in one sentence ("remind me…, email…, and call…") | Phone actions only since v1.5 ("torch jalao tarpor volume barao"); records and messages together still need the AI planner | 🟡 Partial |
 | Explain / translate what's on screen | Assist context or MediaProjection, with consent | ⏳ Not yet |
 
 ## Brain, AI, security
