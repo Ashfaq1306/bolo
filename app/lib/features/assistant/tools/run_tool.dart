@@ -31,6 +31,11 @@ import '../../money/budgets_screen.dart';
 import '../../money/savings_screen.dart';
 import '../../phone/money_sms_screen.dart';
 import '../../phone/phone_access_screen.dart';
+import '../../phone/find_phone_screen.dart';
+import '../../backup/backup_screen.dart';
+import '../../money/spending_insights_screen.dart';
+import '../routines/routines_screen.dart';
+import 'assistant_router.dart';
 
 /// Runs one step of a phone action conversation (BOLO_ARCHITECTURE.md § Flow):
 /// validate → ask for a missing detail (and listen) → unlock if needed →
@@ -45,7 +50,12 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   // Answers about the user's records stay out of any future AI context (F15).
   // So do calls, SMS, notifications, calendar, location and screen text (v1.4):
   // never shown over the lock screen, never AI context.
-  final fromRecords = proposed.id == Tools.queryRecords || proposed.id == Tools.briefing || privatePhoneTools.contains(proposed.id);
+  // Routines may include the briefing, and several actions may include a records question (v1.5).
+  final fromRecords = proposed.id == Tools.queryRecords ||
+      proposed.id == Tools.briefing ||
+      proposed.id == Tools.routine ||
+      proposed.id == Tools.sequence ||
+      privatePhoneTools.contains(proposed.id);
 
   // The reply becomes Bolo's turn in the conversation, which the home
   // screen shows as a chat bubble (it used to be a 5-second snackbar that
@@ -95,7 +105,10 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   }
 
   final spec = toolRegistry[call.id]!;
-  if (spec.needsUnlock) {
+  // Several actions at once: unlock first if any of them needs it.
+  final stepsNeedUnlock = call.id == Tools.sequence &&
+      (sequenceSteps(call.transcript, ref.read(clockProvider)())?.any((s) => toolRegistry[s.id]?.needsUnlock == true) ?? false);
+  if (spec.needsUnlock || stepsNeedUnlock) {
     // Ask the user to unlock if needed (fails closed). The executor checks
     // again before acting.
     if (!await ensureUnlocked(ref.read(deviceBridgeProvider))) {
@@ -275,6 +288,11 @@ class FlutterToolUi implements ToolUi {
       'savings' => const SavingsScreen(),
       'phone_access' => const PhoneAccessScreen(),
       'money_sms' => const MoneySmsScreen(),
+      // v1.5
+      'find_phone' => const FindPhoneScreen(),
+      'backup' => BackupScreen(action: args['action'] as String?),
+      'routines' => const RoutinesScreen(),
+      'insights' => const SpendingInsightsScreen(),
       _ => null,
     };
     if (screen == null) return false;

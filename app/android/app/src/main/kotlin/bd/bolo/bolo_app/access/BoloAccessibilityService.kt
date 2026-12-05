@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -20,7 +21,9 @@ import bd.bolo.bolo_app.ai.SensitiveText
  * - system buttons: back, home, recent apps, notifications, quick settings,
  *   screenshot, lock screen;
  * - read the text of the app behind Bolo aloud;
- * - scroll that app, or tap a button in it by its label (Bolo asks first).
+ * - scroll that app, or tap a button in it by its label (Bolo asks first);
+ * - (v1.5) write text the user dictated into the text box in front (asked
+ *   first); it never presses Send, the user does.
  *
  * What it never does (enforced here, not only in Flutter):
  * - read or tap password fields, private apps (banking, bKash, Nagad,
@@ -195,6 +198,72 @@ class BoloAccessibilityService : AccessibilityService() {
             for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
         }
         return mapOf("status" to "not_scrollable")
+    }
+
+    /** Editable, visible boxes on screen (at most [max] looked at). */
+    private fun editableFields(root: AccessibilityNodeInfo, max: Int = 600): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+        var seen = 0
+        while (queue.isNotEmpty() && seen < max) {
+            val n = queue.removeFirst()
+            seen++
+            if (n.isEditable && n.isVisibleToUser) out += n
+            for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
+        }
+        return out
+    }
+
+    /** Password, PIN, OTP, card boxes (the keyboard's own rules, SecureFieldPolicy). */
+    private fun isSecretField(field: AccessibilityNodeInfo, pkg: String): Boolean {
+        if (field.isPassword) return true
+        val hint = if (Build.VERSION.SDK_INT >= 26) field.hintText?.toString() else null
+        return SecureFieldPolicy.evaluate(
+            inputType = field.inputType,
+            imeOptions = 0,
+            hint = hint ?: field.contentDescription?.toString(),
+            fieldName = field.viewIdResourceName,
+            packageName = pkg,
+            privateApps = privateApps(),
+            stopped = false,
+        ).secure
+    }
+
+    /**
+     * Writes [text] at the end of the text box in front: the focused box, or
+     * the only box on screen. Refuses secret boxes and secret-looking text;
+     * presses nothing (the user sends it).
+     */
+    fun typeText(text: String): Map<String, Any?> {
+        val clean = text.trim()
+        if (clean.isEmpty()) return mapOf("status" to "invalid")
+        if (SensitiveText.isSensitive(clean)) return mapOf("status" to "sensitive")
+        val (root, why) = frontWindow()
+        if (root == null) return mapOf("status" to why)
+        val pkg = root.packageName.toString()
+        val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable && it.isVisibleToUser }
+        val field = focused ?: editableFields(root).let { all ->
+            when (all.size) {
+                0 -> return mapOf("status" to "no_field", "app" to appLabel(pkg))
+                1 -> all.single()
+                else -> return mapOf("status" to "which_field", "app" to appLabel(pkg))
+            }
+        }
+        if (isSecretField(field, pkg)) return mapOf("status" to "secure_field", "app" to appLabel(pkg))
+        val shown = field.text?.toString().orEmpty()
+        val hint = if (Build.VERSION.SDK_INT >= 26) field.hintText?.toString() else null
+        val showingHint = (Build.VERSION.SDK_INT >= 26 && field.isShowingHintText) || (hint != null && shown == hint)
+        val existing = if (showingHint) "" else shown
+        val joined = when {
+            existing.isBlank() -> clean
+            existing.endsWith(" ") || existing.endsWith("\n") -> existing + clean
+            else -> "$existing $clean"
+        }
+        val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, joined) }
+        if (!field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return mapOf("status" to "failed", "app" to appLabel(pkg))
+        field.refresh()
+        val after = field.text?.toString()
+        return mapOf("status" to if (after == null || after.contains(clean)) "done" else "failed", "app" to appLabel(pkg))
     }
 
     /** Finds a button by its visible label in the app in front and presses it. */

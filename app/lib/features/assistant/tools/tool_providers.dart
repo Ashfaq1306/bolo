@@ -6,6 +6,7 @@ import '../../records/models.dart';
 import '../memory/contact_aliases.dart';
 import '../online/online_answers.dart';
 import '../profile/user_profile.dart';
+import '../routines/routines.dart';
 import '../unlock_gate.dart';
 import 'records_query.dart';
 import 'tool_bridge.dart';
@@ -41,6 +42,9 @@ class ContactAliasesNotifier extends Notifier<Map<String, ContactChoice>> {
   }
 }
 
+/// The user's routines (v1.5, Plan → Routines); settings on this phone.
+final routineStoreProvider = Provider<RoutineStore>((ref) => RoutineStore(ref.watch(sharedPreferencesProvider)));
+
 final toolExecutorProvider = Provider<ToolExecutor>(
   (ref) => ToolExecutor(
     bridge: ref.watch(toolBridgeProvider),
@@ -50,6 +54,7 @@ final toolExecutorProvider = Provider<ToolExecutor>(
     online: HttpOnlineAnswers(),
     // Only text the user reviewed and saved in the note sheet arrives here.
     saveNote: (text) async => await ref.read(notesRepositoryProvider).add(text) != null,
+    routines: ref.watch(routineStoreProvider),
     unlockCheck: ref.watch(unlockCheckProvider),
     clock: ref.watch(clockProvider),
   ),

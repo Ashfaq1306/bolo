@@ -3,6 +3,7 @@ import '../../../core/dhaka_time.dart';
 import '../../../core/money.dart';
 import '../../money/budgets_savings.dart';
 import '../../money/local_finance.dart';
+import '../../money/spending_insights.dart';
 import '../../records/models.dart';
 import '../../reminders/reminder_occurrence.dart';
 
@@ -34,9 +35,12 @@ abstract final class RecordQueries {
   /// "how much have I saved?"
   static const savingsStatus = 'savings_status';
 
+  /// v1.5: "where is my money going?", "am I spending more than last month?"
+  static const spendingInsights = 'spending_insights';
+
   static const all = {
     spentToday, spentWeek, spentMonth, biggestExpense, todayPlan, tasks, reminders, prioritize, owedToMe, iOwe,
-    incomeMonth, budgetStatus, savingsStatus,
+    incomeMonth, budgetStatus, savingsStatus, spendingInsights,
   };
 }
 
@@ -48,7 +52,8 @@ class RecordsSnapshot {
   final List<Reminder> reminders;
   final List<TaskItem> tasks;
 
-  /// Expenses since the start of the month or 7 days ago, whichever is earlier.
+  /// Expenses since the start of last month (v1.5: for comparisons) or 7
+  /// days ago, whichever is earlier.
   final List<Expense> expenses;
   final List<LedgerEntry> openLedger;
 
@@ -62,11 +67,13 @@ class RecordsSnapshot {
 
 typedef RecordsReader = Future<RecordsSnapshot> Function();
 
-/// From when [RecordsReader] must read expenses.
+/// From when [RecordsReader] must read expenses: the start of last month
+/// (spending insights compare with it), or 7 days ago if that is earlier.
 DateTime expensesSince(DateTime now) {
-  final month = DhakaTime.startOfMonth(now);
+  final d = DhakaTime.toDhaka(DhakaTime.startOfMonth(now));
+  final lastMonth = DhakaTime.startOfMonth(DhakaTime.at(d.year, d.month - 1, 1, 12));
   final week = DhakaTime.startOfDay(now).subtract(const Duration(days: 6));
-  return week.isBefore(month) ? week : month;
+  return week.isBefore(lastMonth) ? week : lastMonth;
 }
 
 /// Which records question [raw] asks, or null.
@@ -87,6 +94,9 @@ String? recordQuery(String raw) {
   }
 
   final spendWord = r'spen[dt]|spending|expenses?|khoroch|khorch|kharach|খরচ';
+  // v1.5 insights: "where is my money going", "analyse my spending",
+  // "গত মাসের চেয়ে কি বেশি খরচ করছি" (asked, never with an amount).
+  if (!has(r'\d') && isSpendingInsightsQuestion(t)) return RecordQueries.spendingInsights;
   // Budgets and savings (asked, no amount): "how much of my food budget is
   // left", "am I over budget", "কত টাকা জমালাম", "amar savings koto".
   final budgetWord = r'budget|বাজেট|bajet';
@@ -154,6 +164,22 @@ String? recordQuery(String raw) {
   return null;
 }
 
+/// "Insights on my spending", "where is my money going", "খরচের বিশ্লেষণ",
+/// "taka kothay jacche", "spending more than last month?". [t]: lower-cased,
+/// normalized, ASCII digits.
+bool isSpendingInsightsQuestion(String t) {
+  bool has(String p) => RegExp(normalizeBangla(p)).hasMatch(t);
+  const money = r'spen[dt]|spending|expenses?|money|khoroch|khorch|kharach|taka|খরচ|টাকা';
+  if (has(r'insights?|analy[sz]e|analysis|analyses|breakdown|bishleshon|bisleshon|bisleshan|বিশ্লেষণ|অ্যানালাইসিস|এনালাইসিস') && has(money)) return true;
+  if (has(r'spending (pattern|habit|trend)s?|how am i doing with (my )?money|where (is|does|did) (all |most of |the )?(my )?money (go|going|gone|went)|where.{0,20}my money (is )?(going|goes|go)')) return true;
+  // "taka kothay (beshi) jacche", "টাকা কোথায় যাচ্ছে", "কোথায় বেশি খরচ"
+  if (has(r'(taka|টাকা).{0,20}(kothay|kothai|কোথায়).{0,15}(jacche|jay|jaay|gelo|যাচ্ছে|যায়|গেল)|(kothay|kothai|কোথায়) (beshi|sobcheye beshi|বেশি|সবচেয়ে বেশি) (khoroch|khorch|খরচ)')) return true;
+  // Compared with last month: "gotomasher cheye beshi khoroch", "more than last month".
+  final lastMonth = has(r'last month|previous month|got[oa] ?ma(sh|s)(er|e)?|ager ma(sh|s)(er|e)?|গত মাস|আগের মাস');
+  final compare = has(r'more|less|than|compar|cheye|theke|tulonay|tulona|beshi|kom|চেয়ে|থেকে|তুলনায়|তুলনা|বেশি|কম');
+  return lastMonth && compare && has(r'spen[dt]|spending|expenses?|khoroch|khorch|kharach|খরচ');
+}
+
 /// The spoken/shown answer for [what], computed from [s]. [lang] is 'bn' or 'en'.
 String answerRecordQuery(String what, RecordsSnapshot s, DateTime now, String lang) {
   final en = lang == 'en';
@@ -185,6 +211,9 @@ String answerRecordQuery(String what, RecordsSnapshot s, DateTime now, String la
           : (en ? '${name(p)}: ${tk(p.remainingPoisha)} left of ${tk(p.budget.limitPoisha)}' : '${name(p)}: ${tk(p.budget.limitPoisha)}-এর মধ্যে বাকি ${tk(p.remainingPoisha)}');
       final shown = progress.take(3).map(line).join(en ? '. ' : '। ');
       return '$shown${more(progress.length - 3)}${en ? '.' : '।'}';
+
+    case RecordQueries.spendingInsights:
+      return SpendingInsights.compute(now: now, expenses: s.expenses, incomes: s.incomes, budgets: s.budgets).describe(lang);
 
     case RecordQueries.savingsStatus:
       if (s.goals.isEmpty) return en ? 'You have no savings goals yet.' : 'এখনো কোনো সঞ্চয়ের লক্ষ্য নেই।';

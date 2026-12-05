@@ -163,6 +163,10 @@ enum FeatureId {
   notificationReading,
   smsReading,
   brightnessControl,
+  // Explore: phone (v1.5)
+  findPhone,
+  typeByVoice,
+  multiCommand,
   // You
   profile,
   languages,
@@ -228,7 +232,7 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.completed, FeatureGroup.plan, _a, Icons.done_all_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.calendar, FeatureGroup.plan, _soon, Icons.calendar_month_rounded,
       permissions: {FeaturePermission.calendar}),
-  BoloFeature(FeatureId.routines, FeatureGroup.plan, _soon, Icons.repeat_rounded),
+  BoloFeature(FeatureId.routines, FeatureGroup.plan, _a, Icons.repeat_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.habits, FeatureGroup.plan, _soon, Icons.local_florist_rounded),
   BoloFeature(FeatureId.goals, FeatureGroup.plan, _soon, Icons.flag_rounded),
 
@@ -246,7 +250,7 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.budgets, FeatureGroup.finance, _a, Icons.pie_chart_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.savingsGoals, FeatureGroup.finance, _a, Icons.track_changes_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.monthlyReports, FeatureGroup.finance, _a, Icons.summarize_rounded, destination: FeatureDestination.page),
-  BoloFeature(FeatureId.financeInsights, FeatureGroup.finance, _soon, Icons.lightbulb_rounded),
+  BoloFeature(FeatureId.financeInsights, FeatureGroup.finance, _a, Icons.lightbulb_rounded, destination: FeatureDestination.page),
   BoloFeature(FeatureId.moneySms, FeatureGroup.finance, _a, Icons.sms_rounded,
       destination: FeatureDestination.page, permissions: {FeaturePermission.sms}),
 
@@ -284,7 +288,8 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.weather, FeatureGroup.everyday, _setup, Icons.wb_sunny_rounded,
       destination: FeatureDestination.assistant, setup: SetupRequirement.onlineAnswers),
   BoloFeature(FeatureId.translation, FeatureGroup.everyday, _soon, Icons.translate_rounded),
-  BoloFeature(FeatureId.conversions, FeatureGroup.everyday, _soon, Icons.swap_horiz_rounded),
+  BoloFeature(FeatureId.conversions, FeatureGroup.everyday, _a, Icons.swap_horiz_rounded,
+      destination: FeatureDestination.assistant),
   BoloFeature(FeatureId.localDiscovery, FeatureGroup.everyday, _soon, Icons.place_rounded),
   BoloFeature(FeatureId.travelPlanning, FeatureGroup.everyday, _soon, Icons.luggage_rounded),
   BoloFeature(FeatureId.shoppingResearch, FeatureGroup.everyday, _soon, Icons.shopping_bag_rounded),
@@ -323,6 +328,11 @@ const List<BoloFeature> featureRegistry = [
       destination: FeatureDestination.assistant, permissions: {FeaturePermission.sms}),
   BoloFeature(FeatureId.brightnessControl, FeatureGroup.phone, _a, Icons.brightness_6_rounded,
       destination: FeatureDestination.assistant, permissions: {FeaturePermission.systemSettings}),
+  // v1.5
+  BoloFeature(FeatureId.findPhone, FeatureGroup.phone, _a, Icons.ring_volume_rounded, destination: FeatureDestination.assistant),
+  BoloFeature(FeatureId.typeByVoice, FeatureGroup.phone, _a, Icons.keyboard_alt_rounded,
+      destination: FeatureDestination.assistant, permissions: {FeaturePermission.accessibility}),
+  BoloFeature(FeatureId.multiCommand, FeatureGroup.phone, _a, Icons.playlist_play_rounded, destination: FeatureDestination.assistant),
 
   // ---------------- You ----------------
   BoloFeature(FeatureId.profile, FeatureGroup.you, _a, Icons.person_rounded, destination: FeatureDestination.you),
@@ -341,7 +351,8 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.personality, FeatureGroup.you, _soon, Icons.mood_rounded),
   BoloFeature(FeatureId.connectedServices, FeatureGroup.you, _soon, Icons.hub_rounded),
   BoloFeature(FeatureId.plans, FeatureGroup.you, _soon, Icons.workspace_premium_rounded),
-  BoloFeature(FeatureId.dataManagement, FeatureGroup.you, _soon, Icons.storage_rounded),
+  BoloFeature(FeatureId.dataManagement, FeatureGroup.you, _a, Icons.settings_backup_restore_rounded,
+      destination: FeatureDestination.page),
   BoloFeature(FeatureId.help, FeatureGroup.you, _soon, Icons.support_agent_rounded),
 ];
 

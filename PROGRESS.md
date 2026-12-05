@@ -1,5 +1,40 @@
 # Progress
 
+## v1.5.0 (2026-12-06): insights, conversions, routines, several actions at once, find my phone, type by voice, backup — includes v1.4.1's fixes
+
+The founder asked: "make it more advance, you test it yourself, make more and more advance in the highest level, then update it". Built on `main` with the teammate's v1.4.1 reliability fixes (PR #12), which ship in this release. Details: [docs/16 § 16.14](docs/16-product-structure-and-capabilities.md).
+
+**New**
+- **Spending insights:** Finance → Insights and by voice ("taka kothay beshi jacche?", "am I spending more than last month?"): this month vs the same point last month, by category, what grew, income left, budgets over/near, and a labelled month-end estimate (only after a week with ≥ 5 expenses).
+- **Conversions:** Bangladeshi land and weight units (কাঠা, বিঘা, শতাংশ, মণ, সের, ছটাক, ভরি) plus metric/imperial, temperature, data; **numbers in words** for cheques (Bangla and English, lakh/crore).
+- **Routines** (Plan → Routines): night, morning, meeting/class/prayer, focus, back to normal; steps the user switches on (ringer, brightness, pause music, torch off, Clock alarm/timer, briefing).
+- **Several phone actions in one sentence** (2–3; never calls or messages).
+- **Find my phone:** alarm sound at full alarm volume (also on silent) and vibration, until "Found it" or 30 s.
+- **Type by voice** into the app in front, after a confirmation; never secret boxes; never presses Send.
+- **Backup & restore** (You → Backup): a file the user saves via Android's picker, optional password (AES-256-GCM); restore adds/updates, never deletes. Answers docs/18 § 18.4.
+
+**Fixed (found by testing)**
+- Text to type was the number-normalised transcript ("পাঁচ" → "5"): found by held-out set 10; capture now types the user's own words.
+- Banglish routine requests ("ghumate jacchi", "meeting sesh") were answered in English.
+- Reminder titles kept "remind koro"; "4 tay electric bill" became "lectric bill" (an older title-cleaner bug: the optional "e" after a time ate the next word's first letter).
+
+**Version** `1.5.0+10` (split APKs: versionCode 2010 / 1010 / 4010), over the published 2008. Includes v1.4.1 (`1.4.1+9` was never published).
+
+**Checks (Flutter 3.47.7, Java 21):** `flutter analyze`: no issues. `flutter test`: **560 passed** (535 on main: +24 `v15_features_test.dart`, +1 held-out set 10 scorer; registry counts and statuses updated where features shipped). Kotlin `:app:testDebugUnitTest`: +4 `BackupCryptoTest`, all passed (3 live-server tests skipped as before).
+
+**Held-out set 10** (66 sentences, 22 per style, 12 negatives), committed before any router change (`a60b8ad`), SHA-256 `1f8b069ba5a348c55eb0af5a1e87aaf4e795823dacf9858e89ad2e7a6a620e61`, scored once: **65/66** (bn 21/22, en 22/22, banglish 22/22). Same author as the rules: an upper bound. Earlier sets unchanged (tuning 461/461 with 51 new development cases; held-out 2: 33/40, 3: 49/52, 4: 54/54, 5: 45/45, 6: 36/36, 7: 35/36, 8: 36/36, 9: 60/60; debt dev 45/45).
+
+**Emulator (Android 17, release x86_64 build, 2026-12-06)**
+- Update from the published v1.4.0 with made-up records (3 expenses, income, a reminder): every record and total the same after the update.
+- docs/19 A2: fresh install, force-stopped 10 times during the first launch (0.3–2 s), then opened normally (no database error screen).
+- Insights screen and voice answer; "5 katha koto square feet", "1 mon e koto kg", "100 °F in Celsius", "15750 taka kothay likhe dao".
+- "volume komao tarpor koyta baje" (both done); night, morning (with briefing) and back-to-normal routines (ringer mode read back from Android: vibrate → normal).
+- Find my phone: an alarm-usage player started; "পেয়েছি" stopped and released it; alarm volume back to its earlier level.
+- Type by voice into a Messages conversation: the text appeared in the box; nothing was sent.
+- Backup with a password (file starts with `BOLOENC1`, no readable text) → uninstall → reinstall → restore: a wrong password was refused; all 5 records back; the reminder rescheduled.
+
+**Not verified:** any physical phone (real voice, hands-free "find my phone" from across a room, typing into WhatsApp and other apps' boxes, OEM skins); docs/19's phone checklists for v1.4.1; restricted-settings behaviour for link installs.
+
 ## v1.4.1 (2026-12-04): reliability fixes, test candidate not yet built — not released, not tested on a phone
 
 Audit and two reviews: [docs/18](docs/18-v1.4-reliability-audit.md). Build/install/test handoff: [docs/19](docs/19-v1.4.1-test-handoff.md).

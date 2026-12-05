@@ -8,7 +8,9 @@ import '../memory/contact_aliases.dart';
 import '../online/online_answers.dart';
 import '../online/weather.dart';
 import '../profile/user_profile.dart';
+import '../routines/routines.dart';
 import 'assistant_router.dart';
+import 'conversions.dart';
 import 'email_draft.dart';
 import 'phone_tools.dart';
 import 'records_query.dart';
@@ -16,6 +18,7 @@ import 'tool_bridge.dart';
 import 'tool_catalog.dart';
 import 'tool_phrases.dart';
 import 'tool_phrases_phone.dart';
+import 'tool_phrases_v15.dart';
 import 'tool_types.dart';
 
 enum ContactKind { phone, email }
@@ -66,6 +69,7 @@ class ToolExecutor {
     this.profile,
     this.online,
     this.saveNote,
+    this.routines,
     Random? random,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
@@ -73,6 +77,9 @@ class ToolExecutor {
 
   /// The user's name, city and online-answers consent (on this phone only).
   final UserProfileStore? profile;
+
+  /// The user's routines (v1.5); the defaults when null.
+  final RoutineStore? routines;
 
   /// Weather and Wikipedia; used only after the user allowed online answers.
   final OnlineAnswers? online;
@@ -130,7 +137,7 @@ class ToolExecutor {
     // So do the ones that may ask for consent first; their network calls
     // have their own timeouts (online_answers.dart).
     final interactive = spec.risk == RiskLevel.communication ||
-        const {Tools.rememberContact, Tools.userName, Tools.weather, Tools.lookup, Tools.briefing, Tools.addNote}.contains(call.id) ||
+        const {Tools.rememberContact, Tools.userName, Tools.weather, Tools.lookup, Tools.briefing, Tools.addNote, Tools.routine, Tools.sequence}.contains(call.id) ||
         // They may show Android's permission dialog first, which waits for the user.
         phoneToolIds.contains(call.id);
     try {
@@ -235,6 +242,36 @@ class ToolExecutor {
 
       case Tools.assistantReply:
         return ToolResult(ToolStatus.done, c.str('text')!);
+
+      // ---- v1.5 ----
+      case Tools.convert:
+        final value = double.tryParse(c.str('value')!.replaceAll(',', ''));
+        final from = unitById(c.str('from')), to = unitById(c.str('to'));
+        final result = value == null ? null : convertUnits(value, c.str('from')!, c.str('to')!);
+        if (result == null || from == null || to == null) return ToolResult(ToolStatus.failed, say.convertFailed);
+        return ToolResult(ToolStatus.done, say.converted(c.str('value')!, from, result, to), verified: true);
+
+      case Tools.numberWords:
+        final value = int.tryParse(c.str('value')!);
+        if (value == null) return ToolResult(ToolStatus.failed, say.notUnderstood);
+        return ToolResult(ToolStatus.done, say.numberWords(value, taka: c.boolean('taka') ?? false), verified: true);
+
+      case Tools.routine:
+        return _routine(c, say);
+
+      case Tools.sequence:
+        return _sequence(c, ui, say);
+
+      case Tools.findPhone:
+        if (await _str('findPhone') != 'ringing') return ToolResult(ToolStatus.failed, say.findPhoneFailed);
+        // The "Found it" screen stops it (and it stops by itself after 30 s).
+        await ui.openPage('find_phone');
+        return ToolResult(ToolStatus.handedOff, say.findPhoneRinging);
+
+      case Tools.dataBackup:
+        final restore = c.str('action') == 'restore';
+        if (!await ui.openPage('backup', args: {'action': c.str('action')})) return ToolResult(ToolStatus.failed, say.notUnderstood);
+        return ToolResult(ToolStatus.done, say.backupOpened(restore), verified: true);
 
       case Tools.queryRecords:
         final reader = records;
@@ -446,6 +483,97 @@ class ToolExecutor {
         return ToolResult(ToolStatus.done, say.remembered(alias, contact.name), verified: true);
     }
     return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+  }
+
+  /// Runs a routine's switched-on steps in order and says what really
+  /// changed. A step that needs a special access the user hasn't given is
+  /// skipped with a note (no settings page opens in the middle of a routine);
+  /// "silent" falls back to vibrate.
+  Future<ToolResult> _routine(ToolCall c, ToolPhrases say) async {
+    final id = c.str('name')!;
+    final routine = routines?.load(id) ?? defaultRoutine(id);
+    final steps = routine.active;
+    if (steps.isEmpty) return ToolResult(ToolStatus.done, say.routineEmpty(id), verified: true);
+    final done = <String>[];
+    final problems = <String>[];
+    String? briefing;
+    for (final step in steps) {
+      try {
+        switch (step.kind) {
+          case StepKinds.ringer:
+            final mode = step.mode ?? 'normal';
+            final r = await _map('ringerMode', {'mode': mode});
+            if (r['status'] == 'done') {
+              done.add(say.stepRinger(mode));
+            } else if (r['status'] == 'needs_access' && mode == 'silent') {
+              final v = await _map('ringerMode', {'mode': 'vibrate'});
+              if (v['status'] == 'done') done.add(say.stepRinger('vibrate'));
+              problems.add(say.silentFellBack);
+            }
+          case StepKinds.brightness:
+            final auto = (step.value ?? 0) == 0;
+            final r = await _map('brightness', auto ? {'action': 'auto'} : {'action': 'set', 'percent': step.value});
+            if (r['status'] == 'done') {
+              done.add(say.stepBrightness((r['percent'] as num?)?.toInt() ?? step.value, auto: r['auto'] == true || auto));
+            } else if (r['status'] == 'needs_access') {
+              problems.add(say.brightnessSkipped);
+            }
+          case StepKinds.pauseMusic:
+            if (await bridge.invoke('musicActive') == true) {
+              final r = await _map('mediaKey', {'action': 'pause'});
+              if (r['status'] == 'sent') done.add(say.stepMusicPaused);
+            }
+          case StepKinds.torchOff:
+            final s = await _map('torchState');
+            if (s['on'] == true) {
+              final r = await _map('torch', {'on': false});
+              if (r['status'] == 'done') done.add(say.stepTorchOff);
+            }
+          case StepKinds.alarm:
+            final m = step.value ?? 390;
+            final r = await _str('setAlarm', {'hour': m ~/ 60, 'minute': m % 60, 'label': 'Bolo'});
+            if (r == 'handed_off') {
+              done.add(say.stepAlarm(m));
+            } else {
+              problems.add(say.noClockApp);
+            }
+          case StepKinds.timer:
+            final m = step.value ?? 25;
+            final r = await _str('setTimer', {'seconds': m * 60, 'label': say.routineName(id)});
+            if (r == 'handed_off') {
+              done.add(say.stepTimer(m));
+            } else {
+              problems.add(say.noClockApp);
+            }
+          case StepKinds.briefing:
+            briefing = (await _briefing(c, say)).message;
+        }
+      } catch (_) {
+        // One step failing never stops the others.
+      }
+    }
+    final text = say.routineDone(id, done, problems);
+    return ToolResult(ToolStatus.done, briefing == null ? text : '$text $briefing', verified: true);
+  }
+
+  /// Several actions from one sentence: each step is routed again from the
+  /// transcript and run through [run] (registry, unlock, confirmation and
+  /// duplicate rules apply to each one), in the order said.
+  Future<ToolResult> _sequence(ToolCall c, ToolUi ui, ToolPhrases say) async {
+    final steps = sequenceSteps(c.transcript, _clock());
+    if (steps == null) return ToolResult(ToolStatus.failed, say.notUnderstood);
+    final messages = <String>[];
+    var status = ToolStatus.done;
+    var anyOk = false;
+    for (final step in steps) {
+      final r = await run(ToolCall(step.id, step.args, lang: c.lang, transcript: step.transcript), ui);
+      messages.add(r.message);
+      if (r.ok) anyOk = true;
+      if (r.status == ToolStatus.handedOff) status = ToolStatus.handedOff;
+      if (r.status == ToolStatus.needsUser && status == ToolStatus.done) status = ToolStatus.needsUser;
+    }
+    if (!anyOk && status == ToolStatus.done) status = ToolStatus.failed;
+    return ToolResult(status, messages.join(' '), verified: status == ToolStatus.done);
   }
 
   static final _goodNight = RegExp(r'good ?night|(shuvo|subho|shubho) (ratri|rat)|শুভ রাত্রি|শুভ রাত');

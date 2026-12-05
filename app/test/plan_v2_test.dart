@@ -331,7 +331,7 @@ void main() {
         expect(featurePage(f.id), isNotNull, reason: f.key);
         expect(f.status, FeatureStatus.available);
       }
-      expect(toolsIn(FeatureGroup.plan).map((f) => f.id), [FeatureId.dailyPlanner, FeatureId.notes, FeatureId.completed]);
+      expect(toolsIn(FeatureGroup.plan).map((f) => f.id), [FeatureId.dailyPlanner, FeatureId.notes, FeatureId.completed, FeatureId.routines]);
       expect(upcomingIn(FeatureGroup.plan).map((f) => f.id), isNot(contains(FeatureId.notes)));
     });
   });

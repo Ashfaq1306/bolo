@@ -10,6 +10,7 @@ import '../assistant/conversation/conversation_context.dart';
 import '../assistant/conversation/conversational_ai.dart';
 import '../assistant/conversation/follow_up.dart';
 import '../assistant/tools/assistant_router.dart';
+import '../assistant/tools/router_v15.dart';
 import '../assistant/tools/tool_catalog.dart';
 import '../assistant/tools/tool_types.dart';
 import '../records/models.dart';
@@ -537,7 +538,7 @@ class CaptureController extends Notifier<CaptureState> {
       }
     }
 
-    final local = _route(understood, now) ?? (prepared.englishReading == null ? null : _route(prepared.englishReading!, now));
+    final local = _route(understood, now, original: clean) ?? (prepared.englishReading == null ? null : _route(prepared.englishReading!, now));
     if (local != null) {
       _runTool(local, clean);
       return;
@@ -600,9 +601,16 @@ class CaptureController extends Notifier<CaptureState> {
     }
   }
 
-  ToolCall? _route(String text, DateTime now) {
-    final local = routeCommand(text, now);
+  ToolCall? _route(String text, DateTime now, {String? original}) {
+    var local = routeCommand(text, now);
     if (local == null) return null;
+    // Text to type into another app is the user's own words: "পাঁচ মিনিটে"
+    // stays as said, not the "5 মিনিটে" the number reader made of it
+    // (found by held-out set 10).
+    if (local.id == Tools.screenControl && local.str('action') == 'type' && original != null) {
+      final said = typeTextRequest(original);
+      if (said != null) local = local.withArg('text', said);
+    }
     // "hello", "ok", "thanks" are said in Bangla conversation too: answer
     // short small talk in the app's language, not by the alphabet used.
     // Same for "good morning" (the briefing).

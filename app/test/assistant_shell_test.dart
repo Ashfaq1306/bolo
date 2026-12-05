@@ -82,7 +82,7 @@ void main() {
       int count(ShellTab t) => featureRegistry.where((f) => f.group.tab == t).length;
       expect(count(ShellTab.plan), 10);
       expect(count(ShellTab.finance), 11); // + Money SMS (v1.4)
-      expect(count(ShellTab.explore), 40); // + Phone control (7, v1.4)
+      expect(count(ShellTab.explore), 43); // + Phone control (7, v1.4) + find phone, type by voice, several actions (v1.5)
       expect(count(ShellTab.you), 15); // + Phone access (v1.4)
       // Explore lists every group that belongs to it.
       expect(ExploreScreen.groups.toSet(), {for (final g in FeatureGroup.values) if (g.tab == ShellTab.explore) g});
@@ -98,13 +98,15 @@ void main() {
         FeatureId.income, FeatureId.repayments, FeatureId.monthlyReports,
         // Budgets and savings goals (docs/16 § 16.12).
         FeatureId.budgets, FeatureId.savingsGoals,
+        // v1.5 (docs/16 § 16.14).
+        FeatureId.financeInsights, FeatureId.routines, FeatureId.conversions, FeatureId.dataManagement,
+        FeatureId.findPhone, FeatureId.typeByVoice, FeatureId.multiCommand,
       ]) {
         expect(featureById(id).status, FeatureStatus.available, reason: id.name);
       }
       for (final id in [
-        FeatureId.financeInsights,
         FeatureId.documentSummaries, FeatureId.pdfAssistant, FeatureId.translation,
-        FeatureId.calendar, FeatureId.routines, FeatureId.habits, FeatureId.goals, FeatureId.plans, FeatureId.connectedServices, FeatureId.personality,
+        FeatureId.calendar, FeatureId.habits, FeatureId.goals, FeatureId.plans, FeatureId.connectedServices, FeatureId.personality,
       ]) {
         expect(featureById(id).status, isNot(FeatureStatus.available), reason: id.name);
       }
@@ -136,7 +138,8 @@ void main() {
         }
       }
       expect(upcomingIn(FeatureGroup.plan).map((f) => f.id), isNot(contains(FeatureId.tasks)));
-      expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), contains(FeatureId.financeInsights));
+      expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), isNot(contains(FeatureId.financeInsights)));
+      expect(upcomingIn(FeatureGroup.plan).map((f) => f.id), contains(FeatureId.habits));
       expect(upcomingIn(FeatureGroup.finance).map((f) => f.id), isNot(contains(FeatureId.income)));
     });
   });
@@ -197,6 +200,11 @@ void main() {
           FeatureId.notificationReading: ['tool:${Tools.readNotifications}'],
           FeatureId.smsReading: ['tool:${Tools.readSms}'],
           FeatureId.brightnessControl: ['tool:${Tools.brightness}'],
+          // v1.5.
+          FeatureId.conversions: ['tool:${Tools.convert}'],
+          FeatureId.findPhone: ['tool:${Tools.findPhone}'],
+          FeatureId.typeByVoice: ['tool:${Tools.screenControl}'],
+          FeatureId.multiCommand: ['tool:${Tools.sequence}'],
         };
         for (final f in featureRegistry.where((f) => f.destination == FeatureDestination.assistant)) {
           final example = featureExample(l, f.id)!;
@@ -379,12 +387,15 @@ void main() {
 
     testWidgets('a Coming-soon feature opens an honest page with nothing to press', (tester) async {
       await pumpShell(tester);
-      await tester.tap(find.byKey(const ValueKey('nav-finance')));
+      // Finance insights shipped in v1.5; Habits (Plan) is still planned.
+      await tester.tap(find.byKey(const ValueKey('nav-plan')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('feature-finance_insights')));
+      await tester.ensureVisible(find.byKey(const ValueKey('feature-habits')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('feature-habits')));
       await tester.pumpAndSettle();
       expect(find.byType(FeatureInfoScreen), findsOneWidget);
-      expect(find.text(_en.featureFinanceInsightsName), findsOneWidget);
+      expect(find.text(_en.featureHabitsName), findsOneWidget);
       expect(find.text(_en.statusComingSoon), findsOneWidget);
       expect(find.text(_en.statusExplainComingSoon), findsOneWidget);
       expect(find.byKey(const ValueKey('featureAction')), findsNothing, reason: 'no button that does nothing');

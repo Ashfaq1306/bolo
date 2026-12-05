@@ -265,16 +265,19 @@ String _title(String raw, String intent) {
   final drop = <RegExp>[
     // "remind me" phrases
     ci(r'\b(mone koriye dio|mone koriye dao|mone koriye diyo|mone koro|remind me( to)?|reminder|alarm dao)\b'),
+    // "… remind koro" / "রিমাইন্ড করো": the title kept these words before v1.5.
+    ci(r'\bremind (koro|korio|koriyo|kore dio|kore diyo|kore dao|kore diben|korben|dio|diyo|dao|den)\b'),
+    ci(r'রিমাইন্ড (করো|করিও|করে দিও|করে দাও|করে দিবেন|দিও|দাও)'),
     ci(r'মনে করিয়ে দিও|মনে করিয়ে দাও|মনে করিয়ে দিবে|মনে করিয়ে দিয়ো|মনে কর(ো|িও)?'),
     // relative times
     ci('\\b(in )?$d+ ?(minute|minutes|min|mins|ghonta|hour|hours)( pore| por| later)?\\b'),
     ci('$d+ ?(মিনিট|ঘণ্টা) ?(পরে|পর)?'),
     ci(r'\b(adha|half an?) (ghonta|hour)( pore)?\b|আধা ঘণ্টা (পরে|পর)?'),
     // clock times
-    ci('\\b(at )?$d{1,2}([:.]$d{2})? ?(tay|tai|tar|ta(?!ka)|am|pm|baje|o.?clock)\\b( e)?'),
+    ci('\\b(at )?$d{1,2}([:.]$d{2})? ?(tay|tai|tar|ta(?!ka)|am|pm|baje|o.?clock)\\b( e(?![a-z]))?'),
     ci('$d{1,2}([:.]$d{2})? ?(টায়|টায়|টার|টা(?!কা)|বাজে)'),
     // day parts and dates
-    ci(r'\b(aaj|aj|ajke|aajke|today|tonight|kal|kalke|tomorrow|porshu|gotokal|yesterday|sokal|shokal|bikal|bikel|dupur|rat|shondha|sondha|bhor|morning|evening|afternoon|night)\b( e)?'),
+    ci(r'\b(aaj|aj|ajke|aajke|today|tonight|kal|kalke|tomorrow|porshu|gotokal|yesterday|sokal|shokal|bikal|bikel|dupur|rat|shondha|sondha|bhor|morning|evening|afternoon|night)\b( e(?![a-z]))?'),
     ci(r'(আজকে|আজ|আগামীকাল|গতকাল|পরশু|কাল|সকালে|সকাল|বিকালে|বিকাল|বিকেলে|দুপুরে|দুপুর|রাতে|রাত|সন্ধ্যায়|সন্ধ্যা|ভোরে)(?![ঀ-৿])'),
   ];
   if (intent == 'add_income') {
@@ -418,5 +421,7 @@ int? relativeMinutes(String text) {
 bool _looksBanglish(String text) => RegExp(
       r'(^|[^a-z])(ami|amar|amake|taka|kal|aaj|ajke|hobe|korte|dite|khoroch|kinlam|dilam|pabo|mone|koriye|dio|ta|tay|ke|er|kache|sokal|bikal|rat'
       r'|koro|kor|dao|daw|kholo|khulo|jalao|nibhao|barao|komao|bajao|chalao|thamao|shunao|bolo|lekho|likho|pathao|koto|koyta|baje|ache|ase|baki|hocche|kivabe|jabo|tolo|ekta|akta|bondho|chalu|tumi|kemon|ki|e|te'
-      r'|dhonnobad|dhonyobad|dhonnyobad|donnobad|khobor|acho|achen|bhalo|valo|achi|accha|achha|thik|assalamu|alaikum|assalamualaikum|salam|apni|tomar|apnar|nam|naam|paro|shuvo|subho|allah|hafez|khoda|gula|gulo|guli|pore|poro|porho|shonao|sunao|dekhao|dekhaw|dise|disilo|dicchilo|diyechilo|korechilo|aschhe|asche|esheche|eseche|nao|niye|jao|kothay|kothai|kar|kara|ei|oi|shob|sob|notun|shesh|ekhon|akhon|koi)([^a-z]|$)',
+      r'|dhonnobad|dhonyobad|dhonnyobad|donnobad|khobor|acho|achen|bhalo|valo|achi|accha|achha|thik|assalamu|alaikum|assalamualaikum|salam|apni|tomar|apnar|nam|naam|paro|shuvo|subho|allah|hafez|khoda|gula|gulo|guli|pore|poro|porho|shonao|sunao|dekhao|dekhaw|dise|disilo|dicchilo|diyechilo|korechilo|aschhe|asche|esheche|eseche|nao|niye|jao|kothay|kothai|kar|kara|ei|oi|shob|sob|notun|shesh|ekhon|akhon|koi'
+      // v1.5: routines, find my phone, typing ("ghumate jacchi", "class e dhukchi", "porte boshchi").
+      r'|jacchi|jachchi|jassi|ghumate|ghumabo|ghumai|dhukchi|dhuklam|uthlam|uthechi|sesh|boshchi|bosbo|porte|likhe|pacchi|khuje|bisleshon|jomi|vori|bhori)([^a-z]|$)',
     ).hasMatch(text);
