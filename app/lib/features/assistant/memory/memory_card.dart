@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme.dart';
+import '../../../core/widgets/bolo_widgets.dart';
 import '../../../core/bangla_digits.dart';
-import '../../../core/widgets/depth_card.dart';
+import '../../../core/widgets/bolo_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../tools/tool_providers.dart';
 
@@ -18,15 +20,15 @@ class MemoryCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final memory = ref.watch(contactAliasesProvider);
     final notifier = ref.read(contactAliasesProvider.notifier);
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.psychology_rounded),
-          const SizedBox(width: 8),
-          Expanded(child: Text(l.memoryTitle, style: theme.textTheme.titleMedium)),
-          if (memory.isNotEmpty) TextButton(onPressed: notifier.clear, child: Text(l.memoryClear)),
-        ]),
-        const SizedBox(height: 4),
+        CardTitle(
+          Icons.psychology_rounded,
+          l.memoryTitle,
+          color: context.palette.accent,
+          trailing: memory.isNotEmpty ? TextButton(onPressed: notifier.clear, child: Text(l.memoryClear)) : null,
+        ),
+        const SizedBox(height: Space.sm),
         Text(memory.isEmpty ? l.memoryEmpty : l.memoryHint, style: theme.textTheme.bodySmall),
         for (final e in memory.entries)
           ListTile(

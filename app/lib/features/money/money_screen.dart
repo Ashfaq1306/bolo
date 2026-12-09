@@ -6,7 +6,8 @@ import '../../core/labels.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../command/confirmation_sheet.dart';
 import '../command/parsed_command.dart';
@@ -54,7 +55,7 @@ class MoneyScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: l.scanReceipt,
-            icon: const Icon(Icons.document_scanner_rounded),
+            icon: const Icon(Icons.document_scanner_outlined),
             onPressed: () => scanReceiptFlow(context, ref),
           ),
         ],
@@ -65,23 +66,27 @@ class MoneyScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: Text(l.addManually),
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, 96), children: [
         ?header,
-        DepthCard(
-          accent: BoloColors.violet,
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.expensesTitle, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(Money.format(monthTotal, languageCode: lang),
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
-            if (sortedCats.isEmpty) Text(l.noExpenses),
+            CardTitle(Icons.receipt_long_outlined, l.expensesTitle, color: context.palette.sky),
+            const SizedBox(height: Space.md),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(Money.format(monthTotal, languageCode: lang),
+                  style: theme.textTheme.displaySmall?.copyWith(fontFeatures: BoloTheme.numberFeatures)),
+            ),
+            const SizedBox(height: Space.md),
+            if (sortedCats.isEmpty)
+              Text(l.noExpenses, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             // Category bars: a simple, accessible "chart" (text + bar).
             for (final entry in sortedCats)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(children: [
-                  Icon(categoryIcon(entry.key), size: 18),
+                  Icon(categoryIcon(entry.key), size: 18, color: theme.colorScheme.onSurfaceVariant),
                   const SizedBox(width: 8),
                   // Flexible label (was a fixed 96 dp, which overflowed with
                   // large text on small phones); the amount is never cut.
@@ -90,53 +95,62 @@ class MoneyScreen extends ConsumerWidget {
                   Expanded(
                     flex: 3,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(Radii.sm),
                       child: LinearProgressIndicator(
                         value: monthTotal == 0 ? 0 : entry.value / monthTotal,
-                        minHeight: 10,
-                        color: BoloColors.teal,
+                        minHeight: 8,
+                        color: context.palette.accent,
                         backgroundColor: theme.colorScheme.surfaceContainerHighest,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(Money.format(entry.value, languageCode: lang)),
+                  Text(Money.format(entry.value, languageCode: lang), style: TextStyle(fontFeatures: BoloTheme.numberFeatures)),
                 ]),
               ),
           ]),
         ),
-        const SizedBox(height: 12),
-        for (final e in expenses.take(30))
-          ListTile(
-            leading: CircleAvatar(child: Icon(categoryIcon(e.category), size: 20)),
-            title: Text(e.note.isEmpty ? l.category(e.category) : e.note),
-            subtitle: Text(DhakaTime.formatDate(e.spentAt, lang)),
-            trailing: Text(Money.format(e.amountPoisha, languageCode: lang),
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          ),
         for (final p in watch)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(key: ValueKey('budgetWarning-${p.budget.category?.wire ?? 'all'}'), children: [
-              Icon(Icons.warning_amber_rounded, color: p.state == BudgetState.over ? theme.colorScheme.error : BoloColors.amber),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${p.budget.category == null ? l.budgetAll : l.category(p.budget.category!)}: '
+            padding: const EdgeInsets.only(top: Space.sm),
+            child: InfoBanner(
+              key: ValueKey('budgetWarning-${p.budget.category?.wire ?? 'all'}'),
+              icon: Icons.warning_amber_rounded,
+              color: p.state == BudgetState.over ? theme.colorScheme.error : context.palette.warning,
+              text: '${p.budget.category == null ? l.budgetAll : l.category(p.budget.category!)}: '
                   '${p.state == BudgetState.over ? l.budgetOver(Money.format(-p.remainingPoisha, languageCode: lang)) : '${l.budgetNear} · ${l.budgetLeft(Money.format(p.remainingPoisha, languageCode: lang))}'}',
+            ),
+          ),
+        if (expenses.isNotEmpty) ...[
+          const SizedBox(height: Space.md),
+          BoloCard(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
+            child: Column(children: [
+              for (final (i, e) in expenses.take(30).indexed) ...[
+                if (i > 0) const Divider(height: 1, indent: 64),
+                ListTile(
+                  leading: IconBadge(categoryIcon(e.category), color: context.palette.sky),
+                  title: Text(e.note.isEmpty ? l.category(e.category) : e.note),
+                  subtitle: Text(DhakaTime.formatDate(e.spentAt, lang)),
+                  trailing: Text(Money.format(e.amountPoisha, languageCode: lang),
+                      style: theme.textTheme.titleMedium?.copyWith(fontFeatures: BoloTheme.numberFeatures)),
                 ),
-              ),
+              ],
             ]),
           ),
-        const SizedBox(height: 16),
+        ],
+        const SizedBox(height: Space.lg),
         // Income this month (Finance v2; on this phone only).
-        DepthCard(
+        BoloCard(
           key: const ValueKey('incomeCard'),
-          accent: BoloColors.receive,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Wraps: on a small phone with large text the button goes below.
             Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              Text(l.incomeThisMonth, style: theme.textTheme.titleMedium),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                IconBadge(Icons.savings_outlined, color: context.palette.receive, size: 32),
+                const SizedBox(width: Space.md),
+                Flexible(child: Text(l.incomeThisMonth, style: theme.textTheme.titleMedium)),
+              ]),
               TextButton.icon(
                 key: const ValueKey('addIncome'),
                 onPressed: () => showConfirmationSheet(context, ref, const ParsedCommand(intent: CommandIntent.addIncome)),
@@ -144,9 +158,14 @@ class MoneyScreen extends ConsumerWidget {
                 label: Text(l.addIncome),
               ),
             ]),
+            const SizedBox(height: Space.xs),
             Text(Money.format(incomeTotal, languageCode: lang),
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: BoloColors.receive)),
-            if (incomes.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.incomeEmpty)),
+                style: theme.textTheme.headlineSmall?.copyWith(color: context.palette.receive, fontFeatures: BoloTheme.numberFeatures)),
+            if (incomes.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.sm),
+                child: Text(l.incomeEmpty, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ),
             for (final i in incomes.take(5))
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -158,26 +177,29 @@ class MoneyScreen extends ConsumerWidget {
               ),
           ]),
         ),
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(child: Text(l.ledgerTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-          TextButton.icon(
+        SectionHeader(
+          l.ledgerTitle,
+          icon: Icons.handshake_outlined,
+          color: context.palette.accent,
+          trailing: TextButton.icon(
             onPressed: () => showConfirmationSheet(context, ref, const ParsedCommand(intent: CommandIntent.addReceivable)),
             icon: const Icon(Icons.add_rounded),
             label: Text(l.addManually),
           ),
-        ]),
-        if (ledger.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(l.noLedger)),
+        ),
+        if (ledger.isEmpty)
+          BoloCard(
+            child: Text(l.noLedger, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
         for (final e in ledger)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: DepthCard(
-              accent: e.direction == LedgerDirection.receivable ? BoloColors.receive : BoloColors.pay,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: BoloCard(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xxs),
               child: ListTile(
-                leading: Icon(
+                leading: IconBadge(
                   e.direction == LedgerDirection.receivable ? Icons.call_received_rounded : Icons.call_made_rounded,
-                  color: e.direction == LedgerDirection.receivable ? BoloColors.receive : BoloColors.pay,
+                  color: e.direction == LedgerDirection.receivable ? context.palette.receive : context.palette.pay,
                 ),
                 title: Text('${e.person} · ${Money.format(e.amountPoisha, languageCode: lang)}'),
                 subtitle: Text([
@@ -261,7 +283,7 @@ class _PaymentsSheet extends ConsumerWidget {
     final payments = ref.watch(ledgerPaymentsProvider(entry.id)).value ?? const <LedgerPayment>[];
     final paid = payments.fold(0, (a, p) => a + p.amountPoisha);
     return SafeArea(
-      child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+      child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.xl), children: [
         Text('${entry.person} · ${Money.format(entry.amountPoisha, languageCode: lang)}', style: theme.textTheme.titleLarge),
         const SizedBox(height: 4),
         Text(l.paymentHistory, style: theme.textTheme.titleSmall),

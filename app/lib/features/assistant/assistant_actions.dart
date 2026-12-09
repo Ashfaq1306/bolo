@@ -10,7 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../command/on_device_parser.dart';
 import '../command/parsed_command.dart';
 import '../voice/face_mood.dart';
-import '../voice/orb_face.dart';
+import '../voice/bolo_character.dart';
 import '../voice/speech_service.dart';
 import 'assistant_settings.dart';
 import 'device_bridge.dart';
@@ -181,8 +181,8 @@ class _CallSheetState extends ConsumerState<CallSheet> {
     await device.requestPermission('phone');
     final outcome = await device.callNumber(c.number);
     ref.read(faceMoodProvider.notifier).flash(outcome == CallOutcome.failed || outcome == CallOutcome.invalid
-        ? FaceExpression.confused
-        : FaceExpression.happy);
+        ? FaceExpression.error
+        : FaceExpression.success);
     if (outcome == CallOutcome.dialer) messenger.showSnackBar(SnackBar(content: Text(l.callDialerNote), persist: false));
     if (mounted) {
       Navigator.pop(context, switch (outcome) {
@@ -210,10 +210,10 @@ class _CallSheetState extends ConsumerState<CallSheet> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.call_rounded, color: BoloColors.teal),
+          Icon(Icons.call_rounded, color: context.palette.accent),
           const SizedBox(width: 8),
           Expanded(child: Text(l.callWho, style: theme.textTheme.titleLarge)),
-          if (_listening) const Icon(Icons.mic_rounded, color: BoloColors.pink),
+          if (_listening) Icon(Icons.mic_rounded, color: context.palette.live),
         ]),
         const SizedBox(height: 12),
         if (candidates == null)

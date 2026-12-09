@@ -4,7 +4,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/bangla_digits.dart';
 import '../../core/providers.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings_card.dart';
 import '../assistant/memory/memory_card.dart';
@@ -40,15 +42,17 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(title ?? l.settingsTitle), backgroundColor: Colors.transparent),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xxxl), children: [
         ?header,
-        DepthCard(
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const LanguageSettings(),
+            CardTitle(Icons.translate_rounded, l.language, color: context.palette.sky),
+            const SizedBox(height: Space.md),
+            const LanguageSettings(showTitle: false),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.record_voice_over_rounded),
+              secondary: const Icon(Icons.record_voice_over_outlined),
               title: Text(l.voiceReplies),
               value: ref.watch(voiceRepliesProvider),
               onChanged: (v) => ref.read(voiceRepliesProvider.notifier).set(v),
@@ -78,17 +82,19 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
+        const AppearanceCard(),
+        const SizedBox(height: Space.md),
         const AssistantSettingsCard(),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         const ProfileCard(),
-        const SizedBox(height: 12),
-        DepthCard(
+        const SizedBox(height: Space.md),
+        BoloCard(
           key: const Key('ai-keyboard-entry'),
           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AiKeyboardScreen())),
           child: Row(children: [
-            const Icon(Icons.keyboard_voice_rounded),
-            const SizedBox(width: 12),
+            IconBadge(Icons.keyboard_voice_rounded, color: context.palette.sky),
+            const SizedBox(width: Space.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(l.aiTitle, style: theme.textTheme.titleMedium),
@@ -98,15 +104,15 @@ class SettingsScreen extends ConsumerWidget {
             const Icon(Icons.chevron_right_rounded),
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         const MemoryCard(),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         const VoiceCheckCard(),
-        const SizedBox(height: 12),
-        DepthCard(
+        const SizedBox(height: Space.md),
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.account, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
+            CardTitle(Icons.account_circle_outlined, l.account),
+            const SizedBox(height: Space.sm),
             if (registeredUid == null)
               // Account sign-up returns with registered sync (Phase 2). Linking
               // now would hide the guest data, which lives only on this phone.
@@ -116,11 +122,11 @@ class SettingsScreen extends ConsumerWidget {
             if (migration != null) _MigrationLine(migration),
           ]),
         ),
-        const SizedBox(height: 12),
-        DepthCard(
+        const SizedBox(height: Space.md),
+        BoloCard(
           child: Row(children: [
-            const Icon(Icons.system_update_rounded),
-            const SizedBox(width: 12),
+            const IconBadge(Icons.system_update_rounded),
+            const SizedBox(width: Space.md),
             Expanded(
               child: FutureBuilder<PackageInfo>(
                 future: PackageInfo.fromPlatform(),
@@ -146,11 +152,15 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 12),
-        DepthCard(
+        const SizedBox(height: Space.md),
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.inbox, style: theme.textTheme.titleMedium),
-            if (inbox.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.inboxEmpty)),
+            CardTitle(Icons.inbox_outlined, l.inbox),
+            if (inbox.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.sm),
+                child: Text(l.inboxEmpty, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ),
             for (final item in inbox)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -169,15 +179,11 @@ class SettingsScreen extends ConsumerWidget {
               ),
           ]),
         ),
-        const SizedBox(height: 12),
-        DepthCard(
+        const SizedBox(height: Space.md),
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Icon(Icons.devices_rounded),
-              const SizedBox(width: 8),
-              Text(l.devicePowers, style: theme.textTheme.titleMedium),
-            ]),
-            const SizedBox(height: 8),
+            CardTitle(Icons.devices_rounded, l.devicePowers),
+            const SizedBox(height: Space.sm),
             Text(l.devicePowersBody),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
@@ -190,19 +196,54 @@ class SettingsScreen extends ConsumerWidget {
             ]),
           ]),
         ),
-        const SizedBox(height: 12),
-        DepthCard(
+        const SizedBox(height: Space.md),
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Icon(Icons.shield_rounded),
-              const SizedBox(width: 8),
-              Text(l.privacy, style: theme.textTheme.titleMedium),
-            ]),
-            const SizedBox(height: 8),
+            CardTitle(Icons.shield_outlined, l.privacy, color: context.palette.success),
+            const SizedBox(height: Space.sm),
             // This build understands speech on the phone unless the AI backend is on.
             Text(ref.watch(cloudAiEligibleProvider) ? l.privacyBody : l.privacyBodyOnDevice),
           ]),
         ),
+      ]),
+    );
+  }
+}
+
+/// Light, dark, or follow the phone. Writes [themeModeProvider] (stored on
+/// the phone); the whole app switches at once.
+class AppearanceCard extends ConsumerWidget {
+  const AppearanceCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final mode = ref.watch(themeModeProvider);
+    final options = [
+      (ThemeMode.dark, Icons.dark_mode_outlined, l.themeDark),
+      (ThemeMode.light, Icons.light_mode_outlined, l.themeLight),
+      (ThemeMode.system, Icons.brightness_auto_outlined, l.themeSystem),
+    ];
+    return BoloCard(
+      key: const ValueKey('appearanceCard'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CardTitle(Icons.palette_outlined, l.themeTitle, color: context.palette.spark),
+        const SizedBox(height: Space.sm),
+        Text(l.themeHelp, style: theme.textTheme.bodySmall),
+        const SizedBox(height: Space.md),
+        // Chips wrap onto a second line with large text instead of overflowing.
+        Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [
+          for (final (value, icon, label) in options)
+            ChoiceChip(
+              key: ValueKey('theme-${value.name}'),
+              avatar: Icon(icon, size: 18),
+              label: Text(label),
+              selected: mode == value,
+              showCheckmark: false,
+              onSelected: (_) => ref.read(themeModeProvider.notifier).set(value),
+            ),
+        ]),
       ]),
     );
   }
@@ -243,15 +284,17 @@ class _MigrationLine extends StatelessWidget {
 /// each backed by its single app-wide provider; the home-screen toggle and
 /// the mic chip write the same providers, so they always agree.
 class LanguageSettings extends ConsumerWidget {
-  const LanguageSettings({super.key});
+  const LanguageSettings({super.key, this.showTitle = true});
+
+  /// False inside a card that already has the title.
+  final bool showTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(l.language, style: theme.textTheme.titleMedium),
-      const SizedBox(height: 8),
+      if (showTitle) ...[Text(l.language, style: theme.textTheme.titleMedium), const SizedBox(height: Space.sm)],
       SegmentedButton<String>(
         key: const ValueKey('settingsLanguage'),
         segments: const [

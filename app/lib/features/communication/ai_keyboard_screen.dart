@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../core/bangla_digits.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings.dart';
 import 'ai_bridge.dart';
@@ -157,7 +159,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
 
   Widget _stopCard(AppLocalizations l, ThemeData theme, bool stopped) {
     final error = theme.colorScheme.error;
-    return DepthCard(
+    return BoloCard(
       accent: stopped ? error : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(stopped ? l.aiStoppedBanner : l.aiStopHelp, style: theme.textTheme.bodyMedium),
@@ -208,7 +210,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
   Widget _serverCard(AppLocalizations l, ThemeData theme) {
     final ok = _server?['ok'] == true;
     final hasToken = _b('hasToken');
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _header(Icons.computer_rounded, l.aiServer, theme),
         Text(l.aiServerHelp, style: theme.textTheme.bodySmall),
@@ -233,7 +235,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
           Expanded(
             child: Row(children: [
               Icon(ok ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-                  size: 18, color: ok ? Colors.green : theme.colorScheme.outline),
+                  size: 18, color: ok ? context.palette.success : theme.colorScheme.outline),
               const SizedBox(width: 6),
               Expanded(child: Text(_serverLine(l), key: const Key('ai-server-line'), style: theme.textTheme.bodySmall)),
             ]),
@@ -262,7 +264,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
 
   Widget _keyboardCard(AppLocalizations l, ThemeData theme) {
     final device = ref.read(deviceBridgeProvider);
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _header(Icons.keyboard_rounded, l.aiKeyboard, theme),
         _step(1, l.aiKbEnable, _status['keyboardEnabled'] == true, _bridge.openKeyboardSettings, l),
@@ -300,7 +302,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
   }
 
   Widget _styleCard(AppLocalizations l, ThemeData theme) {
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _header(Icons.edit_note_rounded, l.aiStyle, theme),
         Text(l.aiStyleHelp, style: theme.textTheme.bodySmall),
@@ -331,7 +333,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
 
   Widget _contactsCard(AppLocalizations l, ThemeData theme) {
     final contacts = _contacts;
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _header(Icons.people_alt_rounded, l.aiContacts, theme),
         Text(l.aiContactsHelp, style: theme.textTheme.bodySmall),
@@ -385,7 +387,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
 
   Widget _repliesCard(AppLocalizations l, ThemeData theme) {
     final access = _status['notificationAccess'] == true;
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _header(Icons.forum_rounded, l.aiReplies, theme),
         Text(l.aiRepliesHelp, style: theme.textTheme.bodySmall),
@@ -393,7 +395,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(access ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-              color: access ? Colors.green : null),
+              color: access ? context.palette.success : null),
           title: Text(l.aiNotifAccess),
           subtitle: access ? null : Text(l.aiNotifNeeded),
           trailing: access ? null : FilledButton.tonal(onPressed: _bridge.openNotificationAccess, child: Text(l.aiGrant)),
@@ -417,7 +419,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
   Widget _memoryCard(AppLocalizations l, ThemeData theme) {
     final lang = Localizations.localeOf(context).languageCode;
     final days = (_settings['memoryRetentionDays'] as num?)?.toInt() ?? 7;
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _header(Icons.lock_clock_rounded, l.aiMemory, theme),
         SwitchListTile(
@@ -476,7 +478,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
 
   Widget _privateAppsCard(AppLocalizations l, ThemeData theme) {
     final apps = [for (final a in (_settings['privateApps'] as List?) ?? const []) a as String];
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _header(Icons.shield_rounded, l.aiPrivateApps, theme),
         Text(l.aiPrivateAppsHelp, style: theme.textTheme.bodySmall),
@@ -507,12 +509,8 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
   // ------------------------------------------------------------------ helpers
 
   Widget _header(IconData icon, String title, ThemeData theme) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Row(children: [
-          Icon(icon),
-          const SizedBox(width: 8),
-          Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
-        ]),
+        padding: const EdgeInsets.only(bottom: Space.sm),
+        child: CardTitle(icon, title, color: context.palette.sky),
       );
 
   Widget _step(int n, String label, bool done, Future<void> Function() action, AppLocalizations l) {
@@ -521,7 +519,7 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
         radius: 13,
-        backgroundColor: done ? Colors.green : Theme.of(context).colorScheme.surfaceContainerHighest,
+        backgroundColor: done ? context.palette.success : Theme.of(context).colorScheme.surfaceContainerHighest,
         child: done
             ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
             : Text(localDigits('$n', lang), style: const TextStyle(fontSize: 13)),

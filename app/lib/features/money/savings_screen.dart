@@ -5,7 +5,8 @@ import '../../core/dhaka_time.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/unlock_gate.dart';
 import 'budgets_savings.dart';
@@ -30,16 +31,17 @@ class SavingsScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: Text(l.savingsNewGoal),
       ),
-      body: ListView(key: const ValueKey('savingsList'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), children: [
+      body: ListView(key: const ValueKey('savingsList'), padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 96), children: [
         Text(l.savingsHonest, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 12),
-        if (goals.isEmpty) DepthCard(key: const ValueKey('savingsEmpty'), child: Text(l.savingsEmpty)),
+        if (goals.isEmpty)
+          BoloCard(key: const ValueKey('savingsEmpty'), child: EmptyState(icon: Icons.savings_outlined, title: l.savingsEmpty)),
         for (final g in goals)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: DepthCard(
+            child: BoloCard(
               key: ValueKey('goal-${g.id}'),
-              accent: g.reached ? BoloColors.receive : BoloColors.violet,
+              accent: g.reached ? context.palette.success : null,
               onTap: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -49,18 +51,19 @@ class SavingsScreen extends ConsumerWidget {
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Icon(g.reached ? Icons.emoji_events_rounded : Icons.savings_rounded),
-                  const SizedBox(width: 8),
+                  IconBadge(g.reached ? Icons.emoji_events_rounded : Icons.savings_rounded,
+                      color: g.reached ? context.palette.success : context.palette.sky, size: 32),
+                  const SizedBox(width: Space.md),
                   Expanded(child: Text(g.name, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis)),
-                  if (g.reached) Text(l.savingsReached, style: theme.textTheme.labelLarge?.copyWith(color: BoloColors.receive)),
+                  if (g.reached) Text(l.savingsReached, style: theme.textTheme.labelLarge?.copyWith(color: context.palette.receive)),
                 ]),
                 const SizedBox(height: 8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(Radii.sm),
                   child: LinearProgressIndicator(
                     value: g.share,
-                    minHeight: 10,
-                    color: g.reached ? BoloColors.receive : BoloColors.violet,
+                    minHeight: 8,
+                    color: g.reached ? context.palette.receive : context.palette.sky,
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   ),
                 ),
@@ -216,7 +219,7 @@ class _GoalSheet extends ConsumerWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(d.amountPoisha > 0 ? Icons.south_rounded : Icons.north_rounded,
-                color: d.amountPoisha > 0 ? BoloColors.receive : BoloColors.pay),
+                color: d.amountPoisha > 0 ? context.palette.receive : context.palette.pay),
             title: Text('${d.amountPoisha > 0 ? '+' : '−'}${tk(d.amountPoisha.abs())}'),
             subtitle: Text(DhakaTime.formatDate(d.at, lang)),
           ),

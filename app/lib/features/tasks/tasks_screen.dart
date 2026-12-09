@@ -5,7 +5,8 @@ import '../../core/dhaka_time.dart';
 import '../../core/labels.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../command/confirmation_sheet.dart';
 import '../command/parsed_command.dart';
@@ -41,16 +42,15 @@ class TasksScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: Text(l.addManually),
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, 96), children: [
         ?header,
-        _Section(title: l.remindersTitle, icon: Icons.alarm_rounded, color: BoloColors.amber),
-        if (reminders.isEmpty) _Empty(l.noReminders),
+        SectionHeader(l.remindersTitle, icon: Icons.alarm_rounded, color: context.palette.spark, padding: const EdgeInsets.fromLTRB(0, Space.sm, 0, Space.sm)),
+        if (reminders.isEmpty) _Empty(l.noReminders, icon: Icons.alarm_add_outlined),
         for (final r in reminders)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: DepthCard(
-              accent: BoloColors.amber,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: BoloCard(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xxs),
               child: ListTile(
                 leading: Checkbox(
                   value: r.done,
@@ -76,15 +76,13 @@ class TasksScreen extends ConsumerWidget {
               ),
             ),
           ),
-        const SizedBox(height: 16),
-        _Section(title: l.tasksTitle, icon: Icons.task_alt_rounded, color: BoloColors.teal),
-        if (tasks.isEmpty) _Empty(l.noTasks),
+        SectionHeader(l.tasksTitle, icon: Icons.task_alt_rounded, color: context.palette.accent),
+        if (tasks.isEmpty) _Empty(l.noTasks, icon: Icons.playlist_add_check_rounded),
         for (final t in tasks)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: DepthCard(
-              accent: BoloColors.teal,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: BoloCard(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xxs),
               child: ListTile(
                 leading: Checkbox(
                   value: t.done,
@@ -125,28 +123,19 @@ class TasksScreen extends ConsumerWidget {
   }
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.icon, required this.color});
-  final String title;
-  final IconData icon;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 8),
-          Flexible(child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-        ]),
-      );
-}
-
 class _Empty extends StatelessWidget {
-  const _Empty(this.text);
+  const _Empty(this.text, {required this.icon});
   final String text;
+  final IconData icon;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(12),
-        child: Text(text, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return BoloCard(
+      child: Row(children: [
+        Icon(icon, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: Space.md),
+        Expanded(child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
+      ]),
+    );
+  }
 }

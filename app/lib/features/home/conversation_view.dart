@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../voice/bolo_character.dart';
 import '../assistant/conversation/conversation_context.dart';
 
-/// The current conversation as chat bubbles under the robot: what the user
+/// The current conversation as chat bubbles under Bolo: what the user
 /// said (right) and what Bolo answered (left). Replaces the 5-second
 /// snackbar, so an answer (a weather report, a Wikipedia summary, today's
 /// plan) can be read again.
@@ -34,7 +36,7 @@ class ConversationView extends ConsumerWidget {
     if (shown.isEmpty) return const SizedBox.shrink();
     final lastUser = shown.lastIndexWhere((t) => t.role == TurnRole.user);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
       child: Column(children: [
         for (var i = 0; i < shown.length; i++)
           _Bubble(
@@ -60,34 +62,36 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final palette = context.palette;
     final mine = turn.role == TurnRole.user;
     final bubble = Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: mine ? scheme.primary.withValues(alpha: 0.22) : scheme.surfaceContainerHighest.withValues(alpha: 0.72),
-        border: Border.all(color: (mine ? scheme.primary : scheme.secondary).withValues(alpha: 0.35)),
+        color: mine ? palette.userBubble : palette.assistantBubble,
+        border: mine ? null : Border.all(color: scheme.outlineVariant),
         borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(18),
-          topRight: const Radius.circular(18),
-          bottomLeft: Radius.circular(mine ? 18 : 4),
-          bottomRight: Radius.circular(mine ? 4 : 18),
+          topLeft: const Radius.circular(Radii.lg),
+          topRight: const Radius.circular(Radii.lg),
+          bottomLeft: Radius.circular(mine ? Radii.lg : 6),
+          bottomRight: Radius.circular(mine ? 6 : Radii.lg),
         ),
       ),
       child: Text(
         turn.text,
-        style: (mine ? theme.textTheme.bodyMedium : theme.textTheme.bodyLarge)?.copyWith(height: 1.35),
+        style: theme.textTheme.bodyLarge?.copyWith(color: mine ? palette.onUserBubble : scheme.onSurface),
       ),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!mine) ...[
-            Icon(Icons.smart_toy_rounded, size: 20, color: scheme.secondary),
-            const SizedBox(width: 6),
+            // Bolo's own face (from the app icon), still: no animation per message.
+            const BoloCharacter(size: 30, badge: true, animate: false),
+            const SizedBox(width: Space.sm),
           ],
           if (mine && onEdit != null)
             IconButton(

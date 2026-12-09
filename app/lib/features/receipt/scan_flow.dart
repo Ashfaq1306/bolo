@@ -7,7 +7,7 @@ import '../command/confirmation_sheet.dart';
 import '../command/parsed_command.dart';
 import '../records/models.dart';
 import '../voice/face_mood.dart';
-import '../voice/orb_face.dart';
+import '../voice/bolo_character.dart';
 import 'receipt_scanner.dart';
 
 /// Camera → on-device text recognition → expense confirmation card.
@@ -22,11 +22,11 @@ Future<void> scanReceiptFlow(BuildContext context, WidgetRef ref) async {
     case ScanFailure.cancelled:
       return;
     case ScanFailure.noText:
-      ref.read(faceMoodProvider.notifier).flash(FaceExpression.confused);
+      ref.read(faceMoodProvider.notifier).flash(FaceExpression.clarify);
       messenger.showSnackBar(SnackBar(content: Text(l.scanNoText)));
       return;
     case ScanFailure.error:
-      ref.read(faceMoodProvider.notifier).flash(FaceExpression.confused);
+      ref.read(faceMoodProvider.notifier).flash(FaceExpression.error);
       messenger.showSnackBar(SnackBar(content: Text(l.scanFailed)));
       return;
     case null:

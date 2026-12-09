@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../voice/bolo_character.dart';
 import 'feature_pages.dart';
 import 'feature_registry.dart';
 import 'feature_text.dart';
@@ -20,11 +22,11 @@ class ShellTabNotifier extends Notifier<ShellTab> {
 
 /// The colour of each status, shared by every badge (paired with text, never
 /// colour alone).
-Color featureStatusColor(FeatureStatus s, ColorScheme scheme) => switch (s) {
-      FeatureStatus.available => BoloColors.receive,
-      FeatureStatus.beta => BoloColors.violet,
+Color featureStatusColor(FeatureStatus s, ColorScheme scheme, BoloPalette palette) => switch (s) {
+      FeatureStatus.available => palette.success,
+      FeatureStatus.beta => palette.sky,
       FeatureStatus.comingSoon => scheme.onSurfaceVariant,
-      FeatureStatus.requiresSetup => BoloColors.amber,
+      FeatureStatus.requiresSetup => palette.warning,
       FeatureStatus.unavailable => scheme.error,
     };
 
@@ -36,7 +38,7 @@ class FeatureStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final color = featureStatusColor(status, Theme.of(context).colorScheme);
+    final color = featureStatusColor(status, Theme.of(context).colorScheme, context.palette);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
@@ -89,8 +91,8 @@ class FeatureListTile extends ConsumerWidget {
     final working = feature.status == FeatureStatus.available;
     return ListTile(
       key: ValueKey('feature-${feature.key}'),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(feature.icon, color: working ? scheme.primary : scheme.onSurfaceVariant),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Space.sm),
+      leading: IconBadge(feature.icon, color: working ? context.palette.accent : scheme.onSurfaceVariant),
       title: Text(featureName(l, feature.id)),
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(featureDescription(l, feature.id), maxLines: 3, overflow: TextOverflow.ellipsis),
@@ -171,7 +173,7 @@ class UpcomingFeatureStrip extends ConsumerWidget {
               padding: const EdgeInsets.only(right: 8),
               child: SizedBox(
                 width: 148,
-                child: DepthCard(
+                child: BoloCard(
                   key: ValueKey('feature-${f.key}'),
                   padding: const EdgeInsets.all(12),
                   onTap: () => openFeature(context, ref, f),
@@ -222,8 +224,11 @@ class FeatureInfoScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(featureGroupName(l, f.group))),
       body: SafeArea(
         child: ListView(key: const ValueKey('featureInfo'), padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
-          Icon(f.icon, size: 48, color: usable ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant),
-          const SizedBox(height: 16),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: IconBadge(f.icon, size: 64, color: usable ? context.palette.accent : theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: Space.lg),
           Text(featureName(l, f.id), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Align(alignment: AlignmentDirectional.centerStart, child: FeatureStatusBadge(f.status)),
@@ -239,10 +244,13 @@ class FeatureInfoScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             Text(l.featureTrySaying, style: theme.textTheme.titleSmall),
             const SizedBox(height: 6),
-            DepthCard(
-              accent: BoloColors.teal,
+            BoloCard(
               padding: const EdgeInsets.all(14),
-              child: Text('"$example"', style: theme.textTheme.titleMedium),
+              child: Row(children: [
+                const BoloCharacter(size: 30, badge: true, animate: false),
+                const SizedBox(width: Space.md),
+                Expanded(child: Text('"$example"', style: theme.textTheme.titleMedium)),
+              ]),
             ),
           ],
           if (f.permissions.isNotEmpty) ...[

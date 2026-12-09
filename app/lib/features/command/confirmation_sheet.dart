@@ -14,7 +14,7 @@ import '../assistant/unlock_gate.dart';
 import '../records/models.dart';
 import '../reminders/calendar_export.dart';
 import '../voice/face_mood.dart';
-import '../voice/orb_face.dart';
+import '../voice/bolo_character.dart';
 import 'command_saver.dart';
 import 'parsed_command.dart';
 import '../money/local_finance.dart';
@@ -68,8 +68,8 @@ Future<CardResult> showProposalCard(BuildContext context, WidgetRef ref, ParsedC
   if (result is _VoiceCorrectionRequest) return CardResult(CardOutcome.correctByVoice, result.draft);
   if (result is! (SaveResult, bool)) return const CardResult(CardOutcome.closed);
   final (saved, financial) = result;
-  // Bolo smiles and says "saved".
-  ref.read(faceMoodProvider.notifier).flash(FaceExpression.happy);
+  // Saved (the saver returned a result): Bolo celebrates and says "saved".
+  ref.read(faceMoodProvider.notifier).flash(FaceExpression.success);
   if (ref.read(voiceRepliesProvider)) {
     final lang = ref.read(localeProvider).languageCode;
     ref.read(voiceReplyProvider).speak(l.speakSaved, languageCode: lang);
@@ -331,14 +331,21 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.xxl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_draft.transcript.isNotEmpty) ...[
-              Text('${l.heard}: “${_draft.transcript}”',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 12),
+              // The user's own words, kept as they were said.
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.format_quote_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: Text('${l.heard}: “${_draft.transcript}”',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                ),
+              ]),
+              const SizedBox(height: Space.md),
             ],
             Wrap(
               spacing: 8,
@@ -355,11 +362,11 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
             ),
             const SizedBox(height: 16),
             if (_draft.onDevice)
-              _Banner(icon: Icons.phone_android_rounded, color: BoloColors.violet, text: l.offlineParserNote),
+              _Banner(icon: Icons.phone_android_rounded, color: context.palette.sky, text: l.offlineParserNote),
             if (ambiguityText != null || _draft.clarification != null)
               _Banner(
                 icon: Icons.help_rounded,
-                color: BoloColors.amber,
+                color: context.palette.spark,
                 text: _draft.clarification ?? ambiguityText!,
                 child: _draft.alternatives.isEmpty
                     ? null
@@ -381,7 +388,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
             ..._fields(l, lang),
             if (financial) ...[
               const SizedBox(height: 8),
-              _Banner(icon: Icons.verified_user_rounded, color: BoloColors.teal, text: l.financialNote),
+              _Banner(icon: Icons.verified_user_rounded, color: context.palette.accent, text: l.financialNote),
             ],
             for (final p in problems)
               Padding(
@@ -567,7 +574,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
         return [
           // Unclear direction: nothing is pre-selected; the user must choose.
           if (unclear) ...[
-            _Banner(icon: Icons.help_rounded, color: BoloColors.amber, text: l.whoOwesPrompt),
+            _Banner(icon: Icons.help_rounded, color: context.palette.spark, text: l.whoOwesPrompt),
             gap(),
           ],
           // Direction is the most damaging thing to get wrong: big, iconic, coloured.
@@ -580,7 +587,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
             selected: unclear ? const <CommandIntent>{} : {_draft.intent},
             emptySelectionAllowed: unclear,
             style: SegmentedButton.styleFrom(
-              selectedBackgroundColor: (receivable ? BoloColors.receive : BoloColors.pay).withValues(alpha: 0.25),
+              selectedBackgroundColor: (receivable ? context.palette.receive : context.palette.pay).withValues(alpha: 0.25),
             ),
             onSelectionChanged: (s) {
               if (s.isEmpty) return;
@@ -594,7 +601,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
               child: Text(
                 receivable ? l.ledgerTheyOweYou(who) : l.ledgerYouOweThem(who),
                 key: const ValueKey('ledgerSentence'),
-                style: theme.textTheme.titleMedium?.copyWith(color: receivable ? BoloColors.receive : BoloColors.pay, fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleMedium?.copyWith(color: receivable ? context.palette.receive : context.palette.pay, fontWeight: FontWeight.w700),
               ),
             ),
           gap(),
@@ -620,7 +627,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
             _Banner(
               key: const ValueKey('partialRepaymentNote'),
               icon: Icons.info_rounded,
-              color: BoloColors.amber,
+              color: context.palette.spark,
               text: l.partialRepaymentNote(
                 Money.format(_draft.amountPoisha!, languageCode: lang),
                 Money.format(entry.amountPoisha - _draft.amountPoisha!, languageCode: lang),
@@ -659,13 +666,15 @@ class _Banner extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+        margin: const EdgeInsets.only(bottom: Space.md),
+        padding: const EdgeInsets.all(Space.md),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.4)),
+          color: color.withValues(alpha: dark ? 0.12 : 0.08),
+          borderRadius: BorderRadius.circular(Radii.md),
+          border: Border.all(color: color.withValues(alpha: dark ? 0.35 : 0.3)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -673,7 +682,8 @@ class _Banner extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(child: Text(text)),
           ]),
-          if (child != null) ...[const SizedBox(height: 8), child!],
+          if (child != null) ...[const SizedBox(height: Space.sm), child!],
         ]),
       );
+  }
 }

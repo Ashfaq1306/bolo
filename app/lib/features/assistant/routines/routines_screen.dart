@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
-import '../../../core/widgets/depth_card.dart';
+import '../../../core/widgets/bolo_card.dart';
 import '../tools/run_tool.dart';
 import '../tools/tool_catalog.dart';
 import '../tools/tool_phrases.dart';
@@ -114,7 +115,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(t('রুটিন', 'Routines'))),
-      body: ListView(key: const ValueKey('routinesList'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+      body: ListView(key: const ValueKey('routinesList'), padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxxl), children: [
         Text(
           t('একটা কথা বললেই কয়েকটা কাজ একসাথে। কোন ধাপ চলবে তা আপনি ঠিক করুন। এলার্ম আর টাইমার ঘড়ি অ্যাপে বসে; সাইলেন্টের জন্য “বিরক্ত করবেন না” আর উজ্জ্বলতার জন্য “ফোনের অনুমতি” লাগে।',
               'Say a few words and several things happen at once. Choose which steps run. Alarms and timers go to the Clock app; silent needs “Do Not Disturb” access and brightness needs Phone access.'),
@@ -124,7 +125,7 @@ class _RoutinesScreenState extends ConsumerState<RoutinesScreen> {
         for (final id in RoutineIds.all) ...[
           Builder(builder: (context) {
             final r = _store.load(id);
-            return DepthCard(
+            return BoloCard(
               key: ValueKey('routine_$id'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [

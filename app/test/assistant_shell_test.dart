@@ -376,6 +376,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.byKey(const ValueKey('feature-translation')), 200,
           scrollable: find.descendant(of: find.byKey(const ValueKey('exploreList')), matching: find.byType(Scrollable)));
+      // scrollUntilVisible scrolls the tile into view but doesn't lay out the
+      // new frame; tap where the tile is now, not where it was.
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('feature-translation')));
       await tester.pumpAndSettle();
       expect(find.byType(FeatureInfoScreen), findsOneWidget);

@@ -83,10 +83,6 @@ flutter:
   # Generates lib/l10n/app_localizations.dart from the ARB files.
   generate: true
 
-  # GPU fragment shader for the 3D voice orb.
-  shaders:
-    - shaders/orb.frag
-
   # Bundled Bangla font (SIL Open Font License, see assets/fonts/OFL.txt).
   fonts:
     - family: HindSiliguri

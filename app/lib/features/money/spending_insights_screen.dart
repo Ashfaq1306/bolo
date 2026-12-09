@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/bangla_digits.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../assistant/tools/records_query.dart';
 import '../records/models.dart';
 import 'budgets_savings.dart';
@@ -53,7 +55,7 @@ class SpendingInsightsScreen extends ConsumerWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            Text(value, style: theme.textTheme.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w700)),
+            Text(value, style: theme.textTheme.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w700, fontFeatures: BoloTheme.numberFeatures)),
           ]),
         );
 
@@ -63,24 +65,25 @@ class SpendingInsightsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(t('খরচের বিশ্লেষণ', 'Spending insights'))),
       body: expenses.isLoading && !expenses.hasValue
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(key: const ValueKey('insightsList'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+          ? const Center(child: LoadingState())
+          : ListView(key: const ValueKey('insightsList'), padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxxl), children: [
               Text(t('সব হিসাব এই ফোনেই, আপনার লেখা খরচ থেকে। কিছু কোথাও পাঠানো হয় না।', 'Worked out on this phone from the expenses you recorded. Nothing is sent anywhere.'),
                   style: theme.textTheme.bodySmall),
               const SizedBox(height: 12),
               if (i.isEmpty)
-                DepthCard(child: Text(i.describe(lang)))
+                BoloCard(child: Text(i.describe(lang)))
               else ...[
-                DepthCard(
+                BoloCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t('এই মাস', 'This month'), style: theme.textTheme.titleMedium),
+                    CardTitle(Icons.calendar_month_rounded, t('এই মাস', 'This month'), color: context.palette.sky),
+                    const SizedBox(height: Space.xs),
                     stat(t('এ পর্যন্ত খরচ', 'Spent so far'), tk(i.thisMonth), note: t('${n(i.count)}টি খরচ, ${n(i.daysElapsed)} দিনে', '${i.count} expenses in ${i.daysElapsed} days')),
                     stat(t('দিনে গড়ে', 'Daily average'), tk(i.dailyAverage)),
                     if (pct != null)
                       stat(
                         t('গত মাসের এই সময়ের তুলনায়', 'Against this point last month'),
                         pct.abs() < 5 ? t('প্রায় সমান', 'about the same') : '${pct > 0 ? '+' : '−'}${n(pct.abs())}%',
-                        color: pct >= 5 ? theme.colorScheme.error : (pct <= -5 ? Colors.green : null),
+                        color: pct >= 5 ? theme.colorScheme.error : (pct <= -5 ? context.palette.success : null),
                         note: t('তখন ছিল ${tk(i.lastMonthSamePoint)}', 'It was ${tk(i.lastMonthSamePoint)}'),
                       ),
                     if (i.projected != null)
@@ -88,15 +91,15 @@ class SpendingInsightsScreen extends ConsumerWidget {
                           note: t('দিনের গড় × মাসের দিন; বড় এককালীন খরচে বদলাতে পারে', 'Daily average × days in the month; one-off big expenses change it')),
                     if (i.incomeThisMonth > 0)
                       stat(t('এ মাসের আয় থেকে বাকি', 'Left from this month’s income'), tk(i.incomeThisMonth - i.thisMonth),
-                          color: i.incomeThisMonth >= i.thisMonth ? Colors.green : theme.colorScheme.error),
+                          color: i.incomeThisMonth >= i.thisMonth ? context.palette.success : theme.colorScheme.error),
                     stat(t('গত মাসে মোট', 'Last month in total'), tk(i.lastMonthTotal)),
                   ]),
                 ),
                 const SizedBox(height: 12),
                 if (i.byCategory.isNotEmpty)
-                  DepthCard(
+                  BoloCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t('টাকা কোথায় যাচ্ছে', 'Where the money goes'), style: theme.textTheme.titleMedium),
+                      CardTitle(Icons.pie_chart_outline_rounded, t('টাকা কোথায় যাচ্ছে', 'Where the money goes'), color: context.palette.accent),
                       const SizedBox(height: 8),
                       for (final e in i.byCategory)
                         Padding(
@@ -105,11 +108,11 @@ class SpendingInsightsScreen extends ConsumerWidget {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Row(children: [
                               Expanded(child: Text(en ? _cap(categoryNameEn(e.key)) : categoryNameBn(e.key))),
-                              Text(tk(e.value), style: const TextStyle(fontWeight: FontWeight.w700)),
+                              Text(tk(e.value), style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: BoloTheme.numberFeatures)),
                             ]),
                             const SizedBox(height: 4),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(Radii.sm),
                               child: LinearProgressIndicator(value: e.value / maxCat, minHeight: 8),
                             ),
                             // Only when there is last month to compare with.
@@ -124,9 +127,9 @@ class SpendingInsightsScreen extends ConsumerWidget {
                   ),
                 if (rise != null || i.over.isNotEmpty || i.near.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  DepthCard(
+                  BoloCard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t('লক্ষ রাখুন', 'Worth a look'), style: theme.textTheme.titleMedium),
+                      CardTitle(Icons.visibility_outlined, t('লক্ষ রাখুন', 'Worth a look'), color: context.palette.warning),
                       if (rise != null)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
