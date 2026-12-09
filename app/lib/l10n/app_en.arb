@@ -995,5 +995,14 @@
   "aiPrivateApps": "Private apps",
   "aiPrivateAppsHelp": "In these apps, and in every password, PIN and OTP field, the keyboard types but voice and AI are off.",
   "aiAddApp": "App package, e.g. com.mybank.app",
-  "aiLimits": "Limits: Android doesn't let a hidden keyboard listen, so the wake word opens Bolo, not the keyboard (set it under Settings → Assistant; the emergency stop turns it off too). Replies go only through WhatsApp's own notification Reply; if that notification is gone, Bolo copies the text and opens the chat."
+  "aiLimits": "Limits: Android doesn't let a hidden keyboard listen, so the wake word opens Bolo, not the keyboard (set it under Settings → Assistant; the emergency stop turns it off too). Replies go only through WhatsApp's own notification Reply; if that notification is gone, Bolo copies the text and opens the chat.",
+  "homeComposerHint": "Type to {name}…",
+  "micStart": "Speak",
+  "micStop": "Stop listening",
+  "themeTitle": "Appearance",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "Phone setting",
+  "themeHelp": "Dark is Bolo's night-sky look. \"Phone setting\" follows your phone's light or dark mode.",
+  "@homeComposerHint": {"placeholders": {"name": {"type": "String"}}}
 }

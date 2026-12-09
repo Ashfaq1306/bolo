@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../core/providers.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings.dart';
 import 'speech_service.dart';
@@ -67,14 +69,10 @@ class _VoiceCheckCardState extends ConsumerState<VoiceCheckCard> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.mic_external_on_rounded),
-          const SizedBox(width: 8),
-          Text(l.voiceCheck, style: theme.textTheme.titleMedium),
-        ]),
-        const SizedBox(height: 8),
+        CardTitle(Icons.mic_external_on_rounded, l.voiceCheck, color: context.palette.sky),
+        const SizedBox(height: Space.sm),
         Text(l.voiceCheckHint),
         const SizedBox(height: 8),
         Wrap(spacing: 8, children: [

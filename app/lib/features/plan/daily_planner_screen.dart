@@ -6,7 +6,8 @@ import '../../core/dhaka_time.dart';
 import '../../core/labels.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../command/confirmation_sheet.dart';
 import '../command/parsed_command.dart';
@@ -28,19 +29,15 @@ class DailyPlannerScreen extends ConsumerWidget {
     final tasks = ref.watch(tasksProvider).value ?? const <TaskItem>[];
     final plan = DayPlan.compute(now: now, reminders: reminders, tasks: tasks);
 
-    Widget section(String title, Color color, List<PlanItem> items, {bool showDate = false}) => Padding(
-          padding: const EdgeInsets.only(bottom: 16),
+    Widget section(String title, IconData icon, Color color, List<PlanItem> items, {bool showDate = false}) => Padding(
+          padding: const EdgeInsets.only(bottom: Space.sm),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: color)),
-            ),
-            DepthCard(
-              accent: color,
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            SectionHeader(title, icon: icon, color: color, padding: const EdgeInsets.fromLTRB(0, Space.md, 0, Space.sm)),
+            BoloCard(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
               child: Column(children: [
                 for (final (i, item) in items.indexed) ...[
-                  if (i > 0) const Divider(height: 1),
+                  if (i > 0) const Divider(height: 1, indent: 56),
                   _PlanTile(item: item, now: now, showDate: showDate, lang: lang),
                 ],
               ]),
@@ -60,15 +57,15 @@ class DailyPlannerScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: Text(l.addManually),
       ),
-      body: ListView(key: const ValueKey('plannerList'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), children: [
-        Text(DhakaTime.formatDate(now, lang), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
+      body: ListView(key: const ValueKey('plannerList'), padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 96), children: [
+        Text(DhakaTime.formatDate(now, lang), style: theme.textTheme.titleLarge),
+        const SizedBox(height: Space.sm),
         if (plan.isEmpty)
-          DepthCard(key: const ValueKey('plannerEmpty'), child: Text(l.plannerEmpty))
+          BoloCard(key: const ValueKey('plannerEmpty'), child: EmptyState(icon: Icons.wb_sunny_outlined, title: l.plannerEmpty))
         else ...[
-          if (plan.overdue.isNotEmpty) section(l.overdue, theme.colorScheme.error, plan.overdue, showDate: true),
-          if (plan.today.isNotEmpty) section(l.plannerToday, BoloColors.teal, plan.today),
-          if (plan.anytime.isNotEmpty) section(l.plannerAnytime, BoloColors.violet, plan.anytime),
+          if (plan.overdue.isNotEmpty) section(l.overdue, Icons.history_rounded, theme.colorScheme.error, plan.overdue, showDate: true),
+          if (plan.today.isNotEmpty) section(l.plannerToday, Icons.today_rounded, context.palette.accent, plan.today),
+          if (plan.anytime.isNotEmpty) section(l.plannerAnytime, Icons.all_inclusive_rounded, context.palette.sky, plan.anytime),
         ],
         if (plan.tomorrowCount > 0)
           Padding(
@@ -126,7 +123,7 @@ class _PlanTile extends ConsumerWidget {
       subtitle: subtitle.isEmpty ? null : Text(subtitle),
       trailing: Icon(
         item.isReminder ? Icons.alarm_rounded : (item.highPriority ? Icons.flag_rounded : Icons.task_alt_rounded),
-        color: item.isReminder ? BoloColors.amber : (item.highPriority ? theme.colorScheme.error : BoloColors.teal),
+        color: item.isReminder ? context.palette.spark : (item.highPriority ? theme.colorScheme.error : context.palette.accent),
         semanticLabel: item.isReminder ? l.remindersTitle : l.tasksTitle,
       ),
     );

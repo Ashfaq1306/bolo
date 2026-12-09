@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/widgets/depth_card.dart';
+import '../../../core/theme.dart';
+import '../../../core/widgets/bolo_widgets.dart';
+import '../../../core/widgets/bolo_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../online/weather.dart';
 import 'user_profile.dart';
@@ -18,14 +20,10 @@ class ProfileCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final profile = ref.watch(userProfileProvider);
     final store = ref.read(userProfileStoreProvider);
-    return DepthCard(
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.face_rounded),
-          const SizedBox(width: 8),
-          Expanded(child: Text(l.profileTitle, style: theme.textTheme.titleMedium)),
-        ]),
-        const SizedBox(height: 4),
+        CardTitle(Icons.face_rounded, l.profileTitle, color: context.palette.sky),
+        const SizedBox(height: Space.sm),
         Text(l.profileHint, style: theme.textTheme.bodySmall),
         ListTile(
           key: const ValueKey('profileName'),

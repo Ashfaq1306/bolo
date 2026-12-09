@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../voice/bolo_character.dart';
 import 'feature_registry.dart';
 import 'feature_widgets.dart';
 
@@ -34,12 +35,15 @@ class _AppShellState extends ConsumerState<AppShell> {
     _built.add(tab);
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
 
-    final destinations = <(ShellTab, IconData, IconData, String)>[
-      (ShellTab.home, Icons.graphic_eq_outlined, Icons.graphic_eq_rounded, l.navHome),
-      (ShellTab.plan, Icons.checklist_outlined, Icons.checklist_rounded, l.navPlan),
-      (ShellTab.finance, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, l.navFinance),
-      (ShellTab.explore, Icons.explore_outlined, Icons.explore_rounded, l.navExplore),
-      (ShellTab.you, Icons.person_outline_rounded, Icons.person_rounded, l.navYou),
+    // Home is Bolo itself: its face (from the app icon) is the tab's icon,
+    // still, dimmed when another tab is open.
+    const boloIcon = BoloCharacter(size: 28, badge: true, animate: false);
+    final destinations = <(ShellTab, Widget, Widget, String)>[
+      (ShellTab.home, const Opacity(opacity: 0.72, child: boloIcon), boloIcon, l.navHome),
+      (ShellTab.plan, const Icon(Icons.checklist_outlined), const Icon(Icons.checklist_rounded), l.navPlan),
+      (ShellTab.finance, const Icon(Icons.account_balance_wallet_outlined), const Icon(Icons.account_balance_wallet_rounded), l.navFinance),
+      (ShellTab.explore, const Icon(Icons.explore_outlined), const Icon(Icons.explore_rounded), l.navExplore),
+      (ShellTab.you, const Icon(Icons.person_outline_rounded), const Icon(Icons.person_rounded), l.navYou),
     ];
     void select(int i) => ref.read(shellTabProvider.notifier).select(ShellTab.values[i]);
 
@@ -68,30 +72,33 @@ class _AppShellState extends ConsumerState<AppShell> {
                     labelType: NavigationRailLabelType.all,
                     destinations: [
                       for (final d in destinations)
-                        NavigationRailDestination(icon: Icon(d.$2), selectedIcon: Icon(d.$3), label: Text(d.$4)),
+                        NavigationRailDestination(icon: d.$2, selectedIcon: d.$3, label: Text(d.$4)),
                     ],
                   ),
                 ),
-                const VerticalDivider(width: 1),
+                VerticalDivider(width: 1, color: Theme.of(context).colorScheme.outlineVariant),
                 Expanded(child: body),
               ])
             : body,
         bottomNavigationBar: wide
             ? null
-            : NavigationBar(
-                key: const ValueKey('mainNavigation'),
-                selectedIndex: tab.index,
-                onDestinationSelected: select,
-                destinations: [
-                  for (final d in destinations)
-                    NavigationDestination(
-                      key: ValueKey('nav-${d.$1.name}'),
-                      icon: Icon(d.$2),
-                      selectedIcon: Icon(d.$3),
-                      label: d.$4,
-                      tooltip: d.$4,
-                    ),
-                ],
+            : DecoratedBox(
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
+                child: NavigationBar(
+                  key: const ValueKey('mainNavigation'),
+                  selectedIndex: tab.index,
+                  onDestinationSelected: select,
+                  destinations: [
+                    for (final d in destinations)
+                      NavigationDestination(
+                        key: ValueKey('nav-${d.$1.name}'),
+                        icon: d.$2,
+                        selectedIcon: d.$3,
+                        label: d.$4,
+                        tooltip: d.$4,
+                      ),
+                  ],
+                ),
               ),
       ),
     );

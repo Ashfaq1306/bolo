@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets/depth_card.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/feature_registry.dart';
 import '../shell/feature_text.dart';
@@ -28,22 +29,22 @@ class ExploreScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(l.navExplore), backgroundColor: Colors.transparent),
-      body: ListView(key: const ValueKey('exploreList'), padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+      body: ListView(key: const ValueKey('exploreList'), padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xxxl), children: [
         Text(l.exploreIntro, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         for (final g in groups) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
+            padding: const EdgeInsets.fromLTRB(Space.xs, Space.xxl, Space.xs, Space.sm),
             child: Text(
               featureGroupName(l, g),
               key: ValueKey('group-${g.name}'),
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
-          DepthCard(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          BoloCard(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
             child: Column(children: [
               for (final (i, f) in featuresIn(g).indexed) ...[
-                if (i > 0) const Divider(height: 1),
+                if (i > 0) const Divider(height: 1, indent: 60),
                 FeatureListTile(f),
               ],
             ]),

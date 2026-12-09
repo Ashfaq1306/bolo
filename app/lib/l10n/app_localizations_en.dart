@@ -2076,4 +2076,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiLimits =>
       'Limits: Android doesn\'t let a hidden keyboard listen, so the wake word opens Bolo, not the keyboard (set it under Settings → Assistant; the emergency stop turns it off too). Replies go only through WhatsApp\'s own notification Reply; if that notification is gone, Bolo copies the text and opens the chat.';
+
+  @override
+  String homeComposerHint(String name) {
+    return 'Type to $name…';
+  }
+
+  @override
+  String get micStart => 'Speak';
+
+  @override
+  String get micStop => 'Stop listening';
+
+  @override
+  String get themeTitle => 'Appearance';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'Phone setting';
+
+  @override
+  String get themeHelp =>
+      'Dark is Bolo\'s night-sky look. \"Phone setting\" follows your phone\'s light or dark mode.';
 }

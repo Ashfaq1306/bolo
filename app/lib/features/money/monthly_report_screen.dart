@@ -7,7 +7,8 @@ import '../../core/labels.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../records/models.dart';
 import 'budgets_savings.dart';
@@ -65,13 +66,15 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
             if (icon != null) ...[Icon(icon, size: 18, color: color), const SizedBox(width: 8)],
             Expanded(child: Text(label, style: bold ? theme.textTheme.titleMedium : null)),
             const SizedBox(width: 8),
-            Text(tk(poisha), style: (bold ? theme.textTheme.titleMedium : theme.textTheme.bodyLarge)?.copyWith(color: color, fontWeight: FontWeight.w700)),
+            Text(tk(poisha),
+                style: (bold ? theme.textTheme.titleMedium : theme.textTheme.bodyLarge)
+                    ?.copyWith(color: color, fontWeight: FontWeight.w700, fontFeatures: BoloTheme.numberFeatures)),
           ]),
         );
 
     return Scaffold(
       appBar: AppBar(title: Text(l.featureMonthlyReportsName)),
-      body: ListView(key: const ValueKey('reportList'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+      body: ListView(key: const ValueKey('reportList'), padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxxl), children: [
         DropdownButtonFormField<int>(
           key: const ValueKey('reportMonth'),
           initialValue: _offset,
@@ -82,13 +85,12 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
         ),
         const SizedBox(height: 16),
         if (report.isEmpty)
-          DepthCard(key: const ValueKey('reportEmpty'), child: Text(l.reportEmpty))
+          BoloCard(key: const ValueKey('reportEmpty'), child: EmptyState(icon: Icons.insert_chart_outlined_rounded, title: l.reportEmpty))
         else ...[
-          DepthCard(
-            accent: BoloColors.teal,
+          BoloCard(
             child: Column(children: [
-              row(l.reportIncome, report.incomeTotal, color: BoloColors.receive, icon: Icons.south_west_rounded),
-              row(l.reportSpent, report.spentTotal, color: BoloColors.pay, icon: Icons.north_east_rounded),
+              row(l.reportIncome, report.incomeTotal, color: context.palette.receive, icon: Icons.south_west_rounded),
+              row(l.reportSpent, report.spentTotal, color: context.palette.pay, icon: Icons.north_east_rounded),
               const Divider(),
               row(l.reportNet, report.net, bold: true, color: report.net < 0 ? theme.colorScheme.error : null),
               if (report.savedPoisha != 0) row(l.reportSaved, report.savedPoisha, icon: Icons.savings_rounded),
@@ -96,7 +98,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
           ),
           if (report.spentByCategory.isNotEmpty) ...[
             _Header(l.reportByCategory),
-            DepthCard(
+            BoloCard(
               child: Column(children: [
                 for (final e in report.spentByCategory) row(l.category(e.key), e.value, icon: categoryIcon(e.key)),
                 if (report.biggestExpense case final b?) ...[
@@ -108,7 +110,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
           ],
           if (report.incomeBySource.isNotEmpty) ...[
             _Header(l.reportIncomeBySource),
-            DepthCard(
+            BoloCard(
               child: Column(children: [
                 for (final e in report.incomeBySource.entries) row(l.incomeCategory(e.key), e.value, icon: incomeCategoryIcon(e.key)),
               ]),
@@ -116,10 +118,10 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
           ],
           if (report.repaidToYou > 0 || report.youRepaid > 0) ...[
             _Header(l.paymentHistory),
-            DepthCard(
+            BoloCard(
               child: Column(children: [
-                if (report.repaidToYou > 0) row(l.reportRepaidToYou, report.repaidToYou, color: BoloColors.receive, icon: Icons.call_received_rounded),
-                if (report.youRepaid > 0) row(l.reportYouRepaid, report.youRepaid, color: BoloColors.pay, icon: Icons.call_made_rounded),
+                if (report.repaidToYou > 0) row(l.reportRepaidToYou, report.repaidToYou, color: context.palette.receive, icon: Icons.call_received_rounded),
+                if (report.youRepaid > 0) row(l.reportYouRepaid, report.youRepaid, color: context.palette.pay, icon: Icons.call_made_rounded),
               ]),
             ),
           ],
@@ -135,8 +137,5 @@ class _Header extends StatelessWidget {
   const _Header(this.text);
   final String text;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      );
+  Widget build(BuildContext context) => SectionHeader(text);
 }

@@ -280,6 +280,27 @@ class LocaleNotifier extends Notifier<Locale> {
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
 
+/// Light, dark or follow the phone (v1.6). Until v1.6 Bolo was always dark,
+/// so a phone with nothing stored stays dark: nobody's app changes look
+/// without choosing it. A broken stored value falls back to dark as well.
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  static const prefsKey = 'settings.themeMode';
+  static const _values = {'dark': ThemeMode.dark, 'light': ThemeMode.light, 'system': ThemeMode.system};
+
+  static ThemeMode parse(String? stored) => _values[stored] ?? ThemeMode.dark;
+
+  @override
+  ThemeMode build() => parse(ref.watch(sharedPreferencesProvider).getString(prefsKey));
+
+  Future<void> set(ThemeMode mode) async {
+    if (state == mode) return;
+    state = mode;
+    await ref.read(sharedPreferencesProvider).setString(prefsKey, mode.name);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+
 /// Which language the **speech recognizer** listens for: 'bn-BD' or 'en-US'.
 ///
 /// Independent of the app language on purpose (see [LocaleNotifier]).
@@ -303,7 +324,7 @@ class SpeechLocaleNotifier extends Notifier<String> {
     await ref.read(sharedPreferencesProvider).setString(_key, id);
   }
 
-  /// The chip under the robot: বাংলা ⇄ English.
+  /// The chip under Bolo: বাংলা ⇄ English.
   Future<void> toggle() => set(state == 'bn-BD' ? 'en-US' : 'bn-BD');
 }
 

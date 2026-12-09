@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/labels.dart';
 import '../../core/money.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/unlock_gate.dart';
 import '../records/models.dart';
@@ -54,25 +55,31 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
         icon: const Icon(Icons.add_rounded),
         label: Text(l.budgetSet),
       ),
-      body: ListView(key: const ValueKey('budgetsList'), padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), children: [
+      body: ListView(key: const ValueKey('budgetsList'), padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 96), children: [
         Text(l.budgetHonest, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 12),
-        if (progress.isEmpty) DepthCard(key: const ValueKey('budgetsEmpty'), child: Text(l.budgetsEmpty)),
+        if (progress.isEmpty)
+          BoloCard(
+            key: const ValueKey('budgetsEmpty'),
+            child: EmptyState(icon: Icons.account_balance_wallet_outlined, title: l.budgetsEmpty),
+          ),
         for (final p in progress)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: DepthCard(
+            child: BoloCard(
               key: ValueKey('budget-${p.budget.category?.wire ?? 'all'}'),
+              // Only a budget that needs attention gets a coloured edge.
               accent: switch (p.state) {
                 BudgetState.over => theme.colorScheme.error,
-                BudgetState.near => BoloColors.amber,
-                BudgetState.under => BoloColors.teal,
+                BudgetState.near => context.palette.warning,
+                BudgetState.under => null,
               },
               onTap: () => _edit(category: p.budget.category, limitPoisha: p.budget.limitPoisha, existing: p.budget),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Icon(p.budget.category == null ? Icons.account_balance_wallet_rounded : categoryIcon(p.budget.category!)),
-                  const SizedBox(width: 8),
+                  IconBadge(p.budget.category == null ? Icons.account_balance_wallet_rounded : categoryIcon(p.budget.category!),
+                      color: context.palette.sky, size: 32),
+                  const SizedBox(width: Space.md),
                   Expanded(
                     child: Text(p.budget.category == null ? l.budgetAll : l.category(p.budget.category!),
                         style: theme.textTheme.titleMedium),
@@ -86,11 +93,11 @@ class _BudgetsScreenState extends ConsumerState<BudgetsScreen> {
                 ]),
                 const SizedBox(height: 8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(Radii.sm),
                   child: LinearProgressIndicator(
                     value: p.share.clamp(0, 1).toDouble(),
-                    minHeight: 10,
-                    color: p.state == BudgetState.over ? theme.colorScheme.error : (p.state == BudgetState.near ? BoloColors.amber : BoloColors.teal),
+                    minHeight: 8,
+                    color: p.state == BudgetState.over ? theme.colorScheme.error : (p.state == BudgetState.near ? context.palette.warning : context.palette.accent),
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   ),
                 ),

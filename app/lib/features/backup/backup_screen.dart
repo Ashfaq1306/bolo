@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../core/widgets/bolo_widgets.dart';
+import '../../core/theme.dart';
 import '../../core/bangla_digits.dart';
 import '../../core/dhaka_time.dart';
 import '../../core/providers.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../assistant/tools/tool_bridge.dart';
 import '../assistant/tools/tool_providers.dart';
 import 'backup_service.dart';
@@ -207,11 +209,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final highlightRestore = widget.action == 'restore';
     return Scaffold(
       appBar: AppBar(title: Text(t('ব্যাকআপ ও ফিরিয়ে আনা', 'Backup & restore'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-        Text(
-          t('আপনার হিসাব শুধু এই ফোনে থাকে। ফোন হারালে বা রিসেট হলে সব চলে যায়। মাঝে মাঝে ব্যাকআপ ফাইল বানিয়ে নিরাপদ জায়গায় রাখুন; নতুন ফোনে সেটা থেকে সব ফিরিয়ে আনা যাবে।',
+      body: ListView(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxxl), children: [
+        InfoBanner(
+          icon: Icons.phone_android_rounded,
+          text: t('আপনার হিসাব শুধু এই ফোনে থাকে। ফোন হারালে বা রিসেট হলে সব চলে যায়। মাঝে মাঝে ব্যাকআপ ফাইল বানিয়ে নিরাপদ জায়গায় রাখুন; নতুন ফোনে সেটা থেকে সব ফিরিয়ে আনা যাবে।',
               'Your records live only on this phone. If it is lost or reset, they are gone. Make a backup file now and then and keep it somewhere safe; a new phone can restore everything from it.'),
-          style: theme.textTheme.bodyMedium,
         ),
         if (registered) ...[
           const SizedBox(height: 8),
@@ -219,10 +221,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               style: theme.textTheme.bodySmall),
         ],
         const SizedBox(height: 16),
-        DepthCard(
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(t('ব্যাকআপ', 'Backup'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
+            CardTitle(Icons.save_alt_rounded, t('ব্যাকআপ', 'Backup'), color: context.palette.accent),
+            const SizedBox(height: Space.sm),
             Text(t('রিমাইন্ডার, কাজ, খরচ, আয়, দেনা-পাওনা, নোট, বাজেট আর সঞ্চয় — সব একটা ফাইলে। কোথায় রাখবেন আপনি বেছে নেবেন; বলো কোথাও আপলোড করে না।',
                 'Reminders, tasks, expenses, income, debts, notes, budgets and savings in one file. You choose where it goes; Bolo uploads nothing.'),
                 style: theme.textTheme.bodySmall),
@@ -236,10 +238,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           ]),
         ),
         const SizedBox(height: 12),
-        DepthCard(
+        BoloCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(t('ফিরিয়ে আনা', 'Restore'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
+            CardTitle(Icons.settings_backup_restore_rounded, t('ফিরিয়ে আনা', 'Restore'), color: context.palette.sky),
+            const SizedBox(height: Space.sm),
             Text(t('বলোর ব্যাকআপ ফাইল বেছে নিন। যা নেই তা যোগ হবে, পুরোনোটা নতুন দিয়ে বদলাবে; কিছু মুছবে না।',
                 'Pick a Bolo backup file. Missing records are added and older ones updated; nothing is deleted.'),
                 style: theme.textTheme.bodySmall),
@@ -252,7 +254,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             ),
           ]),
         ),
-        if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: Center(child: CircularProgressIndicator())),
+        if (_busy) const Padding(padding: EdgeInsets.only(top: Space.lg), child: LoadingState()),
         if (_status != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),

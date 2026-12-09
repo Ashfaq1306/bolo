@@ -12,7 +12,7 @@ import '../../command/capture_controller.dart';
 import '../../records/models.dart';
 import '../../voice/speech_service.dart';
 import '../../voice/face_mood.dart';
-import '../../voice/orb_face.dart';
+import '../../voice/bolo_character.dart';
 import '../assistant_actions.dart';
 import '../assistant_settings.dart';
 import '../conversation/conversation_context.dart';
@@ -85,7 +85,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   try {
     call = toolRegistry.validate(ToolCall(proposed.id, args, lang: lang, transcript: proposed.transcript));
   } on ToolValidationError {
-    mood.flash(FaceExpression.confused);
+    mood.flash(FaceExpression.clarify);
     await speak(toolRegistry[proposed.id]?.risk == RiskLevel.sensitive ? say.sensitive : say.notUnderstood);
     await session.end();
     return;
@@ -112,7 +112,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
     // Ask the user to unlock if needed (fails closed). The executor checks
     // again before acting.
     if (!await ensureUnlocked(ref.read(deviceBridgeProvider))) {
-      mood.flash(FaceExpression.confused);
+      mood.flash(FaceExpression.clarify);
       await speak(say.needUnlock);
       return;
     }
@@ -121,9 +121,9 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
 
   final result = await executor.run(call, FlutterToolUi(context, ref));
   mood.flash(switch (result.status) {
-    ToolStatus.done || ToolStatus.handedOff => FaceExpression.happy,
+    ToolStatus.done || ToolStatus.handedOff => FaceExpression.success,
     ToolStatus.cancelled => FaceExpression.idle,
-    _ => FaceExpression.confused,
+    _ => FaceExpression.error,
   });
   await speak(result.message, inLang: result.lang);
 
@@ -150,7 +150,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   }
 }
 
-/// Text shown under the robot while Bolo waits for an answer.
+/// Text shown under Bolo while Bolo waits for an answer.
 String? pendingQuestionText(CaptureState s) {
   final p = s.pending;
   return p == null ? null : ToolPhrases(p.call.lang).ask(p.call.id, p.slot);
@@ -402,7 +402,7 @@ class _VoiceConfirmSheetState extends ConsumerState<VoiceConfirmSheet> {
         const SizedBox(height: 8),
         if (_listening)
           Row(children: [
-            const Icon(Icons.mic_rounded, color: BoloColors.pink, size: 18),
+            Icon(Icons.mic_rounded, color: context.palette.live, size: 18),
             const SizedBox(width: 6),
             Text(l.sayYesOrNo, style: Theme.of(context).textTheme.bodyMedium),
           ]),

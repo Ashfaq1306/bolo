@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
+import '../../core/theme.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../assistant/assistant_settings.dart';
 import '../assistant/tools/tool_providers.dart';
 import 'phone_text.dart';
@@ -85,7 +87,7 @@ class _PhoneAccessScreenState extends ConsumerState<PhoneAccessScreen> with Widg
     Widget chip(bool on) => Chip(
           visualDensity: VisualDensity.compact,
           avatar: Icon(on ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 18,
-              color: on ? Colors.greenAccent : theme.colorScheme.outline),
+              color: on ? context.palette.success : theme.colorScheme.outline),
           label: Text(on ? p.allowed : p.notAllowed),
         );
 
@@ -146,19 +148,19 @@ class _PhoneAccessScreenState extends ConsumerState<PhoneAccessScreen> with Widg
       appBar: AppBar(title: Text(p.title)),
       body: RefreshIndicator(
         onRefresh: _refresh,
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
-          Text(p.intro, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 12),
-          DepthCard(
+        child: ListView(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxxl), children: [
+          InfoBanner(icon: Icons.privacy_tip_outlined, text: p.intro),
+          const SizedBox(height: Space.md),
+          BoloCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.sectionAsk, style: theme.textTheme.titleMedium),
+              CardTitle(Icons.touch_app_outlined, p.sectionAsk, color: context.palette.sky),
               for (final id in runtimeAccess) row(id, icons[id]!, special: false),
             ]),
           ),
           const SizedBox(height: 12),
-          DepthCard(
+          BoloCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.sectionControl, style: theme.textTheme.titleMedium),
+              CardTitle(Icons.admin_panel_settings_outlined, p.sectionControl, color: context.palette.warning),
               for (final id in specialAccess) row(id, icons[id]!, special: true),
               if (_status['restricted_settings_possible'] == true && (!_on('accessibility') || !_on('notification_access'))) ...[
                 const Divider(),
@@ -174,9 +176,9 @@ class _PhoneAccessScreenState extends ConsumerState<PhoneAccessScreen> with Widg
             ]),
           ),
           const SizedBox(height: 12),
-          DepthCard(
+          BoloCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.sectionBackground, style: theme.textTheme.titleMedium),
+              CardTitle(Icons.nights_stay_outlined, p.sectionBackground, color: context.palette.accent),
               row('battery_unrestricted', Icons.battery_charging_full_rounded, special: true),
               row('exact_alarms', Icons.alarm_on_rounded, special: true),
               SwitchListTile(

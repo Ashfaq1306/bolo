@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/dhaka_time.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../records/models.dart';
 
@@ -31,30 +32,24 @@ class CompletedScreen extends ConsumerWidget {
     final tasks = ref.watch(completedTasksProvider).value ?? const <TaskItem>[];
     final reminders = ref.watch(doneRemindersProvider).value ?? const <Reminder>[];
 
-    Widget header(String text, IconData icon, Color color) => Padding(
-          padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-          child: Row(children: [
-            Icon(icon, color: color),
-            const SizedBox(width: 8),
-            Flexible(child: Text(text, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-          ]),
-        );
+    Widget header(String text, IconData icon, Color color) =>
+        SectionHeader(text, icon: icon, color: color, padding: const EdgeInsets.fromLTRB(0, Space.lg, 0, Space.sm));
 
     return Scaffold(
       appBar: AppBar(title: Text(l.featureCompletedName)),
-      body: ListView(key: const ValueKey('completedList'), padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
+      body: ListView(key: const ValueKey('completedList'), padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xxxl), children: [
         if (tasks.isEmpty && reminders.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: DepthCard(key: const ValueKey('completedEmpty'), child: Text(l.completedEmpty)),
+            child: BoloCard(key: const ValueKey('completedEmpty'), child: EmptyState(icon: Icons.done_all_rounded, title: l.completedEmpty)),
           ),
         if (tasks.isNotEmpty) ...[
-          header(l.completedTasks, Icons.task_alt_rounded, BoloColors.teal),
+          header(l.completedTasks, Icons.task_alt_rounded, context.palette.accent),
           for (final t in tasks)
             ListTile(
               key: ValueKey('done-${t.id}'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: const Icon(Icons.check_circle_rounded, color: BoloColors.teal),
+              leading: Icon(Icons.check_circle_rounded, color: context.palette.accent),
               title: Text(t.title, style: const TextStyle(decoration: TextDecoration.lineThrough)),
               subtitle: t.completedAt == null ? null : Text(l.completedOn(DhakaTime.formatDate(t.completedAt!, lang))),
               trailing: IconButton(
@@ -66,12 +61,12 @@ class CompletedScreen extends ConsumerWidget {
             ),
         ],
         if (reminders.isNotEmpty) ...[
-          header(l.completedReminders, Icons.alarm_on_rounded, BoloColors.amber),
+          header(l.completedReminders, Icons.alarm_on_rounded, context.palette.spark),
           for (final r in reminders)
             ListTile(
               key: ValueKey('done-${r.id}'),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: const Icon(Icons.check_circle_outline_rounded, color: BoloColors.amber),
+              leading: Icon(Icons.check_circle_outline_rounded, color: context.palette.spark),
               title: Text(r.title),
               subtitle: Text('${DhakaTime.formatDate(r.remindAt, lang)} · ${DhakaTime.formatTime(r.remindAt, lang)}'),
             ),

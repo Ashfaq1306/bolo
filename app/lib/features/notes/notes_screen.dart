@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/widgets/bolo_widgets.dart';
 import '../../core/dhaka_time.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../../l10n/app_localizations.dart';
 import 'notes_repository.dart';
 
@@ -46,13 +47,13 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           const SizedBox(height: 12),
         ],
         if (all.isEmpty)
-          DepthCard(key: const ValueKey('notesEmpty'), child: Text(l.notesEmpty))
+          BoloCard(key: const ValueKey('notesEmpty'), child: EmptyState(icon: Icons.sticky_note_2_outlined, title: l.notesEmpty))
         else if (notes.isEmpty)
           Padding(padding: const EdgeInsets.all(12), child: Text(l.notesNoMatch)),
         for (final n in notes)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: DepthCard(
+            child: BoloCard(
               key: ValueKey('note-${n.id}'),
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               onTap: () => _open(context, n),

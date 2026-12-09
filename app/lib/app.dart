@@ -38,7 +38,7 @@ class BoloApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: BoloTheme.light(),
       darkTheme: BoloTheme.dark(),
-      themeMode: ThemeMode.dark,
+      themeMode: ref.watch(themeModeProvider),
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -361,7 +361,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       ref.read(wakeSessionProvider.notifier).touch();
     });
 
-    // Over the lock screen: only the robot, no personal data, no tabs.
+    // Over the lock screen: only Bolo, no personal data, no tabs.
     if (session.locked) {
       return const Scaffold(body: HomeScreen(privacy: true));
     }

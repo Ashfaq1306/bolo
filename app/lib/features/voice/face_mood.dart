@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'orb_face.dart';
+import 'bolo_character.dart';
 
-/// A short-lived emotion shown on Bolo's face (e.g. happy after saving,
-/// confused when it didn't understand). Null means "follow the normal state".
+/// A short-lived emotion shown on Bolo's face (success after the app
+/// confirmed a save, clarify when it didn't understand, error on failure). Null means "follow the normal state".
 class FaceMoodNotifier extends Notifier<FaceExpression?> {
   Timer? _timer;
 

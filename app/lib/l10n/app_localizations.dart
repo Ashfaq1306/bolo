@@ -3745,6 +3745,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Limits: Android doesn\'t let a hidden keyboard listen, so the wake word opens Bolo, not the keyboard (set it under Settings → Assistant; the emergency stop turns it off too). Replies go only through WhatsApp\'s own notification Reply; if that notification is gone, Bolo copies the text and opens the chat.'**
   String get aiLimits;
+
+  /// No description provided for @homeComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to {name}…'**
+  String homeComposerHint(String name);
+
+  /// No description provided for @micStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get micStart;
+
+  /// No description provided for @micStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get micStop;
+
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get themeTitle;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone setting'**
+  String get themeSystem;
+
+  /// No description provided for @themeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark is Bolo\'s night-sky look. \"Phone setting\" follows your phone\'s light or dark mode.'**
+  String get themeHelp;
 }
 
 class _AppLocalizationsDelegate

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../voice/bolo_character.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../../l10n/app_localizations.dart';
 import 'assistant_settings.dart';
 import 'tools/tool_providers.dart';
@@ -104,15 +105,15 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
     final sensitivity = ref.watch(wakeSensitivityProvider);
     final device = ref.read(deviceBridgeProvider);
 
-    return DepthCard(
-      accent: BoloColors.teal,
+    return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.smart_toy_rounded),
-          const SizedBox(width: 8),
-          Text(l.assistantTitle, style: theme.textTheme.titleMedium),
+          // Bolo's own face, not a generic robot.
+          const BoloCharacter(size: 32, badge: true, animate: false),
+          const SizedBox(width: Space.md),
+          Expanded(child: Semantics(header: true, child: Text(l.assistantTitle, style: theme.textTheme.titleMedium))),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: TextField(

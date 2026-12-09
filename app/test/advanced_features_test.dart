@@ -3,8 +3,7 @@ import 'package:bolo_app/features/command/parsed_command.dart';
 import 'package:bolo_app/features/command/spoken_summary.dart';
 import 'package:bolo_app/features/receipt/receipt_parser.dart';
 import 'package:bolo_app/features/records/models.dart';
-import 'package:bolo_app/features/voice/orb_face.dart';
-import 'package:bolo_app/features/voice/voice_orb.dart';
+import 'package:bolo_app/features/voice/bolo_character.dart';
 import 'package:bolo_app/l10n/app_localizations_bn.dart';
 import 'package:bolo_app/l10n/app_localizations_en.dart';
 import 'package:flutter/material.dart';
@@ -86,42 +85,44 @@ Change               13.00''';
     });
   });
 
+  // v1.6: the shader orb was replaced by Bolo's character drawn from the app
+  // icon. The same behaviours are checked on the new pose model.
   group('face expressions', () {
     test('listening mouth follows the voice level', () {
-      final quiet = FaceParams.target(FaceExpression.listening, 0, 0, null);
-      final loud = FaceParams.target(FaceExpression.listening, 0, 1, null);
+      final quiet = CharacterPose.target(FaceExpression.listening, 0, 0, null);
+      final loud = CharacterPose.target(FaceExpression.listening, 0, 1, null);
       expect(loud.mouthOpen, greaterThan(quiet.mouthOpen));
     });
 
-    test('happy smiles with ^ ^ eyes; confused frowns', () {
-      final happy = FaceParams.target(FaceExpression.happy, 0, 0, null);
-      final confused = FaceParams.target(FaceExpression.confused, 0, 0, null);
-      expect(happy.smile, 1);
-      expect(happy.happyEyes, 1);
-      expect(confused.smile, lessThan(0));
+    test('success smiles with the icon\'s ∩ ∩ eyes; error frowns', () {
+      final success = CharacterPose.target(FaceExpression.success, 0, 0, null);
+      final idle = CharacterPose.target(FaceExpression.idle, 0, 0, null);
+      final error = CharacterPose.target(FaceExpression.error, 0, 0, null);
+      expect(success.smile, greaterThan(idle.smile));
+      expect(success.eyeArc, 1);
+      expect(error.smile, lessThan(0));
     });
 
     test('eyes look where the finger is', () {
-      final f = FaceParams.target(FaceExpression.idle, 0, 0, const Offset(0.8, -0.5));
+      final f = CharacterPose.target(FaceExpression.idle, 0, 0, const Offset(0.8, -0.5));
       expect(f.gazeX, 0.8);
       expect(f.gazeY, -0.5);
     });
 
     test('lerp moves toward the target', () {
-      const a = FaceParams(smile: 0);
-      const b = FaceParams(smile: 1);
+      const a = CharacterPose(smile: 0);
+      const b = CharacterPose(smile: 1);
       expect(a.lerpTo(b, 0.5).smile, 0.5);
     });
   });
 
-  testWidgets('VoiceOrb renders with a face and is an accessible button', (tester) async {
+  testWidgets('Bolo renders with a face and is an accessible button', (tester) async {
     var taps = 0;
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: Center(
-          child: VoiceOrb(
-            expression: FaceExpression.happy,
-            level: 0,
+          child: BoloCharacter(
+            expression: FaceExpression.success,
             semanticLabel: 'Voice input',
             onTap: () => taps++,
           ),
@@ -130,8 +131,8 @@ Change               13.00''';
     ));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.bySemanticsLabel('Voice input'), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is FacePainter), findsOneWidget);
-    await tester.tap(find.byType(VoiceOrb));
+    expect(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is BoloCharacterPainter), findsOneWidget);
+    await tester.tap(find.byType(BoloCharacter));
     expect(taps, 1);
   });
 }

@@ -2057,4 +2057,31 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get aiLimits =>
       'সীমাবদ্ধতা: লুকানো কিবোর্ডকে Android শুনতে দেয় না, তাই ওয়েক ওয়ার্ড বলো অ্যাপ খোলে, কিবোর্ড নয় (সেটিংস → সহকারীতে সেট করুন; জরুরি বন্ধ এটাও বন্ধ করে)। উত্তর যায় শুধু WhatsApp-এর নিজের নোটিফিকেশন Reply দিয়ে; নোটিফিকেশন না থাকলে বলো লেখা কপি করে চ্যাট খুলে দেয়।';
+
+  @override
+  String homeComposerHint(String name) {
+    return '$name-কে লিখে বলুন…';
+  }
+
+  @override
+  String get micStart => 'বলুন';
+
+  @override
+  String get micStop => 'শোনা বন্ধ করুন';
+
+  @override
+  String get themeTitle => 'চেহারা';
+
+  @override
+  String get themeDark => 'ডার্ক';
+
+  @override
+  String get themeLight => 'লাইট';
+
+  @override
+  String get themeSystem => 'ফোনের মতো';
+
+  @override
+  String get themeHelp =>
+      'ডার্ক হলো বলোর রাতের আকাশের রূপ। \"ফোনের মতো\" দিলে ফোনের লাইট বা ডার্ক মোড মেনে চলে।';
 }

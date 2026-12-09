@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/widgets/bolo_widgets.dart';
+import '../../core/theme.dart';
 import '../../core/dhaka_time.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
-import '../../core/widgets/depth_card.dart';
+import '../../core/widgets/bolo_card.dart';
 import '../assistant/assistant_settings.dart';
 import '../assistant/tools/tool_bridge.dart';
 import '../assistant/tools/tool_providers.dart';
@@ -148,9 +150,9 @@ class _MoneySmsScreenState extends ConsumerState<MoneySmsScreen> {
       appBar: AppBar(title: Text(p.moneyTitle)),
       body: RefreshIndicator(
         onRefresh: _load,
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
-          Text(p.moneyIntro, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 8),
+        child: ListView(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxxl), children: [
+          InfoBanner(icon: Icons.sms_outlined, text: p.moneyIntro),
+          const SizedBox(height: Space.sm),
           if (_permission)
             SwitchListTile(
               key: const ValueKey('moneyAlertsSwitch'),
@@ -161,9 +163,9 @@ class _MoneySmsScreenState extends ConsumerState<MoneySmsScreen> {
             ),
           const SizedBox(height: 8),
           if (_loading)
-            const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+            const LoadingState()
           else if (!_permission)
-            DepthCard(
+            BoloCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.moneyNeedPermission),
                 const SizedBox(height: 8),
@@ -171,18 +173,18 @@ class _MoneySmsScreenState extends ConsumerState<MoneySmsScreen> {
               ]),
             )
           else if (items.isEmpty)
-            Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(p.moneyNone)))
+            EmptyState(icon: Icons.mark_email_read_outlined, title: p.moneyNone)
           else
             for (final m in items)
               Padding(
                 key: ValueKey('moneySms${m.id}'),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: DepthCard(
+                padding: const EdgeInsets.only(bottom: Space.md),
+                child: BoloCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Icon(m.income ? Icons.south_west_rounded : Icons.north_east_rounded,
-                          color: m.income ? Colors.greenAccent : theme.colorScheme.error),
-                      const SizedBox(width: 8),
+                      IconBadge(m.income ? Icons.south_west_rounded : Icons.north_east_rounded,
+                          color: m.income ? context.palette.receive : context.palette.pay),
+                      const SizedBox(width: Space.md),
                       Expanded(
                         child: Text('${p.moneyLine(m.income)} · ${Money.format(m.amountPoisha, languageCode: lang)}',
                             style: theme.textTheme.titleMedium),
