@@ -1,5 +1,29 @@
 # Progress
 
+## v1.6.0 (2026-12-15): released — the visual redesign (PR #14)
+
+The founder asked to release the app to all devices. This release is the v1.6 redesign from PR #14 (design system, Light/Dark/Follow-phone theme, the Bolo character from the app icon, restyled screens) and nothing else. It falls under D11 (docs/20 § 20.15): G0 was waived for the visual redesign only, and Phases 2–4 stay blocked. Since v1.5.0 nothing has changed in `app/lib/data/`, Android permissions, `pubspec.lock`, functions, Firestore rules or the feature registry. The only `pubspec.yaml` change removes the orb shader.
+
+**Version** `1.6.0+11` (split APKs: versionCode 2011 / 1011 / 4011), over the published 2010. Signed with the same release key as v1.5.0 (certificate SHA-256 `e7011608…d306eae9`, checked with `apksigner` on the old and new APKs).
+
+**R (docs/20 § 20.12), Flutter 3.47.7**
+- `flutter analyze`: no issues.
+- `flutter test`: **593 passed**, 0 failed (560 in v1.5.0).
+- `npm test`: 19 passed.
+- Kotlin `:app:testDebugUnitTest`: 51 tests, 0 failures, 3 live-server tests skipped as before.
+- Tuning set 461/461. Held-out scores are the same as v1.5.0: set 2 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, 7 35/36, 8 36/36, 9 60/60, 10 65/66. Debt dev 45/45.
+- No status changed in `feature_registry.dart`.
+
+**Emulator (Android 17, API 37), 2026-12-15**
+- Installed the published v1.5.0 `bolo.apk` (SHA-256 matches its release notes) and added an expense, an income, a "they owe me" debt and a reminder by typing.
+- Then installed the 1.6.0 arm64 release APK over it. Every record and total was unchanged: ৳250 spent, ৳30,000 income, Rahim ৳500, the reminder for 16 December 10:00 with its alarm still scheduled.
+- After the update a new expense saved through Confirm.
+- The Light theme applied (You → Appearance).
+- No crash, Flutter error or ANR in logcat.
+- Home briefly shows ৳0 in its tiles until the records load (under a second).
+
+**Not verified:** any physical phone. D11 asked for device checks before release. Only the emulator was used, and the founder chose to release.
+
 ## v1.5.0 (2026-12-06): insights, conversions, routines, several actions at once, find my phone, type by voice, backup — includes v1.4.1's fixes
 
 The founder asked: "make it more advance, you test it yourself, make more and more advance in the highest level, then update it". Built on `main` with the teammate's v1.4.1 reliability fixes (PR #12), which ship in this release. Details: [docs/16 § 16.14](docs/16-product-structure-and-capabilities.md).
