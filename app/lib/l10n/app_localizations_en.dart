@@ -853,6 +853,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.';
 
   @override
+  String get onboardingWelcome => 'Welcome to Bolo';
+
+  @override
+  String get onboardingPrivacy =>
+      'Without an account, your records stay only on this phone. Bolo never records audio.';
+
+  @override
   String get languageOnboardingContinue => 'Continue';
 
   @override
@@ -2103,4 +2110,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get themeHelp =>
       'Dark is Bolo\'s night-sky look. \"Phone setting\" follows your phone\'s light or dark mode.';
+
+  @override
+  String get chatAiOffline =>
+      'Bolo\'s AI needs the internet. Your records and phone actions still work offline.';
+
+  @override
+  String get chatAiQuota =>
+      'You\'ve used today\'s AI answers. They come back tomorrow.';
+
+  @override
+  String get chatAiNotEntitled => 'AI answers need a Bolo account.';
+
+  @override
+  String get chatAiServer =>
+      'Bolo\'s AI isn\'t answering right now. Please try again later.';
+
+  @override
+  String get chatAiTimeout =>
+      'Bolo\'s AI took too long to answer. Please try again.';
+
+  @override
+  String get chatAiLocked => 'Unlock your phone to use AI answers.';
+
+  @override
+  String get chatAiLabel => 'Bolo AI';
+
+  @override
+  String get newChat => 'New chat';
+
+  @override
+  String get newChatDone =>
+      'Started a new conversation. Your records are untouched.';
+
+  @override
+  String get homeHeadline => 'How can I help you today?';
+
+  @override
+  String get welcomeHeadline => 'Your smart assistant is ready to help';
+
+  @override
+  String get welcomeAccent => 'assistant';
+
+  @override
+  String get welcomeGetStarted => 'Get started';
+
+  @override
+  String get yourActivity => 'Your activity';
 }

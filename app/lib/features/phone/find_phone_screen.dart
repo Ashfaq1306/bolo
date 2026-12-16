@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme.dart';
 import '../assistant/tools/tool_bridge.dart';
 import '../assistant/tools/tool_providers.dart';
+import '../voice/bolo_character.dart';
 
 /// "Where is my phone?" (v1.5): shown while the phone rings. One big button
 /// (or a tap anywhere) stops it; it also closes itself when the ringing
-/// stops on its own after 30 seconds.
+/// stops on its own after 30 seconds. Bolo calls out (the speaking face),
+/// still under reduced motion.
 class FindPhoneScreen extends ConsumerStatefulWidget {
   const FindPhoneScreen({super.key});
 
@@ -16,9 +19,8 @@ class FindPhoneScreen extends ConsumerStatefulWidget {
   ConsumerState<FindPhoneScreen> createState() => _FindPhoneScreenState();
 }
 
-class _FindPhoneScreenState extends ConsumerState<FindPhoneScreen> with SingleTickerProviderStateMixin {
+class _FindPhoneScreenState extends ConsumerState<FindPhoneScreen> {
   late final ToolBridge _bridge = ref.read(toolBridgeProvider);
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
   Timer? _watch;
   bool _closed = false;
 
@@ -34,7 +36,6 @@ class _FindPhoneScreenState extends ConsumerState<FindPhoneScreen> with SingleTi
   @override
   void dispose() {
     _watch?.cancel();
-    _pulse.dispose();
     if (!_closed) _bridge.invoke('findPhoneStop');
     super.dispose();
   }
@@ -65,17 +66,18 @@ class _FindPhoneScreenState extends ConsumerState<FindPhoneScreen> with SingleTi
           child: SafeArea(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(Space.xxl),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  ScaleTransition(
-                    scale: Tween(begin: 0.9, end: 1.15).animate(_pulse),
-                    child: Icon(Icons.ring_volume_rounded, size: 120, color: theme.colorScheme.primary),
-                  ),
-                  const SizedBox(height: 24),
+                  const BoloCharacter(key: ValueKey('findPhoneBolo'), expression: FaceExpression.speaking, size: 200),
+                  const SizedBox(height: Space.xxl),
                   Text(en ? 'Here I am!' : 'এই যে আমি!', style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
-                  const SizedBox(height: 8),
-                  Text(en ? 'Ringing for up to 30 seconds.' : '৩০ সেকেন্ড পর্যন্ত বাজবে।', textAlign: TextAlign.center),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: Space.sm),
+                  Text(
+                    en ? 'Ringing for up to 30 seconds.' : '৩০ সেকেন্ড পর্যন্ত বাজবে।',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: Space.xxxl),
                   SizedBox(
                     width: double.infinity,
                     height: 64,
@@ -83,7 +85,7 @@ class _FindPhoneScreenState extends ConsumerState<FindPhoneScreen> with SingleTi
                       key: const ValueKey('foundPhone'),
                       onPressed: _close,
                       icon: const Icon(Icons.check_circle_rounded),
-                      label: Text(en ? 'Found it' : 'পেয়েছি', style: const TextStyle(fontSize: 22)),
+                      label: Text(en ? 'Found it' : 'পেয়েছি', style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onPrimary)),
                     ),
                   ),
                 ]),

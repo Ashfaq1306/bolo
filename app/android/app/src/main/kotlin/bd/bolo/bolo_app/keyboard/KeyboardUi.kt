@@ -40,7 +40,7 @@ class KeyboardUi(private val context: Context, private val listener: Listener) {
     private val specialBg = if (night) 0xFF24242B.toInt() else 0xFFD3D6DE.toInt()
     private val textColor = if (night) 0xFFF2F2F5.toInt() else 0xFF15151A.toInt()
     private val subtle = if (night) 0xFF9A9AA6.toInt() else 0xFF5E6170.toInt()
-    private val accent = 0xFF4F7CFF.toInt()
+    private val accent = if (night) 0xFF8B5CF6.toInt() else 0xFF7950D9.toInt() // Bolo violet (v1.8)
     private val danger = 0xFFE5484D.toInt()
 
     private val main = Handler(Looper.getMainLooper())

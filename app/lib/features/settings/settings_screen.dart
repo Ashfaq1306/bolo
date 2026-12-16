@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/bolo_card.dart';
 import '../../core/widgets/bolo_widgets.dart';
+import '../voice/bolo_character.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings_card.dart';
 import '../assistant/memory/memory_card.dart';
@@ -329,21 +330,109 @@ Future<void> showLanguageOnboarding(BuildContext context) => showDialog<void>(
       barrierDismissible: false,
       builder: (context) {
         final l = AppLocalizations.of(context);
-        return AlertDialog(
-          title: Text(l.languageOnboardingTitle),
-          scrollable: true,
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.languageOnboardingBody),
-            const SizedBox(height: 16),
-            const LanguageSettings(),
-          ]),
-          actions: [
-            FilledButton(
-              key: const ValueKey('languageOnboardingContinue'),
-              onPressed: () => Navigator.pop(context),
-              child: Text(l.languageOnboardingContinue),
-            ),
-          ],
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
+        // First run (v1.9 welcome, from the founder's references): Bolo says
+        // hello over soft waves, one privacy line, then the two languages.
+        // One step only; permissions are asked when first needed.
+        final headline = l.welcomeHeadline;
+        final accent = l.welcomeAccent;
+        final at = headline.indexOf(accent);
+        final big = theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.2);
+        return Dialog.fullscreen(
+          child: Scaffold(
+            body: Stack(children: [
+              const Positioned(top: 0, left: 0, right: 0, height: 320, child: _WelcomeWaves()),
+              SafeArea(
+                child: Column(children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.lg),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const SizedBox(height: Space.lg),
+                        const Center(child: BoloCharacter(key: ValueKey('onboardingBolo'), size: 132, animate: false)),
+                        const SizedBox(height: Space.xl),
+                        Text(l.onboardingWelcome, style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                        const SizedBox(height: Space.xs),
+                        Text.rich(
+                          at < 0
+                              ? TextSpan(text: headline)
+                              : TextSpan(children: [
+                                  TextSpan(text: headline.substring(0, at)),
+                                  TextSpan(text: accent, style: TextStyle(color: scheme.primary)),
+                                  TextSpan(text: headline.substring(at + accent.length)),
+                                ]),
+                          key: const ValueKey('welcomeHeadline'),
+                          style: big,
+                        ),
+                        const SizedBox(height: Space.lg),
+                        InfoBanner(icon: Icons.lock_outline_rounded, text: l.onboardingPrivacy),
+                        const SizedBox(height: Space.xl),
+                        Text(l.languageOnboardingTitle, style: theme.textTheme.titleMedium),
+                        const SizedBox(height: Space.xs),
+                        Text(l.languageOnboardingBody, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                        const SizedBox(height: Space.lg),
+                        const LanguageSettings(),
+                      ]),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.lg),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        key: const ValueKey('languageOnboardingContinue'),
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56), shape: const StadiumBorder()),
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(l.welcomeGetStarted),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
         );
       },
     );
+
+/// Soft violet waves behind the welcome (drawn in code, no image).
+class _WelcomeWaves extends StatelessWidget {
+  const _WelcomeWaves();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(child: CustomPaint(painter: _WavesPainter(scheme.primary, scheme.surface, scheme.brightness == Brightness.dark)));
+  }
+}
+
+class _WavesPainter extends CustomPainter {
+  _WavesPainter(this.color, this.surface, this.dark);
+  final Color color;
+  final Color surface;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < 4; i++) {
+      final y = size.height * (0.35 + i * 0.12);
+      final amp = size.height * (0.10 - i * 0.015);
+      final path = Path()..moveTo(0, 0)..lineTo(0, y);
+      path.cubicTo(size.width * 0.3, y - amp * 2, size.width * 0.6, y + amp * 2, size.width, y - amp);
+      path..lineTo(size.width, 0)..close();
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [color.withValues(alpha: (dark ? 0.22 : 0.14) - i * 0.04), surface.withValues(alpha: 0)],
+          ).createShader(Offset.zero & size),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WavesPainter old) => old.color != color || old.dark != dark;
+}

@@ -16,6 +16,7 @@ import '../../voice/bolo_character.dart';
 import '../assistant_actions.dart';
 import '../assistant_settings.dart';
 import '../conversation/conversation_context.dart';
+import '../conversation/conversational_ai.dart';
 import '../memory/contact_aliases.dart';
 import '../unlock_gate.dart';
 import 'email_draft.dart';
@@ -61,11 +62,14 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   // screen shows as a chat bubble (it used to be a 5-second snackbar that
   // was gone before it could be read). [inLang]: a Wikipedia answer only
   // found in English is spoken in English.
+  final fromAi = proposed.id == Tools.assistantReply;
   Future<void> speak(String text, {String? inLang}) async {
-    ref.read(conversationProvider.notifier).assistant(text, private: fromRecords);
+    ref.read(conversationProvider.notifier).assistant(text, private: fromRecords, fromAi: fromAi);
     final voice = inLang ?? lang;
+    // A long AI answer is shown in full and spoken in short (docs/20 G7).
+    final spoken = fromAi ? spokenPart(text) : text;
     // The screen shows "৳1,450.50"; the voice says "1,450 taka 50 poisha".
-    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(Money.speakable(text, languageCode: voice), languageCode: voice);
+    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(Money.speakable(spoken, languageCode: voice), languageCode: voice);
   }
 
   session.touch();
@@ -77,9 +81,14 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
     return;
   }
   final retry = proposed.args[retryArg] == true;
+  // The user changed their mind while Bolo was asking (G4): say so first.
+  if (proposed.args[droppedArg] == true) {
+    ref.read(conversationProvider.notifier).assistant(say.questionDropped);
+  }
   final args = {...proposed.args}
     ..remove(cancelArg)
-    ..remove(retryArg);
+    ..remove(retryArg)
+    ..remove(droppedArg);
 
   ToolCall call;
   try {

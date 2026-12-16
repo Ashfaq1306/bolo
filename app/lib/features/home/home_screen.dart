@@ -28,6 +28,7 @@ import '../receipt/scan_flow.dart';
 import '../voice/face_mood.dart';
 import '../records/models.dart';
 import '../voice/bolo_character.dart';
+import '../voice/bolo_orb.dart';
 import 'conversation_view.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -142,6 +143,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         CaptureMessage.tooLong => l.tooLong,
         CaptureMessage.notSignedIn => l.notSignedIn,
         CaptureMessage.correctionNotUnderstood => l.correctionNotUnderstood,
+        CaptureMessage.aiOffline => l.chatAiOffline,
+        CaptureMessage.aiQuota => l.chatAiQuota,
+        CaptureMessage.aiNotEntitled => l.chatAiNotEntitled,
+        CaptureMessage.aiServer => l.chatAiServer,
+        CaptureMessage.aiTimeout => l.chatAiTimeout,
+        CaptureMessage.aiLocked => l.chatAiLocked,
       };
 
   /// How Bolo looks after a message: asking for more when it didn't catch or
@@ -149,6 +156,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// "saved offline" (that isn't a failure).
   static FaceExpression? _moodFor(CaptureMessage m) => switch (m) {
         CaptureMessage.none || CaptureMessage.offlineSaved => null,
+        CaptureMessage.aiLocked => FaceExpression.clarify,
         CaptureMessage.heardNothing || CaptureMessage.notRecognized || CaptureMessage.correctionNotUnderstood || CaptureMessage.tooLong =>
           FaceExpression.clarify,
         _ => FaceExpression.error,
@@ -262,10 +270,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.lg, 0),
                     child: Builder(builder: (context) {
                       final heading = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(greeting, style: theme.textTheme.headlineSmall),
-                        const SizedBox(height: Space.xxs),
-                        Text(DhakaTime.formatDate(now, lang),
+                        Text('$greeting · ${DhakaTime.formatDate(now, lang)}',
                             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                        // Large text: the headline is left out so Bolo stays in view.
+                        if (MediaQuery.textScalerOf(context).scale(1) <= 1.3) ...[
+                          const SizedBox(height: Space.xxs),
+                          Text(l.homeHeadline,
+                              key: const ValueKey('homeHeadline'),
+                              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.15)),
+                        ],
                       ]);
                       // The app (UI) language. Same provider as Settings → App
                       // language. (Until v1.2.1 this button silently changed the
@@ -287,13 +300,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: Space.md),
                     ValueListenableBuilder<bool>(
                       valueListenable: ref.watch(voiceReplyProvider).speaking,
-                      builder: (context, speaking, _) => BoloCharacter(
-                        key: const ValueKey('boloCharacter'),
+                      // v1.9: Bolo's voice is the glass orb; the robot stays
+                      // its face in the tab bar and chat.
+                      builder: (context, speaking, _) => BoloOrb(
+                        key: const ValueKey('boloOrb'),
                         expression: face(speaking),
-                        pointer: _pointer,
                         level: capture.level,
                         semanticLabel: l.orbLabel,
-                        size: math.min(width * 0.6, 260),
+                        size: math.min(width * 0.62, 260),
                         onTap: toggleMic,
                       ),
                     ),
@@ -344,6 +358,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ]),
                 ),
                 if (!widget.privacy) ...[
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(l.yourActivity, key: const ValueKey('yourActivity'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
                   const SliverPadding(
                     padding: EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
                     sliver: SliverToBoxAdapter(child: TodaySummaryView()),
@@ -448,17 +468,30 @@ class _Composer extends StatelessWidget {
           ),
         ),
         const SizedBox(width: Space.sm),
-        SizedBox.square(
-          dimension: 56,
-          child: IconButton.filled(
-            key: const ValueKey('homeMic'),
-            tooltip: listening ? l.micStop : l.micStart,
-            style: IconButton.styleFrom(
-              backgroundColor: listening ? context.palette.live : scheme.primary,
-              foregroundColor: listening ? Colors.white : scheme.onPrimary,
+        // The main action: Bolo's voice button in the brand gradient, with a
+        // soft glow; the "live" colour while the microphone is on.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: listening ? null : BoloGradients.voice,
+            color: listening ? context.palette.live : null,
+            boxShadow: [
+              BoxShadow(
+                color: (listening ? context.palette.live : BoloColors.violet).withValues(alpha: dark ? 0.45 : 0.3),
+                blurRadius: 18,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: SizedBox.square(
+            dimension: 58,
+            child: IconButton(
+              key: const ValueKey('homeMic'),
+              tooltip: listening ? l.micStop : l.micStart,
+              color: Colors.white,
+              onPressed: onMic,
+              icon: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded, size: 28),
             ),
-            onPressed: onMic,
-            icon: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded, size: 26),
           ),
         ),
       ]),
@@ -607,7 +640,7 @@ class SuggestedPrompts extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: Space.sm),
                 child: ActionChip(
-                  avatar: Icon(Icons.auto_awesome_outlined, size: 16, color: context.palette.sky),
+                  avatar: Icon(Icons.auto_awesome_outlined, size: 16, color: context.palette.accent),
                   label: Text(p),
                   onPressed: () => onPick(p),
                 ),
@@ -699,20 +732,18 @@ class TodaySummaryView extends ConsumerWidget {
   }
 }
 
-/// A still night sky behind Home in the dark theme: a soft glow where Bolo
-/// sits and a scatter of faint stars. Painted once (no animation), so it
-/// costs nothing while the screen is idle.
+/// Bolo's aura behind Home (v1.8): a soft violet light where Bolo sits, a
+/// faint magenta lift at the lower left (the icon's ribbon) and, in the dark
+/// theme only, a few fine stars. Painted once (no animation), so it costs
+/// nothing while the screen is idle.
 class _NightSky extends StatelessWidget {
   const _NightSky();
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    if (palette.stars.a == 0) {
-      // Light theme: just a soft wash of the brand blue behind Bolo.
-      return IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _SkyPainter(palette.heroGlow, null))));
-    }
-    return IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _SkyPainter(palette.heroGlow, palette.stars))));
+    final stars = palette.stars.a == 0 ? null : palette.stars;
+    return IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _SkyPainter(palette.heroGlow, stars))));
   }
 }
 
@@ -720,25 +751,36 @@ class _SkyPainter extends CustomPainter {
   _SkyPainter(this.glow, this.stars);
   final Color glow;
   final Color? stars;
-  static final _points = List.generate(46, (i) {
+  static final _points = List.generate(18, (i) {
     final r = math.Random(i * 7919);
-    return (r.nextDouble(), r.nextDouble() * 0.55, r.nextDouble()); // x, y (upper part), brightness
+    return (r.nextDouble(), r.nextDouble() * 0.45, r.nextDouble()); // x, y (upper part), brightness
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height * 0.2);
-    final rect = Rect.fromCircle(center: center, radius: size.width * 0.85);
+    final dark = stars != null;
+    // Violet aura behind Bolo.
+    final aura = Rect.fromCircle(center: Offset(size.width / 2, size.height * 0.22), radius: size.width * 0.8);
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..shader = RadialGradient(colors: [glow.withValues(alpha: stars == null ? 0.22 : 0.2), glow.withValues(alpha: 0)]).createShader(rect),
+      Paint()..shader = RadialGradient(colors: [glow.withValues(alpha: dark ? 0.24 : 0.3), glow.withValues(alpha: 0)]).createShader(aura),
+    );
+    // The ribbon's magenta, low and faint.
+    final lift = Rect.fromCircle(center: Offset(size.width * 0.05, size.height * 0.62), radius: size.width * 0.7);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          BoloColors.magenta.withValues(alpha: dark ? 0.07 : 0.06),
+          BoloColors.magenta.withValues(alpha: 0),
+        ]).createShader(lift),
     );
     final c = stars;
     if (c == null) return;
     final p = Paint();
     for (final (x, y, b) in _points) {
-      p.color = c.withValues(alpha: 0.12 + b * 0.38);
-      canvas.drawCircle(Offset(x * size.width, y * size.height), 0.6 + b * 1.1, p);
+      p.color = c.withValues(alpha: 0.08 + b * 0.26);
+      canvas.drawCircle(Offset(x * size.width, y * size.height), 0.5 + b * 0.8, p);
     }
   }
 

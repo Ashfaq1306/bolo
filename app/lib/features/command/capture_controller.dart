@@ -9,6 +9,7 @@ import '../assistant/assistant_settings.dart';
 import '../assistant/conversation/conversation_context.dart';
 import '../assistant/conversation/conversational_ai.dart';
 import '../assistant/conversation/follow_up.dart';
+import '../assistant/conversation/query_follow_up.dart';
 import '../assistant/tools/assistant_router.dart';
 import '../assistant/tools/router_v15.dart';
 import '../assistant/tools/tool_catalog.dart';
@@ -41,7 +42,28 @@ enum CaptureMessage {
   /// "Correct by voice": what was said held no new time, date or amount;
   /// the card is shown again to edit by hand.
   correctionNotUnderstood,
+
+  /// The conversational AI couldn't answer (docs/20 Phase 4, G8): each
+  /// failure says what happened, never "didn't understand".
+  aiOffline,
+  aiQuota,
+  aiNotEntitled,
+  aiServer,
+  aiTimeout,
+
+  /// AI answers need an unlocked phone (D4).
+  aiLocked,
 }
+
+/// What Bolo says when the AI couldn't answer (G8): one message each.
+CaptureMessage aiFailureMessage(AiFailure f) => switch (f) {
+      AiFailure.offline => CaptureMessage.aiOffline,
+      AiFailure.quota => CaptureMessage.aiQuota,
+      AiFailure.notEntitled => CaptureMessage.aiNotEntitled,
+      AiFailure.server => CaptureMessage.aiServer,
+      AiFailure.timeout => CaptureMessage.aiTimeout,
+      AiFailure.locked => CaptureMessage.aiLocked,
+    };
 
 /// The message to show for a failed listening attempt.
 CaptureMessage messageForSpeechFailure(SpeechFailure? f) => switch (f) {
@@ -228,6 +250,15 @@ class CaptureController extends Notifier<CaptureState> {
     );
   }
 
+  /// "Start over" / the New chat button (docs/20 Phase 3, G5): forgets the
+  /// conversation (turns, the last records question, open questions, a
+  /// voice correction and the last proposal). Records, settings, contact
+  /// names and the user's name are not touched.
+  void startNewConversation() {
+    ref.read(conversationProvider.notifier).clear();
+    resetConversation();
+  }
+
   /// Starts (or stops) listening. [followUp]: Bolo just answered and listens
   /// for a next instruction; silence then ends the conversation quietly.
   Future<void> toggleListening({bool followUp = false}) async {
@@ -369,6 +400,12 @@ class CaptureController extends Notifier<CaptureState> {
   }
 
   void _runTool(ToolCall call, String transcript, {PendingQuestion? pending}) {
+    // Remember what a records question was about, so "what about last
+    // month?" can follow it (the kind, period and category only).
+    if (call.id == Tools.queryRecords && call.args[cancelArg] != true) {
+      final what = call.str('what');
+      if (what != null) ref.read(conversationProvider.notifier).queried(QueryFrame(what: what, period: call.str('period'), category: call.str('category')));
+    }
     state = CaptureState(
       transcript: transcript,
       proposalSerial: state.proposalSerial,
@@ -419,6 +456,13 @@ class CaptureController extends Notifier<CaptureState> {
     final filled = fillRecordSlot(q, answer, ref.read(clockProvider)());
     if (filled != null) {
       _propose(filled, heard: heard, ask: false);
+      return;
+    }
+    // Not an answer but a new request ("actually, what's the weather?"):
+    // the draft is dropped, never saved, and never comes back (G4).
+    final other = _newRequest(answer, heard);
+    if (other != null) {
+      _runTool(other.withArg(droppedArg, true), heard);
     } else if (q.attempts >= 1) {
       _propose(q.draft, heard: heard, ask: false); // the card lets them type it
     } else {
@@ -446,7 +490,7 @@ class CaptureController extends Notifier<CaptureState> {
       _runTool(ToolCall(Tools.chat, {'kind': 'ok', cancelArg: true}, lang: c.lang, transcript: heard), heard);
       return;
     }
-    final amended = amendProposal(c.draft, answer, _now, explicit: true);
+    final amended = amendProposal(c.draft, answer, _now, explicit: true) ?? amendTitleOrPerson(c.draft, answer, explicit: true);
     if (amended != null) {
       _propose(amended, heard: heard, ask: false);
     } else {
@@ -478,6 +522,12 @@ class CaptureController extends Notifier<CaptureState> {
     final understood = prepared.text;
     lastSource = source;
     final now = ref.read(clockProvider)();
+    if (isNewConversation(understood) || isNewConversation(clean)) {
+      startNewConversation();
+      ref.read(conversationProvider.notifier).user(clean);
+      _runTool(ToolCall(Tools.chat, const {'kind': 'new_conversation'}, lang: replyLanguage(clean), transcript: clean), clean);
+      return;
+    }
     ref.read(conversationProvider.notifier).user(clean);
 
     // Questions left open too long are dropped: this text is a new request.
@@ -497,6 +547,20 @@ class CaptureController extends Notifier<CaptureState> {
       if (isCancelWord(clean)) {
         _runTool(pending.call.withArg(cancelArg, true), clean);
         return;
+      }
+      // A different request while Bolo waits for a detail (G4): handled as
+      // new, and Bolo says the old question was dropped. A free-text answer
+      // ("কী লিখব?") only counts as new after "actually"/"wait"/"আসলে".
+      final switched = _switchCue.firstMatch(understood);
+      if (switched != null || !freeTextSlots.contains(pending.slot)) {
+        final other = _newRequest(switched == null ? understood : understood.substring(switched.end), clean);
+        final filledFirst = switched == null ? fillSlot(pending.call, pending.slot, understood, now) : null;
+        // A name slot takes any text, so there a confident request wins.
+        final unfilled = filledFirst == null || filledFirst.args[pending.slot] == null || const {'person', 'recipient'}.contains(pending.slot);
+        if (other != null && other.id != pending.call.id && unfilled) {
+          _runTool(other.withArg(droppedArg, true), clean);
+          return;
+        }
       }
       final filled = fillSlot(pending.call, pending.slot, understood, now);
       if (filled.args[pending.slot] == null) {
@@ -531,9 +595,19 @@ class CaptureController extends Notifier<CaptureState> {
     // "actually, make it 11" right after a reminder card.
     final last = ref.read(conversationProvider).correctable(now);
     if (last != null) {
-      final amended = amendProposal(last, understood, now);
+      final amended = amendProposal(last, understood, now) ?? amendTitleOrPerson(last, understood);
       if (amended != null) {
         _propose(amended, heard: clean, ask: false);
+        return;
+      }
+    }
+
+    // "What about last month?" right after a records question (Phase 3).
+    final frame = ref.read(conversationProvider).followUpFrame(now);
+    if (frame != null) {
+      final args = queryFollowUp(understood, frame, now);
+      if (args != null) {
+        _runTool(ToolCall(Tools.queryRecords, args, lang: replyLanguage(clean), transcript: clean), clean);
         return;
       }
     }
@@ -557,7 +631,7 @@ class CaptureController extends Notifier<CaptureState> {
         if (english.intent != CommandIntent.unknown) proposal = english;
       }
       if (proposal.intent == CommandIntent.unknown) {
-        final ai = await _askAi(clean, now);
+        final (ai, failure) = await _askAi(clean, now);
         if (epoch != _ownerEpoch) return;
         if (ai != null) {
           _runTool(ai, clean);
@@ -566,6 +640,18 @@ class CaptureController extends Notifier<CaptureState> {
         // Not a record: a question goes to the web, chit-chat that slipped
         // through gets "didn't understand" — not an empty record card.
         final fallback = unknownFallback(understood, original: clean);
+        if (failure != null) {
+          // The AI was asked and couldn't answer: say why (G8). Only a
+          // server error or timeout still offers a web search.
+          final message = aiFailureMessage(failure);
+          final retryOnWeb = (failure == AiFailure.server || failure == AiFailure.timeout) && fallback != null && fallback.id == Tools.webSearch;
+          state = CaptureState(transcript: clean, message: message, proposalSerial: state.proposalSerial, toolSerial: state.toolSerial, questionSerial: state.questionSerial);
+          if (retryOnWeb) {
+            _runTool(fallback, clean);
+            state = state.copyWith(message: message);
+          }
+          return;
+        }
         if (fallback != null) {
           _runTool(fallback, clean);
           return;
@@ -601,6 +687,15 @@ class CaptureController extends Notifier<CaptureState> {
     }
   }
 
+  /// A confident new request in [text] (a phone action or records
+  /// question, not small talk or "didn't understand"), or null.
+  ToolCall? _newRequest(String text, String original) {
+    if (text.trim().isEmpty || isCancelWord(text)) return null;
+    final call = _route(text.trim(), _now, original: original);
+    if (call == null || call.id == Tools.chat || call.id == Tools.webSearch) return null;
+    return call;
+  }
+
   ToolCall? _route(String text, DateTime now, {String? original}) {
     var local = routeCommand(text, now);
     if (local == null) return null;
@@ -620,26 +715,34 @@ class CaptureController extends Notifier<CaptureState> {
     return local;
   }
 
-  /// The conversational AI, when one is connected (none is today). Its
-  /// answer is validated on the phone; any failure falls back quietly.
-  Future<ToolCall?> _askAi(String text, DateTime now) async {
-    final ai = ref.read(conversationalAiProvider);
+  /// The conversational AI, when one is connected (none in distributed
+  /// builds). Reached only through [aiBoundaryProvider] (unlocked phone,
+  /// fail-closed). Its answer is validated on the phone ([checkAiTurn]).
+  /// Returns the call to run, or why the AI couldn't answer (G8); both
+  /// null when no AI is available or its answer was rejected.
+  Future<(ToolCall?, AiFailure?)> _askAi(String text, DateTime now) async {
+    final ai = ref.read(aiBoundaryProvider);
     // A provider being present is not enough: this user must be entitled (F4).
-    if (!ai.available || !ref.read(cloudAiEligibleProvider)) return null;
+    if (!ai.available || !ref.read(cloudAiEligibleProvider)) return (null, null);
     final lang = replyLanguage(text);
     try {
-      final turn = await ai.respond(context: ref.read(conversationProvider).forAi(now, currentText: text), text: text, lang: lang).timeout(const Duration(seconds: 20));
+      final turn = await ai.respond(context: ref.read(conversationProvider).forAi(now, currentText: text), text: text, lang: lang).timeout(const Duration(seconds: 25));
       final checked = checkAiTurn(turn, lang: lang);
-      if (checked == null) return null;
+      if (checked == null) return (null, null);
       if (checked.proposal != null) {
         final p = checked.proposal!;
-        return ToolCall(p.id, p.args, lang: lang, transcript: text);
+        return (ToolCall(p.id, p.args, lang: lang, transcript: text), null);
       }
-      return ToolCall(Tools.assistantReply, {'text': checked.reply}, lang: lang, transcript: text);
+      return (ToolCall(Tools.assistantReply, {'text': checked.reply, 'kind': checked.kind.name}, lang: lang, transcript: text), null);
+    } on AiException catch (e) {
+      debugPrint('Bolo AI unavailable: ${e.failure.name}');
+      return (null, e.failure);
+    } on TimeoutException {
+      return (null, AiFailure.timeout);
     } catch (e) {
       // Never the text, only what kind of failure.
       debugPrint('Bolo AI unavailable: ${e.runtimeType}');
-      return null;
+      return (null, AiFailure.server);
     }
   }
 
@@ -652,4 +755,14 @@ final captureControllerProvider = NotifierProvider<CaptureController, CaptureSta
 /// the runner removes them before validation).
 const cancelArg = '_cancel';
 const retryArg = '_retry';
+
+/// The user changed their mind while Bolo was asking: the runner says the
+/// old question was dropped before answering the new request (G4).
+const droppedArg = '_dropped';
+
+/// Slots whose answer is the user's own free text: anything can be an
+/// answer, so only "actually…"/"wait…" marks a new request.
+const freeTextSlots = {'text', 'about', 'message', 'body', 'query', 'note', 'title', 'subject', 'label', 'topic', 'destination', 'expression', 'word', 'alias'};
+
+final _switchCue = RegExp(r'^\s*(actually|wait|no wait|forget (it|that)|instead|আসলে|থাক,|না থাক,?|বরং|ওয়েট|aslee?|thak,|na thak,?|borong)[\s,]+', caseSensitive: false);
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bolo's obsidian background (BoloColors.obsidian in core/theme.dart):
+         the launch screen and the window behind Flutter, so the app never
+         flashes white or the old blue before its first frame. -->
+    <color name="bolo_obsidian">#0B0912</color>
+    <!-- Behind the launcher icon on the Android 12+ splash
+         (BoloColors.iconBackground, the icon's own night). -->
+    <color name="bolo_icon_background">#18025E</color>
+</resources>

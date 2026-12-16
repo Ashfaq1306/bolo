@@ -1,5 +1,6 @@
 import 'conversions.dart';
 import 'records_query.dart';
+import 'records_period.dart';
 import 'router_v15.dart';
 import 'tool_types.dart';
 
@@ -128,11 +129,16 @@ abstract final class Tools {
   static const dataBackup = 'data_backup';
 }
 
+/// Expense categories by wire name (`query_records` `category`).
+const expenseCategoryWires = {'food', 'transport', 'bills', 'shopping', 'health', 'education', 'mobile_recharge', 'family', 'other'};
+
 const chatKinds = {
   'greeting', 'salam', 'how_are_you', 'fine', 'who', 'help', 'thanks', 'bye', 'ok', 'compliment', 'joke', 'bored',
   'screenshot', 'unclear', 'overwhelmed', 'debt_negated', 'creator', 'doing', 'story',
   // "that's planned" (docs/16 § 16.6), with the capability in 'feature'.
   'planned',
+  // v1.9: "start over" cleared the conversation (docs/20 Phase 3).
+  'new_conversation',
 };
 
 /// Apps "read my notifications" can be narrowed to, by the names people say.
@@ -369,7 +375,14 @@ const toolSpecs = <ToolSpec>[
     risk: RiskLevel.low,
     // Personal data: never over the lock screen.
     needsUnlock: true,
-    args: {'what': ArgSpec(ArgType.string, required: true, allowed: RecordQueries.all)},
+    args: {
+      'what': ArgSpec(ArgType.string, required: true, allowed: RecordQueries.all),
+      // docs/20 Phase 2: the period asked ("last month", "month:2026-10"),
+      // and for spending, one category. Validated here; the executor
+      // declines periods it can't read.
+      'period': ArgSpec(ArgType.string, pattern: RecordPeriods.patternSource, maxLength: 20),
+      'category': ArgSpec(ArgType.string, allowed: expenseCategoryWires),
+    },
   ),
   ToolSpec(
     id: Tools.briefing,
@@ -418,7 +431,11 @@ const toolSpecs = <ToolSpec>[
     id: Tools.assistantReply,
     description: 'Say a short text reply written by the AI. Nothing on the phone changes.',
     risk: RiskLevel.low,
-    args: {'text': ArgSpec(ArgType.string, required: true, maxLength: 1000)},
+    args: {
+      // maxAiReplyChars (docs/20 G7).
+      'text': ArgSpec(ArgType.string, required: true, maxLength: 4000),
+      'kind': ArgSpec(ArgType.string, allowed: {'answer', 'suggestion', 'clarify'}),
+    },
   ),
   ToolSpec(
     id: Tools.chat,

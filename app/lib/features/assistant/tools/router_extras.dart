@@ -178,6 +178,13 @@ String? _noteText(String s) {
   return null;
 }
 
+/// The expense category a spending question names ("on food", "khabare"),
+/// as an ExpenseCategory wire name; null for none or "all".
+String? spendingCategoryIn(String t) {
+  final c = _budgetCategory(t);
+  return c == 'all' ? null : c;
+}
+
 /// The expense category a budget sentence names (ExpenseCategory wire).
 String? _budgetCategory(String t) {
   bool has(String p) => RegExp(p).hasMatch(t);

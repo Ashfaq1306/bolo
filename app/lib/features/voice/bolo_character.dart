@@ -159,14 +159,20 @@ class CharacterPose {
   }
 }
 
-/// Bolo, drawn from the app icon: a glossy white helmet with a dark visor,
-/// glowing blue "∩ ∩" eyes and smile, headphones with a blue ring, an
-/// antenna with a glowing tip, inside the icon's blue speech-bubble ring.
-/// The icon's microphone appears while listening and its yellow marks only
-/// after a confirmed success.
+/// Bolo, drawn from the v1.8 app icon (`asset/app icon.png`): a glossy
+/// lavender-white helmet turned slightly to the right, its front a dark
+/// visor with a violet rim and glowing pale-cyan "∩ ∩" eyes and smile; a
+/// headphone on its left with a glowing ring; an antenna with a lavender
+/// ball; shoulders; all inside the icon's speech-bubble ribbon, which runs
+/// from magenta at its tail (lower left) through violet to indigo, passing
+/// behind the head and in front of the shoulders. A microphone rises into
+/// view only while Bolo is listening; yellow sparks appear only after a
+/// confirmed success.
 ///
-/// Small sizes ([compact]) leave out the body, microphone and ripples so the
-/// face stays readable at 24–40 px.
+/// Coordinates are fractions of the square. The head is drawn facing left
+/// and mirrored, so the face matches the icon's pose.
+/// Small sizes ([compact]) leave out the shoulders, microphone, ripples and
+/// gloss so the face stays readable at 24–40 px.
 class BoloCharacterPainter extends CustomPainter {
   BoloCharacterPainter({required this.pose, required this.time, required this.compact, required this.dark, this.badge = false, super.repaint});
 
@@ -179,17 +185,30 @@ class BoloCharacterPainter extends CustomPainter {
   /// white helmet reads on light backgrounds too.
   final bool badge;
 
-  static const _visorTop = Color(0xFF1B2238);
-  static const _visorBottom = Color(0xFF03050D);
-  static const _band = Color(0xFF1D2236);
-  static const _helmetTop = Color(0xFFFFFFFF);
-  static const _helmetBottom = Color(0xFFD9E0F3);
-  static const _ringLight = Color(0xFF86CCFF);
-  static const _ringMid = Color(0xFF3D8BFF);
-  static const _ringDeep = Color(0xFF1F55E6);
-  static const _warmLight = Color(0xFFFFD9A8);
+  // Colours sampled from the icon.
+  static const _visorRim = Color(0xFF8B5CF6);
+  static const _visorTop = Color(0xFF1C1340);
+  static const _visorBottom = Color(0xFF05030C);
+  static const _band = Color(0xFF2A1F4A);
+  static const _helmetLight = Color(0xFFF7F3FF);
+  static const _helmetMid = Color(0xFFDCCFFF);
+  static const _helmetShade = Color(0xFF9B83E9);
+  static const _ringLight = Color(0xFFF0ABFC); // shine
+  static const _ringWarmEnd = BoloColors.magenta; // the tail
+  static const _ringMid = BoloColors.violet;
+  static const _ringCoolEnd = BoloColors.iris;
+  static const _cupGlow = Color(0xFFC7B8FF);
+  static const _warmLight = Color(0xFFFFDDB0);
   static const _warm = Color(0xFFFFB86B);
-  static const _warmDeep = Color(0xFFE9894B);
+  static const _warmDeep = Color(0xFFE08345);
+  static const _outline = Color(0xFFB9A9E6); // light theme only
+
+  // Layout (fractions of the square).
+  static const _headC = Offset(0.525, 0.40);
+  static const _headW = 0.54, _headH = 0.44;
+  static const _headTilt = -0.08;
+  static const _ringC = Offset(0.5, 0.5);
+  static const _ringRx = 0.405, _ringRy = 0.285, _ringRot = -0.1;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -198,7 +217,6 @@ class BoloCharacterPainter extends CustomPainter {
     final s = size.shortestSide;
     canvas.save();
     canvas.translate((size.width - s) / 2, (size.height - s) / 2);
-    Offset o(double x, double y) => Offset(x * s, y * s);
 
     if (badge) {
       _badge(canvas, s, p, t);
@@ -209,128 +227,142 @@ class BoloCharacterPainter extends CustomPainter {
     canvas.translate(0, p.bob * s);
 
     // Soft light behind Bolo.
-    final glowRect = Rect.fromCircle(center: o(0.53, 0.47), radius: s * 0.46);
+    final glowRect = Rect.fromCircle(center: const Offset(0.52, 0.47) * s, radius: s * 0.47);
     canvas.drawOval(
       glowRect,
       Paint()
         ..shader = RadialGradient(colors: [
-          BoloColors.sky.withValues(alpha: (dark || badge ? 0.34 : 0.22) * (0.4 + 0.6 * p.glow)),
-          BoloColors.sky.withValues(alpha: 0),
+          BoloColors.violet.withValues(alpha: (dark ? 0.34 : 0.2) * (0.4 + 0.6 * p.glow)),
+          BoloColors.violet.withValues(alpha: 0),
         ]).createShader(glowRect),
     );
 
     if (!compact) _ripples(canvas, s, p, t);
-    if (!compact) _body(canvas, s);
-    _ring(canvas, s, p, t);
-    if (!compact) _sparks(canvas, s, p);
-    if (!compact) _question(canvas, s, p);
+    _ring(canvas, s, p, t, front: false);
+    if (!compact) {
+      _body(canvas, s);
+      _ring(canvas, s, p, t, front: true);
+      _sparks(canvas, s, p);
+      _question(canvas, s, p);
+    }
 
-    // Head, ears, antenna and face tilt together around the head's centre.
-    final head = o(0.53, 0.44);
-    canvas.save();
-    canvas.translate(head.dx, head.dy);
-    canvas.rotate(-0.08 + p.tilt);
-    canvas.translate(-head.dx, -head.dy);
-    _leftCup(canvas, s);
-    _helmet(canvas, s);
-    _antenna(canvas, s, p);
-    _rightCup(canvas, s, p, t);
-    _visor(canvas, s, p, t);
-    canvas.restore();
+    _withHeadTransform(canvas, s, p, () => _head(canvas, s, p, t));
 
-    if (!compact) _mic(canvas, s, p);
+    if (!compact) _mic(canvas, s, p, t);
     canvas.restore();
   }
 
-  /// Avatars and the navigation icon: Bolo's head on its deep-indigo disc,
-  /// with the speech-bubble ring as the disc's rim, so the face is readable
-  /// at 24–40 px.
+  void _withHeadTransform(Canvas canvas, double s, CharacterPose p, VoidCallback draw) {
+    final c = _headC * s;
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.scale(-1, 1); // the icon's pose: headphone on the left
+    canvas.rotate(_headTilt + p.tilt);
+    canvas.translate(-c.dx, -c.dy);
+    draw();
+    canvas.restore();
+  }
+
+  void _head(Canvas canvas, double s, CharacterPose p, double t) {
+    _leftCup(canvas, s);
+    _antenna(canvas, s, p);
+    _helmet(canvas, s);
+    _headband(canvas, s);
+    _rightCup(canvas, s, p);
+    _visor(canvas, s, p, t);
+  }
+
+  /// Avatars and the navigation icon: Bolo's head (helmet, visor, face,
+  /// headphone, antenna) large on its deep-indigo disc, with the
+  /// speech-bubble ring as the disc's rim.
   void _badge(Canvas canvas, double s, CharacterPose p, double t) {
     final c = Offset(s / 2, s / 2);
     final disc = Rect.fromCircle(center: c, radius: s / 2);
     canvas.drawOval(
       disc,
-      Paint()..shader = const RadialGradient(center: Alignment(-0.3, -0.4), colors: [Color(0xFF0E2F91), BoloColors.indigo]).createShader(disc),
+      Paint()..shader = const RadialGradient(center: Alignment(-0.3, -0.4), colors: [Color(0xFF2A1360), BoloColors.obsidian]).createShader(disc),
     );
-    final rim = s * 0.075;
+    final rim = s * 0.07;
     canvas.drawOval(
       disc.deflate(rim / 2),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = rim
-        ..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: _ringColors(p)).createShader(disc),
+        ..shader = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: _ringColors(p)).createShader(disc),
     );
     canvas.save();
-    canvas.clipPath(Path()..addOval(disc.deflate(rim)));
-    final head = Offset(0.53 * s, 0.44 * s);
-    canvas.translate(c.dx, c.dy + s * 0.07);
-    canvas.scale(1.18);
-    canvas.rotate(-0.08 + p.tilt);
-    canvas.translate(-head.dx, -head.dy);
-    _helmet(canvas, s);
-    _antenna(canvas, s, p);
-    _rightCup(canvas, s, p, t);
-    _visor(canvas, s, p, t);
+    canvas.clipPath(Path()..addOval(disc.deflate(rim * 0.9)));
+    // Centre the head with its headphone, a little low to leave the antenna room.
+    const focus = Offset(0.49, 0.40);
+    canvas.translate(c.dx - s * 0.01, c.dy + s * 0.075);
+    canvas.scale(1.3);
+    canvas.translate(-focus.dx * s, -focus.dy * s);
+    _withHeadTransform(canvas, s, p, () => _head(canvas, s, p, t));
     canvas.restore();
   }
 
   // ---------------- speech-bubble ring ----------------
 
-  static const _ringCenter = Offset(0.52, 0.57);
-  static const _ringRx = 0.41, _ringRy = 0.33, _ringRot = -0.18;
-
   List<Color> _ringColors(CharacterPose p) => [
-        Color.lerp(_ringLight, _warmLight, p.warm)!,
+        Color.lerp(_ringWarmEnd, _warmLight, p.warm)!,
         Color.lerp(_ringMid, _warm, p.warm)!,
-        Color.lerp(_ringDeep, _warmDeep, p.warm)!,
+        Color.lerp(_ringCoolEnd, _warmDeep, p.warm)!,
       ];
 
-  void _ring(Canvas canvas, double s, CharacterPose p, double t) {
-    final c = _ringCenter * s;
+  /// The ring is drawn twice: whole, behind everything ([front] false), and
+  /// its lower arc again over the shoulders ([front] true), as on the icon.
+  void _ring(Canvas canvas, double s, CharacterPose p, double t, {required bool front}) {
+    final c = _ringC * s;
     final pulse = 1 + 0.03 * p.listen;
     final rx = _ringRx * s * pulse, ry = _ringRy * s * pulse;
-    final width = s * (compact ? 0.08 : 0.068);
+    final width = s * (compact ? 0.085 : 0.064);
+    final colors = _ringColors(p);
     final bounds = Rect.fromCenter(center: c, width: rx * 2 + width, height: ry * 2 + width);
-    final shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: _ringColors(p)).createShader(bounds);
+    final shader = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: colors).createShader(bounds);
 
     canvas.save();
     canvas.translate(c.dx, c.dy);
     canvas.rotate(_ringRot);
     final oval = Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2);
+    // The front part: the lower arc, from the right side round to the left.
+    const frontStart = 0.25, frontSweep = 2.55;
 
-    // The bubble's tail, lower left, pointing down and out (as in the icon).
-    const a = 2.25;
-    Offset onRing(double ang) => Offset(rx * math.cos(ang), ry * math.sin(ang));
-    final tail = Path()
-      ..moveTo(onRing(a - 0.28).dx, onRing(a - 0.28).dy)
-      ..quadraticBezierTo(onRing(a).dx * 1.02, onRing(a).dy * 1.25, onRing(a).dx * 1.08 - 0.02 * s, onRing(a).dy * 1.55)
-      ..quadraticBezierTo(onRing(a + 0.05).dx * 1.0, onRing(a + 0.05).dy * 1.18, onRing(a + 0.2).dx, onRing(a + 0.2).dy)
-      ..close();
-    canvas.drawPath(tail, Paint()..shader = shader);
-
-    canvas.drawOval(
-      oval,
-      Paint()
+    void tube(double start, double sweep, {bool whole = false}) {
+      Paint stroke(double w) => Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..shader = shader,
-    );
-    // Glossy light along the top-left of the ring.
-    if (!compact) {
-      canvas.drawArc(
-        oval.deflate(width * 0.18),
-        3.6,
-        1.1,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = width * 0.22
-          ..color = Colors.white.withValues(alpha: 0.45 * (1 - p.warm * 0.5)),
-      );
+        ..strokeWidth = w
+        ..strokeCap = whole ? StrokeCap.butt : StrokeCap.round;
+      final outer = stroke(width)..shader = shader;
+      final inner = stroke(width * 0.3)..color = Color.lerp(_ringLight, _warmLight, p.warm)!.withValues(alpha: 0.45);
+      final shine = stroke(width * 0.16)..color = Colors.white.withValues(alpha: 0.55 * (1 - p.warm * 0.5));
+      if (whole) {
+        canvas.drawOval(oval, outer);
+        canvas.drawOval(oval.deflate(width * 0.28), inner);
+      } else {
+        canvas.drawArc(oval, start, sweep, false, outer);
+        canvas.drawArc(oval.deflate(width * 0.28), start, sweep, false, inner);
+      }
+      if (!compact) canvas.drawArc(oval.deflate(width * 0.2), whole ? 3.5 : start + 0.4, whole ? 1.2 : 0.9, false, shine);
     }
+
+    if (!front) {
+      // The bubble's tail, lower left, pointing down and out.
+      const a = 2.2;
+      Offset on(double ang, [double k = 1]) => Offset(rx * k * math.cos(ang), ry * k * math.sin(ang));
+      final tip = on(a, 1.62) + Offset(-0.01 * s, 0);
+      final tail = Path()
+        ..moveTo(on(a - 0.3).dx, on(a - 0.3).dy)
+        ..quadraticBezierTo(on(a - 0.08, 1.18).dx, on(a - 0.08, 1.18).dy, tip.dx, tip.dy)
+        ..quadraticBezierTo(on(a + 0.12, 1.12).dx, on(a + 0.12, 1.12).dy, on(a + 0.28).dx, on(a + 0.28).dy)
+        ..close();
+      canvas.drawPath(tail, Paint()..shader = shader);
+      tube(0, 2 * math.pi, whole: true);
+    } else {
+      tube(frontStart, frontSweep);
+    }
+
     // Thinking: a light travels round the ring.
-    if (p.orbit > 0.01) {
+    if (!front && p.orbit > 0.01) {
       canvas.drawArc(
         oval,
         t * 3.2,
@@ -339,7 +371,7 @@ class BoloCharacterPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = width * 0.55
+          ..strokeWidth = width * 0.5
           ..color = Colors.white.withValues(alpha: 0.85 * p.orbit),
       );
     }
@@ -348,43 +380,43 @@ class BoloCharacterPainter extends CustomPainter {
 
   void _ripples(Canvas canvas, double s, CharacterPose p, double t) {
     if (p.listen < 0.02) return;
-    final c = _ringCenter * s;
+    final c = _ringC * s;
     canvas.save();
     canvas.translate(c.dx, c.dy);
     canvas.rotate(_ringRot);
     for (var i = 0; i < 2; i++) {
       final phase = ((t * 0.9) + i * 0.5) % 1.0;
-      final grow = 1.04 + 0.14 * phase;
+      final grow = 1.06 + 0.14 * phase;
       canvas.drawOval(
         Rect.fromCenter(center: Offset.zero, width: _ringRx * 2 * s * grow, height: _ringRy * 2 * s * grow),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = s * 0.012
-          ..color = BoloColors.sky.withValues(alpha: 0.45 * (1 - phase) * p.listen),
+          ..color = BoloColors.violet.withValues(alpha: 0.5 * (1 - phase) * p.listen),
       );
     }
     canvas.restore();
   }
 
-  // ---------------- body ----------------
+  // ---------------- shoulders ----------------
 
   void _body(Canvas canvas, double s) {
-    // Inside the bubble, as on the icon: the ring hides where the body ends.
+    // Inside the bubble: the ring's front arc covers where the body ends.
     canvas.save();
-    final c = _ringCenter * s;
+    final c = _ringC * s;
     canvas.translate(c.dx, c.dy);
     canvas.rotate(_ringRot);
     canvas.clipPath(Path()..addOval(Rect.fromCenter(center: Offset.zero, width: _ringRx * 2 * s, height: _ringRy * 2 * s)));
     canvas.rotate(-_ringRot);
     canvas.translate(-c.dx, -c.dy);
-    final neck = RRect.fromRectAndRadius(Rect.fromLTRB(0.53 * s, 0.6 * s, 0.595 * s, 0.78 * s), Radius.circular(0.025 * s));
-    canvas.drawRRect(neck, Paint()..color = _band);
-    final dome = Rect.fromCenter(center: Offset(0.57 * s, 0.95 * s), width: 0.5 * s, height: 0.36 * s);
+    final neck = Rect.fromLTRB(0.44 * s, 0.57 * s, 0.54 * s, 0.67 * s);
+    canvas.drawRRect(RRect.fromRectAndRadius(neck, Radius.circular(0.03 * s)), Paint()..color = _band);
+    final dome = Rect.fromCenter(center: Offset(0.485 * s, 0.8 * s), width: 0.36 * s, height: 0.34 * s);
     final path = Path()..addOval(dome);
     canvas.drawPath(
       path,
       Paint()
-        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_helmetTop, _helmetBottom])
+        ..shader = const RadialGradient(center: Alignment(-0.35, -0.7), radius: 0.9, colors: [_helmetLight, _helmetMid, _helmetShade], stops: [0, 0.45, 1])
             .createShader(dome),
     );
     if (!dark) {
@@ -393,19 +425,17 @@ class BoloCharacterPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = s * 0.006
-          ..color = const Color(0xFFB9C4E2),
+          ..color = _outline,
       );
     }
     canvas.restore();
   }
 
-  // ---------------- helmet, cups, antenna ----------------
-
-  static const _headW = 0.56, _headH = 0.44;
+  // ---------------- helmet, headphones, antenna ----------------
 
   RRect _headShape(double s) => RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(0.53 * s, 0.44 * s), width: _headW * s, height: _headH * s),
-        Radius.elliptical(_headW * s * 0.47, _headH * s * 0.52),
+        Rect.fromCenter(center: _headC * s, width: _headW * s, height: _headH * s),
+        Radius.elliptical(_headW * s * 0.44, _headH * s * 0.48),
       );
 
   void _helmet(Canvas canvas, double s) {
@@ -416,19 +446,8 @@ class BoloCharacterPainter extends CustomPainter {
     canvas.drawRRect(
       head,
       Paint()
-        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_helmetTop, _helmetBottom])
+        ..shader = const RadialGradient(center: Alignment(-0.45, -0.6), radius: 1.05, colors: [_helmetLight, _helmetMid, _helmetShade], stops: [0, 0.5, 1])
             .createShader(head.outerRect),
-    );
-    // A darker band over the top, as on the icon's headphones.
-    canvas.drawArc(
-      head.outerRect.inflate(-s * 0.004),
-      -1.75,
-      1.45,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = s * (compact ? 0.035 : 0.028)
-        ..color = _band,
     );
     if (!dark && !badge) {
       canvas.drawRRect(
@@ -436,122 +455,166 @@ class BoloCharacterPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = s * 0.006
-          ..color = const Color(0xFFB9C4E2),
+          ..color = _outline,
       );
     }
     if (!compact) {
-      // Gloss.
+      // Gloss along the top left, as on the icon.
       canvas.drawArc(
-        head.outerRect.deflate(s * 0.03),
-        3.55,
-        0.9,
+        head.outerRect.deflate(s * 0.028),
+        3.45,
+        1.0,
         false,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = s * 0.018
-          ..color = Colors.white.withValues(alpha: 0.9),
+          ..strokeWidth = s * 0.02
+          ..color = Colors.white.withValues(alpha: 0.95),
       );
     }
   }
 
-  void _leftCup(Canvas canvas, double s) {
-    if (compact) return;
-    final cup = Rect.fromCenter(center: Offset(0.265 * s, 0.47 * s), width: 0.1 * s, height: 0.18 * s);
-    canvas.drawOval(cup, Paint()..color = _band);
-    canvas.drawOval(cup.deflate(s * 0.012), Paint()..color = const Color(0xFFE6EBF8));
+  /// The headphones' dark band, over the top of the helmet to the right cup.
+  void _headband(Canvas canvas, double s) {
+    final head = _headShape(s).outerRect;
+    canvas.drawArc(
+      head.inflate(s * 0.004),
+      -1.35,
+      1.05,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = s * (compact ? 0.04 : 0.032)
+        ..color = _band,
+    );
   }
 
-  void _rightCup(Canvas canvas, double s, CharacterPose p, double t) {
-    final c = Offset(0.8 * s, 0.47 * s);
-    final outer = Rect.fromCenter(center: c, width: 0.13 * s, height: 0.21 * s);
-    canvas.drawOval(outer.inflate(s * 0.01), Paint()..color = _band);
+  void _leftCup(Canvas canvas, double s) {
+    if (compact) return;
+    final cup = Rect.fromCenter(center: Offset(0.258 * s, 0.43 * s), width: 0.085 * s, height: 0.16 * s);
+    canvas.drawOval(cup.inflate(s * 0.008), Paint()..color = _band);
+    canvas.drawOval(cup, Paint()..color = _helmetMid);
+  }
+
+  void _rightCup(Canvas canvas, double s, CharacterPose p) {
+    final c = Offset(0.8 * s, 0.41 * s);
+    final outer = Rect.fromCenter(center: c, width: 0.13 * s, height: 0.225 * s);
+    canvas.drawOval(outer.inflate(s * 0.012), Paint()..color = _band);
     canvas.drawOval(
       outer,
       Paint()
-        ..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_helmetTop, _helmetBottom])
+        ..shader = const RadialGradient(center: Alignment(-0.4, -0.5), colors: [_helmetLight, _helmetMid, _helmetShade], stops: [0, 0.55, 1])
             .createShader(outer),
     );
-    final ring = Rect.fromCenter(center: c + Offset(0.012 * s, 0), width: 0.075 * s, height: 0.14 * s);
-    final light = 0.55 + 0.45 * p.glow;
-    canvas.drawOval(ring, Paint()..color = _band);
+    // The glowing ring on the cup.
+    final ring = Rect.fromCenter(center: c + Offset(0.015 * s, 0), width: 0.075 * s, height: 0.148 * s);
+    final light = 0.6 + 0.4 * p.glow;
+    final ringColor = Color.lerp(_cupGlow, _warm, p.warm)!;
+    canvas.drawOval(ring, Paint()..color = const Color(0xFF2A1A8C)); // the cup's glowing face
+    if (!compact) {
+      canvas.drawOval(
+        ring,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.034
+          ..color = ringColor.withValues(alpha: 0.25 * light),
+      );
+    }
     canvas.drawOval(
       ring,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = s * (compact ? 0.026 : 0.02)
-        ..color = Color.lerp(BoloColors.sky, _warm, p.warm)!.withValues(alpha: light),
+        ..strokeWidth = s * (compact ? 0.026 : 0.016)
+        ..color = Color.lerp(ringColor, Colors.white, 0.25)!.withValues(alpha: light),
     );
   }
 
   void _antenna(Canvas canvas, double s, CharacterPose p) {
-    final base = Offset(0.69 * s, 0.255 * s);
+    final base = Offset(0.71 * s, 0.23 * s);
     final tip = Offset(0.76 * s, 0.1 * s);
     canvas.drawLine(
       base,
       tip,
       Paint()
-        ..strokeWidth = s * (compact ? 0.026 : 0.018)
+        ..strokeWidth = s * (compact ? 0.028 : 0.018)
         ..strokeCap = StrokeCap.round
-        ..color = _band,
+        ..color = _helmetShade, // lavender stalk, as on the icon (the band colour vanished on obsidian)
     );
-    final r = s * (compact ? 0.05 : 0.036);
-    final halo = Rect.fromCircle(center: tip, radius: r * 2.4);
+    final r = s * (compact ? 0.048 : 0.032);
+    final halo = Rect.fromCircle(center: tip, radius: r * 2.6);
     canvas.drawOval(
       halo,
       Paint()
         ..shader = RadialGradient(colors: [
-          BoloColors.faceGlow.withValues(alpha: 0.55 * p.glow),
-          BoloColors.faceGlow.withValues(alpha: 0),
+          BoloColors.violet.withValues(alpha: 0.6 * p.glow),
+          BoloColors.violet.withValues(alpha: 0),
         ]).createShader(halo),
     );
     final ball = Rect.fromCircle(center: tip, radius: r);
     canvas.drawOval(
       ball,
-      Paint()
-        ..shader = const RadialGradient(center: Alignment(-0.35, -0.4), colors: [Color(0xFFF1FBFF), Color(0xFF7FD4FF)]).createShader(ball),
+      Paint()..shader = const RadialGradient(center: Alignment(-0.35, -0.4), colors: [Color(0xFFF6F2FF), Color(0xFFA78BFA)]).createShader(ball),
     );
   }
 
   // ---------------- visor and face ----------------
 
   void _visor(Canvas canvas, double s, CharacterPose p, double t) {
-    final v = Offset(0.51 * s, 0.465 * s);
-    final vw = 0.44 * s, vh = 0.29 * s;
-    final visor = RRect.fromRectAndRadius(Rect.fromCenter(center: v, width: vw, height: vh), Radius.elliptical(vw * 0.46, vh * 0.5));
+    final v = Offset(0.495 * s, 0.41 * s);
+    final vw = 0.43 * s, vh = 0.3 * s;
+    final visor = RRect.fromRectAndRadius(Rect.fromCenter(center: v, width: vw, height: vh), Radius.elliptical(vw * 0.44, vh * 0.48));
+    final rimColor = Color.lerp(_visorRim, _warmDeep, p.warm)!;
+    if (!compact) {
+      canvas.drawRRect(
+        visor.inflate(s * 0.012),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.02
+          ..color = rimColor.withValues(alpha: 0.22 * (0.5 + 0.5 * p.glow)),
+      );
+    }
     canvas.drawRRect(
       visor,
-      Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_visorTop, _visorBottom]).createShader(visor.outerRect),
+      Paint()
+        ..shader = const RadialGradient(center: Alignment(-0.25, -0.45), radius: 1.0, colors: [_visorTop, _visorBottom]).createShader(visor.outerRect),
+    );
+    canvas.drawRRect(
+      visor,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * (compact ? 0.014 : 0.009)
+        ..color = rimColor.withValues(alpha: 0.75),
     );
     if (!compact) {
       canvas.drawArc(
-        visor.outerRect.deflate(s * 0.02),
-        3.5,
-        0.8,
+        visor.outerRect.deflate(s * 0.022),
+        3.55,
+        0.75,
         false,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
           ..strokeWidth = s * 0.01
-          ..color = Colors.white.withValues(alpha: 0.2),
+          ..color = Colors.white.withValues(alpha: 0.22),
       );
     }
 
-    final gaze = Offset(p.gazeX.clamp(-1.0, 1.0) * 0.03 * s, p.gazeY.clamp(-1.0, 1.0) * 0.022 * s);
+    final gaze = Offset(-p.gazeX.clamp(-1.0, 1.0) * 0.028 * s, p.gazeY.clamp(-1.0, 1.0) * 0.02 * s);
     final face = Paint()
       ..color = BoloColors.faceGlow
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = s * (compact ? 0.036 : 0.026);
-    final glowA = 0.28 * (0.5 + 0.5 * p.glow);
+      ..strokeWidth = s * (compact ? 0.04 : 0.03);
+    final glowA = 0.24 * (0.5 + 0.5 * p.glow);
     final faceGlow = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = face.strokeWidth * 2.4;
+      ..strokeWidth = face.strokeWidth * 1.9;
 
-    final ew = 0.085 * s * p.eyeScale;
+    final ew = 0.086 * s * p.eyeScale;
     for (final side in const [-1.0, 1.0]) {
-      final eye = v + Offset(side * 0.097 * s, -0.024 * s) + gaze;
+      final eye = v + Offset(side * 0.092 * s, -0.022 * s) + gaze;
       final total = p.eyeArc + p.eyeRound + p.eyeSad;
       final wArc = total == 0 ? 0.0 : p.eyeArc / total;
       final wRound = total == 0 ? 0.0 : p.eyeRound / total;
@@ -569,9 +632,8 @@ class BoloCharacterPainter extends CustomPainter {
           Rect.fromCenter(center: eye + Offset(0, ew * 0.05), width: ew * 0.55, height: ew * 0.8 * open),
           Radius.circular(ew * 0.3),
         );
-        final fill = Paint()..color = BoloColors.faceGlow.withValues(alpha: wRound);
         if (!compact) canvas.drawRRect(r.inflate(s * 0.012), Paint()..color = BoloColors.faceGlow.withValues(alpha: 0.22 * wRound));
-        canvas.drawRRect(r, fill);
+        canvas.drawRRect(r, Paint()..color = BoloColors.faceGlow.withValues(alpha: wRound));
       }
       // Apologetic eyes: outer ends droop.
       if (wSad > 0.02) {
@@ -582,11 +644,11 @@ class BoloCharacterPainter extends CustomPainter {
     }
 
     // Mouth (or thinking dots).
-    final m = v + Offset(0, 0.078 * s) + gaze * 0.5;
+    final m = v + Offset(0, 0.072 * s) + gaze * 0.5;
     final mouthAlpha = (1 - p.dots).clamp(0.0, 1.0);
     if (mouthAlpha > 0.02) {
-      final mw = 0.06 * s * p.mouthWidth;
-      final curve = p.smile * 0.045 * s;
+      final mw = 0.055 * s * p.mouthWidth;
+      final curve = p.smile * 0.042 * s;
       final upper = Path()
         ..moveTo(m.dx - mw, m.dy)
         ..quadraticBezierTo(m.dx, m.dy + curve, m.dx + mw, m.dy);
@@ -594,7 +656,7 @@ class BoloCharacterPainter extends CustomPainter {
         final open = Path()
           ..moveTo(m.dx - mw, m.dy)
           ..quadraticBezierTo(m.dx, m.dy + curve, m.dx + mw, m.dy)
-          ..quadraticBezierTo(m.dx, m.dy + curve + p.mouthOpen * 0.075 * s, m.dx - mw, m.dy)
+          ..quadraticBezierTo(m.dx, m.dy + curve + p.mouthOpen * 0.07 * s, m.dx - mw, m.dy)
           ..close();
         canvas.drawPath(open, Paint()..color = BoloColors.faceGlow.withValues(alpha: 0.9 * mouthAlpha));
       }
@@ -606,7 +668,7 @@ class BoloCharacterPainter extends CustomPainter {
         final wave = 0.5 + 0.5 * math.sin(t * 6 - i * 0.9);
         canvas.drawCircle(
           m + Offset((i - 1) * 0.04 * s, -wave * 0.01 * s),
-          s * (compact ? 0.018 : 0.012),
+          s * (compact ? 0.018 : 0.013),
           Paint()..color = BoloColors.faceGlow.withValues(alpha: p.dots * (0.45 + 0.55 * wave)),
         );
       }
@@ -619,11 +681,12 @@ class BoloCharacterPainter extends CustomPainter {
     if (p.sparks < 0.02) return;
     final paint = Paint()
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = s * 0.038
+      ..strokeWidth = s * 0.036
       ..color = BoloColors.spark.withValues(alpha: p.sparks.clamp(0.0, 1.0));
     void spark(Offset from, Offset to) => canvas.drawLine(to + (from - to) * p.sparks, to, paint);
-    spark(Offset(0.235 * s, 0.255 * s), Offset(0.165 * s, 0.2 * s));
-    spark(Offset(0.28 * s, 0.215 * s), Offset(0.262 * s, 0.14 * s));
+    // Upper right (the antenna is on the left in the v1.8 icon).
+    spark(Offset(0.785 * s, 0.245 * s), Offset(0.84 * s, 0.195 * s));
+    spark(Offset(0.738 * s, 0.215 * s), Offset(0.75 * s, 0.145 * s));
   }
 
   void _question(Canvas canvas, double s, CharacterPose p) {
@@ -633,33 +696,51 @@ class BoloCharacterPainter extends CustomPainter {
         text: '?',
         style: TextStyle(
           fontFamily: BoloTheme.fontFamily,
-          fontSize: s * 0.17,
+          fontSize: s * 0.16,
           fontWeight: FontWeight.w700,
           color: BoloColors.spark.withValues(alpha: p.question.clamp(0.0, 1.0)),
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(0.2 * s - tp.width / 2, 0.2 * s - tp.height / 2));
+    tp.paint(canvas, Offset(0.82 * s - tp.width / 2, 0.19 * s - tp.height / 2)); // upper right, clear of the antenna
     tp.dispose();
   }
 
-  void _mic(Canvas canvas, double s, CharacterPose p) {
-    if (p.mic < 0.02) return;
-    final a = p.mic.clamp(0.0, 1.0);
-    final white = Paint()..color = Colors.white.withValues(alpha: a);
-    final y = (1 - a) * 0.05 * s; // rises into view
-    final capsule = RRect.fromRectAndRadius(Rect.fromLTRB(0.2 * s, 0.56 * s + y, 0.29 * s, 0.72 * s + y), Radius.circular(0.045 * s));
-    if (!dark) canvas.drawRRect(capsule.inflate(s * 0.008), Paint()..color = const Color(0xFF9FB0D9).withValues(alpha: a));
-    canvas.drawRRect(capsule, white);
+  /// A microphone, lower right, that rises into view only while Bolo is
+  /// listening ([CharacterPose.mic]); the v1.8 icon itself has none.
+  void _mic(Canvas canvas, double s, CharacterPose p, double t) {
+    final on = p.mic.clamp(0.0, 1.0);
+    if (on < 0.02) return;
+    final y = (1 - on) * 0.05 * s;
+    final capsule = RRect.fromRectAndRadius(Rect.fromLTRB(0.705 * s, 0.52 * s + y, 0.805 * s, 0.69 * s + y), Radius.circular(0.05 * s));
+    final halo = capsule.outerRect.inflate(s * 0.05);
+    canvas.drawOval(
+      halo,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          BoloColors.violet.withValues(alpha: 0.55 * on * (0.6 + 0.4 * p.listen)),
+          BoloColors.violet.withValues(alpha: 0),
+        ]).createShader(halo),
+    );
+    if (!dark) canvas.drawRRect(capsule.inflate(s * 0.007), Paint()..color = _outline.withValues(alpha: on));
+    canvas.drawRRect(
+      capsule,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [_helmetLight, _helmetMid, _helmetShade].map((c) => c.withValues(alpha: on)).toList(),
+        ).createShader(capsule.outerRect),
+    );
     final holder = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.016
+      ..strokeWidth = s * 0.018
       ..strokeCap = StrokeCap.round
-      ..color = (dark ? Colors.white : const Color(0xFF8FA2D4)).withValues(alpha: a);
-    canvas.drawArc(Rect.fromLTRB(0.175 * s, 0.6 * s + y, 0.315 * s, 0.77 * s + y), 0.15, math.pi - 0.3, false, holder);
-    canvas.drawLine(Offset(0.245 * s, 0.77 * s + y), Offset(0.245 * s, 0.81 * s + y), holder);
-    canvas.drawLine(Offset(0.205 * s, 0.815 * s + y), Offset(0.285 * s, 0.815 * s + y), holder);
+      ..color = (dark ? _helmetMid : _helmetShade).withValues(alpha: on);
+    canvas.drawArc(Rect.fromLTRB(0.68 * s, 0.565 * s + y, 0.83 * s, 0.74 * s + y), 0.15, math.pi - 0.3, false, holder);
+    canvas.drawLine(Offset(0.755 * s, 0.74 * s + y), Offset(0.755 * s, 0.785 * s + y), holder);
+    canvas.drawLine(Offset(0.71 * s, 0.79 * s + y), Offset(0.8 * s, 0.79 * s + y), holder);
   }
 
   @override

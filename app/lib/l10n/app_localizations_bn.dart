@@ -848,6 +848,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'অ্যাপের ভাষা আর বলোকে যে ভাষায় বলবেন, দুটো আলাদা হতে পারে। যেমন মেনু ইংরেজিতে, কথা বাংলায়। পরে সেটিংসে দুটোই বদলাতে পারবেন।';
 
   @override
+  String get onboardingWelcome => 'বলোতে স্বাগতম';
+
+  @override
+  String get onboardingPrivacy =>
+      'অ্যাকাউন্ট ছাড়া আপনার সব তথ্য শুধু এই ফোনেই থাকে। বলো কখনো অডিও রেকর্ড করে না।';
+
+  @override
   String get languageOnboardingContinue => 'চালিয়ে যান';
 
   @override
@@ -2084,4 +2091,49 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get themeHelp =>
       'ডার্ক হলো বলোর রাতের আকাশের রূপ। \"ফোনের মতো\" দিলে ফোনের লাইট বা ডার্ক মোড মেনে চলে।';
+
+  @override
+  String get chatAiOffline =>
+      'বলোর AI-এর জন্য ইন্টারনেট লাগে। আপনার হিসাব আর ফোনের কাজ ইন্টারনেট ছাড়াও চলবে।';
+
+  @override
+  String get chatAiQuota => 'আজকের AI উত্তর শেষ। কাল আবার পাবেন।';
+
+  @override
+  String get chatAiNotEntitled => 'AI উত্তরের জন্য বলো অ্যাকাউন্ট লাগে।';
+
+  @override
+  String get chatAiServer =>
+      'বলোর AI এখন উত্তর দিচ্ছে না। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get chatAiTimeout =>
+      'বলোর AI উত্তর দিতে অনেক দেরি করছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get chatAiLocked => 'AI উত্তরের জন্য ফোনটা আনলক করুন।';
+
+  @override
+  String get chatAiLabel => 'বলো AI';
+
+  @override
+  String get newChat => 'নতুন কথা';
+
+  @override
+  String get newChatDone => 'নতুন করে শুরু হলো। আপনার সব তথ্য আগের মতোই আছে।';
+
+  @override
+  String get homeHeadline => 'আজ কীভাবে সাহায্য করতে পারি?';
+
+  @override
+  String get welcomeHeadline => 'আপনার স্মার্ট সহকারী সাহায্যের জন্য তৈরি';
+
+  @override
+  String get welcomeAccent => 'সহকারী';
+
+  @override
+  String get welcomeGetStarted => 'শুরু করুন';
+
+  @override
+  String get yourActivity => 'আপনার হিসাব';
 }

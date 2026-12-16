@@ -19,10 +19,14 @@ import '../../command/parsed_command.dart';
 enum TurnRole { user, assistant }
 
 class ConversationTurn {
-  const ConversationTurn(this.role, this.text, this.at, {this.private = false});
+  const ConversationTurn(this.role, this.text, this.at, {this.private = false, this.fromAi = false});
   final TurnRole role;
   final String text;
   final DateTime at;
+
+  /// Written by the conversational AI (docs/20 Phase 4): shown in its own,
+  /// labelled bubble, never with the styling of a verified result.
+  final bool fromAi;
 
   /// Bolo said something taken from the user's records (a spending total, a
   /// card's amount and person). Kept for the screen, never sent to an AI
@@ -30,8 +34,18 @@ class ConversationTurn {
   final bool private;
 }
 
+/// The last records question (docs/20 Phase 3), so "what about last
+/// month?" can follow it. Only the kind, period and category: never an
+/// amount, a name or the answer.
+class QueryFrame {
+  const QueryFrame({required this.what, this.period, this.category});
+  final String what;
+  final String? period;
+  final String? category;
+}
+
 class ConversationContext {
-  const ConversationContext({this.turns = const [], this.lastProposal, this.lastProposalAt, this.lastActivity});
+  const ConversationContext({this.turns = const [], this.lastProposal, this.lastProposalAt, this.lastActivity, this.lastQuery});
 
   static const maxTurns = 12;
   static const maxTurnChars = 500;
@@ -42,6 +56,11 @@ class ConversationContext {
   final ParsedCommand? lastProposal;
   final DateTime? lastProposalAt;
   final DateTime? lastActivity;
+  final QueryFrame? lastQuery;
+
+  /// The records question a follow-up may refer to; it expires with the
+  /// conversation ([idleExpiry]) and is cleared with it.
+  QueryFrame? followUpFrame(DateTime now) => isStale(now) ? null : lastQuery;
 
   bool isStale(DateTime now) => lastActivity != null && now.difference(lastActivity!) > idleExpiry;
 
@@ -73,7 +92,7 @@ class ConversationNotifier extends Notifier<ConversationContext> {
 
   ConversationContext _fresh() => state.isStale(_now) ? const ConversationContext() : state;
 
-  void _add(TurnRole role, String text, {bool private = false}) {
+  void _add(TurnRole role, String text, {bool private = false, bool fromAi = false}) {
     final clean = text.trim();
     if (clean.isEmpty) return;
     final now = _now;
@@ -83,19 +102,27 @@ class ConversationNotifier extends Notifier<ConversationContext> {
     // The same thing twice in a row (a repeated final result, a question
     // said again) is one turn, not two (F15).
     if (turns.isNotEmpty && turns.last.role == role && turns.last.text == capped) turns.removeLast();
-    turns.add(ConversationTurn(role, capped, now, private: private));
+    turns.add(ConversationTurn(role, capped, now, private: private, fromAi: fromAi));
     state = ConversationContext(
       turns: turns.length > ConversationContext.maxTurns ? turns.sublist(turns.length - ConversationContext.maxTurns) : turns,
       lastProposal: base.lastProposal,
       lastProposalAt: base.lastProposalAt,
       lastActivity: now,
+      lastQuery: base.lastQuery,
     );
   }
 
   void user(String text) => _add(TurnRole.user, text);
 
   /// [private]: the text comes from the user's records (see ConversationTurn).
-  void assistant(String text, {bool private = false}) => _add(TurnRole.assistant, text, private: private);
+  /// [fromAi]: written by the conversational AI (labelled on screen).
+  void assistant(String text, {bool private = false, bool fromAi = false}) => _add(TurnRole.assistant, text, private: private, fromAi: fromAi);
+
+  /// A records question was asked: remember what it was about (not the answer).
+  void queried(QueryFrame frame) {
+    final base = _fresh();
+    state = ConversationContext(turns: base.turns, lastProposal: base.lastProposal, lastProposalAt: base.lastProposalAt, lastActivity: _now, lastQuery: frame);
+  }
 
   String? _owner;
 
@@ -114,12 +141,12 @@ class ConversationNotifier extends Notifier<ConversationContext> {
 
   void proposed(ParsedCommand p) {
     final base = _fresh();
-    state = ConversationContext(turns: base.turns, lastProposal: p, lastProposalAt: _now, lastActivity: _now);
+    state = ConversationContext(turns: base.turns, lastProposal: p, lastProposalAt: _now, lastActivity: _now, lastQuery: base.lastQuery);
   }
 
   /// The proposal was saved (or is no longer something to correct).
   void proposalDone() {
-    state = ConversationContext(turns: state.turns, lastActivity: state.lastActivity);
+    state = ConversationContext(turns: state.turns, lastActivity: state.lastActivity, lastQuery: state.lastQuery);
   }
 
   void clear() => state = const ConversationContext();

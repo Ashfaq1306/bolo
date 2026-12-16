@@ -82,8 +82,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             : body,
         bottomNavigationBar: wide
             ? null
-            : DecoratedBox(
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
+            // v1.9: a floating glass pill (from the founder's references);
+            // the selected tab sits in a violet gradient pill.
+            : _FloatingNav(
                 child: NavigationBar(
                   key: const ValueKey('mainNavigation'),
                   selectedIndex: tab.index,
@@ -100,6 +101,41 @@ class _AppShellState extends ConsumerState<AppShell> {
                   ],
                 ),
               ),
+      ),
+    );
+  }
+}
+
+class _FloatingNav extends StatelessWidget {
+  const _FloatingNav({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: scheme.outlineVariant.withValues(alpha: dark ? 0.6 : 0.8)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.45 : 0.10), blurRadius: 24, offset: const Offset(0, 8))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: NavigationBarTheme(
+            data: NavigationBarTheme.of(context).copyWith(
+              backgroundColor: dark ? scheme.surfaceContainer.withValues(alpha: 0.96) : scheme.surfaceContainerLowest,
+              indicatorShape: const StadiumBorder(),
+              indicatorColor: scheme.primary.withValues(alpha: dark ? 0.30 : 0.16),
+              height: 68,
+              elevation: 0,
+            ),
+            child: MediaQuery.removePadding(context: context, removeBottom: true, child: child),
+          ),
+        ),
       ),
     );
   }

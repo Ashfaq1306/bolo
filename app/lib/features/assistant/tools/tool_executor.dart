@@ -13,6 +13,7 @@ import 'assistant_router.dart';
 import 'conversions.dart';
 import 'email_draft.dart';
 import 'phone_tools.dart';
+import 'records_period.dart';
 import 'records_query.dart';
 import 'tool_bridge.dart';
 import 'tool_catalog.dart';
@@ -66,6 +67,7 @@ class ToolExecutor {
     required this.aliases,
     required this.unlockCheck,
     this.records,
+    this.periodRecords,
     this.profile,
     this.online,
     this.saveNote,
@@ -100,6 +102,10 @@ class ToolExecutor {
   /// Read-only access to the user's records for [Tools.queryRecords]. The
   /// executor can only read through this; it never gets the repository.
   final RecordsReader? records;
+
+  /// Expenses and income for one period (docs/20 Phase 2), read-only.
+  /// Without it a period is answered from [records] when that covers it.
+  final PeriodReader? periodRecords;
   final DateTime Function() _clock;
 
   static const _duplicateWindow = Duration(seconds: 4);
@@ -112,6 +118,29 @@ class ToolExecutor {
       if (await bridge.invoke('whatsappInstalled') != true) return call.withArg('channel', 'sms');
     }
     return call;
+  }
+
+  /// A spending or income question for one named period (docs/20 Phase 2):
+  /// answered for exactly that period, or declined, never another period.
+  Future<ToolResult> _periodAnswer(ToolCall c, String what, String period, String? category, RecordsReader snapshotReader) async {
+    final now = _clock();
+    final range = periodRange(period, now);
+    if (range == null) return ToolResult(ToolStatus.failed, periodDeclined(c.lang), verified: true);
+    PeriodRecords data;
+    final reader = periodRecords;
+    if (reader != null) {
+      data = await reader(range.from, range.to);
+    } else {
+      // The snapshot holds expenses since expensesSince(now) and this
+      // month's income: enough for recent periods only.
+      final incomeFrom = DhakaTime.startOfMonth(now);
+      if (range.from.isBefore(expensesSince(now)) || (what == RecordQueries.incomeMonth && range.from.isBefore(incomeFrom))) {
+        return ToolResult(ToolStatus.failed, periodDeclined(c.lang), verified: true);
+      }
+      final s = await snapshotReader();
+      data = PeriodRecords(expenses: s.expenses, incomes: s.incomes);
+    }
+    return ToolResult(ToolStatus.done, answerPeriodQuery(what, range, data, now, c.lang, category: category), verified: true);
   }
 
   Future<ToolResult> run(ToolCall call, ToolUi ui) async {
@@ -276,8 +305,11 @@ class ToolExecutor {
       case Tools.queryRecords:
         final reader = records;
         if (reader == null) return ToolResult(ToolStatus.unsupported, say.notUnderstood);
+        final what = c.str('what')!;
+        final period = c.str('period'), category = c.str('category');
+        if (periodQueries.contains(what) && (period != null || category != null)) return _periodAnswer(c, what, period ?? defaultPeriod(what), category, reader);
         final snapshot = await reader();
-        return ToolResult(ToolStatus.done, answerRecordQuery(c.str('what')!, snapshot, _clock(), c.lang), verified: true);
+        return ToolResult(ToolStatus.done, answerRecordQuery(what, snapshot, _clock(), c.lang), verified: true);
 
       case Tools.showAlarms:
         final r = await _str('showAlarms');

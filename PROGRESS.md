@@ -1,5 +1,134 @@
 # Progress
 
+## v1.9.0 (2026-12-16): Bolo as a conversational assistant, glass-orb design — built and emulator-checked, not released, not tested on a phone
+
+The founder's brief: build the design from the new reference pictures in `asset/`, make Bolo "a fully proper AI assistant" that works like a human assistant, and make it look premium. The founder chose **"Both"** (on-phone conversation now, cloud AI prepared but off) and **"Orb + robot"** (the glass orb is Bolo's voice, the robot stays its face). The founder **waived G0/G1 for docs/20 Phases 2–4** on 2026-12-16, recorded in docs/20 § 20.16.
+
+Nothing has changed in:
+- `app/lib/data/` or the Drift schema;
+- Android permissions, the manifest or `pubspec.lock`;
+- Firestore rules, Remote Config or the feature registry;
+- held-out sets (scores unchanged).
+
+Nothing was deployed.
+
+**Conversation (docs/20 Phases 2–4, on the phone)**
+- **Time periods in record questions:** today, yesterday, this/last week, last 7 days, this/last month, and any named month up to 12 months back, in bn/en/Banglish, optionally by category. Answers come only from local records; anything older is declined, never guessed (`records_period.dart`).
+- **Follow-ups:**
+  - "and last month?" / "আর খাবারে?" reuse the last question;
+  - "no, call it X" / "na, Rahim ke" change only the title or person on the open card (never the amount or intent);
+  - "start over" / "নতুন করে শুরু" or the new **New chat** button forget the conversation, never records.
+- **Bolo's questions never trap the user:** a clear new request drops the open question, and Bolo says so ("Okay, I've left that question. Nothing was saved.").
+- **AI turns** (only in a build with `BOLO_AI_BACKEND=true`):
+  - labelled "Bolo AI", never styled as a done action;
+  - max 4,000 characters (dropped, never cut), and only the first 400 spoken;
+  - failures say why (offline, limit, not available, server, timeout, phone locked) instead of a silent fallback;
+  - a lock boundary (`GuardedConversationalAi`) refuses unless the phone is unlocked, fail-closed.
+
+**Cloud AI prepared, not deployed: `assistantChat`** (`functions/src/chat/`)
+- Auth required; shared quota with parseCommand; Zod-checked request.
+- Structured output with proposals limited to a **generated tool contract** (`tool_contract.ts`, kept in sync by `app/test/tool_contract_test.dart`). No private phone tools and no record writes.
+- Server-side checks drop unknown arguments, "I've done it" claims and over-long replies, and the phone re-validates.
+- `claude-opus-5-5` at low effort with server-side refusal fallback, as a placeholder until docs/20 § 20.8.
+- Usage-only logs.
+- App client `CloudConversationalAi` is used only when `cloudAiEligibleProvider` allows it, so it is off for guests and in normal builds.
+- No key, no billing, no deploy.
+
+**Design (from `asset/reference_AI_bot.jpeg` and the other references)**
+- **Glass orb** (`bolo_orb.dart`), drawn in code: soft iridescent folds in a glass sphere with a rim light. It reacts to listening (opens with the mic level), thinking (turns faster), speaking (breathes), and success/clarify/error (rim tint). Battery and motion rules match the robot: still when idle, and never animated with reduced motion.
+- **Home:** greeting and date line, large headline "How can I help you today?" / "আজ কীভাবে সাহায্য করতে পারি?", the orb, and a "Your activity" section. With large text the headline is left out so Bolo stays in view.
+- **Floating pill navigation** with a stadium indicator; the robot face stays on the Home tab and beside replies.
+- **Full-screen welcome:** soft waves, the robot, "Your smart **assistant** is ready to help" with the accent word in violet, the privacy line, both language choices and "Get started". Still one step, with no permission prompts.
+
+**Tests changed by decision:**
+- `voice_conversation_test` "an AI failure falls back quietly" now expects the failure message (docs/20 G8);
+- the Home test looks for the orb (`boloOrb`) instead of the robot.
+
+**Version** `1.9.0+14`. Remote Config is unchanged.
+
+**Checks (Flutter 3.47.7, Java 21, Node 22)**
+- `flutter analyze`: no issues.
+- `flutter test`: **693 passed**, 0 failed (58 more than v1.8: period answers, follow-ups, conversation control, the tool contract, the orb and the v1.9 screens).
+- Kotlin `:app:testDebugUnitTest`: 51 tests, 0 failures, 3 skipped as before.
+- `npm test` (functions): **29 passed**, 10 of them new for `assistantChat`. `tsc` builds.
+- Tuning set 461/461. Held-out scores are unchanged: set 2 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, 7 35/36, 8 36/36, 9 60/60, 10 65/66. Debt dev 45/45. Fixtures are unchanged from HEAD; set 10's SHA-256 is still `1f8b069b…e61`.
+
+**Emulator (Android 17, API 37, debug x86_64, 2026-12-16)**
+- **Install:** installed over the earlier build. The emulator came up without v1.8's test data (started without saving its snapshot), so update-over-data was **not** re-checked.
+- **Welcome screen:** shown in Bangla; "শুরু করুন" leads to Home.
+- **Home:** checked in bn and en, dark theme: headline, orb, activity cards (৳০) and pill nav.
+- **Typed conversation:**
+  - "how much did I spend in November" gave "No expenses recorded in November.";
+  - "and this month" gave "You have no expenses recorded this month." (correct: ৳০);
+  - **New chat** cleared both turns and showed "নতুন করে শুরু হলো। আপনার সব তথ্য আগের মতোই আছে।".
+- **ANR:** one at cold boot, at 01:58 during the first-run screen. System load was 23 and CPU pressure ~90%, `system_server` was skipping frames at the same moment, and the app's threads were all idle afterwards. No ANR on the next launch. It still needs watching on a real phone.
+
+**Not verified:** any physical phone; the light theme on the emulator (widget tests only); voice input on the emulator; `assistantChat` against the real API (not deployed, no key); a release-signed build.
+
+## v1.8.0 (2026-12-16): premium visual identity and the new violet icon — built and emulator-checked, not released, not tested on a phone
+
+The founder's brief asked for a new dark and light identity (obsidian, plum and violet, away from the blue), a Bolo assistant matching the founder's **new app icon** (`asset/app icon.png`, replaced by the founder), and further AI upgrades. Gates **G0** (written phone results) and **G1** (independent held-out set 11) are still not met, so, as in v1.7, nothing changes how Bolo understands, routes, asks, corrects, confirms or saves. The 2027 launch audit is in [docs/22](docs/22-launch-readiness-2027.md). Since v1.7.0 nothing has changed in `app/lib/data/`, the parser or router, Android permissions, the manifest, `pubspec.lock`, functions, Firestore rules, Remote Config or the feature registry.
+
+**Changed**
+- **Launcher icon from the founder's new artwork.** Adaptive foreground (5 densities, art scaled into the safe zone over `#18025E`, checked under circle, squircle and square masks), legacy icons (5 densities) and the 512 px icon are all generated from `asset/app icon.png`. The adaptive background is `#18025E`. The monochrome themed icon and the notification icon (`ic_stat_bolo`) are unchanged.
+- **Design system (`core/theme.dart`).**
+  - Dark theme: obsidian `#0B0912` background; surfaces `#0E0B17`, `#110D1B`, `#191326`, `#20182F` and `#2A2040`; text `#F7F4FC` and `#B8B1C7`; outlines `#6D5A91` and `#2C2340`.
+  - Dark primary: lavender-violet `#A78BFA` with dark-plum text. White on `#8B5CF6` is only 4.2:1, so `#8B5CF6` is kept for glows.
+  - Light theme: `#F7F5FA` background, white cards, lavender secondary surfaces `#F0ECF7` and `#E9E3F3`, text `#211B2B` and `#655E72` (the brief's `#716A7D` fell under 4.5:1 on the deepest surface), primary `#7950D9`, container `#E8DFFF`.
+  - New tokens: `BoloGradients` (the icon's ribbon, magenta to violet to indigo, and the voice button), `Motion` (durations and curve) and `IconSizes`. Status and money colours were re-tuned for both themes; all pass WCAG AA (≥ 4.5:1), as before.
+- **Bolo redrawn from the new icon.** The head is mirrored to the icon's pose (headphone on the left, antenna upper left). It has a lavender-white helmet and a dark visor with a violet rim, and the headphone cup glows violet. The speech-bubble ribbon runs from magenta at the tail to violet to indigo. The microphone now appears only while listening, because the new icon has none. Sparks and the "?" moved to the upper right, clear of the antenna. States, animation budget and reduced motion are unchanged.
+- **Home:** a still violet aura with a faint magenta lift and fewer, finer stars, painted once with no animation. The voice button uses the brand gradient with a soft glow and turns the live colour while listening.
+- **First run:** the language dialog now introduces Bolo (the character, "Welcome to Bolo") with one privacy line ("Without an account, your records stay only on this phone. Bolo never records audio."), then both language choices. Still one step, and no new permission prompts.
+- **Native screens:** the splash and window background are obsidian, with the icon on `#18025E` on Android 12+. The AI keyboard accent and the reply-review bubble moved from blue `#4F7CFF` to violet (colours only).
+- **Tests updated for the founder's decision:** v1.6's "dark theme is indigo #011A62" and v1.7's "launch screen uses bolo_indigo" now check obsidian. The same checks remain with the new values.
+
+**Version** `1.8.0+13`. Remote Config is unchanged.
+
+**Checks (Flutter 3.47.7, Java 21)**
+- `flutter analyze`: no issues.
+- `flutter test`: **635 passed**, 0 failed. That is 621 from v1.7.0 plus 14 in `v18_design_test.dart`: icon sizes and colour, no blue-heavy dark surfaces, lavender light surfaces, the character in both themes, and the first-run dialog in bn/en × dark/light at 1.5× text.
+- Kotlin `:app:testDebugUnitTest`: 51 tests, 0 failures, 3 skipped as before. `npm test`: 19 passed.
+- Tuning set 461/461. Held-out scores are unchanged: set 2 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, 7 35/36, 8 36/36, 9 60/60, 10 65/66. Debt dev 45/45. Set 10's SHA-256 is still `1f8b069b…e61`.
+
+**Emulator (Android 17, API 37, debug x86_64, 2026-12-16)**
+- **Update over data:** installed over the v1.7.0 build. The ৳50 expense from v1.7 testing was still there (Home and Finance).
+- **Theme preference:** Light was chosen, the app reinstalled, and `settings.themeMode` stayed `light`.
+- Checked the new splash, and Home, Plan and Finance in dark, plus Home in light.
+- Typed "remind me to call Ashfaq tomorrow at 10am" at 00:44: the card proposed "call Ashfaq", Wednesday 16 December, 10:00 AM (the existing "before 5 AM, tomorrow = the coming morning" rule). Cancelled; nothing was saved.
+- **Existing parser finding** (not a v1.8 change, gated by docs/20 Phase 4): a bare "at 10" with no am/pm isn't read as a time. It stays in the title, and the card proposed 10 PM. The user sees and can fix it before Save.
+
+**Not verified:** any physical phone; a release-signed build; the reference images named in the brief (not available to Claude; the brief's written description and the new icon were used instead).
+
+## v1.7.0 (2026-12-15): visual pass — built and emulator-checked, not released, not tested on a phone
+
+The founder's brief asked for a full redesign, an assistant drawn from the app icon, and AI upgrades. The audit found most of the redesign already in v1.6.0, so this pass fixes what v1.6 left behind. The AI items (follow-ups, corrections, clarification, period answers) are docs/20 Phases 2–4. When asked, the founder chose to keep them gated by **G0** (written phone results) and **G1** (held-out set 11 by an independent author), so nothing changes how Bolo understands, routes, asks, corrects, confirms or saves (D11 waiver, visual only). Since v1.6.0 nothing has changed in `app/lib/data/`, Android permissions, the manifest, `pubspec.lock`, functions, Firestore rules, Remote Config or the feature registry, and the launcher icon is untouched.
+
+**Changed**
+- **Bolo redrawn to match the app icon** (`features/voice/bolo_character.dart`, painter only; states, motion budget and reduced motion unchanged). The proportions, shading and colours now follow `assets/icon/bolo_icon_512.png`: a large glossy helmet, a wide dark visor with a glowing rim, thicker glowing eyes and smile, a big headphone with a glowing ring and headband, shoulders and neck, and the icon's microphone, which is always there and lights up while listening. The saturated speech-bubble ring passes behind the head and in front of the shoulders, with its tail at the lower left. Yellow sparks still appear only after a confirmed success.
+- **Tool tiles** on Plan, Finance and You (`FeatureTools`): an even grid of equal tiles replaces the ragged wrapping pill buttons. It is 3 across, or 2 on narrow phones and with large text.
+- **Launch screen** is brand indigo `#011A62` on every Android version (Android 12+ splash included), so there's no white flash before the first frame.
+- **Status-bar and navigation-bar icons follow Bolo's theme.** On the Light theme they were white on a light background.
+- **Find my phone** shows Bolo calling out (the speaking face) instead of a bell that pulsed forever, even with reduced motion on. Restyled with theme typography.
+- **Conversation:** Bolo's face shows once per run of its replies, and same-speaker turns sit closer together.
+- The note review sheet and the update dialog, the last two screens v1.6 left untouched, now use the design tokens and the Bolo badge.
+
+**Version** `1.7.0+12`. Remote Config is unchanged (it's updated only after a release).
+
+**Checks (Flutter 3.47.7)**
+- `flutter analyze`: no issues.
+- `flutter test`: **621 passed**, 0 failed. That is 593 from v1.6.0, none changed, plus 28 in `v17_design_test.dart`.
+- `npm test`: 19 passed. Kotlin `:app:testDebugUnitTest` (Java 21): 51 tests, 0 failures, 3 live-server tests skipped as before.
+- Tuning set 461/461. Held-out scores are unchanged: set 2 33/40, 3 49/52, 4 54/54, 5 45/45, 6 36/36, 7 35/36, 8 36/36, 9 60/60, 10 65/66. Debt dev 45/45. Set 10's SHA-256 is still `1f8b069b…e61`.
+
+**Emulator (Android 17, API 37, debug x86_64 build, 2026-12-15)**
+- Installed over an existing 1.5.0 debug install (no records in it).
+- Checked the indigo splash, and Home, Plan, Finance and You in the Dark and Light themes.
+- Typed "cha 50 taka": the confirmation card appeared and the expense was saved only after Confirm (Finance showed ৳50 under Food).
+- "amar phone kothay" opened the new Find my phone screen, and "Found it" stopped it.
+- No Flutter error or Bolo crash in logcat.
+
+**Not verified:** any physical phone, and a release-signed build (`key.properties` isn't on this PC).
+
 ## v1.6.0 (2026-12-15): released — the visual redesign (PR #14)
 
 The founder asked to release the app to all devices. This release is the v1.6 redesign from PR #14 (design system, Light/Dark/Follow-phone theme, the Bolo character from the app icon, restyled screens) and nothing else. It falls under D11 (docs/20 § 20.15): G0 was waived for the visual redesign only, and Phases 2–4 stay blocked. Since v1.5.0 nothing has changed in `app/lib/data/`, Android permissions, `pubspec.lock`, functions, Firestore rules or the feature registry. The only `pubspec.yaml` change removes the orb shader.

@@ -476,6 +476,11 @@
   "moneySome": "some money",
   "languageOnboardingTitle": "Choose your languages",
   "languageOnboardingBody": "The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.",
+  "onboardingWelcome": "Welcome to Bolo",
+  "onboardingPrivacy": "Without an account, your records stay only on this phone. Bolo never records audio.",
+  "@onboardingPrivacy": {
+    "description": "First-run privacy line. Guests only: registered accounts may sync; keep \"without an account\"."
+  },
   "languageOnboardingContinue": "Continue",
   "profileTitle": "You and Bolo",
   "profileHint": "Kept only on this phone. Bolo uses your name when it greets you.",
@@ -1004,5 +1009,67 @@
   "themeLight": "Light",
   "themeSystem": "Phone setting",
   "themeHelp": "Dark is Bolo's night-sky look. \"Phone setting\" follows your phone's light or dark mode.",
-  "@homeComposerHint": {"placeholders": {"name": {"type": "String"}}}
+  "@homeComposerHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAiOffline": "Bolo's AI needs the internet. Your records and phone actions still work offline.",
+  "@chatAiOffline": {
+    "description": "The cloud AI couldn't be reached: no internet."
+  },
+  "chatAiQuota": "You've used today's AI answers. They come back tomorrow.",
+  "@chatAiQuota": {
+    "description": "The daily AI limit was reached."
+  },
+  "chatAiNotEntitled": "AI answers need a Bolo account.",
+  "@chatAiNotEntitled": {
+    "description": "The user isn't entitled to cloud AI."
+  },
+  "chatAiServer": "Bolo's AI isn't answering right now. Please try again later.",
+  "@chatAiServer": {
+    "description": "The AI server failed."
+  },
+  "chatAiTimeout": "Bolo's AI took too long to answer. Please try again.",
+  "@chatAiTimeout": {
+    "description": "The AI request timed out."
+  },
+  "chatAiLocked": "Unlock your phone to use AI answers.",
+  "@chatAiLocked": {
+    "description": "AI requests are blocked while the phone is locked."
+  },
+  "chatAiLabel": "Bolo AI",
+  "@chatAiLabel": {
+    "description": "Label on a reply written by the AI (never a verified result)."
+  },
+  "newChat": "New chat",
+  "@newChat": {
+    "description": "Button: forget this conversation (records are kept)."
+  },
+  "newChatDone": "Started a new conversation. Your records are untouched.",
+  "@newChatDone": {
+    "description": "Shown after the New chat button."
+  },
+  "homeHeadline": "How can I help you today?",
+  "@homeHeadline": {
+    "description": "Large headline on Home."
+  },
+  "welcomeHeadline": "Your smart assistant is ready to help",
+  "@welcomeHeadline": {
+    "description": "First-run welcome screen headline."
+  },
+  "welcomeAccent": "assistant",
+  "@welcomeAccent": {
+    "description": "The word of welcomeHeadline drawn in the accent colour; must appear in welcomeHeadline."
+  },
+  "welcomeGetStarted": "Get started",
+  "@welcomeGetStarted": {
+    "description": "First-run welcome screen button."
+  },
+  "yourActivity": "Your activity",
+  "@yourActivity": {
+    "description": "Home section title above today's numbers."
+  }
 }
