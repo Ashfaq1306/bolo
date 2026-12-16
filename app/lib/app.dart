@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,9 +48,26 @@ class BoloApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      // Status- and navigation-bar icons follow Bolo's theme, not the
+      // phone's: dark icons on the light theme, light icons on the dark one.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBarsFor(Theme.of(context).brightness),
+        child: child!,
+      ),
       home: const HomeShell(),
     );
   }
+}
+
+/// System bar icons readable on Bolo's background in [brightness].
+SystemUiOverlayStyle systemBarsFor(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light, // iOS
+    systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+  );
 }
 
 /// Shown only if the local database can't be opened. The file is kept as it

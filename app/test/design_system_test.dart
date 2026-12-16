@@ -14,6 +14,7 @@ import 'package:bolo_app/features/home/home_screen.dart';
 import 'package:bolo_app/features/reminders/reminder_scheduler.dart';
 import 'package:bolo_app/features/settings/settings_screen.dart';
 import 'package:bolo_app/features/voice/bolo_character.dart';
+import 'package:bolo_app/features/voice/bolo_orb.dart';
 import 'package:bolo_app/features/voice/speech_service.dart';
 import 'package:bolo_app/features/voice/voice_reply.dart';
 import 'package:bolo_app/l10n/app_localizations.dart';
@@ -176,8 +177,9 @@ void main() {
       });
     }
 
-    test('the dark theme is the brand indigo #011A62', () {
-      expect(BoloTheme.dark().scaffoldBackgroundColor, const Color(0xFF011A62));
+    // v1.8: the founder moved the dark theme from indigo (#011A62) to obsidian.
+    test('the dark theme is Bolo\'s obsidian #0B0912', () {
+      expect(BoloTheme.dark().scaffoldBackgroundColor, const Color(0xFF0B0912));
     });
   });
 
@@ -252,7 +254,7 @@ void main() {
       testWidgets('Home on a small phone with 2× text · $themeName · $lang', (tester) async {
         await _pump(tester, const HomeScreen(), lang: lang, dark: dark, scale: 2);
         expect(tester.takeException(), isNull);
-        expect(find.byKey(const ValueKey('boloCharacter')), findsOneWidget);
+        expect(find.byKey(const ValueKey('boloOrb')), findsOneWidget);
         expect(find.byKey(const ValueKey('homeMic')), findsOneWidget);
         expect(find.byKey(const ValueKey('homeTypeField')), findsOneWidget);
         expect(find.byIcon(Icons.smart_toy_rounded), findsNothing, reason: 'no generic robot icon');
@@ -285,6 +287,63 @@ void main() {
       });
     }
   }
+
+  // v1.9: the glass orb is Bolo's voice; New chat; AI replies are labelled.
+  group('v1.9 orb and conversation', () {
+    testWidgets('the orb: still when idle, animates while listening, still again once settled', (tester) async {
+      Widget orb(FaceExpression e) => MaterialApp(home: Center(child: BoloOrb(expression: e)));
+      await tester.pumpWidget(orb(FaceExpression.idle));
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.pumpWidget(orb(FaceExpression.listening));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pumpWidget(orb(FaceExpression.idle));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('the orb with reduced motion: a still picture, even while thinking', (tester) async {
+      await tester.pumpWidget(const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: MaterialApp(home: Center(child: BoloOrb(expression: FaceExpression.thinking))),
+      ));
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    for (final dark in [true, false]) {
+      for (final lang in ['bn', 'en']) {
+        final themeName = dark ? 'dark' : 'light';
+        testWidgets('Home shows the orb and the headline; the robot stays in replies · $themeName · $lang', (tester) async {
+          await _pump(tester, const HomeScreen(), lang: lang, dark: dark);
+          expect(tester.takeException(), isNull);
+          final l = lookupAppLocalizations(Locale(lang));
+          expect(find.byKey(const ValueKey('boloOrb')), findsOneWidget);
+          expect(find.text(l.homeHeadline), findsOneWidget);
+          expect(find.byType(BoloCharacter), findsNothing, reason: 'on Home the orb is Bolo');
+        });
+
+        testWidgets('New chat clears the conversation; AI replies carry the label · $themeName · $lang', (tester) async {
+          final c = await _pump(tester, const SingleChildScrollView(child: _Conversation()), lang: lang, dark: dark, scale: 1.5);
+          final l = lookupAppLocalizations(Locale(lang));
+          c.read(conversationProvider.notifier)
+            ..user('what is photosynthesis?')
+            ..assistant('Plants make food from light.', fromAi: true)
+            ..assistant('ঠিক আছে।');
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(const ValueKey('aiReplyLabel')), findsOneWidget, reason: 'only the AI reply is labelled');
+          expect(find.text(l.chatAiLabel), findsOneWidget);
+          await tester.tap(find.byKey(const ValueKey('newChat')));
+          await tester.pump();
+          expect(c.read(conversationProvider).turns, isEmpty);
+          expect(find.text('Plants make food from light.'), findsNothing);
+        });
+      }
+    }
+  });
 }
 
 class _Conversation extends StatelessWidget {

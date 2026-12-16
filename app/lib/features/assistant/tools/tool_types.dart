@@ -30,12 +30,15 @@ enum ConfirmPolicy {
 enum ArgType { string, integer, boolean }
 
 class ArgSpec {
-  const ArgSpec(this.type, {this.required = false, this.allowed, this.min, this.max, this.maxLength = 500});
+  const ArgSpec(this.type, {this.required = false, this.allowed, this.pattern, this.min, this.max, this.maxLength = 500});
   final ArgType type;
   final bool required;
 
   /// For strings: the only values accepted (an enum).
   final Set<String>? allowed;
+
+  /// For strings: the whole value must match (e.g. `month:2026-11`).
+  final String? pattern;
   final int? min;
   final int? max;
   final int maxLength;
@@ -173,6 +176,7 @@ class ToolRegistry {
           if (s.isEmpty) continue;
           if (s.length > a.maxLength) throw ToolValidationError('${e.key} too long');
           if (a.allowed != null && !a.allowed!.contains(s)) throw ToolValidationError('${e.key}=$s not allowed');
+          if (a.pattern != null && !RegExp(a.pattern!).hasMatch(s)) throw ToolValidationError('${e.key}=$s not allowed');
           clean[e.key] = s;
         case ArgType.integer:
           if (v is! int) throw ToolValidationError('${e.key} must be a whole number');

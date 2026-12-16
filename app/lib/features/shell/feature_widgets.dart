@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -119,8 +121,10 @@ class TabHeader extends StatelessWidget {
       ]);
 }
 
-/// Shortcut buttons to the working screens of [group] (no status badge:
-/// they work). Wraps onto more lines on small phones and with large text.
+/// Shortcuts to the working screens of [group] (no status badge: they
+/// work), as an even grid of tiles: three across, two on narrow phones or
+/// with large text. Tiles in a row share one height, so long Bangla labels
+/// don't leave the grid ragged.
 class FeatureTools extends ConsumerWidget {
   const FeatureTools(this.group, {super.key});
   final FeatureGroup group;
@@ -130,18 +134,58 @@ class FeatureTools extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final tools = toolsIn(group);
     if (tools.isEmpty) return const SizedBox.shrink();
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final f in tools)
-          FilledButton.tonalIcon(
-            key: ValueKey('tool-${f.key}'),
-            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: () => openFeature(context, ref, f),
-            icon: Icon(f.icon),
-            label: Text(featureName(l, f.id)),
+      padding: const EdgeInsets.only(bottom: Space.lg),
+      child: LayoutBuilder(builder: (context, box) {
+        final columns = box.maxWidth < 340 || textScale > 1.3 ? 2 : 3;
+        final rows = <Widget>[];
+        for (var i = 0; i < tools.length; i += columns) {
+          final row = tools.sublist(i, math.min(i + columns, tools.length));
+          rows.add(Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : Space.sm),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (var j = 0; j < columns; j++) ...[
+                  if (j > 0) const SizedBox(width: Space.sm),
+                  Expanded(child: j < row.length ? _ToolTile(row[j], name: featureName(l, row[j].id)) : const SizedBox.shrink()),
+                ],
+              ]),
+            ),
+          ));
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+      }),
+    );
+  }
+}
+
+class _ToolTile extends ConsumerWidget {
+  const _ToolTile(this.feature, {required this.name});
+  final BoloFeature feature;
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return BoloCard(
+      key: ValueKey('tool-${feature.key}'),
+      padding: const EdgeInsets.fromLTRB(Space.sm, Space.md, Space.sm, Space.md),
+      onTap: () => openFeature(context, ref, feature),
+      child: Semantics(
+        button: true,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          IconBadge(feature.icon, size: 40),
+          const SizedBox(height: Space.sm),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurface),
           ),
-      ]),
+        ]),
+      ),
     );
   }
 }

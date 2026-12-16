@@ -8,6 +8,7 @@ import '../online/online_answers.dart';
 import '../profile/user_profile.dart';
 import '../routines/routines.dart';
 import '../unlock_gate.dart';
+import 'records_period.dart';
 import 'records_query.dart';
 import 'tool_bridge.dart';
 import 'tool_executor.dart';
@@ -50,6 +51,7 @@ final toolExecutorProvider = Provider<ToolExecutor>(
     bridge: ref.watch(toolBridgeProvider),
     aliases: ref.watch(contactAliasStoreProvider),
     records: ref.watch(recordsReaderProvider),
+    periodRecords: ref.watch(periodReaderProvider),
     profile: ref.watch(userProfileStoreProvider),
     online: HttpOnlineAnswers(),
     // Only text the user reviewed and saved in the note sheet arrives here.
@@ -59,6 +61,26 @@ final toolExecutorProvider = Provider<ToolExecutor>(
     clock: ref.watch(clockProvider),
   ),
 );
+
+/// Expenses and income in one period, for a question about it (docs/20
+/// Phase 2). Same repositories as the screens; read-only, nothing leaves
+/// the phone. Income fails soft like in [recordsReaderProvider].
+final periodReaderProvider = Provider<PeriodReader>((ref) {
+  return (from, to) async {
+    const wait = Duration(seconds: 5);
+    final expenses = await ref.read(recordsRepositoryProvider).watchExpensesSince(from).first.timeout(wait);
+    var incomes = const <Income>[];
+    try {
+      incomes = await ref.read(localFinanceProvider).watchIncomeSince(from).first.timeout(wait);
+    } catch (e) {
+      debugPrint('Income unavailable for questions: ${e.runtimeType}');
+    }
+    return PeriodRecords(
+      expenses: [for (final e in expenses) if (e.spentAt.isBefore(to)) e],
+      incomes: [for (final i in incomes) if (i.receivedAt.isBefore(to)) i],
+    );
+  };
+});
 
 /// A read-only snapshot of the user's records, for answering questions.
 /// Uses the same repository as the screens (the local database for guests),

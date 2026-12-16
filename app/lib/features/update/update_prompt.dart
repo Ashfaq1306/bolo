@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/bangla_digits.dart';
 import '../../l10n/app_localizations.dart';
+import '../voice/bolo_character.dart';
 import 'app_updater.dart';
 
 /// Shows the "Update available" dialog. A mandatory update can't be dismissed.
@@ -15,7 +16,7 @@ Future<void> showUpdateDialog(BuildContext context, AppUpdater updater, AppUpdat
     builder: (context) => PopScope(
       canPop: !update.mandatory,
       child: AlertDialog(
-        icon: const Icon(Icons.system_update_rounded, size: 36),
+        icon: const BoloCharacter(size: 56, badge: true, animate: false),
         title: Text(l.updateTitle),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [

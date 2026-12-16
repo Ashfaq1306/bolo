@@ -14,6 +14,7 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Don't commit `pubspec.lock` changes caused by a different local Flutter version. If your default `flutter` is newer, install 3.47.7 next to it (`git clone -b 3.47.7 --depth 1 https://github.com/flutter/flutter.git ~/flutter-3.47.7`) and use that.
 - Drift code generation (only `lib/data/`): `dart run build_runner build`. Commit the generated `*.g.dart`; CI doesn't run the generator.
 - Checks: `flutter analyze`, `flutter test` (in `app/`); `npm test`, `npm run test:rules` (in `functions/`).
+- `assistantChat` (v1.9, not deployed) gets its tool list from `functions/src/chat/tool_contract.ts`, generated from the app's registry: after changing `aiProposableTools` or their args, run `BOLO_WRITE_CONTRACT=1 flutter test test/tool_contract_test.dart`.
 - AI keyboard / reply help (docs/17): `uv run pytest -q` and `uv run ruff check .` (in `server/`); `./gradlew :app:testDebugUnitTest` (in `app/android/`, after one `flutter build apk --config-only`).
 
 ## Rules that must not be broken

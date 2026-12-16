@@ -8,6 +8,10 @@ import { HttpsError, onCall } from "firebase-functions/https";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
 
+import { callChatModel, CHAT_MODEL } from "./chat/ai";
+import { mockChat } from "./chat/mock";
+import { ChatRequestSchema } from "./chat/schema";
+import { emptyChat, sanitizeChat } from "./chat/validate";
 import { callModel, MODEL } from "./parse/ai";
 import { buildCalendar } from "./parse/calendar";
 import { mockParse } from "./parse/mock";
@@ -103,6 +107,74 @@ export const parseCommand = onCall(
         throw new HttpsError("internal", "AI service error.");
       }
       logger.error("parseCommand failed", { user: hashUid(uid), error: String(err) });
+      throw new HttpsError("internal", "Unexpected error.");
+    }
+  },
+);
+
+/**
+ * assistantChat: one conversational turn (docs/20 § 20.6). NOT DEPLOYED.
+ *
+ * It only answers or proposes. It never writes records and never runs a
+ * tool: the app validates any proposal again (checkAiTurn), asks the user,
+ * and runs it itself. The app calls it only in a build with
+ * BOLO_AI_BACKEND=true, for an entitled user, with the phone unlocked.
+ * Records are never sent here (the app strips record answers from context).
+ */
+export const assistantChat = onCall(
+  {
+    secrets: [anthropicKey],
+    enforceAppCheck: ENFORCE_APP_CHECK,
+    memory: "256MiB",
+    timeoutSeconds: 30,
+  },
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", "Sign in first.");
+    const parsed = ChatRequestSchema.safeParse(request.data);
+    if (!parsed.success) throw new HttpsError("invalid-argument", "Bad request.");
+    const req = { ...parsed.data, text: parsed.data.text.trim() };
+    if (req.text.length === 0) throw new HttpsError("invalid-argument", "Empty text.");
+
+    // Shares the per-user daily and monthly AI limit with parseCommand.
+    if (!(await consumeQuota(getFirestore(), uid, new Date()))) {
+      throw new HttpsError("resource-exhausted", "Daily AI limit reached.");
+    }
+    if (process.env.MOCK_AI === "true" && process.env.FUNCTIONS_EMULATOR === "true") {
+      return sanitizeChat(mockChat(req));
+    }
+    const started = Date.now();
+    try {
+      const client = new Anthropic({ apiKey: anthropicKey.value(), maxRetries: 1, timeout: 25_000 });
+      const result = await callChatModel(client, req);
+      const response = result.output ? sanitizeChat(result.output) : emptyChat();
+      // Usage only. NEVER the user's text or the reply.
+      logger.info("assistantChat", {
+        user: hashUid(uid),
+        model: CHAT_MODEL,
+        kind: response.kind,
+        proposal: response.proposal?.tool ?? null,
+        stopReason: result.stopReason,
+        refused: result.refused,
+        inputTokens: result.inputTokens,
+        outputTokens: result.outputTokens,
+        cacheReadTokens: result.cacheReadTokens,
+        latencyMs: Date.now() - started,
+      });
+      return response;
+    } catch (err) {
+      if (err instanceof Anthropic.RateLimitError) throw new HttpsError("unavailable", "Busy, please retry.");
+      if (err instanceof Anthropic.AuthenticationError) {
+        logger.error("AI authentication failed: check ANTHROPIC_API_KEY secret");
+        throw new HttpsError("internal", "Server configuration error.");
+      }
+      if (err instanceof Anthropic.APIConnectionTimeoutError) throw new HttpsError("deadline-exceeded", "AI took too long.");
+      if (err instanceof Anthropic.APIConnectionError) throw new HttpsError("unavailable", "AI service unreachable.");
+      if (err instanceof Anthropic.APIError) {
+        logger.error("AI API error", { status: err.status, user: hashUid(uid) });
+        throw new HttpsError("internal", "AI service error.");
+      }
+      logger.error("assistantChat failed", { user: hashUid(uid), error: err instanceof Error ? err.name : "unknown" });
       throw new HttpsError("internal", "Unexpected error.");
     }
   },

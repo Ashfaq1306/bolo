@@ -1,26 +1,51 @@
 import 'package:flutter/material.dart';
 
-/// Bolo's design system (v1.6): brand colours, semantic colours per theme,
-/// type scale, spacing and radii, and the Material component themes built
+/// Bolo's design system (v1.8): brand colours, semantic colours per theme,
+/// type scale, spacing, radii, motion and the Material component themes built
 /// from them. Screens read colours from `Theme.of(context).colorScheme` or
 /// [BoloPalette] (`context.palette`), never from hex values of their own.
 ///
-/// The brand comes from the app icon: a deep-indigo night (#011A62), the
-/// sky-blue speech-bubble ring, Bolo's glowing blue face, teal as the action
-/// accent, and the icon's yellow "spark" marks used sparingly.
+/// The brand comes from the v1.8 app icon (`asset/app icon.png`): an
+/// obsidian night, plum surfaces, Bolo's lavender-white helmet and glowing
+/// pale-cyan face, and the icon's speech-bubble ribbon that runs from
+/// magenta through violet to indigo. Violet is an accent, never a
+/// background: the dark theme stays near-black for long use.
 class BoloColors {
   BoloColors._();
 
   // Brand (theme-independent; the assistant character uses these too).
-  static const indigo = Color(0xFF011A62); // primary brand background
-  static const indigoDeep = Color(0xFF010F3D);
-  static const indigoBright = Color(0xFF15339F);
-  static const sky = Color(0xFF4DA8FF); // the icon's speech-bubble ring
-  static const skyLight = Color(0xFF9AD4FF);
-  static const faceGlow = Color(0xFF6FD0FF); // Bolo's eyes and smile
-  static const teal = Color(0xFF2DD4BF);
-  static const tealDeep = Color(0xFF0F766E);
-  static const spark = Color(0xFFFFC53D); // the icon's yellow marks
+  static const obsidian = Color(0xFF0B0912); // dark theme background
+  static const night = Color(0xFF110D1B); // secondary background, nav bar
+  static const plum = Color(0xFF191326); // elevated surface
+  static const plumHigh = Color(0xFF20182F); // cards, inputs
+  static const violet = Color(0xFF8B5CF6); // brand violet: glows, rings
+  static const violetDeep = Color(0xFF5B2FD1);
+  static const lavender = Color(0xFFC4B5FD);
+  static const magenta = Color(0xFFD946EF); // the ribbon's warm end, sparingly
+  static const iris = Color(0xFF4F46E5); // the ribbon's cool end
+  static const iconBackground = Color(0xFF18025E); // behind the launcher icon
+  static const faceGlow = Color(0xFFA5ECFF); // Bolo's eyes and smile
+  static const spark = Color(0xFFFFC857); // success marks only
+}
+
+/// Gradients, used sparingly: the brand ribbon (Bolo's ring, the primary
+/// voice button) and the aura behind Bolo on Home.
+class BoloGradients {
+  BoloGradients._();
+
+  /// The icon's speech-bubble ribbon: magenta → violet → indigo.
+  static const ribbon = LinearGradient(
+    begin: Alignment.bottomLeft,
+    end: Alignment.topRight,
+    colors: [BoloColors.magenta, BoloColors.violet, BoloColors.iris],
+  );
+
+  /// The voice button: violet with a hint of magenta, readable white icon.
+  static const voice = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF7C4DFF), Color(0xFF6D3FE0), Color(0xFF9333EA)],
+  );
 }
 
 /// Spacing scale (logical pixels). Use these instead of ad-hoc numbers.
@@ -38,6 +63,24 @@ class Space {
   /// Left/right margin of every screen's content.
   static const double screen = 20;
   static const EdgeInsets screenPadding = EdgeInsets.fromLTRB(screen, sm, screen, xxxl);
+}
+
+/// Motion tokens. Every animation respects "reduce motion"
+/// (`MediaQuery.disableAnimationsOf`).
+class Motion {
+  Motion._();
+  static const fast = Duration(milliseconds: 150); // press, toggle
+  static const medium = Duration(milliseconds: 250); // state change, fade
+  static const slow = Duration(milliseconds: 400); // screen-level transitions
+  static const curve = Curves.easeOutCubic;
+}
+
+/// Icon sizes.
+class IconSizes {
+  IconSizes._();
+  static const double sm = 18;
+  static const double md = 24;
+  static const double lg = 32;
 }
 
 /// Corner radii. Cards, inputs and buttons each use one value everywhere.
@@ -71,13 +114,13 @@ class BoloPalette extends ThemeExtension<BoloPalette> {
     required this.stars,
   });
 
-  /// Teal: positive actions, "working" icons, tasks.
+  /// Lavender/violet: working icons, tasks, the brand accent on surfaces.
   final Color accent;
 
-  /// Sky blue: the assistant's own colour, information.
+  /// Periwinkle: the assistant's own colour, information.
   final Color sky;
 
-  /// Yellow/amber: reminders, highlights (the icon's spark marks).
+  /// Warm amber: reminders and highlights (the one warm accent).
   final Color spark;
   final Color success;
   final Color warning;
@@ -95,43 +138,43 @@ class BoloPalette extends ThemeExtension<BoloPalette> {
   final Color onUserBubble;
   final Color assistantBubble;
 
-  /// Soft light behind Bolo on Home.
+  /// Soft violet light behind Bolo on Home (the "aura").
   final Color heroGlow;
 
-  /// The night-sky dots on Home (transparent in the light theme).
+  /// The faint dots on Home's night (transparent in the light theme).
   final Color stars;
 
   static const dark = BoloPalette(
-    accent: BoloColors.teal,
-    sky: Color(0xFF6CB8FF),
-    spark: Color(0xFFFFC53D),
-    success: Color(0xFF34D399),
+    accent: BoloColors.lavender,
+    sky: Color(0xFFA5B4FC),
+    spark: Color(0xFFFFC857),
+    success: Color(0xFF4ADE80),
     warning: Color(0xFFFBBF24),
-    info: Color(0xFF6CB8FF),
+    info: Color(0xFFA5B4FC),
     live: Color(0xFFFF7A90),
-    receive: Color(0xFF34D399),
+    receive: Color(0xFF4ADE80),
     pay: Color(0xFFFB7185),
-    userBubble: Color(0xFF173A8F),
-    onUserBubble: Color(0xFFEEF2FF),
-    assistantBubble: Color(0xFF0A2675),
-    heroGlow: Color(0xFF2E7BFF),
-    stars: Color(0xFFDCE6FF),
+    userBubble: Color(0xFF6D3FE0),
+    onUserBubble: Color(0xFFFFFFFF),
+    assistantBubble: BoloColors.plum,
+    heroGlow: BoloColors.violet,
+    stars: Color(0xFFE9E3FF),
   );
 
   static const light = BoloPalette(
-    accent: BoloColors.tealDeep,
-    sky: Color(0xFF1D64D8),
-    spark: Color(0xFFA16207),
+    accent: Color(0xFF6D44D0),
+    sky: Color(0xFF4F46C8),
+    spark: Color(0xFFA15C07),
     success: Color(0xFF15803D),
     warning: Color(0xFFB45309),
-    info: Color(0xFF1D64D8),
+    info: Color(0xFF4F46C8),
     live: Color(0xFFD6336C),
     receive: Color(0xFF15803D),
     pay: Color(0xFFBE123C),
-    userBubble: BoloColors.indigoBright,
+    userBubble: Color(0xFF7950D9),
     onUserBubble: Color(0xFFFFFFFF),
     assistantBubble: Color(0xFFFFFFFF),
-    heroGlow: Color(0xFF8FC2FF),
+    heroGlow: Color(0xFFC9B5FF),
     stars: Color(0x00000000),
   );
 
@@ -177,77 +220,77 @@ class BoloTheme {
 
   static const darkScheme = ColorScheme(
     brightness: Brightness.dark,
-    primary: BoloColors.teal,
-    onPrimary: Color(0xFF00332D),
-    primaryContainer: Color(0xFF0B4A55),
-    onPrimaryContainer: Color(0xFFB7F5EC),
-    secondary: Color(0xFF6CB8FF),
-    onSecondary: Color(0xFF00264D),
-    secondaryContainer: Color(0xFF173A8F),
-    onSecondaryContainer: Color(0xFFD6E6FF),
-    tertiary: BoloColors.spark,
-    onTertiary: Color(0xFF3A2A00),
-    tertiaryContainer: Color(0xFF4A3A10),
-    onTertiaryContainer: Color(0xFFFFE6A3),
+    primary: Color(0xFFA78BFA),
+    onPrimary: Color(0xFF1A0B3D),
+    primaryContainer: Color(0xFF3A2A66),
+    onPrimaryContainer: Color(0xFFEDE6FF),
+    secondary: BoloColors.lavender,
+    onSecondary: Color(0xFF2A1A55),
+    secondaryContainer: Color(0xFF2E2347),
+    onSecondaryContainer: Color(0xFFE6DEFF),
+    tertiary: Color(0xFFE879F9),
+    onTertiary: Color(0xFF3B0A44),
+    tertiaryContainer: Color(0xFF4A1650),
+    onTertiaryContainer: Color(0xFFFBD7FF),
     error: Color(0xFFFF8A80),
     onError: Color(0xFF4A0A06),
-    errorContainer: Color(0xFF5C1A1A),
+    errorContainer: Color(0xFF5C1A22),
     onErrorContainer: Color(0xFFFFDAD5),
-    surface: BoloColors.indigo,
-    onSurface: Color(0xFFEEF2FF),
-    onSurfaceVariant: Color(0xFFAFBCE3),
-    surfaceDim: Color(0xFF01154F),
-    surfaceBright: Color(0xFF1A3A93),
-    surfaceContainerLowest: Color(0xFF01124A),
-    surfaceContainerLow: Color(0xFF06206C),
-    surfaceContainer: Color(0xFF0A2675),
-    surfaceContainerHigh: Color(0xFF102E82),
-    surfaceContainerHighest: Color(0xFF17378E),
-    outline: Color(0xFF4A64B0),
-    outlineVariant: Color(0xFF1F3A8C),
+    surface: BoloColors.obsidian,
+    onSurface: Color(0xFFF7F4FC),
+    onSurfaceVariant: Color(0xFFB8B1C7),
+    surfaceDim: Color(0xFF08070D),
+    surfaceBright: Color(0xFF2E2444),
+    surfaceContainerLowest: Color(0xFF0E0B17),
+    surfaceContainerLow: BoloColors.night,
+    surfaceContainer: BoloColors.plum,
+    surfaceContainerHigh: BoloColors.plumHigh,
+    surfaceContainerHighest: Color(0xFF2A2040),
+    outline: Color(0xFF6D5A91),
+    outlineVariant: Color(0xFF2C2340),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
-    inverseSurface: Color(0xFFEEF2FF),
-    onInverseSurface: Color(0xFF0B1640),
-    inversePrimary: BoloColors.tealDeep,
+    inverseSurface: Color(0xFFF1ECFA),
+    onInverseSurface: Color(0xFF1B1526),
+    inversePrimary: Color(0xFF6D44D0),
     surfaceTint: Color(0x00000000),
   );
 
   static const lightScheme = ColorScheme(
     brightness: Brightness.light,
-    primary: BoloColors.indigoBright,
+    primary: Color(0xFF7950D9),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFDCE4FF),
-    onPrimaryContainer: BoloColors.indigo,
-    secondary: BoloColors.tealDeep,
+    primaryContainer: Color(0xFFE8DFFF),
+    onPrimaryContainer: Color(0xFF2E1666),
+    secondary: Color(0xFF5B4A86),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFCDF3EC),
-    onSecondaryContainer: Color(0xFF04332E),
-    tertiary: Color(0xFF8A5A00),
+    secondaryContainer: Color(0xFFEDE7F8),
+    onSecondaryContainer: Color(0xFF2A1F45),
+    tertiary: Color(0xFFA21CAF),
     onTertiary: Color(0xFFFFFFFF),
-    tertiaryContainer: Color(0xFFFFEFC2),
-    onTertiaryContainer: Color(0xFF3A2700),
+    tertiaryContainer: Color(0xFFFAE3FD),
+    onTertiaryContainer: Color(0xFF4A0A50),
     error: Color(0xFFC62828),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFFDAD6),
     onErrorContainer: Color(0xFF410002),
-    surface: Color(0xFFF5F7FC),
-    onSurface: Color(0xFF0B1433),
-    onSurfaceVariant: Color(0xFF4B5679),
-    surfaceDim: Color(0xFFE3E8F3),
+    surface: Color(0xFFF7F5FA),
+    onSurface: Color(0xFF211B2B),
+    onSurfaceVariant: Color(0xFF655E72),
+    surfaceDim: Color(0xFFECE8F2),
     surfaceBright: Color(0xFFFFFFFF),
     surfaceContainerLowest: Color(0xFFFFFFFF),
     surfaceContainerLow: Color(0xFFFFFFFF),
-    surfaceContainer: Color(0xFFEEF2FA),
-    surfaceContainerHigh: Color(0xFFE6EBF6),
-    surfaceContainerHighest: Color(0xFFDDE3F1),
-    outline: Color(0xFF7D89AA),
-    outlineVariant: Color(0xFFDCE2EF),
-    shadow: Color(0xFF0B1433),
+    surfaceContainer: Color(0xFFF0ECF7),
+    surfaceContainerHigh: Color(0xFFE9E3F3),
+    surfaceContainerHighest: Color(0xFFE1D9EE),
+    outline: Color(0xFF9A90AC),
+    outlineVariant: Color(0xFFE4DEEE),
+    shadow: Color(0xFF2A1F45),
     scrim: Color(0xFF000000),
-    inverseSurface: Color(0xFF1A2550),
-    onInverseSurface: Color(0xFFF2F5FF),
-    inversePrimary: Color(0xFF8FB0FF),
+    inverseSurface: Color(0xFF2A2236),
+    onInverseSurface: Color(0xFFF5F1FB),
+    inversePrimary: Color(0xFFC4B5FD),
     surfaceTint: Color(0x00000000),
   );
 
@@ -281,8 +324,9 @@ class BoloTheme {
     final dark = scheme.brightness == Brightness.dark;
     final text = textTheme(scheme);
     final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
-    final navBackground = dark ? const Color(0xFF01154F) : Colors.white;
-    final navSelected = dark ? BoloColors.teal : BoloColors.indigoBright;
+    final navBackground = dark ? BoloColors.night : Colors.white;
+    final navSelected = dark ? BoloColors.lavender : scheme.primary;
+    final navIndicator = dark ? BoloColors.violet.withValues(alpha: 0.22) : scheme.primaryContainer;
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -325,7 +369,7 @@ class BoloTheme {
         elevation: 0,
         backgroundColor: navBackground,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: dark ? BoloColors.teal.withValues(alpha: 0.16) : scheme.primaryContainer,
+        indicatorColor: navIndicator,
         indicatorShape: const StadiumBorder(),
         labelTextStyle: WidgetStateProperty.resolveWith((states) => text.labelMedium?.copyWith(
               color: states.contains(WidgetState.selected) ? navSelected : scheme.onSurfaceVariant,
@@ -338,7 +382,7 @@ class BoloTheme {
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: navBackground,
-        indicatorColor: dark ? BoloColors.teal.withValues(alpha: 0.16) : scheme.primaryContainer,
+        indicatorColor: navIndicator,
         selectedIconTheme: IconThemeData(color: navSelected),
         unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
         selectedLabelTextStyle: text.labelMedium?.copyWith(color: navSelected, fontWeight: FontWeight.w700),
@@ -421,7 +465,7 @@ class BoloTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: scheme.inverseSurface,
         contentTextStyle: text.bodyMedium?.copyWith(color: scheme.onInverseSurface),
-        actionTextColor: dark ? BoloColors.tealDeep : const Color(0xFF8FB0FF),
+        actionTextColor: scheme.inversePrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(

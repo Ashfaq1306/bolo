@@ -39,6 +39,7 @@ class ToolPhrases {
       };
   String get askAgain => en ? "Sorry, I didn't get that. " : 'দুঃখিত, বুঝতে পারিনি। ';
   String get cancelled => en ? 'Okay, cancelled.' : 'ঠিক আছে, বাদ দিলাম।';
+  String get questionDropped => en ? "Okay, I've left that question. Nothing was saved." : 'আচ্ছা, আগের প্রশ্নটা বাদ দিলাম। কিছু সেভ হয়নি।';
   String get notUnderstood => en ? "Sorry, I can't do that yet." : 'দুঃখিত, এটা এখনো পারি না।';
   String get busy => en ? 'That took too long, so I stopped. Nothing was repeated.' : 'অনেক সময় লাগছিল, তাই থামালাম। কিছু দুবার করা হয়নি।';
   String get duplicate => en ? 'I just did that.' : 'এটা এইমাত্র করেছি।';
@@ -265,6 +266,9 @@ class ToolPhrases {
             ? (en ? 'Good night${_to(name)}! Sleep well. Call me whenever you need me.' : 'শুভ রাত্রি${_to(name)}! ভালো ঘুম হোক। দরকার হলে ডাকবেন।')
             : (en ? 'Bye${_to(name)}! Call me whenever you need me.' : 'আচ্ছা, পরে কথা হবে। দরকার হলে ডাকবেন!'),
         'ok' => en ? 'Okay.' : 'আচ্ছা।',
+        'new_conversation' => en
+            ? "Okay, let's start fresh. Your records are untouched. What can I do for you?"
+            : 'ঠিক আছে, নতুন করে শুরু করছি। আপনার সব তথ্য আগের মতোই আছে। বলুন, কী করতে পারি?',
         'compliment' => en ? "Thank you! That's lovely to hear." : 'ধন্যবাদ! শুনে খুব খুশি হলাম।',
         'joke' => _jokes[now.minute % _jokes.length],
         'story' => _stories[now.minute % _stories.length],

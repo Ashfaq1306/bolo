@@ -88,6 +88,89 @@ ParsedCommand? amendProposal(ParsedCommand last, String text, DateTime now, {boo
   return _with(last, text, date: d.date ?? last.date ?? (d.time != null ? DhakaTime.isoDate(now) : null), time: d.time ?? last.time);
 }
 
+/// A correction of the open card's **title or person** (docs/20 Phase 3):
+///
+///   "call Ashfaq" → "no, call Karim instead" / "no, Karim" → "call Karim"
+///   "আশফাককে ফোন" → "না, রহিমকে" → "রহিমকে ফোন"
+///   "Karim owes me 500" → "no, Rahim" → Rahim owes me 500
+///   anything → "make it 'buy milk'" / "call it buy milk" / "নাম দাও দুধ কেনা"
+///
+/// Only changes the proposal (a new card that still needs Save/Confirm);
+/// never the debt's direction or the amount. Null when [text] isn't such a
+/// correction. Like [amendProposal], it only applies to a proposal that is
+/// still open ([ConversationContext.correctable]), so after a save nothing
+/// changes and no second record can be made.
+ParsedCommand? amendTitleOrPerson(ParsedCommand last, String text, {bool explicit = false}) {
+  if (last.intent == CommandIntent.unknown) return null;
+  final said = normalizeBangla(text).trim().replaceAll(RegExp(r'[.!।]+$'), '').trim();
+  if (said.isEmpty) return null;
+  const open = '["“\'‘]?';
+  const close = '["”\'’]?';
+  final titled = RegExp(
+        '^(?:(?:no|nope|actually|sorry|wait)[,!]?\\s+)?(?:make it|call it|name it|title it|change (?:it|the title|the name) to|rename it(?: to)?|the title is|title)\\s*:?\\s+$open(.+?)$close\$',
+        caseSensitive: false,
+      ).firstMatch(said) ??
+      RegExp('^(?:না,?\\s+)?(?:নাম|শিরোনাম|টাইটেল)(?:টা)?\\s+(?:দাও|দিন|হবে|করো)\\s*:?\\s*$open(.+?)$close\$').firstMatch(said) ??
+      RegExp('^$open(.+?)$close\\s+(?:নাম দাও|নাম দিন|নাম হবে)\$').firstMatch(said) ??
+      RegExp('^(?:na,?\\s+)?(?:naam|nam|title)(?: ta)?\\s+(?:dao|den|hobe|koro)\\s*:?\\s*$open(.+?)$close\$', caseSensitive: false).firstMatch(said);
+  if (titled != null) {
+    final title = titled.group(1)!.trim();
+    // "make it 11" / "make it 500" are handled by amendProposal first; a
+    // bare number or time is never a title.
+    if (title.isEmpty || title.length > 120 || RegExp(r'^[\d০-৯.,:]+\s*(am|pm|tk|taka|টাকা|টায়|টা)?$', caseSensitive: false).hasMatch(title)) return null;
+    return _with(last, text, title: title);
+  }
+
+  // A person: "no, Karim", "no, call Karim instead", "না, রহিমকে".
+  final cue = RegExp(r'^(?:no|nope|not|actually|na|naa|না|নাহ|উঁহু|আসলে)[,!]?\s+(.+)$', caseSensitive: false).firstMatch(said);
+  if (cue == null && !explicit) return null;
+  var rest = (cue?.group(1) ?? said).trim();
+  rest = rest.replaceAll(RegExp(r'\s+(instead|bodole|er bodole|বদলে|এর বদলে)$', caseSensitive: false), '').trim();
+  if (rest.isEmpty || RegExp(r'[\d০-৯]').hasMatch(rest)) return null;
+  final words = rest.split(RegExp(r'\s+'));
+  final oldWords = last.title.trim().split(RegExp(r'\s+'));
+
+  // "call Karim" after "call Ashfaq": the same verb, a new object.
+  if (words.length >= 2 && words.length <= 6 && oldWords.length >= 2 && words.first.toLowerCase() == oldWords.first.toLowerCase()) {
+    return _with(last, text, title: rest);
+  }
+  if (words.length > 3 || !_looksLikeName(rest)) return null;
+
+  final person = last.person;
+  if (person.trim().isNotEmpty) {
+    final bare = _stripCase(rest);
+    final title = last.title.contains(person) ? last.title.replaceAll(person, bare) : last.title;
+    return _with(last, text, person: bare, title: title);
+  }
+  // A reminder or task without a person: swap the name in its title.
+  final i = _nameIndex(oldWords, rest);
+  if (i == null) return null;
+  final replaced = [...oldWords]..[i] = rest;
+  return _with(last, text, title: replaced.join(' '));
+}
+
+/// Capitalised Latin words, or Bangla words; never time, date or yes/no words.
+bool _looksLikeName(String s) {
+  final t = s.toLowerCase();
+  if (RegExp(r'^(today|tomorrow|tonight|morning|evening|night|yes|ok|okay|cancel|stop|aj|kal|sokal|bikal|rat|ha|thik ache|আজ|কাল|সকাল|বিকাল|রাত|হ্যাঁ|ঠিক আছে|বাতিল|থাক)$').hasMatch(t)) return false;
+  return s.split(RegExp(r'\s+')).every((w) => RegExp(r'^[A-Z][a-zA-Z.\-]*$').hasMatch(w) || RegExp(r'^[ঀ-৿]+$').hasMatch(w));
+}
+
+String _stripCase(String name) => name.replaceAll(RegExp(r'(-?কে|ের|এর|[\s-]ke|\s+er)$'), '').trim();
+
+/// Which word of the old title is the name: a Bangla word with the same
+/// case ending ("আশফাককে" for "রহিমকে"), or a capitalised Latin word other
+/// than the first.
+int? _nameIndex(List<String> words, String name) {
+  final bnCase = RegExp(r'(কে|ের|এর)$').firstMatch(name)?.group(1);
+  for (var i = words.length - 1; i >= 0; i--) {
+    final w = words[i];
+    if (bnCase != null && w.endsWith(bnCase) && RegExp(r'^[ঀ-৿]+$').hasMatch(w)) return i;
+    if (bnCase == null && i > 0 && RegExp(r'^[A-Z][a-zA-Z.\-]*$').hasMatch(w) && RegExp(r'^[A-Z]').hasMatch(name)) return i;
+  }
+  return null;
+}
+
 /// The user's answer to "when?" for [q]. Null when it held no date/time.
 ParsedCommand? fillRecordSlot(RecordQuestion q, String answer, DateTime now) {
   if (q.slot == RecordSlot.direction) {
@@ -111,12 +194,12 @@ ParsedCommand? fillRecordSlot(RecordQuestion q, String answer, DateTime now) {
   }
 }
 
-ParsedCommand _with(ParsedCommand p, String said, {String? date, String? time, int? amountPoisha, CommandIntent? intent}) => ParsedCommand(
+ParsedCommand _with(ParsedCommand p, String said, {String? date, String? time, int? amountPoisha, CommandIntent? intent, String? title, String? person}) => ParsedCommand(
   intent: intent ?? p.intent,
   confidence: p.confidence,
-  title: p.title,
+  title: title ?? p.title,
   amountPoisha: amountPoisha ?? p.amountPoisha,
-  person: p.person,
+  person: person ?? p.person,
   category: p.category,
   date: date ?? p.date,
   time: time ?? p.time,

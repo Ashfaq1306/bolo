@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../voice/bolo_character.dart';
 import '../assistant/conversation/conversation_context.dart';
+import '../command/capture_controller.dart';
 
 /// The current conversation as chat bubbles under Bolo: what the user
 /// said (right) and what Bolo answered (left). Replaces the 5-second
@@ -38,11 +39,31 @@ class ConversationView extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
       child: Column(children: [
+        // Start over: forgets the conversation (and any open question),
+        // never the records.
+        if (!privacy && editable)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              key: const ValueKey('newChat'),
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              onPressed: () {
+                ref.read(captureControllerProvider.notifier).startNewConversation();
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(l.newChatDone)));
+              },
+              icon: const Icon(Icons.add_comment_outlined, size: 18),
+              label: Text(l.newChat),
+            ),
+          ),
         for (var i = 0; i < shown.length; i++)
           _Bubble(
             key: ValueKey('turn$i'),
             turn: shown[i],
             label: shown[i].role == TurnRole.user ? l.heard : null,
+            aiLabel: l.chatAiLabel,
+            // Turns by the same speaker sit close together; Bolo's face shows
+            // once per run of its replies.
+            continues: i > 0 && shown[i - 1].role == shown[i].role,
             editTooltip: l.editTranscript,
             onEdit: !privacy && editable && i == lastUser ? () => onEdit(shown[i].text) : null,
           ),
@@ -52,8 +73,10 @@ class ConversationView extends ConsumerWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({super.key, required this.turn, required this.label, required this.editTooltip, this.onEdit});
+  const _Bubble({super.key, required this.turn, required this.label, required this.editTooltip, required this.aiLabel, this.onEdit, this.continues = false});
+  final String aiLabel;
   final ConversationTurn turn;
+  final bool continues;
   final String? label;
   final String editTooltip;
   final VoidCallback? onEdit;
@@ -77,20 +100,32 @@ class _Bubble extends StatelessWidget {
           bottomRight: Radius.circular(mine ? 6 : Radii.lg),
         ),
       ),
-      child: Text(
-        turn.text,
-        style: theme.textTheme.bodyLarge?.copyWith(color: mine ? palette.onUserBubble : scheme.onSurface),
-      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        // An AI answer says so: it is a reply, never a done action.
+        if (turn.fromAi)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.xxs),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.auto_awesome_rounded, size: 14, color: scheme.primary),
+              const SizedBox(width: 4),
+              Text(aiLabel, key: const ValueKey('aiReplyLabel'), style: theme.textTheme.labelSmall?.copyWith(color: scheme.primary)),
+            ]),
+          ),
+        Text(
+          turn.text,
+          style: theme.textTheme.bodyLarge?.copyWith(color: mine ? palette.onUserBubble : scheme.onSurface),
+        ),
+      ]),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.xs),
+      padding: EdgeInsets.only(top: continues ? Space.xxs : Space.sm, bottom: Space.xxs),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!mine) ...[
             // Bolo's own face (from the app icon), still: no animation per message.
-            const BoloCharacter(size: 30, badge: true, animate: false),
+            if (continues) const SizedBox(width: 30) else const BoloCharacter(size: 30, badge: true, animate: false),
             const SizedBox(width: Space.sm),
           ],
           if (mine && onEdit != null)

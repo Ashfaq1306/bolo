@@ -4,6 +4,7 @@ import '../../command/debt_direction.dart';
 import '../../command/on_device_parser.dart';
 import '../../shell/planned_requests.dart';
 import '../online/wiki.dart';
+import 'records_period.dart';
 import 'records_query.dart';
 import 'router_extras.dart';
 import 'conversions.dart';
@@ -81,7 +82,7 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
 
   // ---- questions about the user's own records (answered from local data) ----
   final query = recordQuery(t);
-  if (query != null) return tool(Tools.queryRecords, {'what': query});
+  if (query != null) return tool(Tools.queryRecords, recordQueryArgs(query, t, now, category: spendingCategoryIn(t)));
 
   // ---- alarm / timer (before reminders: "alarm" used to mean a reminder) ----
   // "kal sokal 8 tay uthiye dio" / "wake me up at 6": an alarm.

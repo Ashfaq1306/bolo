@@ -1568,6 +1568,18 @@ abstract class AppLocalizations {
   /// **'The app and the language you speak to Bolo can be different, for example English menus while you speak Bangla. You can change both later in Settings.'**
   String get languageOnboardingBody;
 
+  /// No description provided for @onboardingWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Bolo'**
+  String get onboardingWelcome;
+
+  /// First-run privacy line. Guests only: registered accounts may sync; keep "without an account".
+  ///
+  /// In en, this message translates to:
+  /// **'Without an account, your records stay only on this phone. Bolo never records audio.'**
+  String get onboardingPrivacy;
+
   /// No description provided for @languageOnboardingContinue.
   ///
   /// In en, this message translates to:
@@ -3793,6 +3805,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark is Bolo\'s night-sky look. \"Phone setting\" follows your phone\'s light or dark mode.'**
   String get themeHelp;
+
+  /// The cloud AI couldn't be reached: no internet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo\'s AI needs the internet. Your records and phone actions still work offline.'**
+  String get chatAiOffline;
+
+  /// The daily AI limit was reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used today\'s AI answers. They come back tomorrow.'**
+  String get chatAiQuota;
+
+  /// The user isn't entitled to cloud AI.
+  ///
+  /// In en, this message translates to:
+  /// **'AI answers need a Bolo account.'**
+  String get chatAiNotEntitled;
+
+  /// The AI server failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo\'s AI isn\'t answering right now. Please try again later.'**
+  String get chatAiServer;
+
+  /// The AI request timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo\'s AI took too long to answer. Please try again.'**
+  String get chatAiTimeout;
+
+  /// AI requests are blocked while the phone is locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your phone to use AI answers.'**
+  String get chatAiLocked;
+
+  /// Label on a reply written by the AI (never a verified result).
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo AI'**
+  String get chatAiLabel;
+
+  /// Button: forget this conversation (records are kept).
+  ///
+  /// In en, this message translates to:
+  /// **'New chat'**
+  String get newChat;
+
+  /// Shown after the New chat button.
+  ///
+  /// In en, this message translates to:
+  /// **'Started a new conversation. Your records are untouched.'**
+  String get newChatDone;
+
+  /// Large headline on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I help you today?'**
+  String get homeHeadline;
+
+  /// First-run welcome screen headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your smart assistant is ready to help'**
+  String get welcomeHeadline;
+
+  /// The word of welcomeHeadline drawn in the accent colour; must appear in welcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'assistant'**
+  String get welcomeAccent;
+
+  /// First-run welcome screen button.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get welcomeGetStarted;
+
+  /// Home section title above today's numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activity'**
+  String get yourActivity;
 }
 
 class _AppLocalizationsDelegate

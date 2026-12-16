@@ -101,7 +101,7 @@ class ReplyReviewActivity : Activity() {
                 setPadding(dp(10), dp(6), dp(10), dp(6))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(10).toFloat()
-                    setColor(if (m.fromMe) 0x334F7CFF else 0x22888888)
+                    setColor(if (m.fromMe) 0x338B5CF6 else 0x22888888)
                 }
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = dp(4)

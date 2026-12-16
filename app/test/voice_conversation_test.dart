@@ -445,10 +445,14 @@ void main() {
       expect(c.cap.toolCall?.id, Tools.flashlight);
     });
 
-    test('an AI failure falls back quietly', () async {
+    // Changed 2026-12-16 (v1.9, docs/20 G8): an AI failure is no longer
+    // silent; Bolo says why, and nothing is saved or run.
+    test('an AI failure says why, and runs nothing', () async {
       final (c, _) = await _container(ai: _FakeAi((_, _) => throw StateError('server down')));
       await c.ctl.submit('office er presentation', source: RecordSource.voice);
-      expect(c.cap.toolCall?.args['kind'], 'unclear');
+      expect(c.cap.message, CaptureMessage.aiServer);
+      expect(c.cap.toolCall, isNull);
+      expect(c.cap.proposal, isNull);
     });
 
     // Changed 2026-12-01 by the approved F11 rule "reject excessively long AI
