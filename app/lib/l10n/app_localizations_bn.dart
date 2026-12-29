@@ -2135,5 +2135,246 @@ class AppLocalizationsBn extends AppLocalizations {
   String get welcomeGetStarted => 'শুরু করুন';
 
   @override
-  String get yourActivity => 'আপনার হিসাব';
+  String get micLive => 'মাইক্রোফোন চালু আছে';
+
+  @override
+  String homeSpentLine(String today, String month) {
+    return 'আজ $today · এই মাসে $month';
+  }
+
+  @override
+  String get homeSpentTitle => 'আপনার খরচ';
+
+  @override
+  String get youGuest => 'আপনার সব হিসাব এই ফোনেই থাকে। অ্যাকাউন্ট নেই।';
+
+  @override
+  String get youSettings => 'সেটিংস';
+
+  @override
+  String get youDevices => 'বলো আরও জায়গায়';
+
+  @override
+  String get youProfileBody => 'নাম, শহর, অনলাইন উত্তর, মনে রাখা নাম';
+
+  @override
+  String get youAssistantBody => 'নাম ধরে ডাকা, কণ্ঠ, মাইক পরীক্ষা';
+
+  @override
+  String get youLookTitle => 'ভাষা ও চেহারা';
+
+  @override
+  String get youLookBody => 'অ্যাপের ভাষা, কথার ভাষা, লাইট বা ডার্ক';
+
+  @override
+  String get youNotifyBody => 'প্রতিদিনের সারাংশ কখন আসবে';
+
+  @override
+  String get youPrivacyTitle => 'গোপনীয়তা ও তথ্য';
+
+  @override
+  String get youPrivacyBody => 'কী কোথায় থাকে, ফোনের ক্ষমতা';
+
+  @override
+  String get youAppTitle => 'অ্যাপ ও অ্যাকাউন্ট';
+
+  @override
+  String get youAppBody => 'ভার্সন, আপডেট, অ্যাকাউন্ট';
+
+  @override
+  String get featureBoloHomeName => 'বলো হোম';
+
+  @override
+  String get featureBoloHomeDesc =>
+      'আপনার ঘরের জন্য একটা আলাদা ডিভাইস, যার সঙ্গে কথা বলে বলোকে ব্যবহার করা যাবে। এখনো তৈরি হয়নি।';
+
+  @override
+  String get homeDeviceConcept =>
+      'নকশার ধারণা মাত্র। কেনা বা যুক্ত করার মতো কোনো ডিভাইস এখনো নেই।';
+
+  @override
+  String get homeDeviceHeadline => 'একই বলো, আপনার ঘরে';
+
+  @override
+  String get homeDevicePhoneEnough =>
+      'এই ফোনে বলো পুরোপুরি কাজ করে। কোনো ডিভাইস লাগবে না।';
+
+  @override
+  String get homeDeviceConnection => 'সংযোগ';
+
+  @override
+  String get homeDeviceNone => 'কোনো ডিভাইস যুক্ত নেই';
+
+  @override
+  String get homeDevicePair => 'ডিভাইস যুক্ত করুন';
+
+  @override
+  String get homeDevicePairNote => 'যুক্ত করার সুবিধা এখনো তৈরি হয়নি।';
+
+  @override
+  String get homeDeviceControls => 'ডিভাইস থাকলে এখানে যা থাকবে';
+
+  @override
+  String get homeDeviceControlsNote =>
+      'এগুলো শুধু নকশা, এখন কোনোটা কাজ করে না।';
+
+  @override
+  String get homeDeviceRoom => 'নাম ও ঘর';
+
+  @override
+  String get homeDeviceVolume => 'শব্দ';
+
+  @override
+  String get homeDeviceVoice => 'কণ্ঠ ও ভাষা';
+
+  @override
+  String get homeDeviceMic => 'মাইক্রোফোন';
+
+  @override
+  String get homeDeviceWifi => 'ওয়াই-ফাই';
+
+  @override
+  String get homeDeviceShared => 'এই ডিভাইস কী জানতে পারবে';
+
+  @override
+  String get homeDeviceActivity => 'কখন কী করেছে';
+
+  @override
+  String get homeDeviceSoftware => 'সফটওয়্যার ভার্সন';
+
+  @override
+  String get homeDeviceRestart => 'আবার চালু করুন';
+
+  @override
+  String get homeDeviceRemove => 'ডিভাইস সরান';
+
+  @override
+  String get homeDevicePrinciples => 'যেভাবে আমরা এটা বানাতে চাই';
+
+  @override
+  String get homeDevicePrincipleMute =>
+      'মাইক্রোফোন বন্ধ করার আসল সুইচ থাকবে, সফটওয়্যার যেটা চালু করতে পারবে না।';
+
+  @override
+  String get homeDevicePrincipleShare =>
+      'শুরুতে আপনার কোনো তথ্য ডিভাইসে যাবে না। কী যাবে, আপনি একটা একটা করে ঠিক করবেন।';
+
+  @override
+  String get homeDevicePrincipleMoney =>
+      'টাকার হিসাব শুধু আপনার আনলক করা ফোনে নিশ্চিত হবে, কখনো শুধু কণ্ঠে নয়।';
+
+  @override
+  String get searchHint => 'যেকোনো কিছু খুঁজুন';
+
+  @override
+  String get searchClear => 'মুছুন';
+
+  @override
+  String get searchStart => 'বেশি দরকারি';
+
+  @override
+  String get searchNothing => 'এমন কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন।';
+
+  @override
+  String get searchScanBody => 'রসিদের ছবি থেকে খরচ লিখুন';
+
+  @override
+  String get exploreAll => 'সব';
+
+  @override
+  String get exploreComing => 'পরে আসবে';
+
+  @override
+  String get homeAllFunctions => 'সব সুবিধা';
+
+  @override
+  String get homeBriefingOne => 'আজ আপনার ১টা কাজ আছে।';
+
+  @override
+  String homeBriefingMany(String count) {
+    return 'আজ আপনার $countটা কাজ আছে।';
+  }
+
+  @override
+  String homeBriefingNext(String title, String time) {
+    return 'এরপর $title, $time।';
+  }
+
+  @override
+  String get youPlansBody => 'নিজের জন্য, অফিসের জন্য, সরকারি কাজের জন্য';
+
+  @override
+  String get plansHeadline => 'সবার জন্য একটা বলো';
+
+  @override
+  String get plansIntro =>
+      'এখন বলো ফ্রি। বাকি প্ল্যানগুলো নিয়ে আমরা ভাবছি, এখনো কোনোটা চালু হয়নি।';
+
+  @override
+  String get plansNotice =>
+      'এখন কিছুই বিক্রি হচ্ছে না, দামও ঠিক হয়নি। তাই বলো কোনো টাকা নিচ্ছে না।';
+
+  @override
+  String get planCurrent => 'আপনি এটাই ব্যবহার করছেন';
+
+  @override
+  String get planFree => 'ফ্রি';
+
+  @override
+  String get planFreeWho => 'প্রতিদিনের কাজের জন্য।';
+
+  @override
+  String get planFree1 => 'কথা বলে বা লিখে কাজ, রিমাইন্ডার আর নোট';
+
+  @override
+  String get planFree2 => 'খরচ, ধার, বাজেট আর সঞ্চয়ের হিসাব';
+
+  @override
+  String get planFree3 => 'সব হিসাব আপনার ফোনেই থাকে';
+
+  @override
+  String get planPremium => 'প্রিমিয়াম';
+
+  @override
+  String get planPremiumWho => 'যাঁরা বলোকে সারাদিনের সহকারী হিসেবে চান।';
+
+  @override
+  String get planPremium1 => 'আরও শক্তিশালী AI-এর সঙ্গে লম্বা, স্বাভাবিক কথা';
+
+  @override
+  String get planPremium2 => 'বড় লেখা ও ডকুমেন্টে সাহায্য';
+
+  @override
+  String get planPremium3 => 'আপনার একাধিক ডিভাইসে একই বলো';
+
+  @override
+  String get planBusiness => 'বিজনেস';
+
+  @override
+  String get planBusinessWho => 'কোম্পানি আর টিমের জন্য।';
+
+  @override
+  String get planBusiness1 => 'খরচ দেবে প্রতিষ্ঠান, কর্মীরা পাবেন আসন';
+
+  @override
+  String get planBusiness2 =>
+      'অফিসের অ্যাকাউন্ট ব্যক্তিগত অ্যাকাউন্ট থেকে পুরো আলাদা';
+
+  @override
+  String get planBusiness3 => 'ওয়েব থেকে সদস্য ও নিয়ম নিয়ন্ত্রণ';
+
+  @override
+  String get planGov => 'সরকারি';
+
+  @override
+  String get planGovWho => 'মন্ত্রণালয়, দপ্তর আর সরকারি সেবার জন্য।';
+
+  @override
+  String get planGov1 => 'তথ্য কোথায় থাকবে, তা চুক্তিতে ঠিক হবে';
+
+  @override
+  String get planGov2 => 'কে কখন কী করেছে, তার নথি';
+
+  @override
+  String get planGov3 => 'বাংলায় কাজ, সবার জন্য সহজ';
 }

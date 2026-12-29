@@ -2156,5 +2156,246 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeGetStarted => 'Get started';
 
   @override
-  String get yourActivity => 'Your activity';
+  String get micLive => 'Microphone is on';
+
+  @override
+  String homeSpentLine(String today, String month) {
+    return 'Today $today · This month $month';
+  }
+
+  @override
+  String get homeSpentTitle => 'Your spending';
+
+  @override
+  String get youGuest => 'Your records stay on this phone. No account.';
+
+  @override
+  String get youSettings => 'Settings';
+
+  @override
+  String get youDevices => 'Bolo in more places';
+
+  @override
+  String get youProfileBody => 'Name, city, online answers, remembered names';
+
+  @override
+  String get youAssistantBody => 'Wake word, voice, microphone check';
+
+  @override
+  String get youLookTitle => 'Language and look';
+
+  @override
+  String get youLookBody => 'App language, speaking language, light or dark';
+
+  @override
+  String get youNotifyBody => 'When the daily summary arrives';
+
+  @override
+  String get youPrivacyTitle => 'Privacy and data';
+
+  @override
+  String get youPrivacyBody => 'What is kept where, phone abilities';
+
+  @override
+  String get youAppTitle => 'App and account';
+
+  @override
+  String get youAppBody => 'Version, updates, account';
+
+  @override
+  String get featureBoloHomeName => 'Bolo Home';
+
+  @override
+  String get featureBoloHomeDesc =>
+      'A device for your home that you talk to, with the same Bolo inside. It doesn\'t exist yet.';
+
+  @override
+  String get homeDeviceConcept =>
+      'Design concept only. There is no device to buy or connect yet.';
+
+  @override
+  String get homeDeviceHeadline => 'The same Bolo, in your room';
+
+  @override
+  String get homeDevicePhoneEnough =>
+      'Bolo works fully on this phone. You will never need a device.';
+
+  @override
+  String get homeDeviceConnection => 'Connection';
+
+  @override
+  String get homeDeviceNone => 'No device connected';
+
+  @override
+  String get homeDevicePair => 'Pair a device';
+
+  @override
+  String get homeDevicePairNote => 'Pairing isn\'t built yet.';
+
+  @override
+  String get homeDeviceControls => 'What you would control here';
+
+  @override
+  String get homeDeviceControlsNote =>
+      'These are only a design. None of them works today.';
+
+  @override
+  String get homeDeviceRoom => 'Name and room';
+
+  @override
+  String get homeDeviceVolume => 'Volume';
+
+  @override
+  String get homeDeviceVoice => 'Voice and language';
+
+  @override
+  String get homeDeviceMic => 'Microphone';
+
+  @override
+  String get homeDeviceWifi => 'Wi-Fi';
+
+  @override
+  String get homeDeviceShared => 'What this device may know';
+
+  @override
+  String get homeDeviceActivity => 'Activity';
+
+  @override
+  String get homeDeviceSoftware => 'Software version';
+
+  @override
+  String get homeDeviceRestart => 'Restart';
+
+  @override
+  String get homeDeviceRemove => 'Remove device';
+
+  @override
+  String get homeDevicePrinciples => 'How we intend to build it';
+
+  @override
+  String get homeDevicePrincipleMute =>
+      'A real switch that cuts the microphone, which software can\'t turn back on.';
+
+  @override
+  String get homeDevicePrincipleShare =>
+      'Nothing personal is shared at first. You choose each item yourself.';
+
+  @override
+  String get homeDevicePrincipleMoney =>
+      'Money is confirmed only on your unlocked phone, never by voice alone.';
+
+  @override
+  String get searchHint => 'Find any function';
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get searchStart => 'Good places to start';
+
+  @override
+  String get searchNothing => 'Nothing found. Try another word.';
+
+  @override
+  String get searchScanBody => 'Add an expense from a photo of a receipt';
+
+  @override
+  String get exploreAll => 'All';
+
+  @override
+  String get exploreComing => 'Planned for later';
+
+  @override
+  String get homeAllFunctions => 'All functions';
+
+  @override
+  String get homeBriefingOne => 'You have 1 thing planned today.';
+
+  @override
+  String homeBriefingMany(String count) {
+    return 'You have $count things planned today.';
+  }
+
+  @override
+  String homeBriefingNext(String title, String time) {
+    return 'Next: $title, $time.';
+  }
+
+  @override
+  String get youPlansBody => 'For you, for companies, for government';
+
+  @override
+  String get plansHeadline => 'A Bolo for everyone';
+
+  @override
+  String get plansIntro =>
+      'Bolo is free today. The other plans are what we intend to build. None of them exists yet.';
+
+  @override
+  String get plansNotice =>
+      'Nothing is for sale and no price has been set, so Bolo can\'t charge you anything today.';
+
+  @override
+  String get planCurrent => 'What you use now';
+
+  @override
+  String get planFree => 'Free';
+
+  @override
+  String get planFreeWho => 'For everyday life.';
+
+  @override
+  String get planFree1 => 'Tasks, reminders and notes by voice or text';
+
+  @override
+  String get planFree2 => 'Spending, debts, budgets and savings';
+
+  @override
+  String get planFree3 => 'Your records stay on your phone';
+
+  @override
+  String get planPremium => 'Premium';
+
+  @override
+  String get planPremiumWho =>
+      'For people who want Bolo as an all-day assistant.';
+
+  @override
+  String get planPremium1 => 'Longer, natural conversations with stronger AI';
+
+  @override
+  String get planPremium2 => 'Help with long writing and documents';
+
+  @override
+  String get planPremium3 => 'The same Bolo on several of your devices';
+
+  @override
+  String get planBusiness => 'Business';
+
+  @override
+  String get planBusinessWho => 'For companies and teams.';
+
+  @override
+  String get planBusiness1 => 'The company pays and gives seats to staff';
+
+  @override
+  String get planBusiness2 => 'Work accounts fully separate from personal ones';
+
+  @override
+  String get planBusiness3 => 'Members and rules managed on the web';
+
+  @override
+  String get planGov => 'Government';
+
+  @override
+  String get planGovWho => 'For ministries, agencies and public services.';
+
+  @override
+  String get planGov1 => 'Where data is kept is agreed in the contract';
+
+  @override
+  String get planGov2 => 'A record of who did what, and when';
+
+  @override
+  String get planGov3 => 'Works in Bangla, easy for everyone';
 }

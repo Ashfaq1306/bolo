@@ -1068,8 +1068,108 @@
   "@welcomeGetStarted": {
     "description": "First-run welcome screen button."
   },
-  "yourActivity": "Your activity",
-  "@yourActivity": {
-    "description": "Home section title above today's numbers."
-  }
+  "micLive": "Microphone is on",
+  "homeSpentLine": "Today {today} · This month {month}",
+  "@homeSpentLine": {
+    "description": "One quiet money line on Home.",
+    "placeholders": {
+      "today": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSpentTitle": "Your spending",
+  "youGuest": "Your records stay on this phone. No account.",
+  "youSettings": "Settings",
+  "youDevices": "Bolo in more places",
+  "youProfileBody": "Name, city, online answers, remembered names",
+  "youAssistantBody": "Wake word, voice, microphone check",
+  "youLookTitle": "Language and look",
+  "youLookBody": "App language, speaking language, light or dark",
+  "youNotifyBody": "When the daily summary arrives",
+  "youPrivacyTitle": "Privacy and data",
+  "youPrivacyBody": "What is kept where, phone abilities",
+  "youAppTitle": "App and account",
+  "youAppBody": "Version, updates, account",
+  "featureBoloHomeName": "Bolo Home",
+  "featureBoloHomeDesc": "A device for your home that you talk to, with the same Bolo inside. It doesn't exist yet.",
+  "homeDeviceConcept": "Design concept only. There is no device to buy or connect yet.",
+  "homeDeviceHeadline": "The same Bolo, in your room",
+  "homeDevicePhoneEnough": "Bolo works fully on this phone. You will never need a device.",
+  "homeDeviceConnection": "Connection",
+  "homeDeviceNone": "No device connected",
+  "homeDevicePair": "Pair a device",
+  "homeDevicePairNote": "Pairing isn't built yet.",
+  "homeDeviceControls": "What you would control here",
+  "homeDeviceControlsNote": "These are only a design. None of them works today.",
+  "homeDeviceRoom": "Name and room",
+  "homeDeviceVolume": "Volume",
+  "homeDeviceVoice": "Voice and language",
+  "homeDeviceMic": "Microphone",
+  "homeDeviceWifi": "Wi-Fi",
+  "homeDeviceShared": "What this device may know",
+  "homeDeviceActivity": "Activity",
+  "homeDeviceSoftware": "Software version",
+  "homeDeviceRestart": "Restart",
+  "homeDeviceRemove": "Remove device",
+  "homeDevicePrinciples": "How we intend to build it",
+  "homeDevicePrincipleMute": "A real switch that cuts the microphone, which software can't turn back on.",
+  "homeDevicePrincipleShare": "Nothing personal is shared at first. You choose each item yourself.",
+  "homeDevicePrincipleMoney": "Money is confirmed only on your unlocked phone, never by voice alone.",
+  "searchHint": "Find any function",
+  "searchClear": "Clear",
+  "searchStart": "Good places to start",
+  "searchNothing": "Nothing found. Try another word.",
+  "searchScanBody": "Add an expense from a photo of a receipt",
+  "exploreAll": "All",
+  "exploreComing": "Planned for later",
+  "homeAllFunctions": "All functions",
+  "homeBriefingOne": "You have 1 thing planned today.",
+  "homeBriefingMany": "You have {count} things planned today.",
+  "@homeBriefingMany": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBriefingNext": "Next: {title}, {time}.",
+  "@homeBriefingNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "youPlansBody": "For you, for companies, for government",
+  "plansHeadline": "A Bolo for everyone",
+  "plansIntro": "Bolo is free today. The other plans are what we intend to build. None of them exists yet.",
+  "plansNotice": "Nothing is for sale and no price has been set, so Bolo can't charge you anything today.",
+  "planCurrent": "What you use now",
+  "planFree": "Free",
+  "planFreeWho": "For everyday life.",
+  "planFree1": "Tasks, reminders and notes by voice or text",
+  "planFree2": "Spending, debts, budgets and savings",
+  "planFree3": "Your records stay on your phone",
+  "planPremium": "Premium",
+  "planPremiumWho": "For people who want Bolo as an all-day assistant.",
+  "planPremium1": "Longer, natural conversations with stronger AI",
+  "planPremium2": "Help with long writing and documents",
+  "planPremium3": "The same Bolo on several of your devices",
+  "planBusiness": "Business",
+  "planBusinessWho": "For companies and teams.",
+  "planBusiness1": "The company pays and gives seats to staff",
+  "planBusiness2": "Work accounts fully separate from personal ones",
+  "planBusiness3": "Members and rules managed on the web",
+  "planGov": "Government",
+  "planGovWho": "For ministries, agencies and public services.",
+  "planGov1": "Where data is kept is agreed in the contract",
+  "planGov2": "A record of who did what, and when",
+  "planGov3": "Works in Bangla, easy for everyone"
 }

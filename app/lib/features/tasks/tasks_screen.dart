@@ -15,13 +15,16 @@ import '../records/records_repository.dart';
 
 /// Reminders and tasks. Everything here also works without voice.
 class TasksScreen extends ConsumerWidget {
-  const TasksScreen({super.key, this.title, this.header});
+  const TasksScreen({super.key, this.title, this.header, this.footer});
 
   /// Shown as the app-bar title instead of the default (the shell's tab name).
   final String? title;
 
-  /// Shown above the screen's own content (the shell's "Coming to Bolo" strip).
+  /// Shown above the screen's own content (the tab's tools).
   final Widget? header;
+
+  /// Shown below it (the shell's "Coming to Bolo" strip).
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,6 +112,7 @@ class TasksScreen extends ConsumerWidget {
               ),
             ),
           ),
+        if (footer != null) ...[const SizedBox(height: Space.xxl), footer!],
       ]),
     );
   }

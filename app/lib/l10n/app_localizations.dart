@@ -3884,11 +3884,461 @@ abstract class AppLocalizations {
   /// **'Get started'**
   String get welcomeGetStarted;
 
-  /// Home section title above today's numbers.
+  /// No description provided for @micLive.
   ///
   /// In en, this message translates to:
-  /// **'Your activity'**
-  String get yourActivity;
+  /// **'Microphone is on'**
+  String get micLive;
+
+  /// One quiet money line on Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {today} · This month {month}'**
+  String homeSpentLine(String today, String month);
+
+  /// No description provided for @homeSpentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your spending'**
+  String get homeSpentTitle;
+
+  /// No description provided for @youGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records stay on this phone. No account.'**
+  String get youGuest;
+
+  /// No description provided for @youSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get youSettings;
+
+  /// No description provided for @youDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo in more places'**
+  String get youDevices;
+
+  /// No description provided for @youProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, city, online answers, remembered names'**
+  String get youProfileBody;
+
+  /// No description provided for @youAssistantBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake word, voice, microphone check'**
+  String get youAssistantBody;
+
+  /// No description provided for @youLookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and look'**
+  String get youLookTitle;
+
+  /// No description provided for @youLookBody.
+  ///
+  /// In en, this message translates to:
+  /// **'App language, speaking language, light or dark'**
+  String get youLookBody;
+
+  /// No description provided for @youNotifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When the daily summary arrives'**
+  String get youNotifyBody;
+
+  /// No description provided for @youPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get youPrivacyTitle;
+
+  /// No description provided for @youPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What is kept where, phone abilities'**
+  String get youPrivacyBody;
+
+  /// No description provided for @youAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App and account'**
+  String get youAppTitle;
+
+  /// No description provided for @youAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Version, updates, account'**
+  String get youAppBody;
+
+  /// No description provided for @featureBoloHomeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo Home'**
+  String get featureBoloHomeName;
+
+  /// No description provided for @featureBoloHomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A device for your home that you talk to, with the same Bolo inside. It doesn\'t exist yet.'**
+  String get featureBoloHomeDesc;
+
+  /// No description provided for @homeDeviceConcept.
+  ///
+  /// In en, this message translates to:
+  /// **'Design concept only. There is no device to buy or connect yet.'**
+  String get homeDeviceConcept;
+
+  /// No description provided for @homeDeviceHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'The same Bolo, in your room'**
+  String get homeDeviceHeadline;
+
+  /// No description provided for @homeDevicePhoneEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo works fully on this phone. You will never need a device.'**
+  String get homeDevicePhoneEnough;
+
+  /// No description provided for @homeDeviceConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get homeDeviceConnection;
+
+  /// No description provided for @homeDeviceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No device connected'**
+  String get homeDeviceNone;
+
+  /// No description provided for @homeDevicePair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair a device'**
+  String get homeDevicePair;
+
+  /// No description provided for @homeDevicePairNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing isn\'t built yet.'**
+  String get homeDevicePairNote;
+
+  /// No description provided for @homeDeviceControls.
+  ///
+  /// In en, this message translates to:
+  /// **'What you would control here'**
+  String get homeDeviceControls;
+
+  /// No description provided for @homeDeviceControlsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These are only a design. None of them works today.'**
+  String get homeDeviceControlsNote;
+
+  /// No description provided for @homeDeviceRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and room'**
+  String get homeDeviceRoom;
+
+  /// No description provided for @homeDeviceVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get homeDeviceVolume;
+
+  /// No description provided for @homeDeviceVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice and language'**
+  String get homeDeviceVoice;
+
+  /// No description provided for @homeDeviceMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get homeDeviceMic;
+
+  /// No description provided for @homeDeviceWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get homeDeviceWifi;
+
+  /// No description provided for @homeDeviceShared.
+  ///
+  /// In en, this message translates to:
+  /// **'What this device may know'**
+  String get homeDeviceShared;
+
+  /// No description provided for @homeDeviceActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get homeDeviceActivity;
+
+  /// No description provided for @homeDeviceSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'Software version'**
+  String get homeDeviceSoftware;
+
+  /// No description provided for @homeDeviceRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get homeDeviceRestart;
+
+  /// No description provided for @homeDeviceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove device'**
+  String get homeDeviceRemove;
+
+  /// No description provided for @homeDevicePrinciples.
+  ///
+  /// In en, this message translates to:
+  /// **'How we intend to build it'**
+  String get homeDevicePrinciples;
+
+  /// No description provided for @homeDevicePrincipleMute.
+  ///
+  /// In en, this message translates to:
+  /// **'A real switch that cuts the microphone, which software can\'t turn back on.'**
+  String get homeDevicePrincipleMute;
+
+  /// No description provided for @homeDevicePrincipleShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing personal is shared at first. You choose each item yourself.'**
+  String get homeDevicePrincipleShare;
+
+  /// No description provided for @homeDevicePrincipleMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money is confirmed only on your unlocked phone, never by voice alone.'**
+  String get homeDevicePrincipleMoney;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any function'**
+  String get searchHint;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
+  /// No description provided for @searchStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Good places to start'**
+  String get searchStart;
+
+  /// No description provided for @searchNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try another word.'**
+  String get searchNothing;
+
+  /// No description provided for @searchScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an expense from a photo of a receipt'**
+  String get searchScanBody;
+
+  /// No description provided for @exploreAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get exploreAll;
+
+  /// No description provided for @exploreComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned for later'**
+  String get exploreComing;
+
+  /// No description provided for @homeAllFunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'All functions'**
+  String get homeAllFunctions;
+
+  /// No description provided for @homeBriefingOne.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 1 thing planned today.'**
+  String get homeBriefingOne;
+
+  /// No description provided for @homeBriefingMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} things planned today.'**
+  String homeBriefingMany(String count);
+
+  /// No description provided for @homeBriefingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}, {time}.'**
+  String homeBriefingNext(String title, String time);
+
+  /// No description provided for @youPlansBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For you, for companies, for government'**
+  String get youPlansBody;
+
+  /// No description provided for @plansHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'A Bolo for everyone'**
+  String get plansHeadline;
+
+  /// No description provided for @plansIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo is free today. The other plans are what we intend to build. None of them exists yet.'**
+  String get plansIntro;
+
+  /// No description provided for @plansNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is for sale and no price has been set, so Bolo can\'t charge you anything today.'**
+  String get plansNotice;
+
+  /// No description provided for @planCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'What you use now'**
+  String get planCurrent;
+
+  /// No description provided for @planFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get planFree;
+
+  /// No description provided for @planFreeWho.
+  ///
+  /// In en, this message translates to:
+  /// **'For everyday life.'**
+  String get planFreeWho;
+
+  /// No description provided for @planFree1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, reminders and notes by voice or text'**
+  String get planFree1;
+
+  /// No description provided for @planFree2.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending, debts, budgets and savings'**
+  String get planFree2;
+
+  /// No description provided for @planFree3.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records stay on your phone'**
+  String get planFree3;
+
+  /// No description provided for @planPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get planPremium;
+
+  /// No description provided for @planPremiumWho.
+  ///
+  /// In en, this message translates to:
+  /// **'For people who want Bolo as an all-day assistant.'**
+  String get planPremiumWho;
+
+  /// No description provided for @planPremium1.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer, natural conversations with stronger AI'**
+  String get planPremium1;
+
+  /// No description provided for @planPremium2.
+  ///
+  /// In en, this message translates to:
+  /// **'Help with long writing and documents'**
+  String get planPremium2;
+
+  /// No description provided for @planPremium3.
+  ///
+  /// In en, this message translates to:
+  /// **'The same Bolo on several of your devices'**
+  String get planPremium3;
+
+  /// No description provided for @planBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get planBusiness;
+
+  /// No description provided for @planBusinessWho.
+  ///
+  /// In en, this message translates to:
+  /// **'For companies and teams.'**
+  String get planBusinessWho;
+
+  /// No description provided for @planBusiness1.
+  ///
+  /// In en, this message translates to:
+  /// **'The company pays and gives seats to staff'**
+  String get planBusiness1;
+
+  /// No description provided for @planBusiness2.
+  ///
+  /// In en, this message translates to:
+  /// **'Work accounts fully separate from personal ones'**
+  String get planBusiness2;
+
+  /// No description provided for @planBusiness3.
+  ///
+  /// In en, this message translates to:
+  /// **'Members and rules managed on the web'**
+  String get planBusiness3;
+
+  /// No description provided for @planGov.
+  ///
+  /// In en, this message translates to:
+  /// **'Government'**
+  String get planGov;
+
+  /// No description provided for @planGovWho.
+  ///
+  /// In en, this message translates to:
+  /// **'For ministries, agencies and public services.'**
+  String get planGovWho;
+
+  /// No description provided for @planGov1.
+  ///
+  /// In en, this message translates to:
+  /// **'Where data is kept is agreed in the contract'**
+  String get planGov1;
+
+  /// No description provided for @planGov2.
+  ///
+  /// In en, this message translates to:
+  /// **'A record of who did what, and when'**
+  String get planGov2;
+
+  /// No description provided for @planGov3.
+  ///
+  /// In en, this message translates to:
+  /// **'Works in Bangla, easy for everyone'**
+  String get planGov3;
 }
 
 class _AppLocalizationsDelegate

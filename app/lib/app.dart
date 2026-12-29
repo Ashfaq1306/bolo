@@ -385,14 +385,26 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     }
     // Home, Plan, Finance, Explore, You (docs/16). Plan, Finance and You are
     // the existing Tasks, Money and Settings screens with the registry's
-    // tools (Plan v2: Daily planner, Notes, Completed) and "Coming to Bolo"
-    // strip above them.
+    // tools (Plan v2: Daily planner, Notes, Completed) above them and the
+    // "Coming to Bolo" strip below.
     return AppShell(pages: {
       ShellTab.home: (_) => const HomeScreen(),
-      ShellTab.plan: (_) => TasksScreen(title: l.navPlan, header: const TabHeader(FeatureGroup.plan)),
-      ShellTab.finance: (_) => MoneyScreen(title: l.navFinance, header: const TabHeader(FeatureGroup.finance)),
+      ShellTab.plan: (_) => TasksScreen(
+            title: l.navPlan,
+            header: const TabHeader(FeatureGroup.plan),
+            footer: const UpcomingFeatureStrip(FeatureGroup.plan),
+          ),
+      ShellTab.finance: (_) => MoneyScreen(
+            title: l.navFinance,
+            header: const TabHeader(FeatureGroup.finance),
+            footer: const UpcomingFeatureStrip(FeatureGroup.finance),
+          ),
       ShellTab.explore: (_) => const ExploreScreen(),
-      ShellTab.you: (_) => SettingsScreen(title: l.navYou, header: const TabHeader(FeatureGroup.you)),
+      ShellTab.you: (_) => SettingsScreen(
+            title: l.navYou,
+            header: const TabHeader(FeatureGroup.you),
+            footer: const UpcomingFeatureStrip(FeatureGroup.you),
+          ),
     });
   }
 }

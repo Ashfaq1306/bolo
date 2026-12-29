@@ -39,6 +39,14 @@ The app now has five areas: Home, Plan, Finance, Explore, You. Every capability 
 | "Borrowed 5000 taka from Kamal" (no subject) | debt rules ask who owes whom (`add_ledger`) instead of "I owe Kamal" | 🟡 Partial (safe side; found by held-out set 7, not tuned) |
 | "What do I have today?" (English, this exact phrasing) | Router doesn't recognise it; offered as a web search. "What's my plan for today?" works | 🟡 Partial (router gap, not changed in this milestone) |
 
+## Ecosystem (docs/30–33, unreleased)
+
+| Capability | How | Status |
+|---|---|---|
+| Search every function and setting (Bangla, English, Banglish) | on the phone; `feature_search.dart` | ✅ Tested (widget tests) · 📱 phone check pending |
+| Premium, Business, Government plans | You → Plans describes the intention. No price, billing, accounts or cloud AI | ⏳ Not yet |
+| Bolo Home (a physical Bolo for the home) | You → Bolo Home is a design concept with disabled controls. No device, pairing or connection exists | ⏳ Not yet |
+
 ## Phone access and background (v1.4.0)
 
 Every item is opt-in: Android's own dialog/page on first use, or You → Phone access. Details and safety rules: [docs/16 § 16.13](docs/16-product-structure-and-capabilities.md), policy: docs/03.

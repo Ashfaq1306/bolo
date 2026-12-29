@@ -9,6 +9,7 @@ import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../voice/bolo_character.dart';
 import 'feature_pages.dart';
+import '../settings/settings_screen.dart';
 import 'feature_registry.dart';
 import 'feature_text.dart';
 
@@ -57,14 +58,16 @@ class FeatureStatusBadge extends StatelessWidget {
 }
 
 /// Opens a capability the one way its registry entry allows:
-/// - available with a page of its own → that page;
+/// - available with a page of its own (a tool, or a page of You) → that page;
 /// - available with a tab → that tab (the real feature);
+/// - not built yet, with a concept page → that page (disabled controls);
 /// - everything else → its info page (what it is, its status, and, for
 ///   capabilities used by asking, an example and "Ask Bolo").
 /// Never a silent no-op.
 void openFeature(BuildContext context, WidgetRef ref, BoloFeature f) {
   if (f.status == FeatureStatus.available && f.opensDirectly) {
-    final page = featurePage(f.id);
+    final settings = settingsPageOf(f.id);
+    final page = featurePage(f.id) ?? (settings == null ? null : (_) => SettingsPageScreen(settings));
     if (page != null) {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: page));
     } else {
@@ -72,7 +75,8 @@ void openFeature(BuildContext context, WidgetRef ref, BoloFeature f) {
     }
     return;
   }
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FeatureInfoScreen(feature: f)));
+  final concept = f.status == FeatureStatus.comingSoon ? featureConceptPage(f.id) : null;
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: concept ?? (_) => FeatureInfoScreen(feature: f)));
 }
 
 /// Shows [tab], closing any page pushed over the shell.
@@ -109,30 +113,40 @@ class FeatureListTile extends ConsumerWidget {
 }
 
 /// The top of Plan, Finance and You: the tab's own tools (working screens,
-/// e.g. Daily planner, Notes, Completed), then what's coming.
+/// e.g. Daily planner, Notes, Completed). What's coming goes below the
+/// user's own content ([UpcomingFeatureStrip] as the screen's footer).
 class TabHeader extends StatelessWidget {
   const TabHeader(this.group, {super.key});
   final FeatureGroup group;
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        FeatureTools(group),
-        UpcomingFeatureStrip(group),
-      ]);
+  Widget build(BuildContext context) => FeatureTools(group);
 }
 
 /// Shortcuts to the working screens of [group] (no status badge: they
 /// work), as an even grid of tiles: three across, two on narrow phones or
 /// with large text. Tiles in a row share one height, so long Bangla labels
 /// don't leave the grid ragged.
-class FeatureTools extends ConsumerWidget {
+class FeatureTools extends StatelessWidget {
   const FeatureTools(this.group, {super.key});
   final FeatureGroup group;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) => FeatureGrid(toolsIn(group), keyPrefix: 'tool');
+}
+
+/// Capabilities as tiles. One that needs something first says so.
+class FeatureGrid extends StatelessWidget {
+  const FeatureGrid(this.features, {super.key, required this.keyPrefix});
+  final List<BoloFeature> features;
+
+  /// `tool` on a tab, `feature` in Explore.
+  final String keyPrefix;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final tools = toolsIn(group);
+    final tools = features;
     if (tools.isEmpty) return const SizedBox.shrink();
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     return Padding(
@@ -148,7 +162,11 @@ class FeatureTools extends ConsumerWidget {
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (var j = 0; j < columns; j++) ...[
                   if (j > 0) const SizedBox(width: Space.sm),
-                  Expanded(child: j < row.length ? _ToolTile(row[j], name: featureName(l, row[j].id)) : const SizedBox.shrink()),
+                  Expanded(
+                    child: j < row.length
+                        ? _ToolTile(row[j], key: ValueKey('$keyPrefix-${row[j].key}'), name: featureName(l, row[j].id))
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               ]),
             ),
@@ -161,7 +179,7 @@ class FeatureTools extends ConsumerWidget {
 }
 
 class _ToolTile extends ConsumerWidget {
-  const _ToolTile(this.feature, {required this.name});
+  const _ToolTile(this.feature, {super.key, required this.name});
   final BoloFeature feature;
   final String name;
 
@@ -169,7 +187,6 @@ class _ToolTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     return BoloCard(
-      key: ValueKey('tool-${feature.key}'),
       padding: const EdgeInsets.fromLTRB(Space.sm, Space.md, Space.sm, Space.md),
       onTap: () => openFeature(context, ref, feature),
       child: Semantics(
@@ -184,6 +201,8 @@ class _ToolTile extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurface),
           ),
+          if (feature.status != FeatureStatus.available)
+            Padding(padding: const EdgeInsets.only(top: Space.xs + 2), child: FeatureStatusBadge(feature.status)),
         ]),
       ),
     );
@@ -201,7 +220,8 @@ class UpcomingFeatureStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final features = upcomingIn(group);
+    // One with a concept page has its own place on the tab (You → Bolo Home).
+    final features = [for (final f in upcomingIn(group)) if (featureConceptPage(f.id) == null) f];
     if (features.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
@@ -311,7 +331,14 @@ class FeatureInfoScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             FilledButton.icon(
               key: const ValueKey('featureAction'),
-              onPressed: () => goToTab(context, ref, action.$3),
+              onPressed: () {
+                final navigator = Navigator.of(context);
+                goToTab(context, ref, action.$3);
+                // Straight to the switch, not to the top of You.
+                if (f.setup == SetupRequirement.onlineAnswers && f.status == FeatureStatus.requiresSetup) {
+                  navigator.push(MaterialPageRoute<void>(builder: (_) => const SettingsPageScreen(SettingsPage.profile)));
+                }
+              },
               icon: Icon(action.$2),
               label: Text(action.$1),
             ),

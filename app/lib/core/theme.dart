@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Bolo's design system (v1.8): brand colours, semantic colours per theme,
+/// Bolo's design system (docs/32): brand colours, semantic colours per theme,
 /// type scale, spacing, radii, motion and the Material component themes built
 /// from them. Screens read colours from `Theme.of(context).colorScheme` or
 /// [BoloPalette] (`context.palette`), never from hex values of their own.
@@ -26,6 +26,8 @@ class BoloColors {
   static const iconBackground = Color(0xFF18025E); // behind the launcher icon
   static const faceGlow = Color(0xFFA5ECFF); // Bolo's eyes and smile
   static const spark = Color(0xFFFFC857); // success marks only
+  static const champagne = Color(0xFFE3C897); // the Premium plan only (dark theme)
+  static const champagneDeep = Color(0xFF7A5B1E); // the same, on light surfaces
 }
 
 /// Gradients, used sparingly: the brand ribbon (Bolo's ring, the primary
@@ -75,6 +77,19 @@ class Motion {
   static const curve = Curves.easeOutCubic;
 }
 
+/// Depth. Surfaces step in tone and cards are flat with a hairline border;
+/// only things that float over the content cast a shadow.
+class Shadows {
+  Shadows._();
+  static List<BoxShadow> floating(Brightness b) => [
+        BoxShadow(
+          color: (b == Brightness.dark ? const Color(0xFF000000) : const Color(0xFF3A2A4A)).withValues(alpha: b == Brightness.dark ? 0.45 : 0.12),
+          blurRadius: 24,
+          offset: const Offset(0, 8),
+        ),
+      ];
+}
+
 /// Icon sizes.
 class IconSizes {
   IconSizes._();
@@ -91,6 +106,7 @@ class Radii {
   static const double lg = 18; // cards
   static const double xl = 24; // dialogs
   static const double sheet = 28; // bottom sheets (top corners)
+  static const double bar = 32; // floating navigation
 }
 
 /// Semantic colours that Material's [ColorScheme] doesn't have. Different
@@ -162,19 +178,19 @@ class BoloPalette extends ThemeExtension<BoloPalette> {
   );
 
   static const light = BoloPalette(
-    accent: Color(0xFF6D44D0),
+    accent: Color(0xFF6A43C8),
     sky: Color(0xFF4F46C8),
-    spark: Color(0xFFA15C07),
-    success: Color(0xFF15803D),
-    warning: Color(0xFFB45309),
+    spark: Color(0xFF96560A),
+    success: Color(0xFF14783A),
+    warning: Color(0xFFA84E08),
     info: Color(0xFF4F46C8),
-    live: Color(0xFFD6336C),
-    receive: Color(0xFF15803D),
-    pay: Color(0xFFBE123C),
-    userBubble: Color(0xFF7950D9),
+    live: Color(0xFFC92C63),
+    receive: Color(0xFF14783A),
+    pay: Color(0xFFB5123A),
+    userBubble: Color(0xFF6F47CF),
     onUserBubble: Color(0xFFFFFFFF),
-    assistantBubble: Color(0xFFFFFFFF),
-    heroGlow: Color(0xFFC9B5FF),
+    assistantBubble: Color(0xFFFFFDFA),
+    heroGlow: Color(0xFFCDB8F5),
     stars: Color(0x00000000),
   );
 
@@ -258,9 +274,9 @@ class BoloTheme {
 
   static const lightScheme = ColorScheme(
     brightness: Brightness.light,
-    primary: Color(0xFF7950D9),
+    primary: Color(0xFF6F47CF),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFE8DFFF),
+    primaryContainer: Color(0xFFE9E0FB),
     onPrimaryContainer: Color(0xFF2E1666),
     secondary: Color(0xFF5B4A86),
     onSecondary: Color(0xFFFFFFFF),
@@ -270,22 +286,22 @@ class BoloTheme {
     onTertiary: Color(0xFFFFFFFF),
     tertiaryContainer: Color(0xFFFAE3FD),
     onTertiaryContainer: Color(0xFF4A0A50),
-    error: Color(0xFFC62828),
+    error: Color(0xFFBA2222),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFFDAD6),
     onErrorContainer: Color(0xFF410002),
-    surface: Color(0xFFF7F5FA),
-    onSurface: Color(0xFF211B2B),
-    onSurfaceVariant: Color(0xFF655E72),
-    surfaceDim: Color(0xFFECE8F2),
-    surfaceBright: Color(0xFFFFFFFF),
-    surfaceContainerLowest: Color(0xFFFFFFFF),
-    surfaceContainerLow: Color(0xFFFFFFFF),
-    surfaceContainer: Color(0xFFF0ECF7),
-    surfaceContainerHigh: Color(0xFFE9E3F3),
-    surfaceContainerHighest: Color(0xFFE1D9EE),
+    surface: Color(0xFFFAF6F0), // warm ivory
+    onSurface: Color(0xFF241F2B),
+    onSurfaceVariant: Color(0xFF625A6C),
+    surfaceDim: Color(0xFFEFEAE6),
+    surfaceBright: Color(0xFFFFFDFA),
+    surfaceContainerLowest: Color(0xFFFFFDFA), // paper: cards
+    surfaceContainerLow: Color(0xFFFFFDFA),
+    surfaceContainer: Color(0xFFF2EDF5),
+    surfaceContainerHigh: Color(0xFFEAE3F0),
+    surfaceContainerHighest: Color(0xFFE0D7E9),
     outline: Color(0xFF9A90AC),
-    outlineVariant: Color(0xFFE4DEEE),
+    outlineVariant: Color(0xFFE9E1E4),
     shadow: Color(0xFF2A1F45),
     scrim: Color(0xFF000000),
     inverseSurface: Color(0xFF2A2236),
@@ -324,7 +340,7 @@ class BoloTheme {
     final dark = scheme.brightness == Brightness.dark;
     final text = textTheme(scheme);
     final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md));
-    final navBackground = dark ? BoloColors.night : Colors.white;
+    final navBackground = dark ? BoloColors.night : scheme.surfaceContainerLowest;
     final navSelected = dark ? BoloColors.lavender : scheme.primary;
     final navIndicator = dark ? BoloColors.violet.withValues(alpha: 0.22) : scheme.primaryContainer;
     return ThemeData(
@@ -444,6 +460,8 @@ class BoloTheme {
       chipTheme: ChipThemeData(
         labelStyle: text.labelMedium?.copyWith(color: scheme.onSurface),
         backgroundColor: scheme.surfaceContainer,
+        selectedColor: scheme.primary,
+        secondaryLabelStyle: text.labelMedium?.copyWith(color: scheme.onPrimary),
         side: BorderSide(color: scheme.outlineVariant),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sm)),
         padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),

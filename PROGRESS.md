@@ -1,5 +1,30 @@
 # Progress
 
+## Unreleased: ecosystem design pass (2026-12-29) — widget-tested, not run on an emulator or phone
+
+The founder's brief "Next-Level AI Ecosystem". Documents: audit (docs/30), Bolo Home device architecture (docs/31, a proposal), design system (docs/32), roadmap (docs/33). Version number unchanged (1.9.0+14).
+
+**Not changed:** `app/lib/data/`, Drift schema, Android files and permissions, dependencies, `functions/`, `server/`, Firestore rules, Remote Config, held-out sets. Nothing was deployed or released.
+
+**Changed in the app**
+- **Light theme is warm ivory** (it was lavender-white); dark stays obsidian and plum. This replaces a v1.8 decision, so `v18_design_test.dart` was updated.
+- **Bolo on Home** has the icon's face and speech-bubble ribbon on the glass sphere. The blue folds are gone. Still no frames when idle or with reduced motion.
+- **Home:** Bolo shrinks once a conversation starts. While listening it grows, shows "Microphone is on" and large live words, and the summary steps back. Today shows the plan, then one spending line instead of four tiles.
+- **Finance:** to-receive and to-pay totals side by side.
+- **Plan, Finance, You:** "Coming to Bolo" moved below the user's own content.
+- **You:** a short list of pages instead of twelve cards in one page. The cards are the same. Waiting inbox sentences appear on top.
+- **Bolo Home** (`FeatureId.boloHome`, coming soon): a concept page. No device code, no fake values.
+- **Second pass, same day (docs/32 § 32.10–32.11):**
+  - Home: large headline on a violet glow, a one-line briefing from the day's real reminders and tasks, a search button and four labelled shortcuts.
+  - Search finds every function and setting. Explore is the full catalogue with area chips.
+  - A result or tile of You opens its exact page. "Needs setup" leads straight to the switch.
+  - Plans page: Free, Premium, Business, Government. A concept, with nothing for sale.
+- **Fixed:** Home failed to draw a reminder in Bangla at 2× text on a small phone; the version card and home-city row ran off the screen, the version card even at normal text size in the test font.
+
+**Tests:** new `ecosystem_design_test.dart`.
+
+**Not done:** phone, emulator and TalkBack checks; an APK build; pairing, account and device screens (designed only).
+
 ## v1.9.0 (2026-12-16): Bolo as a conversational assistant, glass-orb design — built and emulator-checked, not released, not tested on a phone
 
 The founder's brief: build the design from the new reference pictures in `asset/`, make Bolo "a fully proper AI assistant" that works like a human assistant, and make it look premium. The founder chose **"Both"** (on-phone conversation now, cloud AI prepared but off) and **"Orb + robot"** (the glass orb is Bolo's voice, the robot stays its face). The founder **waived G0/G1 for docs/20 Phases 2–4** on 2026-12-16, recorded in docs/20 § 20.16.

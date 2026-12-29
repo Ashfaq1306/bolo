@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets/bolo_aurora.dart';
 import '../../l10n/app_localizations.dart';
 import '../voice/bolo_character.dart';
 import 'feature_registry.dart';
@@ -47,7 +49,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     ];
     void select(int i) => ref.read(shellTabProvider.notifier).select(ShellTab.values[i]);
 
-    final body = IndexedStack(
+    final pages = IndexedStack(
       index: tab.index,
       children: [
         for (final t in ShellTab.values)
@@ -56,6 +58,12 @@ class _AppShellState extends ConsumerState<AppShell> {
               : const SizedBox.shrink(),
       ],
     );
+
+    // Home paints its own, brighter light.
+    final body = Stack(fit: StackFit.expand, children: [
+      if (tab != ShellTab.home) const BoloAurora(calm: true),
+      pages,
+    ]);
 
     return PopScope(
       canPop: tab == ShellTab.home,
@@ -119,12 +127,12 @@ class _FloatingNav extends StatelessWidget {
       minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
+          borderRadius: BorderRadius.circular(Radii.bar),
           border: Border.all(color: scheme.outlineVariant.withValues(alpha: dark ? 0.6 : 0.8)),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: dark ? 0.45 : 0.10), blurRadius: 24, offset: const Offset(0, 8))],
+          boxShadow: Shadows.floating(scheme.brightness),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
+          borderRadius: BorderRadius.circular(Radii.bar),
           child: NavigationBarTheme(
             data: NavigationBarTheme.of(context).copyWith(
               backgroundColor: dark ? scheme.surfaceContainer.withValues(alpha: 0.96) : scheme.surfaceContainerLowest,

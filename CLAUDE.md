@@ -8,6 +8,7 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Roadmap and phases: `docs/10-milestones.md`. Open decisions: `docs/11` § 11.3–11.5.
 - Assistant, voice, languages, AI design: `docs/14-assistant-conversation-and-voice.md` (+ proposed ADR-13).
 - Product structure (Home/Plan/Finance/Explore/You) and the capability registry: `docs/16-product-structure-and-capabilities.md`.
+- Ecosystem: audit `docs/30`, Bolo Home device architecture (proposal, nothing built) `docs/31`, design system `docs/32`, roadmap `docs/33`.
 
 ## Toolchain
 - Flutter **3.47.7** (pinned in `.github/workflows/ci.yml`), Java 21, Node 22.
