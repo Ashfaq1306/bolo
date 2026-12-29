@@ -1,6 +1,24 @@
 # Progress
 
-## Unreleased: ecosystem design pass (2026-12-29) — widget-tested, not run on an emulator or phone
+## v1.9.0 (2026-12-29): released — v1.7 to v1.9 and the ecosystem design pass
+
+The founder asked to release the new version from `main`. It contains everything since v1.6.0: v1.7.0, v1.8.0, v1.9.0 and the ecosystem design pass (sections below). `assistantChat` is still not deployed; only the APKs and the Remote Config update notice are published.
+
+**Version** `1.9.0+14` (split APKs: versionCode 2014 / 1014), over the published 2011 / 1011. Signed with the same release key (certificate SHA-256 `e7011608…d306eae9`, checked with `apksigner` on both APKs).
+
+**Checks (Flutter 3.47.7)**
+- `flutter analyze`: no issues.
+- `flutter test`: 773 passed, 1 failed on the first run. `tool_contract_test` compares bytes, and this Windows checkout had `tool_contract.ts` with CRLF line endings. With LF (as in git) it passes; no content changed.
+- CI on `main` (412f694): passed.
+
+**Emulator (Android 17, API 37), arm64 release APKs**
+- Installed the published v1.6.0, saved a ৳50 expense, then installed 1.9.0 over it. The expense, its category and the English setting were kept.
+- Home, Plan, Finance, Explore and You open in the dark theme. "how much did I spend this month" answered ৳50 (1 entry).
+- No crash, ANR or Flutter error in logcat.
+
+**Not verified:** any physical phone, voice input, the light theme on a device, the 32-bit APK on a device, reminders across the update.
+
+## Ecosystem design pass (2026-12-29) — released in v1.9.0
 
 The founder's brief "Next-Level AI Ecosystem". Documents: audit (docs/30), Bolo Home device architecture (docs/31, a proposal), design system (docs/32), roadmap (docs/33). Version number unchanged (1.9.0+14).
 
