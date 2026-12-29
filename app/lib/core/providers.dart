@@ -210,7 +210,11 @@ final inboxStoreProvider = Provider<InboxStore>(
 final inboxItemsProvider = StreamProvider<List<InboxItem>>((ref) => ref.watch(inboxStoreProvider).watch());
 
 /// Bolo's voice (phone text-to-speech).
-final voiceReplyProvider = Provider<VoiceReplyService>((ref) => DeviceVoiceReplyService());
+final voiceReplyProvider = Provider<VoiceReplyService>((ref) {
+  final voice = DeviceVoiceReplyService();
+  ref.onDispose(voice.dispose);
+  return voice;
+});
 
 final receiptScannerProvider = Provider<ReceiptScanner>((ref) => ReceiptScanner());
 

@@ -584,7 +584,22 @@ class MainActivity : FlutterActivity() {
                 }
             }.distinct()
         } else emptyList()
+        // Bolo's replies play on the media stream.
+        val audio = getSystemService(AudioManager::class.java)
+        val outputs = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map {
+            when (it.type) {
+                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
+                AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "earpiece"
+                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "bluetooth"
+                AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "wired"
+                else -> "type_${it.type}"
+            }
+        }.distinct()
         return mapOf(
+            "ttsEngine" to Settings.Secure.getString(contentResolver, Settings.Secure.TTS_DEFAULT_SYNTH),
+            "mediaVolume" to "${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}/${audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)}",
+            "mediaMuted" to audio.isStreamMute(AudioManager.STREAM_MUSIC),
+            "audioOutputs" to outputs,
             "manufacturer" to Build.MANUFACTURER,
             "model" to Build.MODEL,
             "android" to Build.VERSION.RELEASE,

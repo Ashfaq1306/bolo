@@ -2435,4 +2435,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeGroupCare => 'ডিভাইসের যত্ন';
+
+  @override
+  String get voiceFailed =>
+      'উত্তরটা স্ক্রিনে আছে, কিন্তু ফোনের স্পিচ ইঞ্জিন সেটা শোনাতে পারেনি। কারণ দেখতে: আপনি → সহকারী → বলোর কণ্ঠ পরীক্ষা।';
+
+  @override
+  String get voiceTest => 'বলোর কণ্ঠ পরীক্ষা';
+
+  @override
+  String get voiceTestSentence => 'হ্যালো! এটা শুনতে পেলে আমার কণ্ঠ ঠিক আছে।';
 }

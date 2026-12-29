@@ -72,7 +72,11 @@ class _Voice implements VoiceReplyService {
   @override
   Future<bool> isAvailable(String languageCode) async => true;
   @override
-  Future<void> speak(String text, {required String languageCode}) async {}
+  Future<VoiceOutcome> speak(String text, {required String languageCode}) async => VoiceOutcome.spoken;
+  @override
+  final ValueNotifier<VoiceProblem?> problem = ValueNotifier(null);
+  @override
+  List<String> get events => const [];
   @override
   Future<void> stop() async {}
 }

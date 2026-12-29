@@ -10,6 +10,7 @@ import 'core/bangla_digits.dart';
 import 'core/money.dart';
 import 'core/providers.dart';
 import 'core/theme.dart';
+import 'features/voice/voice_reply.dart';
 import 'features/assistant/assistant_settings.dart';
 import 'features/assistant/conversation/conversation_context.dart';
 import 'features/assistant/unlock_gate.dart';
@@ -272,7 +273,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     final voice = ref.read(voiceReplyProvider);
     await voice.stop();
     if (ref.read(voiceRepliesProvider)) {
-      await voice.speak(l.wakeGreeting, languageCode: lang);
+      if (await voice.speak(l.wakeGreeting, languageCode: lang) == VoiceOutcome.interrupted) return;
     }
     final capture = ref.read(captureControllerProvider);
     if (mounted && capture.phase == CapturePhase.idle) {

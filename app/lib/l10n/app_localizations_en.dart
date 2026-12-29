@@ -2457,4 +2457,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeGroupCare => 'Looking after it';
+
+  @override
+  String get voiceFailed =>
+      'The answer is on screen, but this phone\'s speech engine didn\'t play it. You → Assistant → Test Bolo\'s voice shows why.';
+
+  @override
+  String get voiceTest => 'Test Bolo\'s voice';
+
+  @override
+  String get voiceTestSentence =>
+      'Hello! If you can hear this, my voice is working.';
 }

@@ -4447,6 +4447,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Looking after it'**
   String get homeGroupCare;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is on screen, but this phone\'s speech engine didn\'t play it. You → Assistant → Test Bolo\'s voice shows why.'**
+  String get voiceFailed;
+
+  /// No description provided for @voiceTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Bolo\'s voice'**
+  String get voiceTest;
+
+  /// No description provided for @voiceTestSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! If you can hear this, my voice is working.'**
+  String get voiceTestSentence;
 }
 
 class _AppLocalizationsDelegate

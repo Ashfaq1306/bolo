@@ -1,5 +1,16 @@
 # Progress
 
+## Unreleased: silent spoken replies (2026-12-29) — test build works on the founder's phone
+
+Reported from a real phone: replies are shown but not heard. On 2026-12-30 the founder installed the test build and reported it works perfectly; no per-check results (languages, interruption, Bluetooth) or voice report were recorded, so which fault below caused it on that phone is not known. You → Assistant → **Test Bolo's voice** reports it.
+
+- **Faults in `voice_reply.dart`:** only the phone's default speech engine was asked for a voice, and "none" was remembered until restart, so every reply was skipped without a word; an engine error was neither logged nor shown, and `speak()` then never ended (flutter_tts `awaitSpeakCompletion`).
+- **Now:** other installed engines are tried (Google's first), an engine that stopped answering is started again, a failed reply is retried with a voice on the phone, every request ends, and Home says when a reply could not be heard. Bangla is still never read with an English voice.
+- **Interruption:** a stopped or replaced reply no longer opens the microphone for its old request.
+- **Logs:** `Bolo voice:` events and codes only, never the text. The Voice check report adds speech engine, media volume, mute and sound outputs.
+
+**Checks:** `flutter analyze` no issues; `flutter test` **796** passed. Kotlin `:app:testDebugUnitTest`: 51 tests, 0 failures, 3 skipped. A release-mode test APK builds (2026-12-30; separate ID `bd.bolo.bolo_app.voicetest`, debug key, made from a temporary copy). **Not run:** an emulator, a release-signed build, update over existing data.
+
 ## Unreleased: conversation and Bolo Home pass (2026-12-29) — widget-tested, not run on an emulator or phone
 
 Evolves the design pass below; same identity, same version number (1.9.0+14). Presentation only: no change to understanding, saving, data, permissions, dependencies, the feature registry or held-out sets.

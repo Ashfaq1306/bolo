@@ -16,6 +16,7 @@ String buildVoiceReport({
   required Map<String, Object?> env,
   required SpeechDiagnostics speech,
   required String speechLocale,
+  List<String> voiceEvents = const [],
 }) {
   final bn = speech.locales.where((l) => l.toLowerCase().startsWith('bn')).toList();
   final chosen = pickLocale(speechLocale, speech.locales);
@@ -38,7 +39,14 @@ String buildVoiceReport({
     ..writeln('Languages reported: ${speech.locales.length}'
         '${bn.isEmpty ? ' (no Bangla)' : ' (Bangla: ${bn.join(', ')})'}')
     ..writeln('Last error: ${speech.lastError ?? 'none'}')
-    ..writeln('Last peak mic level: ${speech.maxLevel.toStringAsFixed(2)}');
+    ..writeln('Last peak mic level: ${speech.maxLevel.toStringAsFixed(2)}')
+    ..writeln('--- Bolo\'s voice ---')
+    ..writeln('Speech engine: ${env['ttsEngine'] ?? '(not set / hidden)'}')
+    ..writeln('Media volume: ${env['mediaVolume'] ?? '?'}${env['mediaMuted'] == true ? ' (MUTED)' : ''}')
+    ..writeln('Sound outputs: ${(env['audioOutputs'] as List?)?.join(', ') ?? '?'}');
+  for (final e in voiceEvents) {
+    b.writeln(e);
+  }
   return b.toString();
 }
 
@@ -54,14 +62,21 @@ class _VoiceCheckCardState extends ConsumerState<VoiceCheckCard> {
   String? _report;
   bool _running = false;
 
-  Future<void> _run() async {
+  /// [aloud]: first say one fixed sentence in the app's language, so the
+  /// report shows what the speech engine did with it.
+  Future<void> _run({bool aloud = false}) async {
     setState(() => _running = true);
+    if (aloud) {
+      final sentence = AppLocalizations.of(context).voiceTestSentence;
+      await ref.read(voiceReplyProvider).speak(sentence, languageCode: ref.read(localeProvider).languageCode);
+      if (!mounted) return;
+    }
     final env = await ref.read(deviceBridgeProvider).speechEnvironment();
     final speech = await ref.read(speechServiceProvider).diagnostics();
     if (!mounted) return;
     setState(() {
       _running = false;
-      _report = buildVoiceReport(env: env, speech: speech, speechLocale: ref.read(speechLocaleProvider));
+      _report = buildVoiceReport(env: env, speech: speech, speechLocale: ref.read(speechLocaleProvider), voiceEvents: ref.read(voiceReplyProvider).events);
     });
   }
 
@@ -77,6 +92,7 @@ class _VoiceCheckCardState extends ConsumerState<VoiceCheckCard> {
         const SizedBox(height: 8),
         Wrap(spacing: 8, children: [
           FilledButton.tonal(onPressed: _running ? null : _run, child: Text(l.voiceCheckRun)),
+          FilledButton.tonal(key: const ValueKey('voiceTest'), onPressed: _running ? null : () => _run(aloud: true), child: Text(l.voiceTest)),
           if (_report != null)
             OutlinedButton(
               onPressed: () async {

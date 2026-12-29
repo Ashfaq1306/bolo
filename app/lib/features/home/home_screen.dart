@@ -35,6 +35,7 @@ import '../voice/face_mood.dart';
 import '../records/models.dart';
 import '../voice/bolo_character.dart';
 import '../voice/bolo_orb.dart';
+import '../voice/voice_reply.dart';
 import 'conversation_view.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -129,7 +130,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.read(wakeSessionProvider.notifier).touch();
     final prompt = FollowUpPhrases(lang).askCorrection;
     ref.read(conversationProvider.notifier).assistant(prompt);
-    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(prompt, languageCode: lang);
+    if (ref.read(voiceRepliesProvider) && await ref.read(voiceReplyProvider).speak(prompt, languageCode: lang) == VoiceOutcome.interrupted) return;
     if (!mounted) return;
     final c = ref.read(captureControllerProvider);
     if (c.correction != null && c.phase == CapturePhase.idle) await capture.toggleListening();
@@ -141,7 +142,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final text = '${q.attempts > 0 ? say.askAgain : ''}${say.ask(q.slot, person: q.draft.person)}';
     ref.read(wakeSessionProvider.notifier).touch();
     ref.read(conversationProvider.notifier).assistant(text);
-    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(text, languageCode: q.lang);
+    if (ref.read(voiceRepliesProvider) && await ref.read(voiceReplyProvider).speak(text, languageCode: q.lang) == VoiceOutcome.interrupted) return;
     if (!mounted) return;
     final c = ref.read(captureControllerProvider);
     if (c.recordQuestion != null && c.phase == CapturePhase.idle) {
@@ -408,6 +409,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           if (compact) Expanded(child: words) else words,
                         ],
                       ),
+                    ),
+                    // The reply is on screen but could not be heard: say so.
+                    ValueListenableBuilder<VoiceProblem?>(
+                      valueListenable: ref.watch(voiceReplyProvider).problem,
+                      builder: (context, problem, _) => problem == null || listening
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+                              child: InfoBanner(
+                                key: const ValueKey('voiceProblem'),
+                                icon: Icons.volume_off_rounded,
+                                text: problem == VoiceProblem.noVoice ? l.voiceUnavailable : l.voiceFailed,
+                              ),
+                            ),
                     ),
                     // After a speech error: retry or type.
                     if (!widget.privacy && idle && _speechFailures.contains(capture.message))
