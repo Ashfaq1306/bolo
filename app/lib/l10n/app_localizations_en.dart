@@ -2398,4 +2398,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planGov3 => 'Works in Bangla, easy for everyone';
+
+  @override
+  String listeningHint(String language) {
+    return 'Listening for $language. Pause when you\'re done, or tap stop.';
+  }
+
+  @override
+  String get homeSignsTitle => 'The same signs, in the app and at home';
+
+  @override
+  String get homeSignsNote =>
+      'Drawings only. Left: Bolo in this app. Right: how the device would show the same thing.';
+
+  @override
+  String get homeSignReady => 'Ready';
+
+  @override
+  String get homeSignReadyBody => 'The device\'s light is almost off.';
+
+  @override
+  String get homeSignListening => 'Listening';
+
+  @override
+  String get homeSignListeningBody =>
+      'The ribbon lights up and follows your voice.';
+
+  @override
+  String get homeSignThinking => 'Thinking';
+
+  @override
+  String get homeSignThinkingBody => 'A light travels round the ribbon.';
+
+  @override
+  String get homeSignSpeaking => 'Speaking';
+
+  @override
+  String get homeSignSpeakingBody => 'The ribbon breathes slowly.';
+
+  @override
+  String get homeSignNeedsYou => 'Needs your answer';
+
+  @override
+  String get homeSignNeedsYouBody => 'The ribbon turns amber.';
+
+  @override
+  String get homeSignMicOff => 'Microphone off';
+
+  @override
+  String get homeSignMicOffBody =>
+      'Only on the device: a red mark, from the real switch.';
+
+  @override
+  String get homeGroupEveryday => 'Everyday';
+
+  @override
+  String get homeGroupPrivacy => 'Privacy';
+
+  @override
+  String get homeGroupCare => 'Looking after it';
 }

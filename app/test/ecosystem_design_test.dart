@@ -19,6 +19,7 @@ import 'package:bolo_app/features/explore/explore_screen.dart';
 import 'package:bolo_app/features/explore/feature_search.dart';
 import 'package:bolo_app/features/home/home_screen.dart';
 import 'package:bolo_app/features/money/money_screen.dart';
+import 'package:bolo_app/features/plan/daily_planner_screen.dart';
 import 'package:bolo_app/features/plans/plans_screen.dart';
 import 'package:bolo_app/features/inbox/inbox_store.dart';
 import 'package:bolo_app/features/records/models.dart';
@@ -180,6 +181,41 @@ void main() {
       expect(find.byType(TodaySummaryView, skipOffstage: false), findsOneWidget);
     });
 
+    testWidgets('while listening: which language and how to finish, not a greyed-out button', (tester) async {
+      await _pump(tester, const HomeScreen(), capture: const CaptureState(phase: CapturePhase.listening));
+      expect(find.byKey(const ValueKey('listeningHint')), findsOneWidget);
+      expect(find.byKey(const ValueKey('speechLanguageChip')), findsNothing);
+      await _pump(tester, const HomeScreen());
+      expect(find.byKey(const ValueKey('listeningHint')), findsNothing);
+      expect(find.byKey(const ValueKey('speechLanguageChip')), findsOneWidget);
+    });
+
+    testWidgets('in a conversation Bolo sits beside its words, and a new reply comes into view', (tester) async {
+      final c = await _pump(tester, const HomeScreen(), size: const Size(360, 640));
+      final chat = c.read(conversationProvider.notifier);
+      Future<void> settle() async {
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      chat.user('hello');
+      await settle();
+      final orb = tester.getRect(find.byKey(const ValueKey('boloOrb')));
+      expect(tester.getTopLeft(find.byKey(const ValueKey('speechLanguageChip'))).dx, greaterThan(orb.right));
+      final composer = tester.getTopLeft(find.byKey(const ValueKey('homeTypeField'))).dy;
+
+      chat.assistant('A reply of several lines. ' * 5);
+      await settle();
+      expect(tester.getBottomLeft(find.byKey(const ValueKey('turn1'))).dy, lessThanOrEqualTo(composer));
+
+      // Longer than the screen: it starts at the beginning, not the end.
+      chat.assistant('A very long reply. ' * 120);
+      await settle();
+      expect(tester.getTopLeft(find.byKey(const ValueKey('turn2'))).dy, inInclusiveRange(-1, composer));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('no microphone sign when it is off', (tester) async {
       await _pump(tester, const HomeScreen());
       expect(find.byKey(const ValueKey('micLive')), findsNothing);
@@ -281,6 +317,20 @@ void main() {
       expect(find.byType(Slider), findsNothing);
     });
 
+    testWidgets('every sign is a still drawing with words, called a drawing', (tester) async {
+      await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2200));
+      final l = lookupAppLocalizations(const Locale('en'));
+      expect(find.text(l.homeSignsNote), findsOneWidget);
+      for (final s in DeviceSign.values) {
+        final (name, body) = s.text(l);
+        expect(find.text(name), findsOneWidget);
+        expect(find.text(body), findsOneWidget);
+      }
+      final bolos = tester.widgetList<BoloOrb>(find.byType(BoloOrb));
+      expect(bolos, hasLength(5), reason: 'the microphone switch is not an app state');
+      expect(bolos.every((o) => !o.animate && o.onTap == null), isTrue);
+    });
+
     testWidgets('You opens it', (tester) async {
       await _pump(tester, const SettingsScreen(), size: const Size(400, 1800));
       await tester.tap(find.byKey(const ValueKey('you-boloHome')));
@@ -367,6 +417,14 @@ void main() {
       expect(text, contains('1 thing'));
       expect(text, contains('ওষুধ'));
       expect(text, contains('3:00'));
+    });
+
+    testWidgets('it opens the daily planner', (tester) async {
+      await _pump(tester, const HomeScreen(), repo: _withRecords());
+      await tester.tap(find.byKey(const ValueKey('homeBriefingOpen')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(DailyPlannerScreen), findsOneWidget);
     });
 
     testWidgets('nothing planned: says nothing', (tester) async {

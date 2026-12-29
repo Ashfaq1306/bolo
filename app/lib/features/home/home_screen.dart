@@ -55,7 +55,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _pointer.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  final _scroll = ScrollController();
+  final _lastTurn = GlobalKey();
+
+  /// Bolo's size now wanted, and the last one it finished growing or
+  /// shrinking to: the page moves only when they agree (see [_revealLastTurn]).
+  double _targetSize = 0, _settledSize = 0;
+
+  /// Brings a new reply into view: its end, or its beginning when it is
+  /// longer than the screen. Never while Bolo is changing size (it is called
+  /// again when that ends) and never while the microphone is on.
+  void _revealLastTurn() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final turn = _lastTurn.currentContext;
+      if (!mounted || turn == null || !_scroll.hasClients || _settledSize != _targetSize) return;
+      if (ref.read(captureControllerProvider).phase == CapturePhase.listening) return;
+      final long = (turn.size?.height ?? 0) > _scroll.position.viewportDimension;
+      Scrollable.ensureVisible(
+        turn,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Motion.medium,
+        curve: Motion.curve,
+        alignmentPolicy: long ? ScrollPositionAlignmentPolicy.explicit : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
   }
 
   /// Bolo says the proposal out loud (if voice replies are on). It is also
@@ -190,6 +216,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final mood = ref.watch(faceMoodProvider);
     final name = assistantDisplayName(ref.watch(assistantNameProvider), lang);
 
+    ref.listen(conversationProvider, (prev, next) {
+      if (next.turns.isNotEmpty && !identical(prev?.turns.lastOrNull, next.turns.last)) _revealLastTurn();
+    });
+
     // Open the confirmation card once per new proposal, and say it out loud.
     ref.listen(captureControllerProvider, (prev, next) {
       // A phone action recognised on the phone (or an answer to Bolo's question).
@@ -259,11 +289,58 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final talking = ref.watch(conversationProvider).recent(now).isNotEmpty;
     final theme = Theme.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    final boloSize = listening ? math.min(width * 0.74, 300.0) : talking ? math.min(width * 0.42, 170.0) : math.min(width * 0.58, 240.0);
+    final compact = talking && !listening;
+    final roomy = MediaQuery.sizeOf(context).height > 700 && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    final boloSize = listening ? math.min(width * 0.74, 300.0) : compact ? math.min(width * 0.27, 108.0) : math.min(width * 0.58, 240.0);
+    _targetSize = boloSize;
     void toggleMic() {
       ref.read(voiceReplyProvider).stop(); // tapping interrupts Bolo's speech
       ref.read(captureControllerProvider.notifier).toggleListening();
     }
+
+    // What Bolo says about itself: its state, or the words it is hearing.
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      children: [
+        if (listening)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: MicLivePill(l.micLive, key: const ValueKey('micLive')),
+          ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 0 : Space.xxl),
+          child: Semantics(
+            liveRegion: true,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Text(
+                status,
+                key: ValueKey(status),
+                textAlign: compact ? TextAlign.start : TextAlign.center,
+                // The user's own words, as they are heard, are large.
+                style: listening && capture.transcript.isNotEmpty ? theme.textTheme.headlineSmall : theme.textTheme.titleMedium,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: Space.sm),
+        // While listening the language can't be changed: say which one it is
+        // and how to finish, instead of a greyed-out button.
+        if (listening)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
+            child: Text(
+              l.listeningHint(speechLanguageName(ref.watch(speechLocaleProvider))),
+              key: const ValueKey('listeningHint'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          )
+        else
+          SpeechLanguageChip(enabled: idle),
+      ],
+    );
 
     // Track the finger anywhere on the screen so Bolo can look at it.
     return Listener(
@@ -277,7 +354,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         SafeArea(
           child: Column(children: [
             Expanded(
-              child: CustomScrollView(slivers: [
+              child: CustomScrollView(controller: _scroll, slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.lg, 0),
@@ -293,50 +370,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 SliverToBoxAdapter(
                   child: Column(children: [
-                    const SizedBox(height: Space.md),
-                    ValueListenableBuilder<bool>(
-                      valueListenable: ref.watch(voiceReplyProvider).speaking,
-                      // Bolo: the icon's face and ribbon on glass; the robot
-                      // head stays in the tab bar and chat.
-                      builder: (context, speaking, _) => TweenAnimationBuilder<double>(
-                        // Bolo grows into place once when the app opens.
-                        tween: Tween(begin: boloSize * 0.8, end: boloSize),
-                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Motion.slow,
-                        curve: Motion.curve,
-                        builder: (context, size, _) => BoloOrb(
-                          key: const ValueKey('boloOrb'),
-                          expression: face(speaking),
-                          level: capture.level,
-                          semanticLabel: l.orbLabel,
-                          size: size,
-                          onTap: toggleMic,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: Space.sm),
-                    if (listening)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: MicLivePill(l.micLive, key: const ValueKey('micLive')),
-                      ),
+                    // Listening: the headline is gone, so Bolo keeps its place
+                    // instead of jumping to the top.
+                    SizedBox(height: listening && roomy ? Space.xxxl * 2 : Space.md),
+                    // Alone: Bolo in the middle, words below. In a conversation:
+                    // small, words beside it, and the page belongs to the reply.
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          child: Text(
-                            status,
-                            key: ValueKey(status),
-                            textAlign: TextAlign.center,
-                            // The user's own words, as they are heard, are large.
-                            style: listening && capture.transcript.isNotEmpty ? theme.textTheme.headlineSmall : theme.textTheme.titleMedium,
+                      padding: EdgeInsets.symmetric(horizontal: compact ? Space.lg : 0),
+                      child: Flex(
+                        direction: compact ? Axis.horizontal : Axis.vertical,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ValueListenableBuilder<bool>(
+                            valueListenable: ref.watch(voiceReplyProvider).speaking,
+                            // Bolo: the icon's face and ribbon on glass; the robot
+                            // head stays in the tab bar and chat.
+                            builder: (context, speaking, _) => TweenAnimationBuilder<double>(
+                              // Bolo grows into place once when the app opens.
+                              tween: Tween(begin: boloSize * 0.8, end: boloSize),
+                              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Motion.slow,
+                              curve: Motion.curve,
+                              onEnd: () {
+                                _settledSize = boloSize;
+                                _revealLastTurn();
+                              },
+                              builder: (context, size, _) => BoloOrb(
+                                key: const ValueKey('boloOrb'),
+                                expression: face(speaking),
+                                level: capture.level,
+                                semanticLabel: l.orbLabel,
+                                size: size,
+                                onTap: toggleMic,
+                              ),
+                            ),
                           ),
-                        ),
+                          SizedBox(width: compact ? Space.md : 0, height: compact ? 0 : Space.sm),
+                          if (compact) Expanded(child: words) else words,
+                        ],
                       ),
                     ),
-                    const SizedBox(height: Space.sm),
-                    SpeechLanguageChip(enabled: idle),
                     // After a speech error: retry or type.
                     if (!widget.privacy && idle && _speechFailures.contains(capture.message))
                       Padding(
@@ -359,6 +431,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // correct it) and Bolo's answers, readable after they're spoken.
                     ConversationView(
                       privacy: widget.privacy,
+                      lastTurnKey: _lastTurn,
                       editable: idle && capture.pending == null && capture.recordQuestion == null && capture.correction == null,
                       onEdit: (text) => _typeCommand(context, initial: text),
                     ),
@@ -462,7 +535,22 @@ class _HomeHeader extends ConsumerWidget {
           if (_briefing(l, lang, ref.watch(dailySummaryProvider)) case final line?)
             Padding(
               padding: const EdgeInsets.only(top: Space.xs + 2),
-              child: Text(line, key: const ValueKey('homeBriefing'), style: theme.textTheme.bodyLarge?.copyWith(color: muted)),
+              // It is about the day, so it opens the day.
+              child: Semantics(
+                button: true,
+                child: InkWell(
+                  key: const ValueKey('homeBriefingOpen'),
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  onTap: () => openFeature(context, ref, featureById(FeatureId.dailyPlanner)),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(children: [
+                      Expanded(child: Text(line, key: const ValueKey('homeBriefing'), style: theme.textTheme.bodyMedium?.copyWith(color: muted))),
+                      Icon(Icons.chevron_right_rounded, size: 20, color: muted),
+                    ]),
+                  ),
+                ),
+              ),
             ),
       ],
     ]);
@@ -667,6 +755,9 @@ class AppLanguageToggle extends ConsumerWidget {
   }
 }
 
+/// The speaking language's own name (never translated).
+String speechLanguageName(String localeId) => localeId == 'en-US' ? 'English' : 'বাংলা';
+
 /// Which language the microphone listens for. Separate from the app
 /// language: the English interface with Bangla speech is fine, and the
 /// other way round. Labelled with a mic so it isn't mistaken for the UI
@@ -679,7 +770,7 @@ class SpeechLanguageChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final id = ref.watch(speechLocaleProvider);
-    final name = id == 'en-US' ? 'English' : 'বাংলা';
+    final name = speechLanguageName(id);
     return ActionChip(
       key: const ValueKey('speechLanguageChip'),
       avatar: const Icon(Icons.mic_rounded, size: 18),

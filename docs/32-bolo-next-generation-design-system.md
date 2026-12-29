@@ -148,11 +148,11 @@ Curve: ease-out cubic. Motion only explains a change. **Idle means zero frames.*
 | 2 | Welcome | One page: Bolo, one privacy line, two languages. Warm in light. No permission requests |
 | 3 | Account | **Design only.** Needs accounts first. "Keep using Bolo without an account" is always equal in weight |
 | 4 | Home | Greeting and search, headline with a one-line briefing, Bolo, four labelled shortcuts, type or talk. Below: today's plan, then one quiet money line |
-| 5 | Conversation | Bolo shrinks so the words get the room. AI answers are labelled |
-| 6 | Voice | Same screen, focused: Bolo grows, everything else steps back, your words appear large |
+| 5 | Conversation | Bolo is small with its words beside it, so replies get the room. A new reply scrolls into view. AI answers are labelled |
+| 6 | Voice | Same screen, focused: Bolo grows, everything else steps back, your words appear large. One line says the language and how to finish |
 | 7 | States | § 32.7 |
 | 8 | Pairing | **Design only** (docs/31 § 31.7): hold the button, scan, check the code, name the room, choose what to share |
-| 9 | Bolo Home | Concept page with disabled controls and no invented values |
+| 9 | Bolo Home | Concept page: the shared signs as drawings, then disabled controls in three groups. No invented values |
 | 10 | Device privacy | **Design only:** shared items per device, activity, erase |
 | 11 | Plan | The user's own items first; "Coming" at the bottom |
 | 12 | Finance | Month total, owed to you and by you side by side, then the lists |

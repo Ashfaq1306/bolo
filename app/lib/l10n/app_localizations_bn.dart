@@ -2377,4 +2377,62 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get planGov3 => 'বাংলায় কাজ, সবার জন্য সহজ';
+
+  @override
+  String listeningHint(String language) {
+    return '$language শুনছি। বলা শেষ হলে থামুন, অথবা স্টপ চাপুন।';
+  }
+
+  @override
+  String get homeSignsTitle => 'অ্যাপে ও ঘরে একই সংকেত';
+
+  @override
+  String get homeSignsNote =>
+      'শুধু ছবি। বাঁয়ে এই অ্যাপের বলো, ডানে ডিভাইসে একই জিনিস যেমন দেখাবে।';
+
+  @override
+  String get homeSignReady => 'প্রস্তুত';
+
+  @override
+  String get homeSignReadyBody => 'ডিভাইসের আলো প্রায় নেভানো থাকবে।';
+
+  @override
+  String get homeSignListening => 'শুনছে';
+
+  @override
+  String get homeSignListeningBody =>
+      'ফিতার আলো জ্বলবে, আপনার কণ্ঠের সঙ্গে বদলাবে।';
+
+  @override
+  String get homeSignThinking => 'ভাবছে';
+
+  @override
+  String get homeSignThinkingBody => 'ফিতা ঘিরে একটা আলো ঘুরবে।';
+
+  @override
+  String get homeSignSpeaking => 'বলছে';
+
+  @override
+  String get homeSignSpeakingBody => 'ফিতার আলো ধীরে বাড়বে-কমবে।';
+
+  @override
+  String get homeSignNeedsYou => 'আপনার উত্তর চাই';
+
+  @override
+  String get homeSignNeedsYouBody => 'ফিতা হলদে-কমলা হবে।';
+
+  @override
+  String get homeSignMicOff => 'মাইক্রোফোন বন্ধ';
+
+  @override
+  String get homeSignMicOffBody => 'শুধু ডিভাইসে: আসল সুইচ থেকে লাল চিহ্ন।';
+
+  @override
+  String get homeGroupEveryday => 'প্রতিদিনের ব্যবহার';
+
+  @override
+  String get homeGroupPrivacy => 'গোপনীয়তা';
+
+  @override
+  String get homeGroupCare => 'ডিভাইসের যত্ন';
 }

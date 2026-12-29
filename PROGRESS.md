@@ -1,5 +1,16 @@
 # Progress
 
+## Unreleased: conversation and Bolo Home pass (2026-12-29) — widget-tested, not run on an emulator or phone
+
+Evolves the design pass below; same identity, same version number (1.9.0+14). Presentation only: no change to understanding, saving, data, permissions, dependencies, the feature registry or held-out sets.
+
+- **Conversation:** Bolo is small with its words beside it, so replies get the room. A new reply scrolls into view (its beginning, if longer than the screen).
+- **Listening:** Bolo keeps its place, and a line says which language it listens for and how to finish, instead of a greyed-out language button.
+- **Briefing:** tapping it opens the daily planner.
+- **Bolo Home (still a concept, `comingSoon`):** a table of drawings shows the same signs in the app and on the device (docs/31 § 31.9). The ten disabled controls are grouped: everyday, privacy, looking after it.
+
+**Checks (Flutter 3.47.7):** `flutter analyze` no issues; `flutter test` **778** passed (774 before this pass). **Not run:** `functions/` tests (no Node on this PC's path), Kotlin tests, `server/` tests, an APK build, TalkBack, any phone.
+
 ## Unreleased: ecosystem design pass (2026-12-29) — widget-tested, not run on an emulator or phone
 
 The founder's brief "Next-Level AI Ecosystem". Documents: audit (docs/30), Bolo Home device architecture (docs/31, a proposal), design system (docs/32), roadmap (docs/33). Version number unchanged (1.9.0+14).

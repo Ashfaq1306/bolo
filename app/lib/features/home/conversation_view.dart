@@ -17,7 +17,10 @@ import '../command/capture_controller.dart';
 /// idle). Over the lock screen ([privacy]) only Bolo's replies that don't
 /// come from the user's records are shown, and nothing can be edited.
 class ConversationView extends ConsumerWidget {
-  const ConversationView({super.key, required this.onEdit, this.privacy = false, this.editable = true, this.maxTurns = 4});
+  const ConversationView({super.key, required this.onEdit, this.privacy = false, this.editable = true, this.maxTurns = 4, this.lastTurnKey});
+
+  /// Put on the newest turn, so Home can bring it into view.
+  final GlobalKey? lastTurnKey;
 
   /// The pencil on the last thing the user said: correct and resend it.
   final void Function(String text) onEdit;
@@ -58,6 +61,7 @@ class ConversationView extends ConsumerWidget {
         for (var i = 0; i < shown.length; i++)
           _Bubble(
             key: ValueKey('turn$i'),
+            contentKey: i == shown.length - 1 ? lastTurnKey : null,
             turn: shown[i],
             label: shown[i].role == TurnRole.user ? l.heard : null,
             aiLabel: l.chatAiLabel,
@@ -73,7 +77,8 @@ class ConversationView extends ConsumerWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({super.key, required this.turn, required this.label, required this.editTooltip, required this.aiLabel, this.onEdit, this.continues = false});
+  const _Bubble({super.key, required this.turn, required this.label, required this.editTooltip, required this.aiLabel, this.onEdit, this.continues = false, this.contentKey});
+  final GlobalKey? contentKey;
   final String aiLabel;
   final ConversationTurn turn;
   final bool continues;
@@ -118,6 +123,7 @@ class _Bubble extends StatelessWidget {
       ]),
     );
     return Padding(
+      key: contentKey,
       padding: EdgeInsets.only(top: continues ? Space.xxs : Space.sm, bottom: Space.xxs),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,

@@ -4339,6 +4339,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Works in Bangla, easy for everyone'**
   String get planGov3;
+
+  /// No description provided for @listeningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening for {language}. Pause when you\'re done, or tap stop.'**
+  String listeningHint(String language);
+
+  /// No description provided for @homeSignsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The same signs, in the app and at home'**
+  String get homeSignsTitle;
+
+  /// No description provided for @homeSignsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawings only. Left: Bolo in this app. Right: how the device would show the same thing.'**
+  String get homeSignsNote;
+
+  /// No description provided for @homeSignReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get homeSignReady;
+
+  /// No description provided for @homeSignReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The device\'s light is almost off.'**
+  String get homeSignReadyBody;
+
+  /// No description provided for @homeSignListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get homeSignListening;
+
+  /// No description provided for @homeSignListeningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The ribbon lights up and follows your voice.'**
+  String get homeSignListeningBody;
+
+  /// No description provided for @homeSignThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get homeSignThinking;
+
+  /// No description provided for @homeSignThinkingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A light travels round the ribbon.'**
+  String get homeSignThinkingBody;
+
+  /// No description provided for @homeSignSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking'**
+  String get homeSignSpeaking;
+
+  /// No description provided for @homeSignSpeakingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The ribbon breathes slowly.'**
+  String get homeSignSpeakingBody;
+
+  /// No description provided for @homeSignNeedsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your answer'**
+  String get homeSignNeedsYou;
+
+  /// No description provided for @homeSignNeedsYouBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The ribbon turns amber.'**
+  String get homeSignNeedsYouBody;
+
+  /// No description provided for @homeSignMicOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone off'**
+  String get homeSignMicOff;
+
+  /// No description provided for @homeSignMicOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on the device: a red mark, from the real switch.'**
+  String get homeSignMicOffBody;
+
+  /// No description provided for @homeGroupEveryday.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyday'**
+  String get homeGroupEveryday;
+
+  /// No description provided for @homeGroupPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get homeGroupPrivacy;
+
+  /// No description provided for @homeGroupCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking after it'**
+  String get homeGroupCare;
 }
 
 class _AppLocalizationsDelegate

@@ -1171,5 +1171,30 @@
   "planGovWho": "For ministries, agencies and public services.",
   "planGov1": "Where data is kept is agreed in the contract",
   "planGov2": "A record of who did what, and when",
-  "planGov3": "Works in Bangla, easy for everyone"
+  "planGov3": "Works in Bangla, easy for everyone",
+  "listeningHint": "Listening for {language}. Pause when you're done, or tap stop.",
+  "@listeningHint": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSignsTitle": "The same signs, in the app and at home",
+  "homeSignsNote": "Drawings only. Left: Bolo in this app. Right: how the device would show the same thing.",
+  "homeSignReady": "Ready",
+  "homeSignReadyBody": "The device's light is almost off.",
+  "homeSignListening": "Listening",
+  "homeSignListeningBody": "The ribbon lights up and follows your voice.",
+  "homeSignThinking": "Thinking",
+  "homeSignThinkingBody": "A light travels round the ribbon.",
+  "homeSignSpeaking": "Speaking",
+  "homeSignSpeakingBody": "The ribbon breathes slowly.",
+  "homeSignNeedsYou": "Needs your answer",
+  "homeSignNeedsYouBody": "The ribbon turns amber.",
+  "homeSignMicOff": "Microphone off",
+  "homeSignMicOffBody": "Only on the device: a red mark, from the real switch.",
+  "homeGroupEveryday": "Everyday",
+  "homeGroupPrivacy": "Privacy",
+  "homeGroupCare": "Looking after it"
 }

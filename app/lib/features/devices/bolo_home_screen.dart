@@ -9,7 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../shell/feature_registry.dart';
 import '../shell/feature_widgets.dart';
 import '../voice/bolo_character.dart' show CharacterPose, FaceExpression, paintBoloFace;
-import '../voice/bolo_orb.dart' show BoloRibbon;
+import '../voice/bolo_orb.dart' show BoloOrb, BoloRibbon;
 
 /// You → Bolo Home: a concept of the dashboard for the physical assistant
 /// (docs/31, docs/32 § 32.5).
@@ -55,29 +55,53 @@ class BoloHomeScreen extends StatelessWidget {
               Text(l.homeDevicePairNote, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
             ]),
           ),
-          SectionHeader(l.homeDeviceControls),
-          Text(l.homeDeviceControlsNote, style: muted),
+          SectionHeader(l.homeSignsTitle),
+          Text(l.homeSignsNote, style: muted),
           const SizedBox(height: Space.md),
           BoloCard(
-            padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
             child: Column(children: [
-              for (final (i, (icon, label)) in [
-                (Icons.meeting_room_outlined, l.homeDeviceRoom),
-                (Icons.volume_up_outlined, l.homeDeviceVolume),
-                (Icons.record_voice_over_outlined, l.homeDeviceVoice),
-                (Icons.mic_none_rounded, l.homeDeviceMic),
-                (Icons.shield_outlined, l.homeDeviceShared),
-                (Icons.history_rounded, l.homeDeviceActivity),
-                (Icons.wifi_rounded, l.homeDeviceWifi),
-                (Icons.system_update_outlined, l.homeDeviceSoftware),
-                (Icons.restart_alt_rounded, l.homeDeviceRestart),
-                (Icons.delete_outline_rounded, l.homeDeviceRemove),
-              ].indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 56),
-                ListTile(enabled: false, leading: Icon(icon), title: Text(label)),
+              for (final (i, sign) in DeviceSign.values.indexed) ...[
+                if (i > 0) const Divider(height: Space.xl),
+                _SignRow(sign),
               ],
             ]),
           ),
+          SectionHeader(l.homeDeviceControls),
+          Text(l.homeDeviceControlsNote, style: muted),
+          const SizedBox(height: Space.md),
+          for (final (title, rows) in [
+            (l.homeGroupEveryday, [
+              (Icons.meeting_room_outlined, l.homeDeviceRoom),
+              (Icons.volume_up_outlined, l.homeDeviceVolume),
+              (Icons.record_voice_over_outlined, l.homeDeviceVoice),
+            ]),
+            (l.homeGroupPrivacy, [
+              (Icons.mic_none_rounded, l.homeDeviceMic),
+              (Icons.shield_outlined, l.homeDeviceShared),
+              (Icons.history_rounded, l.homeDeviceActivity),
+            ]),
+            (l.homeGroupCare, [
+              (Icons.wifi_rounded, l.homeDeviceWifi),
+              (Icons.system_update_outlined, l.homeDeviceSoftware),
+              (Icons.restart_alt_rounded, l.homeDeviceRestart),
+              (Icons.delete_outline_rounded, l.homeDeviceRemove),
+            ]),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.md),
+              child: BoloCard(
+                padding: const EdgeInsets.fromLTRB(Space.xs, Space.md, Space.xs, Space.xs),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                    child: Semantics(header: true, child: Text(title, style: theme.textTheme.titleSmall)),
+                  ),
+                  // Disabled, but still readable: the words are the content here.
+                  for (final (icon, label) in rows)
+                    ListTile(enabled: false, leading: Icon(icon), title: Text(label, style: TextStyle(color: theme.colorScheme.onSurfaceVariant))),
+                ]),
+              ),
+            ),
           SectionHeader(l.homeDevicePrinciples),
           BoloCard(
             child: Column(children: [
@@ -104,24 +128,87 @@ class BoloHomeScreen extends StatelessWidget {
   }
 }
 
+/// The states of docs/31 § 31.9 that the app and the device show the same way.
+/// [face] is the app's own state; the microphone switch exists only on a device.
+enum DeviceSign {
+  ready(FaceExpression.idle),
+  listening(FaceExpression.listening),
+  thinking(FaceExpression.thinking),
+  speaking(FaceExpression.speaking),
+  needsYou(FaceExpression.clarify),
+  micOff(null);
+
+  const DeviceSign(this.face);
+  final FaceExpression? face;
+
+  (String, String) text(AppLocalizations l) => switch (this) {
+        ready => (l.homeSignReady, l.homeSignReadyBody),
+        listening => (l.homeSignListening, l.homeSignListeningBody),
+        thinking => (l.homeSignThinking, l.homeSignThinkingBody),
+        speaking => (l.homeSignSpeaking, l.homeSignSpeakingBody),
+        needsYou => (l.homeSignNeedsYou, l.homeSignNeedsYouBody),
+        micOff => (l.homeSignMicOff, l.homeSignMicOffBody),
+      };
+}
+
+/// One state, drawn by the app's real Bolo and by the device drawing. Still
+/// pictures: nothing here is a live status.
+class _SignRow extends StatelessWidget {
+  const _SignRow(this.sign);
+  final DeviceSign sign;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (name, body) = sign.text(AppLocalizations.of(context));
+    final face = sign.face;
+    final pictures = Row(mainAxisSize: MainAxisSize.min, children: [
+      SizedBox.square(
+        dimension: 64,
+        child: face == null
+            ? Icon(Icons.remove_rounded, color: theme.colorScheme.outlineVariant)
+            : ExcludeSemantics(child: BoloOrb(expression: face, size: 64, level: 0.6, animate: false)),
+      ),
+      const SizedBox(width: Space.xs),
+      BoloHomeDrawing(size: 76, sign: sign),
+    ]);
+    final words = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(name, style: theme.textTheme.titleSmall),
+      Text(body, style: theme.textTheme.bodySmall),
+    ]);
+    // Large text: the words go below, or they would get one word per line.
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Align(alignment: AlignmentDirectional.centerStart, child: pictures), words]);
+    }
+    return Row(children: [pictures, const SizedBox(width: Space.md), Expanded(child: words)]);
+  }
+}
+
 /// A still drawing of the idea: a low fabric speaker with a dark glass top,
 /// Bolo's face, and the icon's ribbon as its light. Decorative (the page says
 /// in words that it is a concept).
 class BoloHomeDrawing extends StatelessWidget {
-  const BoloHomeDrawing({super.key, this.size = 220});
+  const BoloHomeDrawing({super.key, this.size = 220, this.sign});
   final double size;
+
+  /// Which state the ribbon and face show; null is the hero picture.
+  final DeviceSign? sign;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: RepaintBoundary(
-          child: CustomPaint(size: Size(size, size * 0.86), painter: _DevicePainter(Theme.of(context).brightness == Brightness.dark)),
+          child: CustomPaint(size: Size(size, size * 0.86), painter: _DevicePainter(Theme.of(context).brightness == Brightness.dark, sign)),
         ),
       );
 }
 
 class _DevicePainter extends CustomPainter {
-  _DevicePainter(this.dark);
+  _DevicePainter(this.dark, this.sign);
   final bool dark;
+  final DeviceSign? sign;
+
+  static const _unlit = Color(0xFF51466B);
+  static const _red = Color(0xFFE5344F);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -144,7 +231,16 @@ class _DevicePainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
     final band = Rect.fromCenter(center: Offset(w / 2, h * 0.66), width: w * 0.80, height: h * 0.34);
-    BoloRibbon.paint(canvas, band, front: false, glow: 0.8);
+    final pose = CharacterPose.target(sign?.face ?? FaceExpression.idle, 0, 0.6, null);
+    final colors = switch (sign) {
+      DeviceSign.ready => const [_unlit, _unlit, _unlit],
+      DeviceSign.micOff => const [_unlit, _red, _unlit],
+      _ => null,
+    };
+    final warm = sign == DeviceSign.needsYou ? 1.0 : 0.0;
+    final glow = colors == null ? 0.8 : 0.0;
+    void ribbon(bool front) => BoloRibbon.paint(canvas, band, front: front, colors: colors, warm: warm, orbit: pose.orbit, glow: glow);
+    ribbon(false);
 
     // Body: a soft fabric dome.
     final shape = RRect.fromRectAndCorners(
@@ -188,10 +284,10 @@ class _DevicePainter extends CustomPainter {
         ..strokeWidth = math.max(1, w * 0.007)
         ..color = BoloColors.violet.withValues(alpha: 0.7),
     );
-    paintBoloFace(canvas, glass.center - Offset(0, h * 0.02), w * 0.92, CharacterPose.target(FaceExpression.idle, 0, 0, null), 0, mirrored: false);
-    BoloRibbon.paint(canvas, band, front: true, glow: 0.8);
+    paintBoloFace(canvas, glass.center - Offset(0, h * 0.02), w * 0.92, pose, 0, mirrored: false);
+    ribbon(true);
   }
 
   @override
-  bool shouldRepaint(_DevicePainter old) => old.dark != dark;
+  bool shouldRepaint(_DevicePainter old) => old.dark != dark || old.sign != sign;
 }
