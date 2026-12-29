@@ -82,7 +82,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
-      - run: npm install -g firebase-tools
+      # Pinned: version 16 needs Java 25; the project uses Java 21.
+      - run: npm install -g firebase-tools@15.40.0
       - name: Security rules tests (Firestore emulator)
         working-directory: .
         run: firebase emulators:exec --only firestore --project demo-bolo "npm --prefix functions run test:rules"
