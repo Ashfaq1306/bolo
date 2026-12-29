@@ -159,6 +159,85 @@ class CharacterPose {
   }
 }
 
+/// Bolo's face (glowing eyes and mouth) centred on [v], for a figure of size
+/// [s]. Shared by the robot's visor and the glass sphere on Home, so Bolo has
+/// one face everywhere. [mirrored]: the canvas is flipped (the robot's head).
+void paintBoloFace(Canvas canvas, Offset v, double s, CharacterPose p, double t, {bool compact = false, bool mirrored = true}) {
+  final gaze = Offset((mirrored ? -1 : 1) * p.gazeX.clamp(-1.0, 1.0) * 0.028 * s, p.gazeY.clamp(-1.0, 1.0) * 0.02 * s);
+  final face = Paint()
+    ..color = BoloColors.faceGlow
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = s * (compact ? 0.04 : 0.03);
+  final glowA = 0.24 * (0.5 + 0.5 * p.glow);
+  final faceGlow = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = face.strokeWidth * 1.9;
+
+  final ew = 0.086 * s * p.eyeScale;
+  for (final side in const [-1.0, 1.0]) {
+    final eye = v + Offset(side * 0.092 * s, -0.022 * s) + gaze;
+    final total = p.eyeArc + p.eyeRound + p.eyeSad;
+    final wArc = total == 0 ? 0.0 : p.eyeArc / total;
+    final wRound = total == 0 ? 0.0 : p.eyeRound / total;
+    final wSad = total == 0 ? 0.0 : p.eyeSad / total;
+    final open = p.eyeOpen.clamp(0.06, 1.0);
+    // The icon's happy "∩" eyes.
+    if (wArc > 0.02) {
+      final arc = Rect.fromCenter(center: eye + Offset(0, ew * 0.25), width: ew, height: ew * 0.95 * open);
+      if (!compact) canvas.drawArc(arc, math.pi, math.pi, false, faceGlow..color = BoloColors.faceGlow.withValues(alpha: glowA * wArc));
+      canvas.drawArc(arc, math.pi, math.pi, false, face..color = BoloColors.faceGlow.withValues(alpha: wArc));
+    }
+    // Round attentive eyes.
+    if (wRound > 0.02) {
+      final r = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: eye + Offset(0, ew * 0.05), width: ew * 0.55, height: ew * 0.8 * open),
+        Radius.circular(ew * 0.3),
+      );
+      if (!compact) canvas.drawRRect(r.inflate(s * 0.012), Paint()..color = BoloColors.faceGlow.withValues(alpha: 0.22 * wRound));
+      canvas.drawRRect(r, Paint()..color = BoloColors.faceGlow.withValues(alpha: wRound));
+    }
+    // Apologetic eyes: outer ends droop.
+    if (wSad > 0.02) {
+      final inner = eye + Offset(-side * ew * 0.45, -0.008 * s);
+      final outer = eye + Offset(side * ew * 0.45, 0.014 * s);
+      canvas.drawLine(inner, outer, face..color = BoloColors.faceGlow.withValues(alpha: wSad));
+    }
+  }
+
+  // Mouth (or thinking dots).
+  final m = v + Offset(0, 0.072 * s) + gaze * 0.5;
+  final mouthAlpha = (1 - p.dots).clamp(0.0, 1.0);
+  if (mouthAlpha > 0.02) {
+    final mw = 0.055 * s * p.mouthWidth;
+    final curve = p.smile * 0.042 * s;
+    final upper = Path()
+      ..moveTo(m.dx - mw, m.dy)
+      ..quadraticBezierTo(m.dx, m.dy + curve, m.dx + mw, m.dy);
+    if (p.mouthOpen > 0.04) {
+      final open = Path()
+        ..moveTo(m.dx - mw, m.dy)
+        ..quadraticBezierTo(m.dx, m.dy + curve, m.dx + mw, m.dy)
+        ..quadraticBezierTo(m.dx, m.dy + curve + p.mouthOpen * 0.07 * s, m.dx - mw, m.dy)
+        ..close();
+      canvas.drawPath(open, Paint()..color = BoloColors.faceGlow.withValues(alpha: 0.9 * mouthAlpha));
+    }
+    if (!compact) canvas.drawPath(upper, faceGlow..color = BoloColors.faceGlow.withValues(alpha: glowA * mouthAlpha));
+    canvas.drawPath(upper, face..color = BoloColors.faceGlow.withValues(alpha: mouthAlpha));
+  }
+  if (p.dots > 0.02) {
+    for (var i = 0; i < 3; i++) {
+      final wave = 0.5 + 0.5 * math.sin(t * 6 - i * 0.9);
+      canvas.drawCircle(
+        m + Offset((i - 1) * 0.04 * s, -wave * 0.01 * s),
+        s * (compact ? 0.018 : 0.013),
+        Paint()..color = BoloColors.faceGlow.withValues(alpha: p.dots * (0.45 + 0.55 * wave)),
+      );
+    }
+  }
+}
+
 /// Bolo, drawn from the v1.8 app icon (`asset/app icon.png`): a glossy
 /// lavender-white helmet turned slightly to the right, its front a dark
 /// visor with a violet rim and glowing pale-cyan "∩ ∩" eyes and smile; a
@@ -600,79 +679,7 @@ class BoloCharacterPainter extends CustomPainter {
       );
     }
 
-    final gaze = Offset(-p.gazeX.clamp(-1.0, 1.0) * 0.028 * s, p.gazeY.clamp(-1.0, 1.0) * 0.02 * s);
-    final face = Paint()
-      ..color = BoloColors.faceGlow
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = s * (compact ? 0.04 : 0.03);
-    final glowA = 0.24 * (0.5 + 0.5 * p.glow);
-    final faceGlow = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = face.strokeWidth * 1.9;
-
-    final ew = 0.086 * s * p.eyeScale;
-    for (final side in const [-1.0, 1.0]) {
-      final eye = v + Offset(side * 0.092 * s, -0.022 * s) + gaze;
-      final total = p.eyeArc + p.eyeRound + p.eyeSad;
-      final wArc = total == 0 ? 0.0 : p.eyeArc / total;
-      final wRound = total == 0 ? 0.0 : p.eyeRound / total;
-      final wSad = total == 0 ? 0.0 : p.eyeSad / total;
-      final open = p.eyeOpen.clamp(0.06, 1.0);
-      // The icon's happy "∩" eyes.
-      if (wArc > 0.02) {
-        final arc = Rect.fromCenter(center: eye + Offset(0, ew * 0.25), width: ew, height: ew * 0.95 * open);
-        if (!compact) canvas.drawArc(arc, math.pi, math.pi, false, faceGlow..color = BoloColors.faceGlow.withValues(alpha: glowA * wArc));
-        canvas.drawArc(arc, math.pi, math.pi, false, face..color = BoloColors.faceGlow.withValues(alpha: wArc));
-      }
-      // Round attentive eyes.
-      if (wRound > 0.02) {
-        final r = RRect.fromRectAndRadius(
-          Rect.fromCenter(center: eye + Offset(0, ew * 0.05), width: ew * 0.55, height: ew * 0.8 * open),
-          Radius.circular(ew * 0.3),
-        );
-        if (!compact) canvas.drawRRect(r.inflate(s * 0.012), Paint()..color = BoloColors.faceGlow.withValues(alpha: 0.22 * wRound));
-        canvas.drawRRect(r, Paint()..color = BoloColors.faceGlow.withValues(alpha: wRound));
-      }
-      // Apologetic eyes: outer ends droop.
-      if (wSad > 0.02) {
-        final inner = eye + Offset(-side * ew * 0.45, -0.008 * s);
-        final outer = eye + Offset(side * ew * 0.45, 0.014 * s);
-        canvas.drawLine(inner, outer, face..color = BoloColors.faceGlow.withValues(alpha: wSad));
-      }
-    }
-
-    // Mouth (or thinking dots).
-    final m = v + Offset(0, 0.072 * s) + gaze * 0.5;
-    final mouthAlpha = (1 - p.dots).clamp(0.0, 1.0);
-    if (mouthAlpha > 0.02) {
-      final mw = 0.055 * s * p.mouthWidth;
-      final curve = p.smile * 0.042 * s;
-      final upper = Path()
-        ..moveTo(m.dx - mw, m.dy)
-        ..quadraticBezierTo(m.dx, m.dy + curve, m.dx + mw, m.dy);
-      if (p.mouthOpen > 0.04) {
-        final open = Path()
-          ..moveTo(m.dx - mw, m.dy)
-          ..quadraticBezierTo(m.dx, m.dy + curve, m.dx + mw, m.dy)
-          ..quadraticBezierTo(m.dx, m.dy + curve + p.mouthOpen * 0.07 * s, m.dx - mw, m.dy)
-          ..close();
-        canvas.drawPath(open, Paint()..color = BoloColors.faceGlow.withValues(alpha: 0.9 * mouthAlpha));
-      }
-      if (!compact) canvas.drawPath(upper, faceGlow..color = BoloColors.faceGlow.withValues(alpha: glowA * mouthAlpha));
-      canvas.drawPath(upper, face..color = BoloColors.faceGlow.withValues(alpha: mouthAlpha));
-    }
-    if (p.dots > 0.02) {
-      for (var i = 0; i < 3; i++) {
-        final wave = 0.5 + 0.5 * math.sin(t * 6 - i * 0.9);
-        canvas.drawCircle(
-          m + Offset((i - 1) * 0.04 * s, -wave * 0.01 * s),
-          s * (compact ? 0.018 : 0.013),
-          Paint()..color = BoloColors.faceGlow.withValues(alpha: p.dots * (0.45 + 0.55 * wave)),
-        );
-      }
-    }
+    paintBoloFace(canvas, v, s, p, t, compact: compact);
   }
 
   // ---------------- icon details: sparks, question, microphone ----------------

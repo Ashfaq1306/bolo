@@ -82,15 +82,22 @@ void main() {
     });
   });
 
-  group('Light theme: lavender-tinted, not plain white with purple buttons', () {
+  // Changed on 2026-12-29 by the founder's brief (docs/32 § 32.2): the page is
+  // warm ivory (it was lavender) and cards are warm paper (they were white).
+  group('Light theme: warm ivory page, lavender secondary surfaces', () {
     final s = BoloTheme.light().colorScheme;
-    test('the page and the secondary surfaces carry a lavender tint', () {
-      for (final c in [s.surface, s.surfaceContainer, s.surfaceContainerHigh]) {
+    test('the page is warm, the secondary surfaces carry a lavender tint', () {
+      for (final c in [s.surface, s.surfaceContainerLowest]) {
+        final hsv = HSVColor.fromColor(c);
+        expect(hsv.hue, inInclusiveRange(25, 60), reason: '$c');
+        expect(hsv.saturation, inInclusiveRange(0.005, 0.06), reason: 'soft, not yellow: $c');
+      }
+      for (final c in [s.surfaceContainer, s.surfaceContainerHigh]) {
         final hsv = HSVColor.fromColor(c);
         expect(hsv.hue, inInclusiveRange(250, 300), reason: '$c');
         expect(hsv.saturation, greaterThan(0.01), reason: '$c');
       }
-      expect(s.surfaceContainerLowest, Colors.white, reason: 'cards stay white for depth');
+      expect(s.surfaceContainerLowest.computeLuminance(), greaterThan(s.surface.computeLuminance()), reason: 'cards are lighter than the page');
     });
   });
 

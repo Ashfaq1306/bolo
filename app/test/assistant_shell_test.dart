@@ -83,7 +83,7 @@ void main() {
       expect(count(ShellTab.plan), 10);
       expect(count(ShellTab.finance), 11); // + Money SMS (v1.4)
       expect(count(ShellTab.explore), 43); // + Phone control (7, v1.4) + find phone, type by voice, several actions (v1.5)
-      expect(count(ShellTab.you), 15); // + Phone access (v1.4)
+      expect(count(ShellTab.you), 16); // + Phone access (v1.4) + Bolo Home (concept)
       // Explore lists every group that belongs to it.
       expect(ExploreScreen.groups.toSet(), {for (final g in FeatureGroup.values) if (g.tab == ShellTab.explore) g});
     });
@@ -374,8 +374,14 @@ void main() {
       final container = await pumpShell(tester);
       await tester.tap(find.byKey(const ValueKey('nav-explore')));
       await tester.pumpAndSettle();
+      // What is only planned is folded under what works (docs/32 § 32.10).
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('comingTile-everyday')), 200,
+          scrollable: find.descendant(of: find.byKey(const ValueKey('exploreList')), matching: find.byType(Scrollable)).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('comingTile-everyday')));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.byKey(const ValueKey('feature-translation')), 200,
-          scrollable: find.descendant(of: find.byKey(const ValueKey('exploreList')), matching: find.byType(Scrollable)));
+          scrollable: find.descendant(of: find.byKey(const ValueKey('exploreList')), matching: find.byType(Scrollable)).first);
       // scrollUntilVisible scrolls the tile into view but doesn't lay out the
       // new frame; tap where the tile is now, not where it was.
       await tester.pumpAndSettle();

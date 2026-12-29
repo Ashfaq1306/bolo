@@ -19,13 +19,16 @@ import 'local_finance.dart';
 
 /// Expenses for the month plus the receivable/payable ledger.
 class MoneyScreen extends ConsumerWidget {
-  const MoneyScreen({super.key, this.title, this.header});
+  const MoneyScreen({super.key, this.title, this.header, this.footer});
 
   /// Shown as the app-bar title instead of the default (the shell's tab name).
   final String? title;
 
-  /// Shown above the screen's own content (the shell's "Coming to Bolo" strip).
+  /// Shown above the screen's own content (the tab's tools).
   final Widget? header;
+
+  /// Shown below it (the shell's "Coming to Bolo" strip).
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -187,6 +190,31 @@ class MoneyScreen extends ConsumerWidget {
             label: Text(l.addManually),
           ),
         ),
+        // Both totals side by side, then the entries.
+        if (ledger.isNotEmpty) ...[
+          Row(children: [
+            Expanded(
+              child: StatTile(
+                key: const ValueKey('totalToReceive'),
+                label: l.toReceive,
+                value: Money.format(summary.toReceivePoisha, languageCode: lang),
+                icon: Icons.call_received_rounded,
+                color: context.palette.receive,
+              ),
+            ),
+            const SizedBox(width: Space.md),
+            Expanded(
+              child: StatTile(
+                key: const ValueKey('totalToPay'),
+                label: l.toPay,
+                value: Money.format(summary.toPayPoisha, languageCode: lang),
+                icon: Icons.call_made_rounded,
+                color: context.palette.pay,
+              ),
+            ),
+          ]),
+          const SizedBox(height: Space.md),
+        ],
         if (ledger.isEmpty)
           BoloCard(
             child: Text(l.noLedger, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -231,6 +259,7 @@ class MoneyScreen extends ConsumerWidget {
               ),
             ),
           ),
+        if (footer != null) ...[const SizedBox(height: Space.xxl), footer!],
       ]),
     );
   }

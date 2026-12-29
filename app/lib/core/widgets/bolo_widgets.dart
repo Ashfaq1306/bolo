@@ -232,3 +232,56 @@ class InfoBanner extends StatelessWidget {
     );
   }
 }
+
+/// One place in a list of places (You): icon, name, and one line saying what
+/// is inside, so nothing is hidden behind a vague title.
+class SettingsRow extends StatelessWidget {
+  const SettingsRow({super.key, required this.icon, required this.title, this.subtitle, this.color, this.badge, required this.onTap});
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Color? color;
+
+  /// A status label under the text (from the feature registry).
+  final Widget? badge;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs),
+        leading: IconBadge(icon, color: color, size: 40),
+        title: Text(title),
+        subtitle: subtitle == null && badge == null
+            ? null
+            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (subtitle != null) Text(subtitle!),
+                if (badge != null) Padding(padding: const EdgeInsets.only(top: Space.xs + 2), child: badge),
+              ]),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
+      );
+}
+
+/// "Microphone is on": shown whenever the app is listening. A dot and words,
+/// never colour alone; the same sign a Bolo device would use (docs/32).
+class MicLivePill extends StatelessWidget {
+  const MicLivePill(this.label, {super.key});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final live = context.palette.live;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs + 1),
+      decoration: ShapeDecoration(
+        color: live.withValues(alpha: 0.12),
+        shape: StadiumBorder(side: BorderSide(color: live.withValues(alpha: 0.5))),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: live, shape: BoxShape.circle)),
+        const SizedBox(width: Space.sm),
+        Flexible(child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurface))),
+      ]),
+    );
+  }
+}

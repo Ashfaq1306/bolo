@@ -7,16 +7,21 @@ import '../../core/dhaka_time.dart';
 import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/bolo_aurora.dart';
 import '../../core/widgets/bolo_card.dart';
 import '../../core/widgets/bolo_widgets.dart';
+import '../../core/bangla_digits.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/feature_registry.dart';
+import '../shell/feature_text.dart';
 import '../shell/feature_widgets.dart';
 import '../assistant/assistant_actions.dart';
 import '../assistant/assistant_settings.dart';
 import '../assistant/conversation/conversation_context.dart';
 import '../assistant/conversation/follow_up.dart';
 import '../assistant/device_bridge.dart';
+import '../assistant/profile/user_profile.dart';
+import '../explore/feature_search.dart';
 import '../assistant/unlock_gate.dart';
 import '../assistant/tools/run_tool.dart';
 import '../command/capture_controller.dart';
@@ -25,6 +30,7 @@ import '../command/on_device_parser.dart' show replyLanguage;
 import '../command/parsed_command.dart';
 import '../command/spoken_summary.dart';
 import '../receipt/scan_flow.dart';
+import '../summary/daily_summary.dart';
 import '../voice/face_mood.dart';
 import '../records/models.dart';
 import '../voice/bolo_character.dart';
@@ -245,8 +251,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       CapturePhase.idle => capture.message != CaptureMessage.none ? _message(l, capture.message) : l.tapToSpeak(name),
     };
     final idle = capture.phase == CapturePhase.idle;
+    final listening = capture.phase == CapturePhase.listening;
+    // Bolo's place on the screen (docs/32 § 32.9): large on its own, larger
+    // while it listens (everything else steps back), and small once there is a
+    // conversation to read. Thinking changes nothing: a typed sentence thinks
+    // for a moment only, and the page must not jump.
+    final talking = ref.watch(conversationProvider).recent(now).isNotEmpty;
     final theme = Theme.of(context);
     final width = MediaQuery.sizeOf(context).width;
+    final boloSize = listening ? math.min(width * 0.74, 300.0) : talking ? math.min(width * 0.42, 170.0) : math.min(width * 0.58, 240.0);
     void toggleMic() {
       ref.read(voiceReplyProvider).stop(); // tapping interrupts Bolo's speech
       ref.read(captureControllerProvider.notifier).toggleListening();
@@ -260,7 +273,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onPointerUp: (_) => _pointer.value = null,
       onPointerCancel: (_) => _pointer.value = null,
       child: Stack(children: [
-        const Positioned.fill(child: _NightSky()),
+        const Positioned.fill(child: BoloAurora()),
         SafeArea(
           child: Column(children: [
             Expanded(
@@ -268,31 +281,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.lg, 0),
-                    child: Builder(builder: (context) {
-                      final heading = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('$greeting · ${DhakaTime.formatDate(now, lang)}',
-                            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                        // Large text: the headline is left out so Bolo stays in view.
-                        if (MediaQuery.textScalerOf(context).scale(1) <= 1.3) ...[
-                          const SizedBox(height: Space.xxs),
-                          Text(l.homeHeadline,
-                              key: const ValueKey('homeHeadline'),
-                              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.15)),
-                        ],
-                      ]);
-                      // The app (UI) language. Same provider as Settings → App
-                      // language. (Until v1.2.1 this button silently changed the
-                      // speech recognizer instead, so the UI never switched.)
-                      // Narrow phone with large text: the toggle goes below.
-                      final narrow = width / MediaQuery.textScalerOf(context).scale(1) < 300;
-                      return narrow
-                          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              heading,
-                              const SizedBox(height: Space.sm),
-                              const AppLanguageToggle(),
-                            ])
-                          : Row(children: [Expanded(child: heading), const AppLanguageToggle()]);
-                    }),
+                    child: _HomeHeader(
+                      greeting: greeting,
+                      now: now,
+                      // Large text: the headline is left out so Bolo stays in
+                      // view. So is it once a conversation has started.
+                      headline: !listening && !talking && MediaQuery.textScalerOf(context).scale(1) <= 1.3,
+                      privacy: widget.privacy,
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -300,18 +296,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     const SizedBox(height: Space.md),
                     ValueListenableBuilder<bool>(
                       valueListenable: ref.watch(voiceReplyProvider).speaking,
-                      // v1.9: Bolo's voice is the glass orb; the robot stays
-                      // its face in the tab bar and chat.
-                      builder: (context, speaking, _) => BoloOrb(
-                        key: const ValueKey('boloOrb'),
-                        expression: face(speaking),
-                        level: capture.level,
-                        semanticLabel: l.orbLabel,
-                        size: math.min(width * 0.62, 260),
-                        onTap: toggleMic,
+                      // Bolo: the icon's face and ribbon on glass; the robot
+                      // head stays in the tab bar and chat.
+                      builder: (context, speaking, _) => TweenAnimationBuilder<double>(
+                        // Bolo grows into place once when the app opens.
+                        tween: Tween(begin: boloSize * 0.8, end: boloSize),
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Motion.slow,
+                        curve: Motion.curve,
+                        builder: (context, size, _) => BoloOrb(
+                          key: const ValueKey('boloOrb'),
+                          expression: face(speaking),
+                          level: capture.level,
+                          semanticLabel: l.orbLabel,
+                          size: size,
+                          onTap: toggleMic,
+                        ),
                       ),
                     ),
                     const SizedBox(height: Space.sm),
+                    if (listening)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Space.sm),
+                        child: MicLivePill(l.micLive, key: const ValueKey('micLive')),
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
                       child: Semantics(
@@ -322,7 +329,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             status,
                             key: ValueKey(status),
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium,
+                            // The user's own words, as they are heard, are large.
+                            style: listening && capture.transcript.isNotEmpty ? theme.textTheme.headlineSmall : theme.textTheme.titleMedium,
                           ),
                         ),
                       ),
@@ -354,16 +362,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       editable: idle && capture.pending == null && capture.recordQuestion == null && capture.correction == null,
                       onEdit: (text) => _typeCommand(context, initial: text),
                     ),
-                    if (!widget.privacy && idle) SuggestedPrompts(onPick: (text) => _typeCommand(context, initial: text)),
+                    if (!widget.privacy && !listening && !talking) const HomeShortcuts(),
+                    if (!widget.privacy && idle && !talking) SuggestedPrompts(onPick: (text) => _typeCommand(context, initial: text)),
                   ]),
                 ),
-                if (!widget.privacy) ...[
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: Text(l.yourActivity, key: const ValueKey('yourActivity'), style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                  ),
+                if (!widget.privacy && !listening) ...[
                   const SliverPadding(
                     padding: EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
                     sliver: SliverToBoxAdapter(child: TodaySummaryView()),
@@ -381,7 +384,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ),
                   ),
-                ] else
+                ] else if (widget.privacy)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(Space.xxl),
@@ -395,7 +398,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _Composer(
                 hint: l.homeComposerHint(name),
                 enabled: idle,
-                listening: capture.phase == CapturePhase.listening,
+                listening: listening,
                 onType: () => _typeCommand(context),
                 onScan: () => scanReceiptFlow(context, ref),
                 onMic: toggleMic,
@@ -405,6 +408,132 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ]),
     );
   }
+}
+
+/// The top of Home: greeting, search and language, then the headline and
+/// Bolo's one-line briefing about the user's real day (nothing planned: no
+/// line). On the lock screen only the greeting and the language.
+class _HomeHeader extends ConsumerWidget {
+  const _HomeHeader({required this.greeting, required this.now, required this.headline, required this.privacy});
+  final String greeting;
+  final DateTime now;
+  final bool headline;
+  final bool privacy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final name = privacy ? null : ref.watch(userProfileProvider).name;
+    final hello = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(name == null ? greeting : '$greeting, $name', style: theme.textTheme.titleMedium),
+      Text(DhakaTime.formatDate(now, lang), style: theme.textTheme.bodySmall),
+    ]);
+    // The app (UI) language. Same provider as Settings → App language.
+    // (Until v1.2.1 this button silently changed the speech recognizer
+    // instead, so the UI never switched.)
+    final controls = Row(mainAxisSize: MainAxisSize.min, children: [
+      if (!privacy) ...[
+        IconButton.outlined(
+          key: const ValueKey('homeSearch'),
+          tooltip: l.searchHint,
+          onPressed: () => FeatureSearchScreen.show(context),
+          icon: const Icon(Icons.search_rounded),
+        ),
+        const SizedBox(width: Space.xs),
+      ],
+      const AppLanguageToggle(),
+    ]);
+    // Narrow phone or large text: the controls go below.
+    final narrow = MediaQuery.sizeOf(context).width / MediaQuery.textScalerOf(context).scale(1) < 340;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (narrow) ...[
+        hello,
+        const SizedBox(height: Space.sm),
+        FittedBox(fit: BoxFit.scaleDown, child: controls),
+      ] else
+        Row(children: [Expanded(child: hello), controls]),
+      if (headline) ...[
+        const SizedBox(height: Space.lg),
+        Text(l.homeHeadline, key: const ValueKey('homeHeadline'), style: theme.textTheme.displaySmall?.copyWith(height: 1.15)),
+        if (!privacy)
+          if (_briefing(l, lang, ref.watch(dailySummaryProvider)) case final line?)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xs + 2),
+              child: Text(line, key: const ValueKey('homeBriefing'), style: theme.textTheme.bodyLarge?.copyWith(color: muted)),
+            ),
+      ],
+    ]);
+  }
+
+  String? _briefing(AppLocalizations l, String lang, DailySummary s) {
+    final count = s.remindersToday.length + s.tasksDueOrOverdue.length;
+    if (count == 0) return null;
+    final planned = count == 1 ? l.homeBriefingOne : l.homeBriefingMany(localDigits('$count', lang));
+    final ahead = s.remindersToday.where((r) => r.remindAt.isAfter(now)).toList()..sort((a, b) => a.remindAt.compareTo(b.remindAt));
+    if (ahead.isEmpty) return planned;
+    return '$planned ${l.homeBriefingNext(ahead.first.title, DhakaTime.formatTime(ahead.first.remindAt, lang))}';
+  }
+}
+
+/// Four labelled ways in, right under Bolo. The last one is everything.
+class HomeShortcuts extends ConsumerWidget {
+  const HomeShortcuts({super.key});
+
+  static const features = [FeatureId.dailyPlanner, FeatureId.notes, FeatureId.budgets];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final palette = context.palette;
+    final colors = [palette.accent, palette.spark, palette.sky];
+    final items = [
+      for (final (i, id) in features.indexed)
+        _Shortcut(key: ValueKey('shortcut-${id.name}'), icon: featureById(id).icon, label: featureName(l, id), color: colors[i], onTap: () => openFeature(context, ref, featureById(id))),
+      _Shortcut(
+        key: const ValueKey('shortcut-all'),
+        icon: Icons.apps_rounded,
+        label: l.homeAllFunctions,
+        color: palette.live,
+        onTap: () => ref.read(shellTabProvider.notifier).select(ShellTab.explore),
+      ),
+    ];
+    final columns = MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 4;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.md, Space.lg, Space.md, 0),
+      child: Column(children: [
+        for (var i = 0; i < items.length; i += columns)
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final s in items.sublist(i, i + columns)) Expanded(child: s)]),
+      ]),
+    );
+  }
+}
+
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({super.key, required this.icon, required this.label, required this.color, required this.onTap});
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Radii.lg),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.sm),
+            child: Column(children: [
+              IconBadge(icon, color: color, size: 52),
+              const SizedBox(height: Space.sm),
+              Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium),
+            ]),
+          ),
+        ),
+      );
 }
 
 /// The bar at the bottom of Home: a field that opens the type box, the
@@ -652,7 +781,9 @@ class SuggestedPrompts extends StatelessWidget {
   }
 }
 
-/// The Today summary cards (computed on-device, docs/03 § F9).
+/// Today on Home (computed on-device, docs/03 § F9): what is planned first,
+/// then one quiet line about spending that opens Finance. What the user is
+/// owed and owes lives in Finance, not on the first screen.
 class TodaySummaryView extends ConsumerWidget {
   const TodaySummaryView({super.key});
 
@@ -662,26 +793,14 @@ class TodaySummaryView extends ConsumerWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final s = ref.watch(dailySummaryProvider);
     final theme = Theme.of(context);
-
     final palette = context.palette;
-
-    Widget stat(String label, int poisha, Color color, IconData icon) =>
-        Expanded(child: StatTile(label: label, value: Money.format(poisha, languageCode: lang), icon: icon, color: color));
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    Widget time(Reminder r) => Text(DhakaTime.formatTime(r.remindAt, lang),
+        style: theme.textTheme.labelLarge?.copyWith(color: palette.spark, fontFeatures: BoloTheme.numberFeatures));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionHeader(l.todayTitle, icon: Icons.wb_sunny_outlined, color: palette.spark, padding: const EdgeInsets.fromLTRB(0, Space.lg, 0, Space.md)),
-      Row(children: [
-        stat(l.spentToday, s.spentTodayPoisha, palette.sky, Icons.today_rounded),
-        const SizedBox(width: Space.md),
-        stat(l.spentMonth, s.spentMonthPoisha, palette.accent, Icons.calendar_month_rounded),
-      ]),
-      const SizedBox(height: Space.md),
-      Row(children: [
-        stat(l.toReceive, s.toReceivePoisha, palette.receive, Icons.call_received_rounded),
-        const SizedBox(width: Space.md),
-        stat(l.toPay, s.toPayPoisha, palette.pay, Icons.call_made_rounded),
-      ]),
-      const SizedBox(height: Space.md),
+      SectionHeader(l.todayTitle, padding: const EdgeInsets.fromLTRB(Space.xs, Space.lg, 0, Space.sm)),
       if (s.remindersToday.isEmpty && s.tasksDueOrOverdue.isEmpty)
         BoloCard(
           child: Row(children: [
@@ -695,95 +814,48 @@ class TodaySummaryView extends ConsumerWidget {
             ),
           ]),
         )
-      else ...[
-        if (s.remindersToday.isNotEmpty)
-          BoloCard(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
+      else
+        BoloCard(
+          padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
+          child: Column(children: [
+            for (final r in s.remindersToday)
+              ListTile(
+                leading: IconBadge(Icons.alarm_rounded, color: palette.spark),
+                title: Text(r.title),
+                // Large text: the time goes below, or it would fill the row.
+                subtitle: large ? time(r) : null,
+                trailing: large ? null : time(r),
+              ),
+            if (s.remindersToday.isNotEmpty && s.tasksDueOrOverdue.isNotEmpty) const Divider(height: 1, indent: 64),
+            for (final t in s.tasksDueOrOverdue)
+              CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                value: false,
+                title: Text(t.title),
+                subtitle: Text(DhakaTime.formatDate(t.dueAt!, lang)),
+                onChanged: (_) => ref.read(recordsRepositoryProvider).setTaskDone(t.id, true),
+              ),
+          ]),
+        ),
+      const SizedBox(height: Space.md),
+      BoloCard(
+        key: const ValueKey('homeSpending'),
+        onTap: () => ref.read(shellTabProvider.notifier).select(ShellTab.finance),
+        child: Row(children: [
+          IconBadge(Icons.account_balance_wallet_outlined, color: palette.sky),
+          const SizedBox(width: Space.md),
+          Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SectionHeader(l.remindersToday, icon: Icons.alarm_rounded, color: palette.spark, padding: const EdgeInsets.only(bottom: Space.xs)),
-              for (final r in s.remindersToday)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(r.title),
-                  trailing: Text(DhakaTime.formatTime(r.remindAt, lang),
-                      style: theme.textTheme.labelLarge?.copyWith(color: palette.spark, fontFeatures: BoloTheme.numberFeatures)),
-                ),
+              Text(l.homeSpentTitle, style: theme.textTheme.titleSmall),
+              Text(
+                l.homeSpentLine(Money.format(s.spentTodayPoisha, languageCode: lang), Money.format(s.spentMonthPoisha, languageCode: lang)),
+                style: muted?.copyWith(fontFeatures: BoloTheme.numberFeatures),
+              ),
             ]),
           ),
-        if (s.remindersToday.isNotEmpty && s.tasksDueOrOverdue.isNotEmpty) const SizedBox(height: Space.md),
-        if (s.tasksDueOrOverdue.isNotEmpty)
-          BoloCard(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SectionHeader(l.dueTasks, icon: Icons.task_alt_rounded, color: palette.accent, padding: const EdgeInsets.only(bottom: Space.xs)),
-              for (final t in s.tasksDueOrOverdue)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: false,
-                  title: Text(t.title),
-                  subtitle: Text(DhakaTime.formatDate(t.dueAt!, lang)),
-                  onChanged: (_) => ref.read(recordsRepositoryProvider).setTaskDone(t.id, true),
-                ),
-            ]),
-          ),
-      ],
+          Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
+        ]),
+      ),
     ]);
   }
-}
-
-/// Bolo's aura behind Home (v1.8): a soft violet light where Bolo sits, a
-/// faint magenta lift at the lower left (the icon's ribbon) and, in the dark
-/// theme only, a few fine stars. Painted once (no animation), so it costs
-/// nothing while the screen is idle.
-class _NightSky extends StatelessWidget {
-  const _NightSky();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final stars = palette.stars.a == 0 ? null : palette.stars;
-    return IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _SkyPainter(palette.heroGlow, stars))));
-  }
-}
-
-class _SkyPainter extends CustomPainter {
-  _SkyPainter(this.glow, this.stars);
-  final Color glow;
-  final Color? stars;
-  static final _points = List.generate(18, (i) {
-    final r = math.Random(i * 7919);
-    return (r.nextDouble(), r.nextDouble() * 0.45, r.nextDouble()); // x, y (upper part), brightness
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final dark = stars != null;
-    // Violet aura behind Bolo.
-    final aura = Rect.fromCircle(center: Offset(size.width / 2, size.height * 0.22), radius: size.width * 0.8);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..shader = RadialGradient(colors: [glow.withValues(alpha: dark ? 0.24 : 0.3), glow.withValues(alpha: 0)]).createShader(aura),
-    );
-    // The ribbon's magenta, low and faint.
-    final lift = Rect.fromCircle(center: Offset(size.width * 0.05, size.height * 0.62), radius: size.width * 0.7);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = RadialGradient(colors: [
-          BoloColors.magenta.withValues(alpha: dark ? 0.07 : 0.06),
-          BoloColors.magenta.withValues(alpha: 0),
-        ]).createShader(lift),
-    );
-    final c = stars;
-    if (c == null) return;
-    final p = Paint();
-    for (final (x, y, b) in _points) {
-      p.color = c.withValues(alpha: 0.08 + b * 0.26);
-      canvas.drawCircle(Offset(x * size.width, y * size.height), 0.5 + b * 0.8, p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SkyPainter old) => old.glow != glow || old.stars != stars;
 }

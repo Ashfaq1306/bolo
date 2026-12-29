@@ -56,11 +56,13 @@ Honesty rules (enforced by tests in `test/assistant_shell_test.dart`):
 - A tab's strip never lists something that works on that tab.
 - Permissions are listed for information only; Bolo never requests one because a section is visible.
 
+**Finding things (2026-12-29):** Explore lists all 80 capabilities by area, working ones as tiles and planned ones folded. The search (Home and Explore) finds functions and settings, not records, by Bangla, English or Banglish words, on the phone (`feature_search.dart`). A new capability needs its everyday words there.
+
 Changing a status is a product decision: update this table and `CAPABILITY_MATRIX.md` in the same change.
 
-## 16.5 Capability matrix (generated from the registry, 2026-12-06, v1.5)
+## 16.5 Capability matrix (from the registry, 2026-12-29: v1.5 list + Bolo Home concept)
 
-45 available · 2 need setup · 32 coming soon · 0 beta · 0 unavailable (79 total).
+45 available · 2 need setup · 33 coming soon · 0 beta · 0 unavailable (80 total).
 
 **Plan**
 
@@ -179,9 +181,10 @@ Changing a status is a product decision: update this table and `CAPABILITY_MATRI
 | `security_privacy` | Privacy and security | ✅ Available | You tab | — |
 | `account` | Account | ✅ Available | You tab | — |
 | `about` | About Bolo | ✅ Available | You tab | — |
+| `bolo_home` | Bolo Home (physical device, docs/31) | ⏳ Coming soon | Concept page: every control disabled, no values, says no device exists | — |
 | `personality` | Assistant style | ⏳ Coming soon | Info page | — |
 | `connected_services` | Connected services | ⏳ Coming soon | Info page | — |
-| `plans` | Plans | ⏳ Coming soon | Info page | — |
+| `plans` | Plans | ⏳ Coming soon | Concept page: Free (today) and the intended Premium, Business and Government plans; no price, nothing to buy | — |
 | `data_management` | Backup & restore (v1.5) | ✅ Available | Own screen (from its tab) | — (Android's file picker) |
 | `help` | Help and support | ⏳ Coming soon | Info page | — |
 | `phone_access` | Phone access (v1.4) | ✅ Available | Own screen (from its tab) | — (it is where each one is allowed) |

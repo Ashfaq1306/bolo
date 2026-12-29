@@ -183,6 +183,8 @@ enum FeatureId {
   account,
   dataManagement,
   phoneAccess,
+  // Ecosystem (docs/31): the physical assistant. Nothing is built yet.
+  boloHome,
 }
 
 @immutable
@@ -348,6 +350,7 @@ const List<BoloFeature> featureRegistry = [
   BoloFeature(FeatureId.about, FeatureGroup.you, _a, Icons.info_rounded, destination: FeatureDestination.you),
   BoloFeature(FeatureId.phoneAccess, FeatureGroup.you, _a, Icons.admin_panel_settings_rounded,
       destination: FeatureDestination.page),
+  BoloFeature(FeatureId.boloHome, FeatureGroup.you, _soon, Icons.speaker_rounded),
   BoloFeature(FeatureId.personality, FeatureGroup.you, _soon, Icons.mood_rounded),
   BoloFeature(FeatureId.connectedServices, FeatureGroup.you, _soon, Icons.hub_rounded),
   BoloFeature(FeatureId.plans, FeatureGroup.you, _soon, Icons.workspace_premium_rounded),

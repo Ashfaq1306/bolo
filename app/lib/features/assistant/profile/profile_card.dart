@@ -44,14 +44,16 @@ class ProfileCard extends ConsumerWidget {
           const Icon(Icons.location_city_rounded),
           const SizedBox(width: 16),
           Expanded(child: Text(l.profileCity)),
-          DropdownButton<String>(
+          // Shares the row, so a long city name can't push it off the screen.
+          Expanded(child: DropdownButton<String>(
             key: const ValueKey('profileCity'),
+            isExpanded: true,
             value: cityById(profile.city)?.id ?? UserProfileStore.defaultCity,
             items: [for (final c in cities) DropdownMenuItem(value: c.id, child: Text(c.name(lang)))],
             onChanged: (id) {
               if (id != null) store.setHomeCity(id);
             },
-          ),
+          )),
         ]),
         SwitchListTile(
           key: const ValueKey('onlineAnswers'),
