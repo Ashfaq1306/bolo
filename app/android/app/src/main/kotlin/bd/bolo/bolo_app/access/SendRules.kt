@@ -1,0 +1,47 @@
+package bd.bolo.bolo_app.access
+
+/**
+ * When Bolo may press Send for a message the user just confirmed (v1.9.4).
+ *
+ * Only this one message, once: the text box must hold exactly the confirmed
+ * words, the chat must be the confirmed person's, and there must be exactly
+ * one Send button. Any doubt: nothing is pressed and the user taps Send.
+ */
+object SendRules {
+    data class Seen(
+        val id: String?, val text: String?, val desc: String?, val editable: Boolean = false,
+    )
+
+    private val invisible = Regex("[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]")
+    private fun plain(s: String?) = s.orEmpty().replace(invisible, "").replace(Regex("\\s+"), " ").trim()
+    private fun digits(s: String) = buildString { for (c in s) if (c.isDigit()) append(Character.digit(c, 10)) }
+
+    fun sameText(a: String?, b: String?) = plain(a).isNotEmpty() && plain(a) == plain(b)
+
+    /** The box holding [message], or null. */
+    fun box(nodes: List<Seen>, message: String): Int? =
+        nodes.indices.filter { nodes[it].editable && sameText(nodes[it].text, message) }.singleOrNull()
+
+    /** Whether the chat on screen is with [name] or [number]. */
+    fun rightChat(nodes: List<Seen>, name: String, number: String): Boolean {
+        val named = nodes.filter { it.id?.endsWith(":id/conversation_contact_name") == true }
+        val titles = named.ifEmpty { nodes.filter { !it.editable } }.flatMap { listOf(it.text, it.desc) }.map(::plain)
+        val who = plain(name)
+        val tail = digits(number).takeLast(10)
+        return titles.any { t ->
+            who.isNotEmpty() && (t.equals(who, ignoreCase = true) || t.startsWith("$who (", ignoreCase = true)) ||
+                tail.length == 10 && t.none { it.isLetter() } && digits(t).takeLast(10) == tail
+        }
+    }
+
+    private val sendId = Regex(":id/(send|send_button\\d?|send_message_button(_icon|_container)?)$")
+    private val sendLabel = Regex("^(send|পাঠান)( (sms|mms|rcs|message|text|encrypted message))?$", RegexOption.IGNORE_CASE)
+
+    /** The one Send button, or null when there is none or more than one. */
+    fun sendButton(nodes: List<Seen>): Int? {
+        val able = nodes.indices.filter { !nodes[it].editable }
+        val byId = able.filter { nodes[it].id?.let(sendId::containsMatchIn) == true }
+        if (byId.isNotEmpty()) return byId.singleOrNull()
+        return able.filter { sendLabel.matches(plain(nodes[it].desc)) || sendLabel.matches(plain(nodes[it].text)) }.singleOrNull()
+    }
+}

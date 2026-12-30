@@ -264,7 +264,7 @@ Proposed next step, local-only for guests:
 | `query_records` (new) | low | no | **yes** | no (read-only snapshot) |
 | `assistant_reply` (new, AI only) | low | no | no | no |
 | record creation (reminder, task, expense, ledger) | — | the card (money always Confirm) | — | after the tap only |
-| call / SMS / WhatsApp / email | communication | always | yes | — (handed to the app; the user taps Send) |
+| call / SMS / WhatsApp / email | communication | always | yes | — (handed to the app; the user taps Send, or, since v1.9.4, Bolo does for a WhatsApp message or SMS the user confirmed) |
 | money transfers, passwords, OTP | sensitive | — | — | never executed |
 
 ## 14.9 Bangla-script English reading: how to measure it

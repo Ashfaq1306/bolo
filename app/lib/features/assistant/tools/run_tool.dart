@@ -323,6 +323,21 @@ class FlutterToolUi implements ToolUi {
   }
 }
 
+/// What a spoken answer means: yes, no, or null when it is neither. Whole
+/// words only: "হাসান" isn't "হা".
+@visibleForTesting
+bool? yesNo(String said) {
+  final text = said.toLowerCase();
+  const end = r'(?![ঀ-৿])', start = r'(?<![ঀ-৿])';
+  if (RegExp(r'(^|[^a-z])(na|no|nah|nope|thak|cancel|stop|dont|don.t|wait)([^a-z]|$)|না|থাক|বাদ|' '$start(নো|দাঁড়াও)$end').hasMatch(text)) return false;
+  if (RegExp(r'(^|[^a-z])(ha|haa|hya|hyan|han|yes|yeah|yep|ok|okay|sure|koro|pathao|send|dao|thik ache|thikache)([^a-z]|$)|'
+          '$start(হ্যাঁ|হ্যা|হা|হাঁ|জি|জ্বি|করো|পাঠাও|পাঠিয়ে|দাও|ঠিক আছে|ইয়েস|ওকে|সেন্ড)$end')
+      .hasMatch(text)) {
+    return true;
+  }
+  return null;
+}
+
 /// Listens up to 7 s for "yes"/"no" in Bangla, Banglish or English.
 /// True/false, or null when nothing clear was heard.
 Future<bool?> listenYesNo(WidgetRef ref) async {
@@ -338,12 +353,20 @@ Future<bool?> listenYesNo(WidgetRef ref) async {
     if (!done.isCompleted) done.complete(v);
   }
 
+  // "Yes" may be the first word of "ok… no, wait": it counts when nothing
+  // follows for a moment. "No" counts at once.
+  Timer? settled;
   final sub = speech.states.listen((s) {
-    final text = s.text.toLowerCase();
-    if (RegExp(r'(^|[^a-z])(na|no|nah|nope|thak|cancel|stop|dont|don.t)([^a-z]|$)|না|থাক|বাদ|নো').hasMatch(text)) {
+    final answer = yesNo(s.text);
+    settled?.cancel();
+    if (answer == false) {
       finish(false);
-    } else if (RegExp(r'(^|[^a-z])(ha|haa|hya|hyan|han|yes|yeah|yep|ok|okay|sure|koro|pathao|send|dao|thik ache|thikache)([^a-z]|$)|হ্যাঁ|হ্যা|হা|জি|করো|পাঠাও|দাও|ঠিক আছে|ইয়েস|ওকে').hasMatch(text)) {
-      finish(true);
+    } else if (answer == true) {
+      if (s.isFinal) {
+        finish(true);
+      } else {
+        settled = Timer(const Duration(milliseconds: 600), () => finish(true));
+      }
     } else if (!s.listening && s.isFinal) {
       finish(null);
     }
@@ -352,6 +375,7 @@ Future<bool?> listenYesNo(WidgetRef ref) async {
   await speech.start(localeId: ref.read(speechLocaleProvider));
   final r = await done.future;
   timer.cancel();
+  settled?.cancel();
   await sub.cancel();
   await speech.cancel();
   return r;

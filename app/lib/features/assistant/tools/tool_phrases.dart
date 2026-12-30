@@ -77,6 +77,22 @@ class ToolPhrases {
   // ---- other apps ----
   String alarm(String time) => en ? 'Alarm set in the Clock app for $time.' : 'ঘড়ি অ্যাপে $time-এ এলার্ম দেওয়া হলো।';
   String timer(String length) => en ? 'Timer started for $length.' : 'টাইমার চালু করলাম: $length।';
+  String get timerOver => en ? 'Time is up!' : 'সময় শেষ!';
+  String timerOverBody(String length) => en ? '$length timer. Tap or swipe to stop.' : '$length-এর টাইমার। থামাতে চাপুন বা সরিয়ে দিন।';
+  String timersStopped(List<String> lengths) => lengths.length == 1
+      ? (en ? 'Stopped the ${lengths.single} timer.' : '${lengths.single}-এর টাইমার বন্ধ করলাম।')
+      : (en ? 'Stopped ${lengths.length} timers.' : '${n(lengths.length)}টা টাইমার বন্ধ করলাম।');
+  String timerLeft(String left, int others) => en
+      ? '$left left.${others > 0 ? ' $others more running.' : ''}'
+      : 'আর $left বাকি।${others > 0 ? ' আরও ${n(others)}টা টাইমার চলছে।' : ''}';
+  String get noTimer => en
+      ? "I have no timer running. If you started one in the Clock app, stop it there."
+      : 'আমার কোনো টাইমার চলছে না। ঘড়ি অ্যাপে নিজে চালু করে থাকলে ওখান থেকে বন্ধ করুন।';
+  String noTimerOf(String length) => en ? "I have no $length timer running." : '$length-এর কোনো টাইমার চলছে না।';
+  String get timerInClock => en
+      ? 'That timer runs in the Clock app, and Android doesn\'t let me control it there, so I opened it. Allow "Alarms & reminders" and notifications for Bolo and I can run timers myself.'
+      : 'টাইমারটা ঘড়ি অ্যাপে চলছে, আর Android ওটা আমাকে নিয়ন্ত্রণ করতে দেয় না, তাই খুলে দিলাম। বলো-কে "Alarms & reminders" আর নোটিফিকেশনের অনুমতি দিলে টাইমার আমি নিজেই চালাতে ও বন্ধ করতে পারব।';
+  String get timerNoPause => en ? "I can't pause a timer yet. I can stop it: say \"turn off the timer\"." : 'টাইমার মাঝপথে থামিয়ে রাখতে পারি না এখনো। বন্ধ করতে বলুন "টাইমার বন্ধ করো"।';
   String get noClock => en ? "There's no clock app that accepts alarms." : 'এলার্ম নেওয়ার মতো কোনো ঘড়ি অ্যাপ পাওয়া যায়নি।';
   String duration(int seconds) {
     final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60, s = seconds % 60;
@@ -147,6 +163,15 @@ class ToolPhrases {
   String messageReady(String channel) => en
       ? 'The message is ready in ${channel == 'whatsapp' ? 'WhatsApp' : 'your SMS app'}. Tap Send there.'
       : '${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS অ্যাপে'} লেখাটা তৈরি আছে, পাঠাতে Send চাপুন।';
+  String messageSent(String name, String channel) => en
+      ? 'Sent to $name on ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'}.'
+      : '$name-কে ${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS-এ'} পাঠিয়ে দিয়েছি।';
+  String messageUnsure(String channel) => en
+      ? 'I pressed Send in ${channel == 'whatsapp' ? 'WhatsApp' : 'your SMS app'}, but couldn\'t see whether it went. Please check there.'
+      : '${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS অ্যাপে'} Send চেপেছি, কিন্তু গেছে কি না বুঝতে পারিনি। একবার দেখে নিন।';
+  String get sendNeedsAccess => en
+      ? 'To let me press Send for you, turn on Screen control in You, Phone access.'
+      : 'আমি নিজে Send চাপতে পারি, যদি "আপনি → ফোনের অনুমতি" থেকে স্ক্রিন কন্ট্রোল চালু করেন।';
   String get noWhatsapp => en ? "WhatsApp isn't installed, so I used SMS." : 'এই ফোনে WhatsApp নেই, তাই SMS-এ দিচ্ছি।';
   String get noNumber => en ? "That contact has no phone number." : 'এই কন্টাক্টে কোনো ফোন নম্বর নেই।';
   String get emailReady => en ? 'The draft is open in your email app. Check it and tap Send.' : 'ইমেইল অ্যাপে খসড়া খোলা হলো, দেখে Send চাপুন।';
@@ -275,6 +300,10 @@ class ToolPhrases {
         'reminder_negated' => en
             ? "Okay, I won't set a reminder. To stop one you already have, open Plan."
             : 'ঠিক আছে, রিমাইন্ডার দিচ্ছি না। আগের কোনোটা বন্ধ করতে চাইলে প্ল্যান খুলুন।',
+        'reminder_off' => en
+            ? "I can't remove a reminder by voice yet. Open Plan and delete it there. I haven't added anything."
+            : 'মুখে বলে রিমাইন্ডার মোছা এখনো পারি না। প্ল্যান খুলে ওখান থেকে মুছুন। নতুন কিছু যোগ করিনি।',
+        'action_negated' => en ? "Okay, I won't." : 'ঠিক আছে, করছি না।',
         'debt_negated' => en
             ? "Okay, I won't record anything. To record a debt, say for example 'Karim owes me 500 taka'."
             : "ঠিক আছে, কিছু লিখছি না। ধার লিখতে বলুন, যেমন 'করিম আমাকে ৫০০ টাকা দেবে'।",

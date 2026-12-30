@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -23,13 +26,15 @@ import bd.bolo.bolo_app.ai.SensitiveText
  * - read the text of the app behind Bolo aloud;
  * - scroll that app, or tap a button in it by its label (Bolo asks first);
  * - (v1.5) write text the user dictated into the text box in front (asked
- *   first); it never presses Send, the user does.
+ *   first); it presses nothing there;
+ * - (v1.9.4) press Send for one WhatsApp or SMS message, right after the user
+ *   confirmed its words and receiver in Bolo ([pressSend], [SendRules]).
  *
  * What it never does (enforced here, not only in Flutter):
  * - read or tap password fields, private apps (banking, bKash, Nagad,
  *   authenticators, the user's list) or Android's own settings, permission
  *   and installer screens;
- * - tap buttons that send, pay, buy, confirm, delete, install, allow or sign
+ * - tap other buttons that send, pay, buy, confirm, delete, install, allow or sign
  *   in (Bolo never completes those for the user);
  * - keep anything: screen text is returned once and dropped, never stored,
  *   logged or sent. It listens only to "window changed" events, to know
@@ -264,6 +269,88 @@ class BoloAccessibilityService : AccessibilityService() {
         field.refresh()
         val after = field.text?.toString()
         return mapOf("status" to if (after == null || after.contains(clean)) "done" else "failed", "app" to appLabel(pkg))
+    }
+
+    /** Everything visible in [root], or null when there is too much to be sure. */
+    private fun visibleNodes(root: AccessibilityNodeInfo, max: Int = 1500): List<AccessibilityNodeInfo>? {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+        while (queue.isNotEmpty()) {
+            if (out.size >= max) return null
+            val n = queue.removeFirst()
+            if (n.isVisibleToUser && !n.isPassword) out += n
+            for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
+        }
+        return out
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private var sending = false
+
+    /**
+     * Presses Send in [pkg] for the message Bolo just put there, after the
+     * user confirmed [message] and the receiver. Waits for the chat to open;
+     * presses at most once. [done] gets "sent" only when the box was emptied
+     * afterwards, "unsure" when it was pressed but that can't be seen, and
+     * otherwise why nothing was pressed. The screen is looked at only for
+     * this and nothing of it is kept.
+     */
+    fun pressSend(pkg: String, message: String, name: String, number: String, done: (String) -> Unit) {
+        if (sending) return done("busy")
+        if (pkg in privateApps() || pkg in protectedPackages) return done("private_app")
+        if (SensitiveText.isSensitive(message)) return done("sensitive")
+        sending = true
+        val start = SystemClock.uptimeMillis()
+        var steady = 0
+        var why = "not_ready"
+        fun finish(r: String) {
+            sending = false
+            done(r)
+        }
+        fun look(): Pair<List<AccessibilityNodeInfo>, List<SendRules.Seen>>? {
+            val root = rootInActiveWindow ?: return null
+            if (root.packageName?.toString() != pkg) return null
+            val nodes = visibleNodes(root) ?: return null
+            return nodes to nodes.map {
+                SendRules.Seen(it.viewIdResourceName, it.text?.toString(), it.contentDescription?.toString(), it.isEditable)
+            }
+        }
+        fun after(left: Int) {
+            val seen = runCatching { look() }.getOrNull()?.second
+            when {
+                seen != null && seen.any { it.editable } && SendRules.box(seen, message) == null -> finish("sent")
+                left <= 0 -> finish("unsure")
+                else -> main.postDelayed({ after(left - 1) }, 250)
+            }
+        }
+        fun attempt() {
+            if (AiSettings(this).stopped) return finish("stopped")
+            if (SystemClock.uptimeMillis() - start > 9000) return finish(why)
+            val found = runCatching { look() }.getOrNull()
+            val button = found?.second?.let { seen ->
+                when {
+                    SendRules.box(seen, message) == null -> null.also { why = "no_text" }
+                    !SendRules.rightChat(seen, name, number) -> null.also { why = "other_chat" }
+                    else -> SendRules.sendButton(seen).also { if (it == null) why = "no_button" }
+                }
+            }
+            // Twice in a row, so an older chat still sliding away isn't used.
+            steady = if (button == null) 0 else steady + 1
+            if (button == null || steady < 2) {
+                main.postDelayed({ attempt() }, 250)
+                return
+            }
+            var target: AccessibilityNodeInfo? = found.first[button]
+            var hops = 0
+            while (target != null && !target.isClickable && hops < 4) {
+                target = target.parent
+                hops++
+            }
+            if (target == null || !target.isClickable || !target.isEnabled) return finish("no_button")
+            if (!target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return finish("no_button")
+            main.postDelayed({ after(12) }, 250)
+        }
+        main.postDelayed({ attempt() }, 500)
     }
 
     /** Finds a button by its visible label in the app in front and presses it. */

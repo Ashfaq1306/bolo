@@ -16,6 +16,9 @@ abstract final class Tools {
   static const calculate = 'calculate';
   static const setAlarm = 'set_alarm';
   static const setTimer = 'set_timer';
+
+  /// Stop Bolo's timer, or say how long it still runs (v1.9.4).
+  static const timerControl = 'timer_control';
   static const openSettings = 'open_settings';
   static const navigate = 'navigate';
   static const webSearch = 'web_search';
@@ -134,7 +137,7 @@ const expenseCategoryWires = {'food', 'transport', 'bills', 'shopping', 'health'
 
 const chatKinds = {
   'greeting', 'salam', 'how_are_you', 'fine', 'who', 'help', 'thanks', 'bye', 'ok', 'compliment', 'joke', 'bored',
-  'screenshot', 'unclear', 'overwhelmed', 'debt_negated', 'reminder_negated', 'creator', 'doing', 'story',
+  'screenshot', 'unclear', 'overwhelmed', 'debt_negated', 'reminder_negated', 'reminder_off', 'action_negated', 'creator', 'doing', 'story',
   // "that's planned" (docs/16 § 16.6), with the capability in 'feature'.
   'planned',
   // v1.9: "start over" cleared the conversation (docs/20 Phase 3).
@@ -170,7 +173,7 @@ const screenActions = {
 /// answers that keep Bolo on screen. People-facing tools (calls, messages),
 /// screen control and anything that asks for a page never are.
 const sequenceTools = {
-  Tools.flashlight, Tools.volume, Tools.ringerMode, Tools.brightness, Tools.setAlarm, Tools.setTimer,
+  Tools.flashlight, Tools.volume, Tools.ringerMode, Tools.brightness, Tools.setAlarm, Tools.setTimer, Tools.timerControl,
   Tools.mediaControl, Tools.deviceStatus, Tools.timeDate, Tools.calculate, Tools.weather, Tools.queryRecords,
   Tools.fun, Tools.convert, Tools.numberWords,
 };
@@ -248,6 +251,15 @@ const toolSpecs = <ToolSpec>[
     permissions: ['SET_ALARM (normal, granted at install)'],
   ),
   ToolSpec(
+    id: Tools.timerControl,
+    description: "Stop Bolo's running timer, or say how long is left.",
+    risk: RiskLevel.low,
+    args: {
+      'action': ArgSpec(ArgType.string, required: true, allowed: {'off', 'left', 'pause'}),
+      'seconds': ArgSpec(ArgType.integer, min: 1, max: 86400),
+    },
+  ),
+  ToolSpec(
     id: Tools.openSettings,
     description: 'Open a settings screen or quick panel (Android 10+ apps cannot switch Wi-Fi, Bluetooth, data or location themselves).',
     risk: RiskLevel.low,
@@ -321,7 +333,7 @@ const toolSpecs = <ToolSpec>[
   ),
   ToolSpec(
     id: Tools.sendMessage,
-    description: 'Prepare a WhatsApp or SMS message to a contact; the user taps Send in that app.',
+    description: 'Prepare a WhatsApp or SMS message to a contact and, once the user confirmed it, send it (or leave Send to the user).',
     risk: RiskLevel.communication,
     confirm: ConfirmPolicy.always,
     needsUnlock: true,

@@ -929,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicePowersBody.
   ///
   /// In en, this message translates to:
-  /// **'Bolo only uses what you ask for and what you allow in You → Phone access. Phone actions (flashlight, volume, alarms, battery, brightness, screenshots…) are understood on the phone itself and never sent anywhere. Calls, SMS, notifications, calendar, location and screen text are read on the phone only when you ask, and never uploaded. Calls, messages and taps in other apps always ask you first; messages are only prepared: you tap Send. Money transfers, passwords and OTPs are never handled. In the background Bolo only listens for its name (if hands-free is on) and, if you turn it on, notices transaction SMS; both show a notification.'**
+  /// **'Bolo only uses what you ask for and what you allow in You → Phone access. Phone actions (flashlight, volume, alarms, battery, brightness, screenshots…) are understood on the phone itself and never sent anywhere. Calls, SMS, notifications, calendar, location and screen text are read on the phone only when you ask, and never uploaded. Calls, messages and taps in other apps always ask you first; after you confirm a WhatsApp message or SMS, Bolo presses Send if Screen control is on; otherwise you tap Send. Money transfers, passwords and OTPs are never handled. In the background Bolo only listens for its name (if hands-free is on) and, if you turn it on, notices transaction SMS; both show a notification.'**
   String get devicePowersBody;
 
   /// No description provided for @updateTitle.

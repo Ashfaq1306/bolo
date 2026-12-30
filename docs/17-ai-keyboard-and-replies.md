@@ -130,7 +130,8 @@ granted by the user in Android settings, microphone permission asked through And
 | Banglish output from Bangla speech | 🧪 Experimental (LLM romanisation) |
 | Mixed Bangla-English in one sentence | 🟡 Partial: one language is detected per recording; BuzzASR writes English words in Bangla script ("মিটিং") |
 | Wake word | ✅ Existing (v1.1 Vosk) and stopped by the emergency stop. ⛔ Waking the **keyboard** by voice: Android doesn't let an IME listen while hidden |
-| Sending WhatsApp messages without the user's tap | ⛔ Unsupported by design (and by WhatsApp/Play policy) |
+| Sending WhatsApp messages the user didn't confirm | ⛔ Unsupported by design |
+| Pressing Send for a message the user confirmed in Bolo (v1.9.4, founder's decision) | 🧪 With Screen control on. WhatsApp offers no official way and Google Play restricts what accessibility services may do: **review before a Play release** |
 | Reading other messengers (Messenger, Telegram, SMS) | ⏳ Not yet (WhatsApp and WhatsApp Business only) |
 | Reply if WhatsApp's notification is gone | 🟡 Text copied + chat opened; the user pastes and sends |
 | Speech on the phone without the PC | 🟡 Android's recognizer (exact dictation only; quality varies by phone) |

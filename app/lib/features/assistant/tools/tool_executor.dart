@@ -9,6 +9,7 @@ import '../online/online_answers.dart';
 import '../online/weather.dart';
 import '../profile/user_profile.dart';
 import '../routines/routines.dart';
+import '../timers/bolo_timers.dart';
 import 'assistant_router.dart';
 import 'conversions.dart';
 import 'email_draft.dart';
@@ -72,6 +73,7 @@ class ToolExecutor {
     this.online,
     this.saveNote,
     this.routines,
+    this.timers,
     Random? random,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
@@ -82,6 +84,9 @@ class ToolExecutor {
 
   /// The user's routines (v1.5); the defaults when null.
   final RoutineStore? routines;
+
+  /// Bolo's own timers (v1.9.4); null: only the Clock app's.
+  final BoloTimers? timers;
 
   /// Weather and Wikipedia; used only after the user allowed online answers.
   final OnlineAnswers? online;
@@ -394,9 +399,11 @@ class ToolExecutor {
 
       case Tools.setTimer:
         final s = c.integer('seconds')!;
-        final r = await _str('setTimer', {'seconds': s, 'label': c.str('label') ?? ''});
-        if (r != 'handed_off') return ToolResult(ToolStatus.unsupported, say.noClock);
+        if (!await _startTimer(s, c.str('label') ?? '', say)) return ToolResult(ToolStatus.unsupported, say.noClock);
         return ToolResult(ToolStatus.handedOff, say.timer(say.duration(s)));
+
+      case Tools.timerControl:
+        return _timerControl(c, say);
 
       case Tools.openSettings:
         final target = c.str('target')!;
@@ -571,8 +578,7 @@ class ToolExecutor {
             }
           case StepKinds.timer:
             final m = step.value ?? 25;
-            final r = await _str('setTimer', {'seconds': m * 60, 'label': say.routineName(id)});
-            if (r == 'handed_off') {
+            if (await _startTimer(m * 60, say.routineName(id), say)) {
               done.add(say.stepTimer(m));
             } else {
               problems.add(say.noClockApp);
@@ -606,6 +612,37 @@ class ToolExecutor {
     }
     if (!anyOk && status == ToolStatus.done) status = ToolStatus.failed;
     return ToolResult(status, messages.join(' '), verified: status == ToolStatus.done);
+  }
+
+  /// Bolo's own timer when it is sure to ring, otherwise the Clock app's.
+  Future<bool> _startTimer(int seconds, String label, ToolPhrases say) async {
+    if (await timers?.start(seconds, title: say.timerOver, body: say.timerOverBody(say.duration(seconds))) == true) return true;
+    if (await _str('setTimer', {'seconds': seconds, 'label': label}) != 'handed_off') return false;
+    await timers?.usedClockApp(seconds);
+    return true;
+  }
+
+  Future<ToolResult> _timerControl(ToolCall c, ToolPhrases say) async {
+    final own = timers?.running ?? const <RunningTimer>[];
+    final action = c.str('action');
+    if (own.isEmpty) {
+      if (timers != null && !timers!.inClockApp) return ToolResult(ToolStatus.done, say.noTimer, verified: true);
+      if (await _str('showTimers') != 'opened') return ToolResult(ToolStatus.failed, say.noTimer);
+      return ToolResult(ToolStatus.handedOff, say.timerInClock);
+    }
+    switch (action) {
+      case 'off':
+        final seconds = c.integer('seconds');
+        final stopped = await timers!.stop(seconds: seconds);
+        if (stopped.isEmpty) return ToolResult(ToolStatus.done, say.noTimerOf(say.duration(seconds!)), verified: true);
+        return ToolResult(ToolStatus.done, say.timersStopped([for (final t in stopped) say.duration(t.seconds)]), verified: true);
+      case 'pause':
+        return ToolResult(ToolStatus.unsupported, say.timerNoPause);
+      default:
+        final left = own.first.left(_clock());
+        if (left.inSeconds < 1) return ToolResult(ToolStatus.done, say.timerOver, verified: true);
+        return ToolResult(ToolStatus.done, say.timerLeft(say.duration(left.inSeconds), own.length - 1), verified: true);
+    }
   }
 
   static final _goodNight = RegExp(r'good ?night|(shuvo|subho|shubho) (ratri|rat)|শুভ রাত্রি|শুভ রাত');
@@ -725,7 +762,15 @@ class ToolExecutor {
         ? await _str('composeWhatsapp', {'number': whatsappDigits(phone), 'body': text})
         : await _str('composeSms', {'number': phone, 'body': text});
     if (r != 'opened') return ToolResult(ToolStatus.failed, say.failed);
-    return ToolResult(ToolStatus.handedOff, say.messageReady(channel));
+    // The user just confirmed these words and this person: press Send for them
+    // (SendRules.kt checks both on the screen first). Never tried twice.
+    final sent = await _str('pressSend', {'channel': channel, 'text': text, 'name': contact.name, 'number': phone});
+    return switch (sent) {
+      'sent' => ToolResult(ToolStatus.handedOff, say.messageSent(contact.name, channel), verified: true),
+      'unsure' => ToolResult(ToolStatus.handedOff, say.messageUnsure(channel)),
+      'needs_access' => ToolResult(ToolStatus.handedOff, '${say.messageReady(channel)} ${say.sendNeedsAccess}'),
+      _ => ToolResult(ToolStatus.handedOff, say.messageReady(channel)),
+    };
   }
 
   bool _isFamilyOrTitle(String word) =>
