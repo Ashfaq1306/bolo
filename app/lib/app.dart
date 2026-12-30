@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/bangla_digits.dart';
 import 'core/money.dart';
 import 'core/providers.dart';
+import 'core/startup.dart';
 import 'core/theme.dart';
+import 'features/voice/voice_reply.dart';
 import 'features/assistant/assistant_settings.dart';
 import 'features/assistant/conversation/conversation_context.dart';
 import 'features/assistant/unlock_gate.dart';
@@ -76,15 +78,22 @@ SystemUiOverlayStyle systemBarsFor(Brightness brightness) {
 /// It still checks for a newer APK: if a release itself breaks the database
 /// (as 1.1.1 did), the fixed version must be able to reach the phone.
 class DatabaseErrorApp extends StatelessWidget {
-  const DatabaseErrorApp({super.key, required this.locale, this.updater});
+  const DatabaseErrorApp({super.key, required this.locale, this.themeMode = ThemeMode.dark, this.updater, this.ready});
   final Locale locale;
+  final ThemeMode themeMode;
   final AppUpdater? updater;
+
+  /// Finishes when Firebase has started (or given up): the check for a newer
+  /// version needs it, the screen itself doesn't.
+  final Future<void>? ready;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: BoloTheme.dark(),
+      theme: BoloTheme.light(),
+      darkTheme: BoloTheme.dark(),
+      themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -93,14 +102,15 @@ class DatabaseErrorApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: _DatabaseErrorScreen(updater: updater ?? RemoteConfigAppUpdater()),
+      home: _DatabaseErrorScreen(updater: updater ?? RemoteConfigAppUpdater(), ready: ready),
     );
   }
 }
 
 class _DatabaseErrorScreen extends StatefulWidget {
-  const _DatabaseErrorScreen({required this.updater});
+  const _DatabaseErrorScreen({required this.updater, this.ready});
   final AppUpdater updater;
+  final Future<void>? ready;
 
   @override
   State<_DatabaseErrorScreen> createState() => _DatabaseErrorScreenState();
@@ -116,6 +126,8 @@ class _DatabaseErrorScreenState extends State<_DatabaseErrorScreen> {
   }
 
   Future<void> _check() async {
+    await widget.ready;
+    if (!mounted) return;
     final update = await widget.updater.check();
     if (!mounted || update == null) return;
     setState(() => _update = update);
@@ -143,6 +155,94 @@ class _DatabaseErrorScreenState extends State<_DatabaseErrorScreen> {
               ),
             ],
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when Firebase didn't start and this phone may belong to an account:
+/// opening the guest records without a word would look like lost data. The
+/// user is never stuck here: continuing without the account always works.
+class AccountUnavailableApp extends StatelessWidget {
+  const AccountUnavailableApp({
+    super.key,
+    required this.locale,
+    this.themeMode = ThemeMode.dark,
+    required this.onRetry,
+    required this.onContinue,
+  });
+  final Locale locale;
+  final ThemeMode themeMode;
+
+  /// Tries again; false when the account still can't be reached.
+  final Future<bool> Function() onRetry;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: BoloTheme.light(),
+      darkTheme: BoloTheme.dark(),
+      themeMode: themeMode,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: _AccountUnavailableScreen(onRetry: onRetry, onContinue: onContinue),
+    );
+  }
+}
+
+class _AccountUnavailableScreen extends StatefulWidget {
+  const _AccountUnavailableScreen({required this.onRetry, required this.onContinue});
+  final Future<bool> Function() onRetry;
+  final VoidCallback onContinue;
+
+  @override
+  State<_AccountUnavailableScreen> createState() => _AccountUnavailableScreenState();
+}
+
+class _AccountUnavailableScreenState extends State<_AccountUnavailableScreen> {
+  bool _trying = false;
+
+  Future<void> _retry() async {
+    setState(() => _trying = true);
+    try {
+      await widget.onRetry();
+    } finally {
+      if (mounted) setState(() => _trying = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.cloud_off_rounded, size: 48),
+              const SizedBox(height: 12),
+              Text(l.accountUnavailableTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(l.accountUnavailableBody, textAlign: TextAlign.center),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: _trying ? null : _retry,
+                child: Text(_trying ? l.accountUnavailableTrying : l.accountUnavailableRetry),
+              ),
+              const SizedBox(height: 8),
+              TextButton(onPressed: _trying ? null : widget.onContinue, child: Text(l.accountUnavailableContinue)),
+            ]),
+          ),
         ),
       ),
     );
@@ -203,6 +303,10 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
 
   /// Nothing here blocks the app: records are local and work offline.
   Future<void> _startSession() async {
+    // 0. Firebase may not have been ready at launch. Until it says who was
+    //    signed in, don't start a new session: that could replace the one
+    //    that owns the old guest data.
+    if (!await _sessionKnown() || !mounted) return;
     // 1. Copy old Firestore guest data (if any) onto the phone.
     await _runMigration();
     // 2. An anonymous session is used only for the AI quota (ADR-11); no
@@ -212,6 +316,18 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     } catch (e) {
       debugPrint('Anonymous session unavailable: ${e.runtimeType}');
     }
+  }
+
+  Future<bool> _sessionKnown() async {
+    final known = await ensureSessionKnown(
+      db: ref.read(databaseProvider),
+      prefs: ref.read(sharedPreferencesProvider),
+      firebaseFailed: ref.read(authStateProvider).hasError,
+      restore: ref.read(sessionRestoreProvider),
+    );
+    // Sign-in state was read before Firebase was ready: read it again.
+    if (known && mounted && ref.read(authStateProvider).hasError) ref.invalidate(authServiceProvider);
+    return known;
   }
 
   Future<void> _runMigration() async {
@@ -272,7 +388,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     final voice = ref.read(voiceReplyProvider);
     await voice.stop();
     if (ref.read(voiceRepliesProvider)) {
-      await voice.speak(l.wakeGreeting, languageCode: lang);
+      if (await voice.speak(l.wakeGreeting, languageCode: lang) == VoiceOutcome.interrupted) return;
     }
     final capture = ref.read(captureControllerProvider);
     if (mounted && capture.phase == CapturePhase.idle) {
@@ -367,6 +483,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // the previous owner's conversation may carry over (docs/14 F2).
     ref.listen(registeredUidProvider, (prev, next) {
       ref.read(captureControllerProvider.notifier).accountChanged(conversationOwner(next));
+      unawaited(LastOwner.save(ref.read(sharedPreferencesProvider), registered: next != null));
     });
     // The daily-summary notification is text in the app language: rewrite it
     // when the language changes (after this frame, so the new strings load).

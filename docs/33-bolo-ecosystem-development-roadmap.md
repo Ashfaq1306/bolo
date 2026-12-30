@@ -2,6 +2,8 @@
 
 **Status: proposal.** Order and gates, **no dates and no costs**: team capacity, budget and measured speech quality aren't known. Complexity is relative: S, M, L, XL. 🔑 marks work that needs founder approval first.
 
+**This is the working roadmap** (founder's decision, 2026-12-30). `asset/bolo_ai_assistant_blueprint.pdf` is a vision document: it approves nothing, and where it differs from this file, `CLAUDE.md` or the ADRs, those win. Its prompts aren't to be run as written (they include saving records without a tap, private phone data for the cloud AI, and voice match for personal data).
+
 ## 33.1 The short version
 
 1. Make the phone app excellent and prove it on real phones.
@@ -29,6 +31,7 @@
 - **Risk:** a visual change hides a working feature. Tests and a feature-by-feature walk-through.
 
 ### R2. Mobile assistant reliability: L
+- **Started 2026-12-30:** Bolo no longer waits without limit for Firebase or notifications at launch (docs/35 § 35.3). Not yet run on a phone.
 - **Contents:** Phase 0 phone validation (G0); independent held-out set 11 (G1); **measure Bangla speech** (docs/08); first-run sample request; crash reporting choice 🔑.
 - **Depends on:** R1, two or more phones, people who agree to be recorded for testing.
 - **Done when:** written phone results, no data-loss or lock-screen failure, a known word error rate.

@@ -714,6 +714,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bolo couldn\'t open its data on this phone. Nothing was deleted. Please close the app and open it again.';
 
   @override
+  String get accountUnavailableTitle => 'Bolo couldn\'t check your account';
+
+  @override
+  String get accountUnavailableBody =>
+      'Nothing was deleted. If you have an account, try again before adding anything new. If you use Bolo without an account, you can continue.';
+
+  @override
+  String get accountUnavailableRetry => 'Try again';
+
+  @override
+  String get accountUnavailableTrying => 'Trying…';
+
+  @override
+  String get accountUnavailableContinue => 'Continue without an account';
+
+  @override
   String get yes => 'Yes';
 
   @override
@@ -2398,4 +2414,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planGov3 => 'Works in Bangla, easy for everyone';
+
+  @override
+  String listeningHint(String language) {
+    return 'Listening for $language. Pause when you\'re done, or tap stop.';
+  }
+
+  @override
+  String get homeSignsTitle => 'The same signs, in the app and at home';
+
+  @override
+  String get homeSignsNote =>
+      'Drawings only. Left: Bolo in this app. Right: how the device would show the same thing.';
+
+  @override
+  String get homeSignReady => 'Ready';
+
+  @override
+  String get homeSignReadyBody => 'The device\'s light is almost off.';
+
+  @override
+  String get homeSignListening => 'Listening';
+
+  @override
+  String get homeSignListeningBody =>
+      'The ribbon lights up and follows your voice.';
+
+  @override
+  String get homeSignThinking => 'Thinking';
+
+  @override
+  String get homeSignThinkingBody => 'A light travels round the ribbon.';
+
+  @override
+  String get homeSignSpeaking => 'Speaking';
+
+  @override
+  String get homeSignSpeakingBody => 'The ribbon breathes slowly.';
+
+  @override
+  String get homeSignNeedsYou => 'Needs your answer';
+
+  @override
+  String get homeSignNeedsYouBody => 'The ribbon turns amber.';
+
+  @override
+  String get homeSignMicOff => 'Microphone off';
+
+  @override
+  String get homeSignMicOffBody =>
+      'Only on the device: a red mark, from the real switch.';
+
+  @override
+  String get homeGroupEveryday => 'Everyday';
+
+  @override
+  String get homeGroupPrivacy => 'Privacy';
+
+  @override
+  String get homeGroupCare => 'Looking after it';
+
+  @override
+  String get voiceFailed =>
+      'The answer is on screen, but this phone\'s speech engine didn\'t play it. You → Assistant → Test Bolo\'s voice shows why.';
+
+  @override
+  String get voiceTest => 'Test Bolo\'s voice';
+
+  @override
+  String get voiceTestSentence =>
+      'Hello! If you can hear this, my voice is working.';
+
+  @override
+  String get micStarting => 'Turning the microphone on…';
+
+  @override
+  String get pairPreviewOpen => 'See how pairing would work';
+
+  @override
+  String get pairPreviewTitle => 'Pairing preview';
+
+  @override
+  String get pairPreviewNotice =>
+      'Preview only. Bolo isn\'t looking for a device, and nothing here connects or is saved.';
+
+  @override
+  String get pairNext => 'Next';
+
+  @override
+  String get pairBack => 'Back';
+
+  @override
+  String get pairClose => 'Close preview';
+
+  @override
+  String get pairStep1 => 'Before you start';
+
+  @override
+  String get pairStep1Body =>
+      'Phone and device would be on the same home Wi-Fi. Bolo would explain each permission when it is needed. No account would be necessary.';
+
+  @override
+  String get pairStep2 => 'Hold the button on the device';
+
+  @override
+  String get pairStep2Body =>
+      'Pairing would open for five minutes, and the ribbon would show it. Someone who isn\'t in the room couldn\'t start it.';
+
+  @override
+  String get pairStep3 => 'Scan the code on the device';
+
+  @override
+  String get pairStep3Body =>
+      'It tells the phone which device to expect, so a different one couldn\'t take its place. Typing a short code would work too.';
+
+  @override
+  String get pairStep4 => 'Prove that it\'s yours';
+
+  @override
+  String get pairStep4Body =>
+      'The device would say a one-time code, and you would type it on the phone. A photo of the label wouldn\'t be enough.';
+
+  @override
+  String get pairStep5 => 'Name it and choose what it may know';
+
+  @override
+  String get pairStep5Body =>
+      'For example, \"Living room\". Nothing personal would be shared unless you switch it on, item by item.';
+
+  @override
+  String get pairStep6 => 'That\'s the plan';
+
+  @override
+  String get pairStep6Body =>
+      'The device would then appear in Bolo Home, with its real status. No device exists yet, so none is connected.';
+
+  @override
+  String pairStepOf(String step, String total) {
+    return 'Step $step of $total';
+  }
 }

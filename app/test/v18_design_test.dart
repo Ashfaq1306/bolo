@@ -21,7 +21,8 @@ Future<ui.Image> _decode(String path) async {
 }
 
 void main() {
-  group('Launcher icon from asset/app icon.png', () {
+  // v1.9.1: the founder asked for a new icon; brand_icon_test.dart checks the drawing.
+  group('Launcher icon', () {
     const res = 'android/app/src/main/res';
     const sizes = {'mdpi': (48, 108), 'hdpi': (72, 162), 'xhdpi': (96, 216), 'xxhdpi': (144, 324), 'xxxhdpi': (192, 432)};
 
@@ -54,8 +55,8 @@ void main() {
 
     test('the adaptive icon background matches the icon and the splash', () {
       final xml = File('$res/values/ic_launcher_background.xml').readAsStringSync();
-      expect(xml, contains('#18025E'));
-      expect(BoloColors.iconBackground, const Color(0xFF18025E));
+      expect(xml, contains('#150B2A'));
+      expect(BoloColors.iconBackground, const Color(0xFF150B2A));
       expect(File('$res/values-v31/styles.xml').readAsStringSync(), contains('@color/bolo_icon_background'));
     });
   });

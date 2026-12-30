@@ -144,7 +144,9 @@ class BoloRibbon {
 
   static const _tilt = -0.10;
 
-  static void paint(Canvas canvas, Rect box, {required bool front, double warm = 0, double orbit = 0, double glow = 0.5, double time = 0}) {
+  /// [colors]: three colours to use instead of the brand's (the device
+  /// drawing: light almost off, microphone switched off).
+  static void paint(Canvas canvas, Rect box, {required bool front, List<Color>? colors, double warm = 0, double orbit = 0, double glow = 0.5, double time = 0}) {
     final w = box.width, h = box.height;
     canvas.save();
     canvas.translate(box.center.dx, box.center.dy);
@@ -167,10 +169,10 @@ class BoloRibbon {
     }
     const amber = [Color(0xFFFFDDB0), Color(0xFFFFB86B), Color(0xFFE08345)];
     final base = BoloGradients.ribbon.colors;
-    final colors = [for (var i = 0; i < 3; i++) Color.lerp(base[i], amber[i], warm)!];
+    final band3 = colors ?? [for (var i = 0; i < 3; i++) Color.lerp(base[i], amber[i], warm)!];
     canvas.drawPath(
       band,
-      Paint()..shader = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: colors).createShader(outer),
+      Paint()..shader = LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight, colors: band3).createShader(outer),
     );
     if (!front) {
       // Behind the glass the band is in shade, fading out towards the sides

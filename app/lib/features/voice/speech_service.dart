@@ -86,8 +86,12 @@ class SpeechState {
     this.level = 0,
     this.error,
     this.failure,
+    this.micOpen = false,
   });
 
+  /// Sound from the microphone has arrived, so it really is on. [listening]
+  /// alone only means Bolo asked for it.
+  final bool micOpen;
   final bool listening;
   final bool available;
   final String text;
@@ -108,6 +112,7 @@ class SpeechState {
     double? level,
     String? error,
     SpeechFailure? failure,
+    bool? micOpen,
     bool clearError = false,
   }) =>
       SpeechState(
@@ -118,6 +123,7 @@ class SpeechState {
         level: level ?? this.level,
         error: clearError ? null : (error ?? this.error),
         failure: clearError ? null : (failure ?? this.failure),
+        micOpen: (listening ?? this.listening) && (micOpen ?? this.micOpen),
       );
 }
 
@@ -168,6 +174,11 @@ class PlatformSpeechService implements SpeechService {
   List<String>? _locales;
   String? _lastError;
   double _maxLevel = 0;
+  Timer? _micTimer;
+
+  /// Changes with every start, stop and cancel.
+  int _session = 0;
+  static const _micGrace = Duration(milliseconds: 1500);
 
   void _emit(SpeechState s) {
     _state = s;
@@ -216,14 +227,18 @@ class PlatformSpeechService implements SpeechService {
 
   @override
   Future<void> start({required String localeId}) async {
+    final session = ++_session;
     if (!await init()) {
       _emit(_state.copyWith(available: false, listening: false, error: 'unavailable', failure: _initFailure));
       return;
     }
     final locale = pickLocale(localeId, await localeIds());
+    // Stopped or cancelled meanwhile (the user left): don't open the microphone.
+    if (session != _session) return;
     _maxLevel = 0;
     _heardWords = false;
     _lastChange = DateTime.now();
+    _micTimer?.cancel();
     _emit(const SpeechState(listening: true));
     try {
       await _stt.listen(
@@ -287,11 +302,22 @@ class PlatformSpeechService implements SpeechService {
   void _onLevel(double level) {
     final normalised = ((level + 2) / 12).clamp(0.0, 1.0);
     if (normalised > _maxLevel) _maxLevel = normalised;
-    _emit(_state.copyWith(level: normalised));
+    _emit(_state.copyWith(level: normalised, micOpen: true));
   }
 
   void _onStatus(String status) {
+    if (status == 'listening') {
+      // Not proof: the plugin says this when it *asks* Android to start (it
+      // drops Android's own "ready"). Sound levels are the proof ([_onLevel]).
+      // A few recognizers never send levels; those that can't open the
+      // microphone report an error, so after [_micGrace] it counts as open.
+      _micTimer?.cancel();
+      _micTimer = Timer(_micGrace, () {
+        if (_state.listening && !_state.micOpen) _emit(_state.copyWith(micOpen: true));
+      });
+    }
     if (status == 'done' || status == 'notListening') {
+      _micTimer?.cancel();
       _emit(_state.copyWith(listening: false, level: 0));
     }
   }
@@ -305,12 +331,15 @@ class PlatformSpeechService implements SpeechService {
 
   @override
   Future<void> stop() {
+    _session++;
     _silenceTimer?.cancel();
     return _stt.stop();
   }
 
   @override
   Future<void> cancel() async {
+    _session++;
+    _micTimer?.cancel();
     _silenceTimer?.cancel();
     await _stt.cancel();
     _emit(const SpeechState());
@@ -330,6 +359,7 @@ class PlatformSpeechService implements SpeechService {
 
   @override
   void dispose() {
+    _micTimer?.cancel();
     _silenceTimer?.cancel();
     _controller.close();
   }

@@ -15,10 +15,12 @@ import 'package:bolo_app/features/assistant/memory/memory_card.dart';
 import 'package:bolo_app/features/voice/voice_check_card.dart';
 import 'package:bolo_app/features/command/capture_controller.dart';
 import 'package:bolo_app/features/devices/bolo_home_screen.dart';
+import 'package:bolo_app/features/devices/pairing_preview_screen.dart';
 import 'package:bolo_app/features/explore/explore_screen.dart';
 import 'package:bolo_app/features/explore/feature_search.dart';
 import 'package:bolo_app/features/home/home_screen.dart';
 import 'package:bolo_app/features/money/money_screen.dart';
+import 'package:bolo_app/features/plan/daily_planner_screen.dart';
 import 'package:bolo_app/features/plans/plans_screen.dart';
 import 'package:bolo_app/features/inbox/inbox_store.dart';
 import 'package:bolo_app/features/records/models.dart';
@@ -71,7 +73,11 @@ class _Voice implements VoiceReplyService {
   @override
   Future<bool> isAvailable(String languageCode) async => true;
   @override
-  Future<void> speak(String text, {required String languageCode}) async {}
+  Future<VoiceOutcome> speak(String text, {required String languageCode}) async => VoiceOutcome.spoken;
+  @override
+  final ValueNotifier<VoiceProblem?> problem = ValueNotifier(null);
+  @override
+  List<String> get events => const [];
   @override
   Future<void> stop() async {}
 }
@@ -180,6 +186,41 @@ void main() {
       expect(find.byType(TodaySummaryView, skipOffstage: false), findsOneWidget);
     });
 
+    testWidgets('while listening: which language and how to finish, not a greyed-out button', (tester) async {
+      await _pump(tester, const HomeScreen(), capture: const CaptureState(micOpen: true, phase: CapturePhase.listening));
+      expect(find.byKey(const ValueKey('listeningHint')), findsOneWidget);
+      expect(find.byKey(const ValueKey('speechLanguageChip')), findsNothing);
+      await _pump(tester, const HomeScreen());
+      expect(find.byKey(const ValueKey('listeningHint')), findsNothing);
+      expect(find.byKey(const ValueKey('speechLanguageChip')), findsOneWidget);
+    });
+
+    testWidgets('in a conversation Bolo sits beside its words, and a new reply comes into view', (tester) async {
+      final c = await _pump(tester, const HomeScreen(), size: const Size(360, 640));
+      final chat = c.read(conversationProvider.notifier);
+      Future<void> settle() async {
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      chat.user('hello');
+      await settle();
+      final orb = tester.getRect(find.byKey(const ValueKey('boloOrb')));
+      expect(tester.getTopLeft(find.byKey(const ValueKey('speechLanguageChip'))).dx, greaterThan(orb.right));
+      final composer = tester.getTopLeft(find.byKey(const ValueKey('homeTypeField'))).dy;
+
+      chat.assistant('A reply of several lines. ' * 5);
+      await settle();
+      expect(tester.getBottomLeft(find.byKey(const ValueKey('turn1'))).dy, lessThanOrEqualTo(composer));
+
+      // Longer than the screen: it starts at the beginning, not the end.
+      chat.assistant('A very long reply. ' * 120);
+      await settle();
+      expect(tester.getTopLeft(find.byKey(const ValueKey('turn2'))).dy, inInclusiveRange(-1, composer));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('no microphone sign when it is off', (tester) async {
       await _pump(tester, const HomeScreen());
       expect(find.byKey(const ValueKey('micLive')), findsNothing);
@@ -281,6 +322,43 @@ void main() {
       expect(find.byType(Slider), findsNothing);
     });
 
+    // v1.9.1: the steps can be read; nothing can be typed, chosen or connected.
+    testWidgets('the pairing preview says so on every step and ends with no device', (tester) async {
+      final c = await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2200));
+      final l = lookupAppLocalizations(const Locale('en'));
+      final before = c.read(sharedPreferencesProvider).getKeys().toSet();
+      await tester.tap(find.byKey(const ValueKey('pairPreviewOpen')));
+      await tester.pumpAndSettle();
+      for (var step = 1; step <= 6; step++) {
+        expect(find.text(l.pairPreviewNotice), findsOneWidget, reason: 'step $step');
+        expect(find.text(l.pairStepOf('$step', '6')), findsOneWidget);
+        for (final t in [TextField, Switch, Slider, CircularProgressIndicator, LinearProgressIndicator]) {
+          expect(find.byType(t), findsNothing, reason: '$t on step $step');
+        }
+        await tester.tap(find.byKey(const ValueKey('pairNext')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(PairingPreviewScreen), findsNothing);
+      expect(find.text(l.homeDeviceNone), findsOneWidget);
+      expect(tester.widget<FilledButton>(find.byKey(const ValueKey('homeDevicePair'))).onPressed, isNull);
+      expect((c.read(deviceBridgeProvider) as FakeDeviceBridge).calls, isEmpty);
+      expect(c.read(sharedPreferencesProvider).getKeys().toSet(), before);
+    });
+
+    testWidgets('every sign is a still drawing with words, called a drawing', (tester) async {
+      await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2200));
+      final l = lookupAppLocalizations(const Locale('en'));
+      expect(find.text(l.homeSignsNote), findsOneWidget);
+      for (final s in DeviceSign.values) {
+        final (name, body) = s.text(l);
+        expect(find.text(name), findsOneWidget);
+        expect(find.text(body), findsOneWidget);
+      }
+      final bolos = tester.widgetList<BoloOrb>(find.byType(BoloOrb));
+      expect(bolos, hasLength(5), reason: 'the microphone switch is not an app state');
+      expect(bolos.every((o) => !o.animate && o.onTap == null), isTrue);
+    });
+
     testWidgets('You opens it', (tester) async {
       await _pump(tester, const SettingsScreen(), size: const Size(400, 1800));
       await tester.tap(find.byKey(const ValueKey('you-boloHome')));
@@ -369,6 +447,14 @@ void main() {
       expect(text, contains('3:00'));
     });
 
+    testWidgets('it opens the daily planner', (tester) async {
+      await _pump(tester, const HomeScreen(), repo: _withRecords());
+      await tester.tap(find.byKey(const ValueKey('homeBriefingOpen')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(DailyPlannerScreen), findsOneWidget);
+    });
+
     testWidgets('nothing planned: says nothing', (tester) async {
       await _pump(tester, const HomeScreen());
       expect(find.byKey(const ValueKey('homeBriefing')), findsNothing);
@@ -395,6 +481,7 @@ void main() {
       for (final (name, screen) in <(String, Widget)>[
         ('You', const SettingsScreen(footer: UpcomingFeatureStrip(FeatureGroup.you))),
         ('Bolo Home', const BoloHomeScreen()),
+        ('Pairing preview', const PairingPreviewScreen()),
         ('Plans', const PlansScreen()),
         ('Explore', const ExploreScreen()),
         ('Search', const FeatureSearchScreen()),

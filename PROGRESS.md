@@ -1,5 +1,42 @@
 # Progress
 
+## Unreleased: v1.9.1 "Reliability & Ecosystem Foundation" (2026-12-30) — widget-tested, not run on a phone
+
+Version `1.9.1+15`. Documents: multi-device preparation (docs/34, design only), audit (docs/35), testing report with a phone checklist (docs/36).
+
+- **Voice tells the truth:** "Microphone is on" only once sound arrives (before that "Turning the microphone on…"); "Thinking" while an action runs; a mood face no longer hides listening or speaking.
+- **Microphone:** stopping, or leaving the app, while listening is still starting now really cancels it; before, the microphone could open afterwards. Two quick taps start one session. A hands-free session outlasts a long reply.
+- **New logo and app icon** (docs/32 § 32.13): a "b" that is a speech bubble with Bolo's face. Launcher, themed icon, launch screen, status bar, welcome, version card. All drawn from one piece of code.
+- **Bolo Home:** a six-step pairing preview, labelled on every step. Still `comingSoon`; it connects to nothing.
+- **Error screen** follows the chosen theme.
+- **Start-up:** Firebase and the notification plugin can no longer hold the launch screen (`core/startup.dart`, docs/35 § 35.3). Without Firebase a guest goes straight in, a phone used with an account is asked first, and the one-time check for old guest data waits.
+
+**Not changed:** schema, permissions, dependencies, Kotlin code, `functions/`, `server/`, rules, Remote Config, held-out sets, the feature registry.
+
+**Checks:** `flutter analyze` no issues; `flutter test` **825** passed (812 before the start-up fix); a debug APK builds; Kotlin 51 tests, 0 failures, 3 skipped (before the start-up fix, which has no Kotlin changes). **Not run:** phone, emulator, `functions/` and `server/` tests.
+
+## Unreleased: silent spoken replies (2026-12-29) — test build works on the founder's phone
+
+Reported from a real phone: replies are shown but not heard. On 2026-12-30 the founder installed the test build and reported it works perfectly; no per-check results (languages, interruption, Bluetooth) or voice report were recorded, so which fault below caused it on that phone is not known. You → Assistant → **Test Bolo's voice** reports it.
+
+- **Faults in `voice_reply.dart`:** only the phone's default speech engine was asked for a voice, and "none" was remembered until restart, so every reply was skipped without a word; an engine error was neither logged nor shown, and `speak()` then never ended (flutter_tts `awaitSpeakCompletion`).
+- **Now:** other installed engines are tried (Google's first), an engine that stopped answering is started again, a failed reply is retried with a voice on the phone, every request ends, and Home says when a reply could not be heard. Bangla is still never read with an English voice.
+- **Interruption:** a stopped or replaced reply no longer opens the microphone for its old request.
+- **Logs:** `Bolo voice:` events and codes only, never the text. The Voice check report adds speech engine, media volume, mute and sound outputs.
+
+**Checks:** `flutter analyze` no issues; `flutter test` **796** passed. Kotlin `:app:testDebugUnitTest`: 51 tests, 0 failures, 3 skipped. A release-mode test APK builds (2026-12-30; separate ID `bd.bolo.bolo_app.voicetest`, debug key, made from a temporary copy). **Not run:** an emulator, a release-signed build, update over existing data.
+
+## Unreleased: conversation and Bolo Home pass (2026-12-29) — widget-tested, not run on an emulator or phone
+
+Evolves the design pass below; same identity, same version number (1.9.0+14). Presentation only: no change to understanding, saving, data, permissions, dependencies, the feature registry or held-out sets.
+
+- **Conversation:** Bolo is small with its words beside it, so replies get the room. A new reply scrolls into view (its beginning, if longer than the screen).
+- **Listening:** Bolo keeps its place, and a line says which language it listens for and how to finish, instead of a greyed-out language button.
+- **Briefing:** tapping it opens the daily planner.
+- **Bolo Home (still a concept, `comingSoon`):** a table of drawings shows the same signs in the app and on the device (docs/31 § 31.9). The ten disabled controls are grouped: everyday, privacy, looking after it.
+
+**Checks (Flutter 3.47.7):** `flutter analyze` no issues; `flutter test` **778** passed (774 before this pass). **Not run:** `functions/` tests (no Node on this PC's path), Kotlin tests, `server/` tests, an APK build, TalkBack, any phone.
+
 ## v1.9.0 (2026-12-29): released — v1.7 to v1.9 and the ecosystem design pass
 
 The founder asked to release the new version from `main`. It contains everything since v1.6.0: v1.7.0, v1.8.0, v1.9.0 and the ecosystem design pass (sections below). `assistantChat` is still not deployed; only the APKs and the Remote Config update notice are published.

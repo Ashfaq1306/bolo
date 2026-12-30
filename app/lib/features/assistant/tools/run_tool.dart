@@ -16,6 +16,8 @@ import '../../voice/bolo_character.dart';
 import '../assistant_actions.dart';
 import '../assistant_settings.dart';
 import '../conversation/conversation_context.dart';
+import '../../voice/voice_reply.dart';
+import '../working.dart';
 import '../conversation/conversational_ai.dart';
 import '../memory/contact_aliases.dart';
 import '../unlock_gate.dart';
@@ -63,13 +65,17 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   // was gone before it could be read). [inLang]: a Wikipedia answer only
   // found in English is spoken in English.
   final fromAi = proposed.id == Tools.assistantReply;
-  Future<void> speak(String text, {String? inLang}) async {
+  // False: the user (or a newer reply) stopped it, and what comes next is
+  // theirs: this older request must not open or close the microphone.
+  Future<bool> speak(String text, {String? inLang}) async {
     ref.read(conversationProvider.notifier).assistant(text, private: fromRecords, fromAi: fromAi);
     final voice = inLang ?? lang;
     // A long AI answer is shown in full and spoken in short (docs/20 G7).
     final spoken = fromAi ? spokenPart(text) : text;
     // The screen shows "৳1,450.50"; the voice says "1,450 taka 50 poisha".
-    if (ref.read(voiceRepliesProvider)) await ref.read(voiceReplyProvider).speak(Money.speakable(spoken, languageCode: voice), languageCode: voice);
+    if (!ref.read(voiceRepliesProvider)) return true;
+    final outcome = await ref.read(voiceReplyProvider).speak(Money.speakable(spoken, languageCode: voice), languageCode: voice);
+    return outcome != VoiceOutcome.interrupted;
   }
 
   session.touch();
@@ -105,7 +111,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   final missing = toolRegistry.missingArg(call);
   if (missing != null) {
     capture.ask(call, missing, attempts: retry ? 1 : 0);
-    await speak('${retry ? say.askAgain : ''}${say.ask(call.id, missing)}');
+    if (!await speak('${retry ? say.askAgain : ''}${say.ask(call.id, missing)}')) return;
     // Answer by voice right away (or tap "type" and write it).
     if (context.mounted && ref.read(captureControllerProvider).pending != null) {
       await capture.toggleListening();
@@ -128,13 +134,13 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   }
   if (!context.mounted) return;
 
-  final result = await executor.run(call, FlutterToolUi(context, ref));
+  final result = await ref.read(workingProvider.notifier).during(() => executor.run(call, FlutterToolUi(context, ref)));
   mood.flash(switch (result.status) {
     ToolStatus.done || ToolStatus.handedOff => FaceExpression.success,
     ToolStatus.cancelled => FaceExpression.idle,
     _ => FaceExpression.error,
   });
-  await speak(result.message, inLang: result.lang);
+  if (!await speak(result.message, inLang: result.lang)) return;
 
   // Keep talking by voice while Bolo is still on screen.
   // (Not after handing off to WhatsApp, Maps…: Bolo is no longer on screen.)

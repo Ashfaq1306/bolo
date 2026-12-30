@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +26,7 @@ import '../features/receipt/receipt_scanner.dart';
 import '../features/voice/speech_service.dart';
 import '../features/voice/voice_reply.dart';
 import 'dhaka_time.dart';
+import 'startup.dart';
 import '../features/money/local_finance.dart';
 
 /// Global dependency graph. Each provider can be overridden in tests with a
@@ -73,6 +75,10 @@ final deviceIdentityProvider = Provider<DeviceIdentity>(
 
 final authServiceProvider = Provider<AuthService>((ref) => AuthService(FirebaseAuth.instance));
 
+/// Starts Firebase again if it wasn't ready at launch, and says who is
+/// signed in (core/startup.dart).
+final sessionRestoreProvider = Provider<Future<RestoredSession> Function()>((ref) => restoreSession);
+
 final authStateProvider = StreamProvider<User?>((ref) => ref.watch(authServiceProvider).userChanges);
 
 /// The Firebase user restored at startup, used until [authStateProvider]
@@ -110,11 +116,13 @@ final guestMigrationProvider = Provider<GuestMigration>((ref) => GuestMigration(
       db: ref.watch(databaseProvider),
       identity: ref.watch(deviceIdentityProvider),
       clock: ref.watch(clockProvider),
-      sourceFor: (legacyUid) => FirestoreLegacySource(
-        FirebaseFirestore.instance,
-        legacyUid: legacyUid,
-        currentUid: () => FirebaseAuth.instance.currentUser?.uid,
-      ),
+      sourceFor: (legacyUid) => Firebase.apps.isEmpty
+          ? null
+          : FirestoreLegacySource(
+              FirebaseFirestore.instance,
+              legacyUid: legacyUid,
+              currentUid: () => FirebaseAuth.instance.currentUser?.uid,
+            ),
     ));
 
 class MigrationStatusNotifier extends Notifier<MigrationStatus?> {
@@ -210,7 +218,11 @@ final inboxStoreProvider = Provider<InboxStore>(
 final inboxItemsProvider = StreamProvider<List<InboxItem>>((ref) => ref.watch(inboxStoreProvider).watch());
 
 /// Bolo's voice (phone text-to-speech).
-final voiceReplyProvider = Provider<VoiceReplyService>((ref) => DeviceVoiceReplyService());
+final voiceReplyProvider = Provider<VoiceReplyService>((ref) {
+  final voice = DeviceVoiceReplyService();
+  ref.onDispose(voice.dispose);
+  return voice;
+});
 
 final receiptScannerProvider = Provider<ReceiptScanner>((ref) => ReceiptScanner());
 

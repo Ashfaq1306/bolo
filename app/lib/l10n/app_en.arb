@@ -392,6 +392,11 @@
   "migrationCacheOnly": "Some items will finish moving when you're online.",
   "migrationFailed": "Couldn't finish moving your earlier data. Bolo will try again; nothing was deleted.",
   "dbOpenFailed": "Bolo couldn't open its data on this phone. Nothing was deleted. Please close the app and open it again.",
+  "accountUnavailableTitle": "Bolo couldn't check your account",
+  "accountUnavailableBody": "Nothing was deleted. If you have an account, try again before adding anything new. If you use Bolo without an account, you can continue.",
+  "accountUnavailableRetry": "Try again",
+  "accountUnavailableTrying": "Trying…",
+  "accountUnavailableContinue": "Continue without an account",
   "yes": "Yes",
   "no": "No",
   "contactWhich": "Which contact?",
@@ -1171,5 +1176,63 @@
   "planGovWho": "For ministries, agencies and public services.",
   "planGov1": "Where data is kept is agreed in the contract",
   "planGov2": "A record of who did what, and when",
-  "planGov3": "Works in Bangla, easy for everyone"
+  "planGov3": "Works in Bangla, easy for everyone",
+  "listeningHint": "Listening for {language}. Pause when you're done, or tap stop.",
+  "@listeningHint": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSignsTitle": "The same signs, in the app and at home",
+  "homeSignsNote": "Drawings only. Left: Bolo in this app. Right: how the device would show the same thing.",
+  "homeSignReady": "Ready",
+  "homeSignReadyBody": "The device's light is almost off.",
+  "homeSignListening": "Listening",
+  "homeSignListeningBody": "The ribbon lights up and follows your voice.",
+  "homeSignThinking": "Thinking",
+  "homeSignThinkingBody": "A light travels round the ribbon.",
+  "homeSignSpeaking": "Speaking",
+  "homeSignSpeakingBody": "The ribbon breathes slowly.",
+  "homeSignNeedsYou": "Needs your answer",
+  "homeSignNeedsYouBody": "The ribbon turns amber.",
+  "homeSignMicOff": "Microphone off",
+  "homeSignMicOffBody": "Only on the device: a red mark, from the real switch.",
+  "homeGroupEveryday": "Everyday",
+  "homeGroupPrivacy": "Privacy",
+  "homeGroupCare": "Looking after it",
+  "voiceFailed": "The answer is on screen, but this phone's speech engine didn't play it. You → Assistant → Test Bolo's voice shows why.",
+  "voiceTest": "Test Bolo's voice",
+  "voiceTestSentence": "Hello! If you can hear this, my voice is working.",
+  "micStarting": "Turning the microphone on…",
+  "pairPreviewOpen": "See how pairing would work",
+  "pairPreviewTitle": "Pairing preview",
+  "pairPreviewNotice": "Preview only. Bolo isn't looking for a device, and nothing here connects or is saved.",
+  "pairNext": "Next",
+  "pairBack": "Back",
+  "pairClose": "Close preview",
+  "pairStep1": "Before you start",
+  "pairStep1Body": "Phone and device would be on the same home Wi-Fi. Bolo would explain each permission when it is needed. No account would be necessary.",
+  "pairStep2": "Hold the button on the device",
+  "pairStep2Body": "Pairing would open for five minutes, and the ribbon would show it. Someone who isn't in the room couldn't start it.",
+  "pairStep3": "Scan the code on the device",
+  "pairStep3Body": "It tells the phone which device to expect, so a different one couldn't take its place. Typing a short code would work too.",
+  "pairStep4": "Prove that it's yours",
+  "pairStep4Body": "The device would say a one-time code, and you would type it on the phone. A photo of the label wouldn't be enough.",
+  "pairStep5": "Name it and choose what it may know",
+  "pairStep5Body": "For example, \"Living room\". Nothing personal would be shared unless you switch it on, item by item.",
+  "pairStep6": "That's the plan",
+  "pairStep6Body": "The device would then appear in Bolo Home, with its real status. No device exists yet, so none is connected.",
+  "pairStepOf": "Step {step} of {total}",
+  "@pairStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

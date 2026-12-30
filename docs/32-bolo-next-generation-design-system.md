@@ -148,11 +148,11 @@ Curve: ease-out cubic. Motion only explains a change. **Idle means zero frames.*
 | 2 | Welcome | One page: Bolo, one privacy line, two languages. Warm in light. No permission requests |
 | 3 | Account | **Design only.** Needs accounts first. "Keep using Bolo without an account" is always equal in weight |
 | 4 | Home | Greeting and search, headline with a one-line briefing, Bolo, four labelled shortcuts, type or talk. Below: today's plan, then one quiet money line |
-| 5 | Conversation | Bolo shrinks so the words get the room. AI answers are labelled |
-| 6 | Voice | Same screen, focused: Bolo grows, everything else steps back, your words appear large |
+| 5 | Conversation | Bolo is small with its words beside it, so replies get the room. A new reply scrolls into view. AI answers are labelled |
+| 6 | Voice | Same screen, focused: Bolo grows, everything else steps back, your words appear large. One line says the language and how to finish |
 | 7 | States | § 32.7 |
 | 8 | Pairing | **Design only** (docs/31 § 31.7): hold the button, scan, check the code, name the room, choose what to share |
-| 9 | Bolo Home | Concept page with disabled controls and no invented values |
+| 9 | Bolo Home | Concept page: the shared signs as drawings, then disabled controls in three groups. No invented values |
 | 10 | Device privacy | **Design only:** shared items per device, activity, erase |
 | 11 | Plan | The user's own items first; "Coming" at the bottom |
 | 12 | Finance | Month total, owed to you and by you side by side, then the lists |
@@ -198,4 +198,19 @@ These were read as search summaries, not full articles.
 
 ## 32.12 Implementation status
 
-Kept in `PROGRESS.md`, "Unreleased: ecosystem design pass".
+Kept in `PROGRESS.md`, "Unreleased" sections.
+
+## 32.13 Logo and app icon (v1.9.1)
+
+**A lowercase "b" that is a speech bubble**, because "বলো" means "say it". It is one ribbon, magenta to violet to indigo; the foot of the letter is the bubble's tail, and inside is Bolo's face on dark glass. It uses the same three parts as Bolo on Home: ribbon, glass, face.
+
+| Use | What |
+|---|---|
+| Launcher and store | The mark on a violet light rising from `#150B2A` (it was `#18025E`) |
+| Themed icon, status bar | The mark in one colour |
+| In the app | `BoloLogo`: the welcome screen (with the name) and the version card |
+| Not for | Bolo's place in a conversation: there it is the character |
+
+- **One source:** `BoloMark` in `core/widgets/bolo_logo.dart`. After changing it run `BOLO_WRITE_ICONS=1 flutter test test/brand_icon_test.dart`, and repeat the change by hand in `ic_stat_bolo.xml` and `ic_launcher_mono.xml`.
+- Don't tilt or recolour it, change the face, or put it on a busy picture. Keep free space of half the ring's width around it.
+- Files for other uses: `asset/bolo_mark_1024.png` (transparent) and `asset/bolo_logo_1024.png`. The earlier artwork stays in `asset/app icon.png`.
