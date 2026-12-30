@@ -6,6 +6,7 @@ import '../../core/bangla_digits.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/bolo_card.dart';
+import '../../core/widgets/bolo_logo.dart';
 import '../../core/widgets/bolo_widgets.dart';
 import '../voice/bolo_character.dart';
 import '../../l10n/app_localizations.dart';
@@ -314,7 +315,7 @@ class _VersionCard extends ConsumerWidget {
     return BoloCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const IconBadge(Icons.system_update_rounded),
+          const BoloLogo(key: ValueKey('aboutLogo'), size: 48),
           const SizedBox(width: Space.md),
           Expanded(
             child: FutureBuilder<PackageInfo>(
@@ -565,6 +566,7 @@ Future<void> showLanguageOnboarding(BuildContext context) => showDialog<void>(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.lg),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Center(child: BoloLogo(key: ValueKey('welcomeLogo'), size: 44, wordmark: true)),
                         const SizedBox(height: Space.lg),
                         const Center(child: BoloCharacter(key: ValueKey('onboardingBolo'), size: 132, animate: false)),
                         const SizedBox(height: Space.xl),

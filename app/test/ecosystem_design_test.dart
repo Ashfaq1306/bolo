@@ -15,6 +15,7 @@ import 'package:bolo_app/features/assistant/memory/memory_card.dart';
 import 'package:bolo_app/features/voice/voice_check_card.dart';
 import 'package:bolo_app/features/command/capture_controller.dart';
 import 'package:bolo_app/features/devices/bolo_home_screen.dart';
+import 'package:bolo_app/features/devices/pairing_preview_screen.dart';
 import 'package:bolo_app/features/explore/explore_screen.dart';
 import 'package:bolo_app/features/explore/feature_search.dart';
 import 'package:bolo_app/features/home/home_screen.dart';
@@ -186,7 +187,7 @@ void main() {
     });
 
     testWidgets('while listening: which language and how to finish, not a greyed-out button', (tester) async {
-      await _pump(tester, const HomeScreen(), capture: const CaptureState(phase: CapturePhase.listening));
+      await _pump(tester, const HomeScreen(), capture: const CaptureState(micOpen: true, phase: CapturePhase.listening));
       expect(find.byKey(const ValueKey('listeningHint')), findsOneWidget);
       expect(find.byKey(const ValueKey('speechLanguageChip')), findsNothing);
       await _pump(tester, const HomeScreen());
@@ -319,6 +320,29 @@ void main() {
       }
       expect(find.byType(Switch), findsNothing);
       expect(find.byType(Slider), findsNothing);
+    });
+
+    // v1.9.1: the steps can be read; nothing can be typed, chosen or connected.
+    testWidgets('the pairing preview says so on every step and ends with no device', (tester) async {
+      final c = await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2200));
+      final l = lookupAppLocalizations(const Locale('en'));
+      final before = c.read(sharedPreferencesProvider).getKeys().toSet();
+      await tester.tap(find.byKey(const ValueKey('pairPreviewOpen')));
+      await tester.pumpAndSettle();
+      for (var step = 1; step <= 6; step++) {
+        expect(find.text(l.pairPreviewNotice), findsOneWidget, reason: 'step $step');
+        expect(find.text(l.pairStepOf('$step', '6')), findsOneWidget);
+        for (final t in [TextField, Switch, Slider, CircularProgressIndicator, LinearProgressIndicator]) {
+          expect(find.byType(t), findsNothing, reason: '$t on step $step');
+        }
+        await tester.tap(find.byKey(const ValueKey('pairNext')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.byType(PairingPreviewScreen), findsNothing);
+      expect(find.text(l.homeDeviceNone), findsOneWidget);
+      expect(tester.widget<FilledButton>(find.byKey(const ValueKey('homeDevicePair'))).onPressed, isNull);
+      expect((c.read(deviceBridgeProvider) as FakeDeviceBridge).calls, isEmpty);
+      expect(c.read(sharedPreferencesProvider).getKeys().toSet(), before);
     });
 
     testWidgets('every sign is a still drawing with words, called a drawing', (tester) async {
@@ -457,6 +481,7 @@ void main() {
       for (final (name, screen) in <(String, Widget)>[
         ('You', const SettingsScreen(footer: UpcomingFeatureStrip(FeatureGroup.you))),
         ('Bolo Home', const BoloHomeScreen()),
+        ('Pairing preview', const PairingPreviewScreen()),
         ('Plans', const PlansScreen()),
         ('Explore', const ExploreScreen()),
         ('Search', const FeatureSearchScreen()),

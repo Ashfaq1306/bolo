@@ -37,6 +37,14 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Update'), findsOneWidget);
   });
 
+  testWidgets('it follows the theme the user chose', (tester) async {
+    for (final (mode, b) in [(ThemeMode.light, Brightness.light), (ThemeMode.dark, Brightness.dark)]) {
+      await tester.pumpWidget(DatabaseErrorApp(key: ValueKey(mode), locale: const Locale('en'), themeMode: mode, updater: _FakeUpdater(null)));
+      await tester.pumpAndSettle();
+      expect(Theme.of(tester.element(find.byType(Scaffold))).brightness, b);
+    }
+  });
+
   testWidgets('database error screen without an update shows only the message', (tester) async {
     await tester.pumpWidget(DatabaseErrorApp(locale: const Locale('en'), updater: _FakeUpdater(null)));
     await tester.pumpAndSettle();

@@ -198,4 +198,19 @@ These were read as search summaries, not full articles.
 
 ## 32.12 Implementation status
 
-Kept in `PROGRESS.md`, "Unreleased: ecosystem design pass".
+Kept in `PROGRESS.md`, "Unreleased" sections.
+
+## 32.13 Logo and app icon (v1.9.1)
+
+**A lowercase "b" that is a speech bubble**, because "বলো" means "say it". It is one ribbon, magenta to violet to indigo; the foot of the letter is the bubble's tail, and inside is Bolo's face on dark glass. It uses the same three parts as Bolo on Home: ribbon, glass, face.
+
+| Use | What |
+|---|---|
+| Launcher and store | The mark on a violet light rising from `#150B2A` (it was `#18025E`) |
+| Themed icon, status bar | The mark in one colour |
+| In the app | `BoloLogo`: the welcome screen (with the name) and the version card |
+| Not for | Bolo's place in a conversation: there it is the character |
+
+- **One source:** `BoloMark` in `core/widgets/bolo_logo.dart`. After changing it run `BOLO_WRITE_ICONS=1 flutter test test/brand_icon_test.dart`, and repeat the change by hand in `ic_stat_bolo.xml` and `ic_launcher_mono.xml`.
+- Don't tilt or recolour it, change the face, or put it on a busy picture. Keep free space of half the ring's width around it.
+- Files for other uses: `asset/bolo_mark_1024.png` (transparent) and `asset/bolo_logo_1024.png`. The earlier artwork stays in `asset/app icon.png`.

@@ -17,6 +17,7 @@ import '../assistant_actions.dart';
 import '../assistant_settings.dart';
 import '../conversation/conversation_context.dart';
 import '../../voice/voice_reply.dart';
+import '../working.dart';
 import '../conversation/conversational_ai.dart';
 import '../memory/contact_aliases.dart';
 import '../unlock_gate.dart';
@@ -133,7 +134,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   }
   if (!context.mounted) return;
 
-  final result = await executor.run(call, FlutterToolUi(context, ref));
+  final result = await ref.read(workingProvider.notifier).during(() => executor.run(call, FlutterToolUi(context, ref)));
   mood.flash(switch (result.status) {
     ToolStatus.done || ToolStatus.handedOff => FaceExpression.success,
     ToolStatus.cancelled => FaceExpression.idle,

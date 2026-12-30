@@ -1334,6 +1334,36 @@ abstract class AppLocalizations {
   /// **'Bolo couldn\'t open its data on this phone. Nothing was deleted. Please close the app and open it again.'**
   String get dbOpenFailed;
 
+  /// No description provided for @accountUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo couldn\'t check your account'**
+  String get accountUnavailableTitle;
+
+  /// No description provided for @accountUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was deleted. If you have an account, try again before adding anything new. If you use Bolo without an account, you can continue.'**
+  String get accountUnavailableBody;
+
+  /// No description provided for @accountUnavailableRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get accountUnavailableRetry;
+
+  /// No description provided for @accountUnavailableTrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying…'**
+  String get accountUnavailableTrying;
+
+  /// No description provided for @accountUnavailableContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get accountUnavailableContinue;
+
   /// No description provided for @yes.
   ///
   /// In en, this message translates to:
@@ -4465,6 +4495,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hello! If you can hear this, my voice is working.'**
   String get voiceTestSentence;
+
+  /// No description provided for @micStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning the microphone on…'**
+  String get micStarting;
+
+  /// No description provided for @pairPreviewOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'See how pairing would work'**
+  String get pairPreviewOpen;
+
+  /// No description provided for @pairPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing preview'**
+  String get pairPreviewTitle;
+
+  /// No description provided for @pairPreviewNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. Bolo isn\'t looking for a device, and nothing here connects or is saved.'**
+  String get pairPreviewNotice;
+
+  /// No description provided for @pairNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get pairNext;
+
+  /// No description provided for @pairBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get pairBack;
+
+  /// No description provided for @pairClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close preview'**
+  String get pairClose;
+
+  /// No description provided for @pairStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get pairStep1;
+
+  /// No description provided for @pairStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone and device would be on the same home Wi-Fi. Bolo would explain each permission when it is needed. No account would be necessary.'**
+  String get pairStep1Body;
+
+  /// No description provided for @pairStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the button on the device'**
+  String get pairStep2;
+
+  /// No description provided for @pairStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing would open for five minutes, and the ribbon would show it. Someone who isn\'t in the room couldn\'t start it.'**
+  String get pairStep2Body;
+
+  /// No description provided for @pairStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the code on the device'**
+  String get pairStep3;
+
+  /// No description provided for @pairStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'It tells the phone which device to expect, so a different one couldn\'t take its place. Typing a short code would work too.'**
+  String get pairStep3Body;
+
+  /// No description provided for @pairStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Prove that it\'s yours'**
+  String get pairStep4;
+
+  /// No description provided for @pairStep4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The device would say a one-time code, and you would type it on the phone. A photo of the label wouldn\'t be enough.'**
+  String get pairStep4Body;
+
+  /// No description provided for @pairStep5.
+  ///
+  /// In en, this message translates to:
+  /// **'Name it and choose what it may know'**
+  String get pairStep5;
+
+  /// No description provided for @pairStep5Body.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, \"Living room\". Nothing personal would be shared unless you switch it on, item by item.'**
+  String get pairStep5Body;
+
+  /// No description provided for @pairStep6.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s the plan'**
+  String get pairStep6;
+
+  /// No description provided for @pairStep6Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The device would then appear in Bolo Home, with its real status. No device exists yet, so none is connected.'**
+  String get pairStep6Body;
+
+  /// No description provided for @pairStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String pairStepOf(String step, String total);
 }
 
 class _AppLocalizationsDelegate

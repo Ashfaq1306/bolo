@@ -107,12 +107,15 @@ class GuestMigration {
     final last = await _latestRun();
     if (last?.state == RunStates.done) return status();
 
+    // Firebase isn't running: nothing was read, so nothing is journaled. It
+    // is tried again when the app comes back to the front.
+    final source = _sourceFor(legacyUid);
+    if (source == null) return MigrationStatus(MigrationPhase.cacheOnly, copied: await _copiedCount());
+
     final runId = last?.id ??
         await _db.into(_db.migrationRuns).insert(
               MigrationRunsCompanion.insert(state: RunStates.started, startedAt: _nowMs, updatedAt: _nowMs),
             );
-    final source = _sourceFor(legacyUid);
-    if (source == null) return status();
     final counts = <String, Map<String, Object>>{};
 
     try {

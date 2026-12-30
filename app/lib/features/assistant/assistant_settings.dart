@@ -115,11 +115,14 @@ class WakeSessionNotifier extends Notifier<WakeSession> {
     touch();
   }
 
+  bool get _busy => ref.read(voiceReplyProvider).speaking.value;
+
   /// Something happened (listening, a card, speech): keep the session alive.
   void touch({Duration idle = const Duration(seconds: 30)}) {
     if (!state.active) return;
     _idle?.cancel();
-    _idle = Timer(idle, end);
+    // A long reply (or a long sentence) isn't silence: wait for it to end.
+    _idle = Timer(idle, () => _busy ? touch(idle: const Duration(seconds: 5)) : end());
   }
 
   /// Conversation over: leave the lock screen and listen for the name again.

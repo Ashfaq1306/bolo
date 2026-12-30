@@ -8,6 +8,7 @@ import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/feature_registry.dart';
 import '../shell/feature_widgets.dart';
+import 'pairing_preview_screen.dart';
 import '../voice/bolo_character.dart' show CharacterPose, FaceExpression, paintBoloFace;
 import '../voice/bolo_orb.dart' show BoloOrb, BoloRibbon;
 
@@ -53,6 +54,11 @@ class BoloHomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: Space.sm),
               Text(l.homeDevicePairNote, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+              TextButton(
+                key: const ValueKey('pairPreviewOpen'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PairingPreviewScreen())),
+                child: Text(l.pairPreviewOpen),
+              ),
             ]),
           ),
           SectionHeader(l.homeSignsTitle),

@@ -23,6 +23,7 @@ import '../assistant/device_bridge.dart';
 import '../assistant/profile/user_profile.dart';
 import '../explore/feature_search.dart';
 import '../assistant/unlock_gate.dart';
+import '../assistant/working.dart';
 import '../assistant/tools/run_tool.dart';
 import '../command/capture_controller.dart';
 import '../command/confirmation_sheet.dart';
@@ -251,6 +252,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       }
     });
 
+    // Carrying out a request. Not while a question is open over this page:
+    // then Bolo waits for the user.
+    final working = ref.watch(workingProvider) && (ModalRoute.of(context)?.isCurrent ?? true);
+    final micOpen = capture.micOpen || capture.transcript.isNotEmpty;
     final greeting = switch (DhakaTime.greetingKey(now)) {
       'morning' => l.greetingMorning,
       'afternoon' => l.greetingAfternoon,
@@ -266,16 +271,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // then speaking, then what the microphone is doing; an open question
     // from Bolo shows as "asking".
     FaceExpression face(bool speaking) =>
-        mood ??
-        (speaking
+        // What Bolo is doing comes before how it feels: a "done!" face must
+        // never hide that the microphone is on.
+        speaking
             ? FaceExpression.speaking
             : switch (capture.phase) {
-                CapturePhase.listening => FaceExpression.listening,
+                CapturePhase.listening => micOpen ? FaceExpression.listening : FaceExpression.idle,
                 CapturePhase.thinking => FaceExpression.thinking,
-                CapturePhase.idle => question != null ? FaceExpression.clarify : FaceExpression.idle,
-              });
+                CapturePhase.idle when working => FaceExpression.thinking,
+                CapturePhase.idle => mood ?? (question != null ? FaceExpression.clarify : FaceExpression.idle),
+              };
     final status = switch (capture.phase) {
+      CapturePhase.listening when !micOpen => l.micStarting,
       CapturePhase.listening when question != null && capture.transcript.isEmpty => question,
+      CapturePhase.idle when working => l.thinking,
       CapturePhase.idle when question != null => question,
       CapturePhase.listening => capture.transcript.isEmpty ? l.listening : capture.transcript,
       CapturePhase.thinking => l.thinking,
@@ -304,7 +313,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        if (listening)
+        if (listening && micOpen)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.sm),
             child: MicLivePill(l.micLive, key: const ValueKey('micLive')),
@@ -328,7 +337,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         const SizedBox(height: Space.sm),
         // While listening the language can't be changed: say which one it is
         // and how to finish, instead of a greyed-out button.
-        if (listening)
+        if (listening && !micOpen)
+          const SizedBox.shrink() // nothing to say yet: it isn't listening
+        else if (listening)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
             child: Text(

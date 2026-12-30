@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/dhaka_time.dart';
+import '../../core/startup.dart';
 import '../records/models.dart';
 
 /// Schedules on-device notifications. They fire without internet because the
@@ -34,6 +35,7 @@ class LocalReminderScheduler implements ReminderScheduler {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _exactAllowed = false;
+  bool _ready = false;
 
   /// Fixed id so the daily summary is replaced, not duplicated.
   static const int dailySummaryId = 1;
@@ -62,11 +64,19 @@ class LocalReminderScheduler implements ReminderScheduler {
         android: AndroidInitializationSettings('@drawable/ic_stat_bolo'),
       ),
     );
+    _ready = true;
     _exactAllowed = await _android?.canScheduleExactNotifications() ?? false;
+  }
+
+  /// The launch doesn't wait for a plugin that is slow or fails, so it is
+  /// started again here if needed. Never throws and never waits for long.
+  Future<void> _startAgainIfNeeded() async {
+    if (!_ready) await startStep('notifications', init, limit: notificationStartLimit);
   }
 
   @override
   Future<bool> requestPermissions() async {
+    await _startAgainIfNeeded();
     final granted = await _android?.requestNotificationsPermission() ?? false;
     _exactAllowed = await _android?.canScheduleExactNotifications() ?? false;
     return granted;
@@ -149,6 +159,7 @@ class LocalReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> resync({required List<Reminder> reminders, required List<TaskItem> tasks}) async {
+    await _startAgainIfNeeded();
     // The user may have allowed exact alarms since last time: re-schedule
     // everything in the best mode available now.
     _exactAllowed = await _android?.canScheduleExactNotifications() ?? false;

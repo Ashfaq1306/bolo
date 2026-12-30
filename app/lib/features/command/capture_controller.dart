@@ -124,6 +124,7 @@ class CaptureState {
     this.phase = CapturePhase.idle,
     this.transcript = '',
     this.level = 0,
+    this.micOpen = false,
     this.message = CaptureMessage.none,
     this.proposal,
     this.proposalSerial = 0,
@@ -139,6 +140,10 @@ class CaptureState {
   final CapturePhase phase;
   final String transcript;
   final double level;
+
+  /// Listening, and the microphone really is on ([SpeechState.micOpen]): only
+  /// then may the screen say so.
+  final bool micOpen;
   final CaptureMessage message;
 
   /// A proposal waiting for the user's review on the confirmation card.
@@ -169,11 +174,12 @@ class CaptureState {
   /// changes that draft (docs/14 § 14.4).
   final PendingCorrection? correction;
 
-  CaptureState copyWith({CapturePhase? phase, String? transcript, double? level, CaptureMessage? message, ParsedCommand? proposal, int? proposalSerial}) =>
+  CaptureState copyWith({CapturePhase? phase, String? transcript, double? level, bool? micOpen, CaptureMessage? message, ParsedCommand? proposal, int? proposalSerial}) =>
       CaptureState(
         phase: phase ?? this.phase,
         transcript: transcript ?? this.transcript,
         level: level ?? this.level,
+        micOpen: micOpen ?? this.micOpen,
         message: message ?? this.message,
         proposal: proposal ?? this.proposal,
         proposalSerial: proposalSerial ?? this.proposalSerial,
@@ -262,6 +268,24 @@ class CaptureController extends Notifier<CaptureState> {
   /// Starts (or stops) listening. [followUp]: Bolo just answered and listens
   /// for a next instruction; silence then ends the conversation quietly.
   Future<void> toggleListening({bool followUp = false}) async {
+    if (_starting) {
+      // A second tap before the microphone is on. While the recognizer is
+      // still being prepared it is a double tap (one session is enough);
+      // once the screen says so, it means "stop".
+      if (state.phase == CapturePhase.listening) await cancelListening();
+      return;
+    }
+    _starting = true;
+    try {
+      await _toggleListening(followUp: followUp);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  bool _starting = false;
+
+  Future<void> _toggleListening({required bool followUp}) async {
     if (state.phase == CapturePhase.listening) {
       await _speech.stop();
       return;
@@ -341,7 +365,7 @@ class CaptureController extends Notifier<CaptureState> {
       if (quiet) _conversationEnded();
       return;
     }
-    state = state.copyWith(transcript: s.text, level: s.level);
+    state = state.copyWith(transcript: s.text, level: s.level, micOpen: s.micOpen || s.text.isNotEmpty);
     final ended = s.isFinal || !s.listening;
     if (ended && !_handledFinal) {
       _handledFinal = true;

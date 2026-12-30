@@ -709,6 +709,23 @@ class AppLocalizationsBn extends AppLocalizations {
       'বলো এই ফোনে তার তথ্য খুলতে পারেনি। কিছুই মুছে ফেলা হয়নি। অ্যাপটি বন্ধ করে আবার খুলুন।';
 
   @override
+  String get accountUnavailableTitle =>
+      'বলো আপনার অ্যাকাউন্ট যাচাই করতে পারেনি';
+
+  @override
+  String get accountUnavailableBody =>
+      'কিছুই মুছে ফেলা হয়নি। আপনার অ্যাকাউন্ট থাকলে নতুন কিছু যোগ করার আগে আবার চেষ্টা করুন। অ্যাকাউন্ট ছাড়া বলো ব্যবহার করলে চালিয়ে যেতে পারেন।';
+
+  @override
+  String get accountUnavailableRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get accountUnavailableTrying => 'চেষ্টা হচ্ছে…';
+
+  @override
+  String get accountUnavailableContinue => 'অ্যাকাউন্ট ছাড়া চালিয়ে যান';
+
+  @override
   String get yes => 'হ্যাঁ';
 
   @override
@@ -2445,4 +2462,73 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get voiceTestSentence => 'হ্যালো! এটা শুনতে পেলে আমার কণ্ঠ ঠিক আছে।';
+
+  @override
+  String get micStarting => 'মাইক্রোফোন চালু হচ্ছে…';
+
+  @override
+  String get pairPreviewOpen => 'যুক্ত করার ধাপগুলো দেখুন';
+
+  @override
+  String get pairPreviewTitle => 'যুক্ত করার নমুনা';
+
+  @override
+  String get pairPreviewNotice =>
+      'শুধু নমুনা। বলো এখন কোনো ডিভাইস খুঁজছে না। এখানে কিছু যুক্ত বা সেভ হয় না।';
+
+  @override
+  String get pairNext => 'পরের ধাপ';
+
+  @override
+  String get pairBack => 'আগের ধাপ';
+
+  @override
+  String get pairClose => 'নমুনা বন্ধ করুন';
+
+  @override
+  String get pairStep1 => 'শুরুর আগে';
+
+  @override
+  String get pairStep1Body =>
+      'ফোন আর ডিভাইস বাসার একই ওয়াই-ফাইয়ে থাকবে। কোনো অনুমতি লাগলে বলো তখনই কারণ জানাবে। অ্যাকাউন্ট লাগবে না।';
+
+  @override
+  String get pairStep2 => 'ডিভাইসের বোতাম চেপে ধরুন';
+
+  @override
+  String get pairStep2Body =>
+      'পাঁচ মিনিটের জন্য যুক্ত করা যাবে, ফিতার আলো তা দেখাবে। ঘরে নেই এমন কেউ এটা শুরু করতে পারবে না।';
+
+  @override
+  String get pairStep3 => 'ডিভাইসের কোড স্ক্যান করুন';
+
+  @override
+  String get pairStep3Body =>
+      'ফোন জানবে ঠিক কোন ডিভাইস, তাই অন্য কোনোটা তার জায়গা নিতে পারবে না। ছোট একটা কোড লিখেও করা যাবে।';
+
+  @override
+  String get pairStep4 => 'প্রমাণ করুন এটা আপনার';
+
+  @override
+  String get pairStep4Body =>
+      'ডিভাইস একবার ব্যবহারের একটা কোড বলবে, আপনি ফোনে লিখবেন। শুধু লেবেলের ছবি দিয়ে হবে না।';
+
+  @override
+  String get pairStep5 => 'নাম দিন, কী জানবে ঠিক করুন';
+
+  @override
+  String get pairStep5Body =>
+      'যেমন \"বসার ঘর\"। আপনি একটা একটা করে চালু না করলে ব্যক্তিগত কিছুই যাবে না।';
+
+  @override
+  String get pairStep6 => 'এটাই পরিকল্পনা';
+
+  @override
+  String get pairStep6Body =>
+      'এরপর ডিভাইসটা আসল অবস্থাসহ বলো হোমে দেখা যাবে। এখনো কোনো ডিভাইস নেই, তাই কিছুই যুক্ত হয়নি।';
+
+  @override
+  String pairStepOf(String step, String total) {
+    return 'ধাপ $step/$total';
+  }
 }

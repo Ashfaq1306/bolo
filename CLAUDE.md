@@ -8,7 +8,7 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Roadmap and phases: `docs/10-milestones.md`. Open decisions: `docs/11` § 11.3–11.5.
 - Assistant, voice, languages, AI design: `docs/14-assistant-conversation-and-voice.md` (+ proposed ADR-13).
 - Product structure (Home/Plan/Finance/Explore/You) and the capability registry: `docs/16-product-structure-and-capabilities.md`.
-- Ecosystem: audit `docs/30`, Bolo Home device architecture (proposal, nothing built) `docs/31`, design system `docs/32`, roadmap `docs/33`.
+- Ecosystem: audit `docs/30`, Bolo Home device architecture (proposal, nothing built) `docs/31`, design system `docs/32`, **working roadmap `docs/33`** (the blueprint PDF in `asset/` is vision only), multi-device preparation `docs/34` (design only).
 
 ## Toolchain
 - Flutter **3.47.7** (pinned in `.github/workflows/ci.yml`), Java 21, Node 22.
@@ -35,6 +35,8 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - Notes (`notes` table, schema 2) are local-only for every user, registered accounts included, until registered sync; never write them to Firestore without the Phase 2 plan. Voice notes are proposed and saved only after the user taps Save.
 - **Phone access (v1.4, docs/16 § 16.13):** calls, SMS, notifications, calendar, location and screen text are read only when the user asks, on the phone; never store, log or upload them, and keep their tools out of `aiProposableTools` and their answers private turns (`privatePhoneTools`). OTP/PIN/password/card text is dropped natively (`SensitiveText`). Screen control never touches private apps, Android settings/permission screens, password fields, or send/pay/confirm/delete/allow/sign-in buttons (`riskyLabel` in Kotlin, `riskyTapLabel` in Dart: keep them in sync). Every tap, call-back and location share is confirmed. Money SMS only proposes cards.
 - **Capability status lives only in `features/shell/feature_registry.dart`.** Never hard-code "Coming soon"/"Beta" labels in screens, never mark something `available` that doesn't work, and never show sample data for an unbuilt feature. Changing a status: update docs/16 § 16.5 and `CAPABILITY_MATRIX.md` too.
+- **Launch:** no Firebase, network or plugin call may hold the launch screen without a time limit (`core/startup.dart`); only opening the local database has none, on purpose. A Firebase that didn't answer is *unknown*, never "nobody": don't mark `legacyChecked`, start a session or show a guest workspace to an account because of it.
+- **Voice states are facts** (docs/35 § 35.2): never show listening before `micOpen`, or speaking before playback started. The logo and icons come from `BoloMark` (docs/32 § 32.13).
 - Don't use `ref` in a widget's `dispose()` (Riverpod 3 throws); read what you need while mounted.
 - Riverpod without code generation; feature-first folders under `app/lib/features/`.
 - Never log user text, transcripts, audio or secrets. The Anthropic key lives only in Secret Manager.

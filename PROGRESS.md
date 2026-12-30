@@ -1,5 +1,20 @@
 # Progress
 
+## Unreleased: v1.9.1 "Reliability & Ecosystem Foundation" (2026-12-30) — widget-tested, not run on a phone
+
+Version `1.9.1+15`. Documents: multi-device preparation (docs/34, design only), audit (docs/35), testing report with a phone checklist (docs/36).
+
+- **Voice tells the truth:** "Microphone is on" only once sound arrives (before that "Turning the microphone on…"); "Thinking" while an action runs; a mood face no longer hides listening or speaking.
+- **Microphone:** stopping, or leaving the app, while listening is still starting now really cancels it; before, the microphone could open afterwards. Two quick taps start one session. A hands-free session outlasts a long reply.
+- **New logo and app icon** (docs/32 § 32.13): a "b" that is a speech bubble with Bolo's face. Launcher, themed icon, launch screen, status bar, welcome, version card. All drawn from one piece of code.
+- **Bolo Home:** a six-step pairing preview, labelled on every step. Still `comingSoon`; it connects to nothing.
+- **Error screen** follows the chosen theme.
+- **Start-up:** Firebase and the notification plugin can no longer hold the launch screen (`core/startup.dart`, docs/35 § 35.3). Without Firebase a guest goes straight in, a phone used with an account is asked first, and the one-time check for old guest data waits.
+
+**Not changed:** schema, permissions, dependencies, Kotlin code, `functions/`, `server/`, rules, Remote Config, held-out sets, the feature registry.
+
+**Checks:** `flutter analyze` no issues; `flutter test` **825** passed (812 before the start-up fix); a debug APK builds; Kotlin 51 tests, 0 failures, 3 skipped (before the start-up fix, which has no Kotlin changes). **Not run:** phone, emulator, `functions/` and `server/` tests.
+
 ## Unreleased: silent spoken replies (2026-12-29) — test build works on the founder's phone
 
 Reported from a real phone: replies are shown but not heard. On 2026-12-30 the founder installed the test build and reported it works perfectly; no per-check results (languages, interruption, Bluetooth) or voice report were recorded, so which fault below caused it on that phone is not known. You → Assistant → **Test Bolo's voice** reports it.
