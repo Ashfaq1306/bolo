@@ -2,14 +2,14 @@
     "parameters":  {
                        "latest_build_code":  {
                                                  "defaultValue":  {
-                                                                      "value":  "11"
+                                                                      "value":  "14"
                                                                   },
                                                  "valueType":  "NUMBER",
                                                  "description":  "Build number (the +N in pubspec version) of the newest APK on GitHub Releases. Apps with a lower build number show \u0027Update available\u0027. Set by scripts/release.ps1."
                                              },
                        "latest_version_name":  {
                                                    "defaultValue":  {
-                                                                        "value":  "1.6.0"
+                                                                        "value":  "1.9.0"
                                                                     },
                                                    "valueType":  "STRING",
                                                    "description":  "Human-readable version shown in the update dialog."
@@ -30,14 +30,14 @@
                                    },
                        "update_notes_bn":  {
                                                "defaultValue":  {
-                                                                    "value":  "নতুন চেহারা: সব স্ক্রিন নতুন করে সাজানো, লাইট থিম (আপনি → চেহারা) আর বলো-র নতুন চরিত্র। আপনার সব তথ্য আগের মতোই থাকবে।"
+                                                                    "value":  "নতুন বলো: নতুন বেগুনি চেহারা, নতুন হোম আর সব ফাংশন খোঁজার সুবিধা। এখন গত মাস বা গত সপ্তাহের হিসাব জিজ্ঞেস করুন, পরপর প্রশ্ন করুন, মুখে বলেই কার্ড ঠিক করুন। আপনার সব তথ্য আগের মতোই থাকবে।"
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (Bangla)."
                                            },
                        "update_notes_en":  {
                                                "defaultValue":  {
-                                                                    "value":  "New look: every screen redesigned, a Light theme (You → Appearance) and a new Bolo character. All your records are kept."
+                                                                    "value":  "New Bolo: a new violet look, a new Home with search for every function, and better conversation. Ask about last month or last week, ask follow-up questions, and fix a card by just saying it. All your records are kept."
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (English)."
