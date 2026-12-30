@@ -632,9 +632,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowLockScreen => 'Appear on the lock screen';
 
   @override
-  String get allowOverApps => 'Appear over other apps';
-
-  @override
   String get allowButton => 'Allow';
 
   @override
@@ -642,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get handsFreeLimits =>
-      'Works while the phone is on (screen off or locked is fine), not when it is switched off. Uses a little more battery and shows a permanent notification. After a restart or an update Bolo shows a notification: tap it to switch hands-free back on. For the most reliable listening, allow \"Keep running in the background\" in You → Phone access.';
+      'Say the call on its own, then wait for Bolo. While you use another app Bolo doesn\'t open by itself: it shows a notification, and the microphone opens only if you tap it. It stops listening during calls and while another app records. Works while the phone is on (screen off or locked is fine), not when it is switched off. Uses a little more battery and shows a permanent notification. After a restart or an update Bolo shows a notification: tap it to switch hands-free back on. For the most reliable listening, allow \"Keep running in the background\" in You → Phone access.';
 
   @override
   String assistantCanDo(String name) {
@@ -656,6 +653,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get micBusy =>
       'The microphone is busy or silent. Close other apps using the mic (or disconnect Bluetooth) and try again.';
+
+  @override
+  String get micStopped =>
+      'The emergency stop is on, so the microphone stays off. Turn it back on in AI keyboard and replies.';
 
   @override
   String get speechLanguageUnavailable =>

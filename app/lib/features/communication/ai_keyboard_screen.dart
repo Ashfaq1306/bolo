@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/bolo_widgets.dart';
 import '../../core/bangla_digits.dart';
 import '../../core/widgets/bolo_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_settings.dart';
+import '../command/capture_controller.dart';
 import 'ai_bridge.dart';
 
 /// Settings → AI keyboard & replies (docs/17).
@@ -113,6 +115,14 @@ class _AiKeyboardScreenState extends ConsumerState<AiKeyboardScreen> with Widget
 
   Future<void> _setStopped(bool stopped) async {
     final s = await _bridge.setStopped(stopped);
+    // Android stopped the wake word; Bolo's own listening ends here. Turning
+    // things back on brings hands-free back if it was on.
+    if (stopped && mounted) {
+      await ref.read(captureControllerProvider.notifier).cancelListening();
+      if (mounted) await ref.read(speechServiceProvider).cancel();
+    } else if (mounted) {
+      await ref.read(wakeSyncProvider)();
+    }
     if (mounted && s.isNotEmpty) setState(() => _settings = s);
     await _load();
   }

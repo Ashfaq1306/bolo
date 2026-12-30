@@ -9,17 +9,21 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import bd.bolo.bolo_app.access.AccessSettings
+import bd.bolo.bolo_app.ai.AiSettings
 import org.json.JSONArray
 import org.json.JSONObject
 import org.vosk.Recognizer
@@ -28,18 +32,20 @@ import org.vosk.android.SpeechService
 import java.util.concurrent.Executors
 
 /**
- * Hands-free mode: listens for the assistant's name ("Bolo") with an offline
+ * Hands-free mode: listens for "Hey <name>" ("Hey Bolo") with an offline
  * Vosk recogniser while the screen is on, off, or locked.
  *
  * - Runs as a foreground service with a permanent notification (Android
  *   requires this for the microphone, and it keeps the user informed).
  * - Recognition is restricted to a small grammar: the name, some common
- *   "competitor" words (so "hello" isn't heard as "bolo"), and [unk]. Tested
- *   on the PC: 11/11 wake clips detected, 0/15 false alarms.
+ *   "competitor" words (so "hello" isn't heard as "bolo"), and [unk]. What
+ *   counts as a call, and how it was measured: [WakePhrase], docs/37.
  * - Audio is processed on the phone and immediately discarded.
- * - When the name is heard, the service stops using the mic (so the normal
- *   speech recogniser can take over) and opens Bolo, over the lock screen
- *   if needed. Bolo tells the service to resume when the conversation ends.
+ * - Lets go of the microphone during calls and while anything else records.
+ * - When called, the service stops using the mic (so the normal speech
+ *   recogniser can take over) and opens Bolo over the lock screen. While the
+ *   phone is being used in another app it only shows a notification: Bolo and
+ *   its microphone open when the user taps it, never by themselves.
  */
 class WakeWordService : Service(), RecognitionListener {
 
@@ -49,6 +55,8 @@ class WakeWordService : Service(), RecognitionListener {
         const val ACTION_STOP = "bd.bolo.wake.STOP"
         const val ACTION_PAUSE = "bd.bolo.wake.PAUSE"
         const val ACTION_RESUME = "bd.bolo.wake.RESUME"
+        /** "Stop listening" on the notification: hands-free is switched off, not just this service. */
+        const val ACTION_TURN_OFF = "bd.bolo.wake.TURN_OFF"
         const val EXTRA_NAME = "name"
         const val EXTRA_THRESHOLD = "threshold"
         const val EXTRA_LABEL = "label"
@@ -58,9 +66,15 @@ class WakeWordService : Service(), RecognitionListener {
         private const val NOTIF_LISTEN = 7001
         private const val NOTIF_WAKE = 7002
 
-        /** Common words that compete with the name inside the grammar. */
+        /**
+         * Common words that compete with the call inside the grammar. The last
+         * line stands in for Bangla sounds near "hey" and "bolo" (হ্যাঁ, যে, এই).
+         * Changing this list changes both misses and false wakes a lot: measure
+         * with scripts/wake_word_eval.py first (docs/37).
+         */
         private val DISTRACTORS = (
-            "hello hi hey okay yes no below the a i you we it is to of and in for on that this what go come call play how are"
+            "hello hi hey okay yes no below the a i you we it is to of and in for on that this what go come call play how are " +
+                "yeah ha he hat say way care hair barlow paulo"
             ).split(" ")
 
         @Volatile var running = false
@@ -79,12 +93,23 @@ class WakeWordService : Service(), RecognitionListener {
     private var label = "Bolo"
     private var threshold = 0.6f
     private var paused = false
-    private val autoResume = Runnable { resumeListening() }
+    /** After a microphone error: don't try again before this time. */
+    private var notBefore = 0L
+    private val autoResume = Runnable {
+        paused = false
+        resumeListening()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_TURN_OFF -> {
+                // Remembered, so opening Bolo doesn't start it again.
+                AccessSettings(this).turnHandsFreeOff()
+                stopEverything()
+                return START_NOT_STICKY
+            }
             ACTION_STOP -> {
                 stopEverything()
                 return START_NOT_STICKY
@@ -104,7 +129,12 @@ class WakeWordService : Service(), RecognitionListener {
                 return START_STICKY
             }
             else -> {
-                // START (or a restart by the system with a null intent).
+                // START (or a restart by the system with a null intent, which
+                // must respect what was switched off meanwhile).
+                if (AiSettings(this).stopped || (intent == null && !AccessSettings(this).handsFreeWanted)) {
+                    stopEverything()
+                    return START_NOT_STICKY
+                }
                 val prefs = getSharedPreferences("bolo_wake", MODE_PRIVATE)
                 intent?.getStringExtra(EXTRA_NAME)?.let { prefs.edit().putString(EXTRA_NAME, it).apply() }
                 intent?.getStringExtra(EXTRA_LABEL)?.let { prefs.edit().putString(EXTRA_LABEL, it).apply() }
@@ -117,7 +147,11 @@ class WakeWordService : Service(), RecognitionListener {
                 if (!goForeground()) return START_NOT_STICKY
                 running = true
                 paused = false
+                stopListening()
                 restartRecognizer()
+                main.removeCallbacks(autoResume)
+                main.removeCallbacks(watch)
+                main.postDelayed(watch, 1_000)
                 return START_STICKY
             }
         }
@@ -130,11 +164,11 @@ class WakeWordService : Service(), RecognitionListener {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val stop = PendingIntent.getService(
-            this, 1, intent(this, ACTION_STOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            this, 1, intent(this, ACTION_TURN_OFF), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(this, CHANNEL_LISTEN)
             .setSmallIcon(R.drawable.ic_stat_bolo)
-            .setContentTitle(getString(R.string.wake_listening_title, label))
+            .setContentTitle(getString(R.string.wake_listening_title, WakePhrase.shown(label)))
             .setContentText(getString(R.string.wake_listening_text, label))
             .setOngoing(true)
             .setSilent(true)
@@ -161,16 +195,18 @@ class WakeWordService : Service(), RecognitionListener {
         worker.execute {
             try {
                 val model = WakeModel.get(this)
-                val words = name.split(Regex("\\s+")).filter { it.isNotEmpty() }
+                val words = WakePhrase.of(name)
                 val grammar = JSONArray().apply {
-                    put(name)
+                    put(words.joinToString(" "))
+                    // Also apart, so "bolo" in a sentence is heard as itself, not forced into the call.
+                    words.distinct().forEach { put(it) }
                     DISTRACTORS.filter { it !in words }.forEach { put(it) }
                     put("[unk]")
                 }
-                stopListening()
                 recognizer?.close()
+                recognizer = null
                 recognizer = Recognizer(model, 16000f, grammar.toString()).apply { setWords(true) }
-                main.post { if (!paused) resumeListening() }
+                main.post { resumeListening() }
             } catch (e: Exception) {
                 Log.e(TAG, "Wake word model failed: $e")
                 main.post { stopEverything() }
@@ -178,19 +214,37 @@ class WakeWordService : Service(), RecognitionListener {
         }
     }
 
+    /** Once a second: give the microphone up when it is needed elsewhere, take it back after. */
+    private val watch = object : Runnable {
+        override fun run() {
+            if (!running) return
+            if (speech != null && micNeededElsewhere()) stopListening() else resumeListening()
+            main.postDelayed(this, 1_000)
+        }
+    }
+
+    /** A call, or another recording (another app, Bolo's own dictation or keyboard). */
+    private fun micNeededElsewhere(): Boolean {
+        val audio = getSystemService(AudioManager::class.java)
+        if (audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION ||
+            audio.mode == AudioManager.MODE_RINGTONE
+        ) return true
+        return MicUse.others(audio.activeRecordingConfigurations.map { it.clientAudioSource }, speech != null)
+    }
+
     private fun resumeListening() {
         val rec = recognizer ?: return
-        if (!running || paused || speech != null) return
+        if (!running || paused || speech != null || SystemClock.elapsedRealtime() < notBefore || micNeededElsewhere()) return
         try {
             rec.reset()
             speech = SpeechService(rec, 16000f).also { it.startListening(this) }
             listening = true
         } catch (e: Exception) {
-            // Mic busy (a call, another recorder): try again shortly.
+            // Mic busy: [watch] tries again.
             Log.w(TAG, "Mic unavailable, retrying: $e")
             speech = null
             listening = false
-            main.postDelayed({ resumeListening() }, 5_000)
+            notBefore = SystemClock.elapsedRealtime() + 5_000
         }
     }
 
@@ -217,7 +271,13 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onDestroy() {
         running = false
+        main.removeCallbacksAndMessages(null)
         stopListening()
+        worker.execute {
+            recognizer?.close()
+            recognizer = null
+        }
+        worker.shutdown()
         super.onDestroy()
     }
 
@@ -234,53 +294,44 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun resumeAfterGlitch() {
         stopListening()
-        main.postDelayed({ resumeListening() }, 2_000)
+        notBefore = SystemClock.elapsedRealtime() + 2_000
     }
 
-    /** Looks for the name (all its words, in order) with enough confidence. */
+    /** The callbacks run on the main thread; a late one after a stop must not wake Bolo. */
     private fun check(hypothesis: String) {
+        if (!running || paused || speech == null) return
         val words = try {
             JSONObject(hypothesis).optJSONArray("result") ?: return
         } catch (e: Exception) {
             return
         }
-        val target = name.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (target.isEmpty()) return
-        for (i in 0..words.length() - target.size) {
-            var ok = true
-            for (j in target.indices) {
-                val w = words.getJSONObject(i + j)
-                if (w.optString("word") != target[j] || w.optDouble("conf", 0.0) < threshold) {
-                    ok = false
-                    break
-                }
-            }
-            if (ok) {
-                main.post { onWake() }
-                return
-            }
+        val heard = List(words.length()) {
+            val w = words.getJSONObject(it)
+            HeardWord(w.optString("word"), w.optDouble("conf", 0.0))
         }
+        if (WakePhrase.matches(heard, name, threshold.toDouble())) onWake()
     }
 
     private fun onWake() {
-        if (paused) return
         Log.i(TAG, "Wake word heard")
         paused = true
         stopListening()
+        // In use: only a notification, gone after 20 s; then listen for the name again.
+        val inUse = getSystemService(PowerManager::class.java).isInteractive && !isLocked()
         main.removeCallbacks(autoResume)
-        main.postDelayed(autoResume, 90_000)
+        main.postDelayed(autoResume, if (inUse && !MainActivity.onScreen) 20_000L else 90_000L)
         vibrate()
 
         // 1) Bolo is already on screen: just tell it.
         if (MainActivity.deliverWake()) return
 
-        // 2) Bring Bolo up. Wake the screen briefly so it's visible.
-        wakeScreen()
+        // 2) Nobody is using the phone: bring Bolo up. Wake the screen briefly.
+        if (!inUse) wakeScreen()
         val launch = Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            .putExtra(MainActivity.EXTRA_WAKE, true)
+            .putExtra(MainActivity.EXTRA_WAKE, WakeTicket.issue())
         val canStartDirectly = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Settings.canDrawOverlays(this)
-        if (canStartDirectly) {
+        if (!inUse && canStartDirectly) {
             try {
                 startActivity(launch)
                 return
@@ -288,8 +339,8 @@ class WakeWordService : Service(), RecognitionListener {
                 Log.w(TAG, "Direct start blocked: $e")
             }
         }
-        // 3) Full-screen notification: shows Bolo over the lock screen, or a
-        //    heads-up "tap to talk" banner while the phone is in use.
+        // 3) Full-screen notification over the lock screen. While the phone is
+        //    in use, only a "tap to talk" banner: the user decides.
         val pi = PendingIntent.getActivity(this, 2, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(this, CHANNEL_WAKE)
             .setSmallIcon(R.drawable.ic_stat_bolo)
@@ -300,7 +351,7 @@ class WakeWordService : Service(), RecognitionListener {
             .setAutoCancel(true)
             .setTimeoutAfter(20_000)
             .setContentIntent(pi)
-            .setFullScreenIntent(pi, true)
+            .apply { if (!inUse) setFullScreenIntent(pi, true) }
             .build()
         getSystemService(NotificationManager::class.java).notify(NOTIF_WAKE, n)
     }
@@ -339,6 +390,5 @@ class WakeWordService : Service(), RecognitionListener {
         )
     }
 
-    @Suppress("unused")
     private fun isLocked() = getSystemService(KeyguardManager::class.java).isKeyguardLocked
 }

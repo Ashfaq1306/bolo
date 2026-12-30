@@ -6,6 +6,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import bd.bolo.bolo_app.MainActivity
+import bd.bolo.bolo_app.WakeTicket
 
 /**
  * "Ask Bolo" in the quick settings panel: one tap from anywhere (also over
@@ -22,7 +23,7 @@ class BoloTileService : TileService() {
 
     override fun onClick() {
         val intent = Intent(this, MainActivity::class.java)
-            .putExtra(MainActivity.EXTRA_WAKE, true)
+            .putExtra(MainActivity.EXTRA_WAKE, WakeTicket.issue())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(

@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.media.AudioDeviceInfo
@@ -23,6 +24,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import bd.bolo.bolo_app.ai.AiChannel
+import bd.bolo.bolo_app.ai.AiSettings
 import bd.bolo.bolo_app.access.AccessSettings
 import bd.bolo.bolo_app.access.BackupCrypto
 import bd.bolo.bolo_app.access.FindPhone
@@ -44,7 +46,10 @@ import bd.bolo.bolo_app.comms.BoloNotificationListener
 class MainActivity : FlutterActivity() {
 
     companion object {
+        /** A [WakeTicket]: opens Bolo listening. Without a valid one Bolo just opens. */
         const val EXTRA_WAKE = "bolo.wake"
+        /** A call not picked up by the UI this long after (slow start, a setup screen) is dropped. */
+        private const val WAKE_EXPIRES_MS = 30_000L
 
         /** What a background notification asks Bolo to show ("money_sms", "hands_free"). */
         const val EXTRA_ACTION = "bolo.action"
@@ -54,6 +59,9 @@ class MainActivity : FlutterActivity() {
         private const val REQ_OPEN_BACKUP = 4102
 
         @Volatile private var visible: MainActivity? = null
+
+        /** Bolo is in front of the user right now. */
+        val onScreen get() = visible != null
 
         /** Called by the wake service. True if Bolo was on screen and got the event. */
         fun deliverWake(): Boolean {
@@ -65,7 +73,7 @@ class MainActivity : FlutterActivity() {
 
     private var channel: MethodChannel? = null
     private val tools by lazy { DeviceTools(this) }
-    private var pendingWake = false
+    private var pendingWakeAt: Long? = null
     private var pendingPermission: MethodChannel.Result? = null
     private var wakeSessionOverLock = false
     private var aiChannel: AiChannel? = null
@@ -90,14 +98,14 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (intent?.getBooleanExtra(EXTRA_WAKE, false) == true) prepareWake()
+        if (WakeTicket.redeem(intent?.getStringExtra(EXTRA_WAKE))) prepareWake()
         takeAction(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_WAKE, false)) handleWake()
+        if (WakeTicket.redeem(intent.getStringExtra(EXTRA_WAKE))) handleWake()
         takeAction(intent)
         pendingAction?.let { a -> channel?.let { it.invokeMethod("onAction", a); pendingAction = null } }
     }
@@ -135,13 +143,13 @@ class MainActivity : FlutterActivity() {
             if (locked) setShowWhenLocked(true)
         }
         if (locked) wakeSessionOverLock = true
-        pendingWake = true
+        pendingWakeAt = SystemClock.elapsedRealtime()
     }
 
     private fun handleWake() {
         prepareWake()
         val ch = channel ?: return
-        pendingWake = false
+        pendingWakeAt = null
         ch.invokeMethod("onWake", mapOf("locked" to wakeSessionOverLock))
     }
 
@@ -220,8 +228,8 @@ class MainActivity : FlutterActivity() {
                 "decryptBackup" -> crypt(call.argument<ByteArray>("bytes"), call.argument<String>("password"), encrypt = false, result)
                 "isEncryptedBackup" -> result.success(call.argument<ByteArray>("bytes")?.let(BackupCrypto::isEncrypted) == true)
                 "consumeWake" -> {
-                    val had = pendingWake
-                    pendingWake = false
+                    val had = pendingWakeAt?.let { SystemClock.elapsedRealtime() - it < WAKE_EXPIRES_MS } == true
+                    pendingWakeAt = null
                     result.success(mapOf("wake" to had, "locked" to wakeSessionOverLock))
                 }
                 "primaryAbi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
@@ -238,7 +246,14 @@ class MainActivity : FlutterActivity() {
                     playMedia(call.argument<String>("query") ?: "", call.argument<Boolean>("youtube") == true),
                 )
                 "openApp" -> result.success(openApp(call.argument<String>("name") ?: ""))
+                "emergencyStopped" -> result.success(AiSettings(this).stopped)
+                // "Stop listening" was tapped on the notification (reported once).
+                "consumeHandsFreeOff" -> result.success(AccessSettings(this).consumeHandsFreeOff())
                 "wakeStart" -> {
+                    if (AiSettings(this).stopped) {
+                        result.success(false)
+                        return
+                    }
                     val i = WakeWordService.intent(this, WakeWordService.ACTION_START)
                         .putExtra(WakeWordService.EXTRA_NAME, call.argument<String>("name") ?: "bolo")
                         .putExtra(WakeWordService.EXTRA_LABEL, call.argument<String>("label") ?: "Bolo")

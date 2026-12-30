@@ -37,6 +37,7 @@ Bangla-first voice/chat personal assistant. Flutter app in `app/`, Firebase back
 - **Capability status lives only in `features/shell/feature_registry.dart`.** Never hard-code "Coming soon"/"Beta" labels in screens, never mark something `available` that doesn't work, and never show sample data for an unbuilt feature. Changing a status: update docs/16 § 16.5 and `CAPABILITY_MATRIX.md` too.
 - **Launch:** no Firebase, network or plugin call may hold the launch screen without a time limit (`core/startup.dart`); only opening the local database has none, on purpose. A Firebase that didn't answer is *unknown*, never "nobody": don't mark `legacyChecked`, start a session or show a guest workspace to an account because of it.
 - **Voice states are facts** (docs/35 § 35.2): never show listening before `micOpen`, or speaking before playback started. The logo and icons come from `BoloMark` (docs/32 § 32.13).
+- **The microphone never opens by itself** (docs/37). Every start of listening asks `mayOpenMic` (on screen, no emergency stop) right before it. Only "Hey <name>" on its own wakes Bolo; while another app is in use a wake only shows a notification. An intent may start listening only with a `WakeTicket`. Changing the wake word list or rule: run `scripts/wake_word_eval.py` first.
 - Don't use `ref` in a widget's `dispose()` (Riverpod 3 throws); read what you need while mounted.
 - Riverpod without code generation; feature-first folders under `app/lib/features/`.
 - Never log user text, transcripts, audio or secrets. The Anthropic key lives only in Secret Manager.

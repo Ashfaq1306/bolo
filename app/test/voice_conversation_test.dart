@@ -120,6 +120,7 @@ extension on ProviderContainer {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized(); // the microphone asks whether Bolo is on screen
   setUpAll(DhakaTime.ensureInitialized);
 
   group('voice understanding on the phone (no AI function needed)', () {

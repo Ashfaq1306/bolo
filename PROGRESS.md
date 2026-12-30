@@ -1,5 +1,17 @@
 # Progress
 
+## Unreleased: Bolo listened uninvited (2026-12-30) — not run on a phone
+
+Reported: Bolo opens and listens while the phone is used for something else. Causes, measurements and phone checklist: **docs/37**.
+
+- **Wake word:** only "Hey Bolo" said on its own; everyday words like ভালো and বলো woke it before. Fewer false wakes, but it also misses more calls.
+- **Phone in use:** a notification instead of opening; the microphone needs a tap.
+- **Off means off:** "Stop listening" on the notification and the emergency stop survive reopening Bolo; the emergency stop now covers Bolo's own microphone.
+- **Leaving Bolo** while it speaks or gets ready no longer opens the microphone afterwards. Neither can Recents or another app.
+- The listener lets go of the microphone during calls and other recordings.
+
+**Checks:** `flutter analyze` no issues; `flutter test` **831** passed; Kotlin 57 tests, 0 failures, 3 skipped; a debug APK builds. **Not run:** phone, emulator.
+
 ## Unreleased: v1.9.1 "Reliability & Ecosystem Foundation" (2026-12-30) — widget-tested, not run on a phone
 
 Version `1.9.1+15`. Documents: multi-device preparation (docs/34, design only), audit (docs/35), testing report with a phone checklist (docs/36).

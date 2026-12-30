@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bolo_app/core/providers.dart';
 import 'package:bolo_app/core/theme.dart';
 import 'package:bolo_app/features/assistant/assistant_settings.dart';
 import 'package:bolo_app/features/assistant/device_bridge.dart';
@@ -11,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// An in-memory stand-in for AiChannel.kt.
 class FakeNative {
@@ -86,10 +88,15 @@ class FakeNative {
 
 void main() {
   late FakeNative native;
+  late FakeDeviceBridge device;
+  late SharedPreferences prefs;
   const channel = MethodChannel('bolo/ai');
 
-  setUp(() {
+  setUp(() async {
     native = FakeNative();
+    device = FakeDeviceBridge();
+    SharedPreferences.setMockInitialValues({'assistant.handsFree': true});
+    prefs = await SharedPreferences.getInstance();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, native.handle);
   });
 
@@ -102,7 +109,10 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides: [deviceBridgeProvider.overrideWithValue(FakeDeviceBridge())],
+      overrides: [
+        deviceBridgeProvider.overrideWithValue(device),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
       child: MaterialApp(
         theme: BoloTheme.dark(),
         locale: Locale(lang),
@@ -179,6 +189,8 @@ void main() {
     await tester.tap(find.byKey(const Key('ai-resume')));
     await tester.pumpAndSettle();
     expect(native.settings['stopped'], false);
+    // Hands-free was on before the stop: it is on again, as its switch says.
+    expect(device.calls, contains('wakeStart:bolo'));
   });
 
   testWidgets('adding an excluded contact saves it and forgets its memory', (tester) async {

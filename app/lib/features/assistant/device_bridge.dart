@@ -30,6 +30,13 @@ abstract class DeviceBridge {
   Future<void> wakeResume();
   Future<bool> wakeRunning();
 
+  /// True once after "Stop listening" was tapped on the hands-free
+  /// notification: the setting must follow.
+  Future<bool> consumeHandsFreeOff();
+
+  /// The emergency stop is on: no microphone, no wake word.
+  Future<bool> emergencyStopped();
+
   /// Whether the wake word listener is recording from the mic right now.
   Future<bool> wakeMicInUse();
 
@@ -134,6 +141,10 @@ class ChannelDeviceBridge implements DeviceBridge {
   @override
   Future<bool> wakeRunning() async => (await _call<Map<Object?, Object?>>('wakeStatus'))?['running'] == true;
   @override
+  Future<bool> consumeHandsFreeOff() async => await _call<bool>('consumeHandsFreeOff') ?? false;
+  @override
+  Future<bool> emergencyStopped() async => await _call<bool>('emergencyStopped') ?? false;
+  @override
   Future<bool> wakeMicInUse() async => (await _call<Map<Object?, Object?>>('wakeStatus'))?['listening'] == true;
   @override
   Future<Map<String, Object?>> speechEnvironment() async =>
@@ -208,6 +219,16 @@ class FakeDeviceBridge implements DeviceBridge {
   @override
   Future<bool> wakeRunning() async => wakeListening;
   bool wakeListening = false;
+  bool handsFreeOff = false;
+  bool stopped = false;
+  @override
+  Future<bool> consumeHandsFreeOff() async {
+    final off = handsFreeOff;
+    handsFreeOff = false;
+    return off;
+  }
+  @override
+  Future<bool> emergencyStopped() async => stopped;
   @override
   Future<bool> wakeMicInUse() async => wakeListening;
   @override

@@ -147,7 +147,10 @@ class _CallSheetState extends ConsumerState<CallSheet> {
     if (!mounted || !await ref.read(deviceBridgeProvider).hasPermission('microphone')) return;
     if (!mounted) return;
     final speech = ref.read(speechServiceProvider);
-    if (!await speech.init()) return;
+    if (!await speech.init() || !mounted) return;
+    final device = ref.read(deviceBridgeProvider);
+    if (await device.wakeMicInUse()) await device.wakePause();
+    if (!mounted || !await mayOpenMic(ref.read) || !mounted) return;
     setState(() => _listening = true);
     _sub = speech.states.listen((s) {
       final text = s.text.toLowerCase();

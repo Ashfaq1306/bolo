@@ -83,6 +83,7 @@ Future<void> _settle() async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized(); // the microphone asks whether Bolo is on screen
   setUpAll(DhakaTime.ensureInitialized);
 
   test('phone actions run on the phone without waiting for the AI', () async {

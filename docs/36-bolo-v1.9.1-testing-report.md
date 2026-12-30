@@ -33,7 +33,7 @@ Plan, Finance, Explore and Settings pages weren't redesigned in v1.9.1.
 1. Tap the microphone: "Turning the microphone on…", then "Microphone is on". Speak at that moment: is the first word kept? **If the first message stays for more than 2 seconds, report the phone model.**
 2. Tap the microphone and Stop at once, ten times. The phone's green microphone dot must go out each time.
 3. Tap the microphone and press Home at once. The dot must go out.
-4. With hands-free on: say "Bolo", ask something with a long answer, then a follow-up.
+4. With hands-free on: say "Hey Bolo", ask something with a long answer, then a follow-up.
 5. Ask the weather with online answers on: "Thinking", then the answer.
 6. Reply in Bangla, English and mixed; once with Bluetooth; once interrupted.
 7. The icon on the launcher, with themed icons, on the launch screen and in a notification.
