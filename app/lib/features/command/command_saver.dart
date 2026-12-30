@@ -21,11 +21,17 @@ class DraftInvalid implements Exception {
   String toString() => 'Draft invalid: $problems';
 }
 
+/// Something that didn't work although the record itself was saved. The user
+/// is always told (v1.9.2); "Saved" alone would be untrue.
+enum SaveProblem { alarmNotSet, historyNotSaved, calendarNotOpened }
+
 /// Result of a save: lets the UI offer "Undo" for non-financial records.
 class SaveResult {
-  const SaveResult(this.collection, this.id);
+  const SaveResult(this.collection, this.id, {this.problem});
   final String collection;
   final String id;
+  final SaveProblem? problem;
+  SaveResult withProblem(SaveProblem p) => SaveResult(collection, id, problem: problem ?? p);
 }
 
 /// The ONLY place that turns a confirmed proposal into stored records.
@@ -46,6 +52,9 @@ class CommandSaver {
   final Future<bool> Function() unlockCheck;
   final LocalFinance? finance;
 
+  /// An id for one card's record (see [save]'s `recordId`).
+  String newRecordId() => repo.newId(Collections.reminders);
+
   Future<void> _requireUnlocked() async {
     var unlocked = false;
     try {
@@ -56,10 +65,24 @@ class CommandSaver {
     if (!unlocked) throw const DeviceLocked();
   }
 
+  /// Android may refuse an alarm, or the plugin may fail. The record is
+  /// saved either way.
+  Future<SaveProblem?> _alarm(Future<bool> Function() schedule) async {
+    try {
+      return await schedule() ? null : SaveProblem.alarmNotSet;
+    } catch (_) {
+      return SaveProblem.alarmNotSet;
+    }
+  }
+
+  /// [recordId]: the card's own id for its record. Saving the same card again
+  /// (after an error whose outcome is unknown) then writes the same record
+  /// instead of a second one.
   Future<SaveResult> save(
     ParsedCommand draft, {
     required bool userConfirmed,
     String? settleEntryId,
+    String? recordId,
   }) async {
     if (draft.intent.isFinancial && !userConfirmed) {
       throw FinancialConfirmationRequired();
@@ -70,7 +93,7 @@ class CommandSaver {
 
     switch (draft.intent) {
       case CommandIntent.createReminder:
-        final id = repo.newId(Collections.reminders);
+        final id = recordId ?? repo.newId(Collections.reminders);
         final reminder = Reminder(
           id: id,
           title: draft.title.trim(),
@@ -79,11 +102,10 @@ class CommandSaver {
           source: draft.source,
         );
         await repo.saveReminder(reminder);
-        await scheduler.scheduleReminder(reminder);
-        return SaveResult(Collections.reminders, id);
+        return SaveResult(Collections.reminders, id, problem: await _alarm(() => scheduler.scheduleReminder(reminder)));
 
       case CommandIntent.createTask:
-        final id = repo.newId(Collections.tasks);
+        final id = recordId ?? repo.newId(Collections.tasks);
         // A task's deadline defaults to the end of the working day (18:00).
         final dueAt = DhakaTime.combine(draft.date, draft.time, defaultHour: 18);
         final offset = draft.reminderOffsetMinutes;
@@ -100,11 +122,10 @@ class CommandSaver {
           source: draft.source,
         );
         await repo.saveTask(task);
-        if (remindAt != null) await scheduler.scheduleTask(task);
-        return SaveResult(Collections.tasks, id);
+        return SaveResult(Collections.tasks, id, problem: remindAt == null ? null : await _alarm(() => scheduler.scheduleTask(task)));
 
       case CommandIntent.addExpense:
-        final id = repo.newId(Collections.expenses);
+        final id = recordId ?? repo.newId(Collections.expenses);
         // "today" expenses without a time are stamped with the current time.
         final spentAt = draft.date == null || draft.date == DhakaTime.isoDate(now())
             ? now()
@@ -126,7 +147,7 @@ class CommandSaver {
             ? now()
             : DhakaTime.combine(draft.date, draft.time, defaultHour: 12)!;
         final id = await store.addIncome(Income(
-          id: '',
+          id: recordId ?? '',
           amountPoisha: draft.amountPoisha!,
           receivedAt: receivedAt,
           category: draft.incomeCategory,
@@ -136,7 +157,7 @@ class CommandSaver {
         return SaveResult(Collections.incomes, id);
 
       case CommandIntent.addReceivable || CommandIntent.addPayable:
-        final id = repo.newId(Collections.ledger);
+        final id = recordId ?? repo.newId(Collections.ledger);
         await repo.saveLedgerEntry(LedgerEntry(
           id: id,
           direction: draft.intent == CommandIntent.addReceivable
@@ -160,13 +181,12 @@ class CommandSaver {
         if (paid != null && paid > entry.amountPoisha) throw DraftInvalid([DraftProblem.overpayment]);
         if (paid == null || paid == entry.amountPoisha) {
           await repo.settleLedgerEntry(entry.id);
-          await finance?.addPayment(ledgerId: entry.id, direction: entry.direction, amountPoisha: entry.amountPoisha, settled: true);
+          return SaveResult(Collections.ledger, settleEntryId, problem: await _history(entry, entry.amountPoisha, settled: true));
         } else {
           // A part-payment: the entry stays open with what is still owed.
           await repo.setLedgerAmount(entry.id, entry.amountPoisha - paid);
-          await finance?.addPayment(ledgerId: entry.id, direction: entry.direction, amountPoisha: paid, settled: false);
+          return SaveResult(Collections.ledger, settleEntryId, problem: await _history(entry, paid, settled: false));
         }
-        return SaveResult(Collections.ledger, settleEntryId);
 
       case CommandIntent.addLedger:
         // Never saved with an unknown direction (validateDraft already
@@ -175,6 +195,17 @@ class CommandSaver {
 
       case CommandIntent.querySummary || CommandIntent.unknown || CommandIntent.callContact || CommandIntent.playMedia || CommandIntent.openApp:
         throw DraftInvalid([DraftProblem.notSavable]);
+    }
+  }
+
+  /// The history row, after the debt itself changed. Its failure must not
+  /// look like a failed save: a second try would take the money off twice.
+  Future<SaveProblem?> _history(LedgerEntry entry, int paid, {required bool settled}) async {
+    try {
+      await finance?.addPayment(ledgerId: entry.id, direction: entry.direction, amountPoisha: paid, settled: settled);
+      return null;
+    } catch (_) {
+      return SaveProblem.historyNotSaved;
     }
   }
 

@@ -1,6 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'assistant_settings.dart';
 import 'device_bridge.dart';
 
 /// Is the phone unlocked? (docs/14 § 14.11, F3/F5.)
@@ -10,7 +7,9 @@ import 'device_bridge.dart';
 /// someone's name are only shown or executed when this returns true.
 ///
 /// "Unlocked" means Android's keyguard is not showing
-/// (`KeyguardManager.isKeyguardLocked`). Bolo has no app lock of its own.
+/// (`KeyguardManager.isKeyguardLocked`). Bolo's own optional lock comes on top
+/// (`features/security/app_lock.dart`): callers use its `ensureOwner` and
+/// `unlockCheckProvider`, which check both.
 Future<bool> deviceUnlocked(DeviceBridge device, {Duration timeout = const Duration(seconds: 2)}) async {
   try {
     final locked = await device.isLocked().timeout(timeout);
@@ -33,13 +32,6 @@ Future<bool> ensureUnlocked(DeviceBridge device, {Duration waitForUser = const D
   }
   return deviceUnlocked(device);
 }
-
-/// The non-interactive check, for the execution layers (ToolExecutor,
-/// CommandSaver). Overridden in tests.
-final unlockCheckProvider = Provider<Future<bool> Function()>((ref) {
-  final device = ref.watch(deviceBridgeProvider);
-  return () => deviceUnlocked(device);
-});
 
 /// Thrown by an execution layer asked to act while the phone is locked.
 class DeviceLocked implements Exception {

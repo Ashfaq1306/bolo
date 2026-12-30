@@ -8,6 +8,7 @@ import '../../core/widgets/bolo_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../shell/feature_registry.dart';
 import '../shell/feature_widgets.dart';
+import 'device_preview_screens.dart';
 import 'pairing_preview_screen.dart';
 import '../voice/bolo_character.dart' show CharacterPose, FaceExpression, paintBoloFace;
 import '../voice/bolo_orb.dart' show BoloOrb, BoloRibbon;
@@ -61,6 +62,16 @@ class BoloHomeScreen extends StatelessWidget {
               ),
             ]),
           ),
+          SectionHeader(l.devPlannedTitle),
+          Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [
+            for (final p in DevicePreview.values)
+              OutlinedButton.icon(
+                key: ValueKey('preview-${p.name}'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DevicePreviewScreen(p))),
+                icon: Icon(p.icon, size: 18),
+                label: Text(p.title(l)),
+              ),
+          ]),
           SectionHeader(l.homeSignsTitle),
           Text(l.homeSignsNote, style: muted),
           const SizedBox(height: Space.md),

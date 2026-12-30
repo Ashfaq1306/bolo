@@ -19,10 +19,9 @@ import '../assistant/assistant_actions.dart';
 import '../assistant/assistant_settings.dart';
 import '../assistant/conversation/conversation_context.dart';
 import '../assistant/conversation/follow_up.dart';
-import '../assistant/device_bridge.dart';
 import '../assistant/profile/user_profile.dart';
 import '../explore/feature_search.dart';
-import '../assistant/unlock_gate.dart';
+import '../security/app_lock.dart';
 import '../assistant/working.dart';
 import '../assistant/tools/run_tool.dart';
 import '../command/capture_controller.dart';
@@ -100,7 +99,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// user doesn't unlock, the proposal is dropped (docs/14 F1/F1b).
   Future<void> _openProposal(ParsedCommand proposal, AppLocalizations l, String lang) async {
     final capture = ref.read(captureControllerProvider.notifier);
-    final gate = await announceProposal(ref.read(deviceBridgeProvider), proposal, l, lang);
+    final gate = await announceProposal(() => ensureOwner(ref.read), proposal, l, lang);
     if (!gate.unlocked) {
       capture.proposalClosed(saved: false);
       ref.read(faceMoodProvider.notifier).flash(FaceExpression.clarify);
@@ -140,7 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// "When does it need to be done by?": say it, then listen for the answer.
   Future<void> _askRecordQuestion(RecordQuestion q) async {
     final say = FollowUpPhrases(q.lang);
-    final text = '${q.attempts > 0 ? say.askAgain : ''}${say.ask(q.slot, person: q.draft.person)}';
+    final text = '${q.attempts > 0 ? say.askAgain(q.slot) : ''}${say.ask(q.slot, person: q.draft.person)}';
     ref.read(wakeSessionProvider.notifier).touch();
     ref.read(conversationProvider.notifier).assistant(text);
     if (ref.read(voiceRepliesProvider) && await ref.read(voiceReplyProvider).speak(text, languageCode: q.lang) == VoiceOutcome.interrupted) return;
@@ -363,7 +362,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onPointerUp: (_) => _pointer.value = null,
       onPointerCancel: (_) => _pointer.value = null,
       child: Stack(children: [
-        const Positioned.fill(child: BoloAurora()),
+        Positioned.fill(child: BoloAurora(horizon: listening && micOpen)),
         SafeArea(
           child: Column(children: [
             Expanded(
@@ -746,8 +745,8 @@ class _Composer extends StatelessWidget {
 /// Before a record card: unlock (fail closed), then what Bolo may say.
 /// Locked or unknown → only the generic "please unlock" sentence, never the
 /// record's title, amount, person or time (docs/14 F1).
-Future<({bool unlocked, String speech})> announceProposal(DeviceBridge device, ParsedCommand p, AppLocalizations l, String lang) async {
-  if (!await ensureUnlocked(device)) return (unlocked: false, speech: l.needUnlock);
+Future<({bool unlocked, String speech})> announceProposal(Future<bool> Function() ensureOpen, ParsedCommand p, AppLocalizations l, String lang) async {
+  if (!await ensureOpen()) return (unlocked: false, speech: l.needUnlock);
   return (unlocked: true, speech: spokenSummary(p, l, lang));
 }
 

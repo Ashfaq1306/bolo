@@ -20,7 +20,7 @@ import '../../voice/voice_reply.dart';
 import '../working.dart';
 import '../conversation/conversational_ai.dart';
 import '../memory/contact_aliases.dart';
-import '../unlock_gate.dart';
+import '../../security/app_lock.dart';
 import 'email_draft.dart';
 import 'phone_tools.dart';
 import 'tool_catalog.dart';
@@ -126,7 +126,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   if (spec.needsUnlock || stepsNeedUnlock) {
     // Ask the user to unlock if needed (fails closed). The executor checks
     // again before acting.
-    if (!await ensureUnlocked(ref.read(deviceBridgeProvider))) {
+    if (!await ensureOwner(ref.read)) {
       mood.flash(FaceExpression.clarify);
       await speak(say.needUnlock);
       return;

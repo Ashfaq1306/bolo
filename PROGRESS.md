@@ -1,5 +1,38 @@
 # Progress
 
+## Unreleased: v1.9.3 "Answers sooner" (2026-12-30) — delay fixes not yet tried on a phone
+
+Version `1.9.3+17`. The founder ran v1.9.2 on a phone: everything looked right, but Bolo answered late when called. No timings or per-check results were recorded.
+
+**Causes found by reading the code, and fixed:**
+
+| Delay | Fix |
+|---|---|
+| Every reply searched all speech engines again | What worked is remembered and used at once; the search is done at launch, while nobody waits |
+| A silent online voice cost 8 s, on **every** reply | At most 3 s once a voice on the phone is known, and the voice that worked is kept |
+| The microphone was prepared only after the greeting | Prepared during it, and the greeting is short: "জি, বলুন।" / "Yes?" |
+| Opened by "Hey Bolo", the app first restarted the wake listener, which competed for the microphone | The call is answered first |
+| 2.5 s of silence before Bolo stopped listening (phones whose recogniser doesn't stop itself) | 1.6 s |
+
+Voice check now lists "first sound after … ms" for each reply, so a remaining delay can be measured. The half second of silence after "Hey Bolo" is unchanged: shortening it risks waking uninvited (docs/37).
+
+**Also:** "spent two hundred fifty on lunch" is understood; reminder text can be hidden in notifications (You → Notifications).
+
+**Checks:** `flutter analyze` no issues; `flutter test` **926** passed; held-out sets as before; a debug APK builds. No Kotlin change since v1.9.2.
+
+## Unreleased: v1.9.2 "Trust, intelligence and reliability" (2026-12-30) — the founder ran it on a phone
+
+Version `1.9.2+16`. Report: docs/39. Security review and encryption proposal: docs/40. Tests and phone checklist: docs/41. Bolo Home foundation (design): docs/38.
+
+- **Understanding:** named days, dates and plain clock times; unclear loans, times and subjects are asked; "don't remind me" makes nothing.
+- **Honest saving:** a refused alarm or missing history is said; one card makes one record.
+- **App lock** (optional, off), **privacy page**, **sound focus** for replies.
+- **New icon and logo;** Bolo on Home is unchanged. Confirm stays in view. Four planned Bolo Home pages, as previews.
+
+**Not changed:** schema, permissions, dependencies, rules, Remote Config, held-out sets, the feature registry (45 available, 2 need setup, 33 coming soon).
+
+**Checks:** `flutter analyze` no issues; `flutter test` **922** passed; Kotlin 58 tests, 0 failures, 3 skipped; `functions/` 29 passed; a debug APK builds. **Not run:** emulator, `server/` and rules tests, release build. The phone checklist in docs/41 has no recorded results.
+
 ## Unreleased: Bolo listened uninvited (2026-12-30) — not run on a phone
 
 Reported: Bolo opens and listens while the phone is used for something else. Causes, measurements and phone checklist: **docs/37**.

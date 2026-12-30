@@ -272,6 +272,9 @@ class ToolPhrases {
         'compliment' => en ? "Thank you! That's lovely to hear." : 'ধন্যবাদ! শুনে খুব খুশি হলাম।',
         'joke' => _jokes[now.minute % _jokes.length],
         'story' => _stories[now.minute % _stories.length],
+        'reminder_negated' => en
+            ? "Okay, I won't set a reminder. To stop one you already have, open Plan."
+            : 'ঠিক আছে, রিমাইন্ডার দিচ্ছি না। আগের কোনোটা বন্ধ করতে চাইলে প্ল্যান খুলুন।',
         'debt_negated' => en
             ? "Okay, I won't record anything. To record a debt, say for example 'Karim owes me 500 taka'."
             : "ঠিক আছে, কিছু লিখছি না। ধার লিখতে বলুন, যেমন 'করিম আমাকে ৫০০ টাকা দেবে'।",

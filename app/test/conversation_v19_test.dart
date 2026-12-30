@@ -18,7 +18,7 @@ import 'package:bolo_app/features/assistant/tools/records_query.dart';
 import 'package:bolo_app/features/assistant/tools/tool_catalog.dart';
 import 'package:bolo_app/features/assistant/tools/tool_providers.dart';
 import 'package:bolo_app/features/assistant/tools/tool_types.dart';
-import 'package:bolo_app/features/assistant/unlock_gate.dart';
+import 'package:bolo_app/features/security/app_lock.dart';
 import 'package:bolo_app/features/command/capture_controller.dart';
 import 'package:bolo_app/features/command/command_service.dart';
 import 'package:bolo_app/features/command/parsed_command.dart';

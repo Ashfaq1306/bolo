@@ -58,6 +58,8 @@ Honesty rules (enforced by tests in `test/assistant_shell_test.dart`):
 
 **Finding things (2026-12-29):** Explore lists all 80 capabilities by area, working ones as tiles and planned ones folded. The search (Home and Explore) finds functions and settings, not records, by Bangla, English or Banglish words, on the phone (`feature_search.dart`). A new capability needs its everyday words there.
 
+`security_privacy` includes the optional app lock and the privacy page since v1.9.2 (docs/40).
+
 Changing a status is a product decision: update this table and `CAPABILITY_MATRIX.md` in the same change.
 
 ## 16.5 Capability matrix (from the registry, 2026-12-29: v1.5 list + Bolo Home concept)

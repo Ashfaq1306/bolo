@@ -9,7 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/bolo_database.dart';
 import '../data/device_identity.dart';
 import '../features/assistant/conversation/conversational_ai.dart';
-import '../features/assistant/unlock_gate.dart';
+import '../features/assistant/assistant_settings.dart' show deviceBridgeProvider;
+import '../features/security/app_lock.dart' show unlockCheckProvider;
 import '../features/auth/auth_service.dart';
 import '../features/command/command_saver.dart';
 import '../features/command/command_service.dart';
@@ -219,7 +220,10 @@ final inboxItemsProvider = StreamProvider<List<InboxItem>>((ref) => ref.watch(in
 
 /// Bolo's voice (phone text-to-speech).
 final voiceReplyProvider = Provider<VoiceReplyService>((ref) {
-  final voice = DeviceVoiceReplyService();
+  final device = ref.watch(deviceBridgeProvider);
+  final voice = DeviceVoiceReplyService(focus: device.speechFocus);
+  // A call or another app needs the sound: stop, don't talk over it.
+  device.onSpeechFocusLost = voice.stop;
   ref.onDispose(voice.dispose);
   return voice;
 });

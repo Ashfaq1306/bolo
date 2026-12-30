@@ -230,9 +230,12 @@ void main() {
   group('the button on the card', () {
     Future<CardResult?> open(WidgetTester tester, ParsedCommand proposal, {required bool allow, bool locked = false, String? editTitle}) async {
       CardResult? result;
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             deviceBridgeProvider.overrideWithValue(FakeDeviceBridge()..locked = locked),
             clockProvider.overrideWithValue(() => _now),
             openLedgerProvider.overrideWith((ref) => Stream.value(const <LedgerEntry>[])),

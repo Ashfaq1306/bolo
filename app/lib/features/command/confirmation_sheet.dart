@@ -8,9 +8,9 @@ import '../../core/money.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../assistant/assistant_settings.dart';
+import '../assistant/unlock_gate.dart' show DeviceLocked;
 import '../assistant/conversation/follow_up.dart';
-import '../assistant/unlock_gate.dart';
+import '../security/app_lock.dart';
 import '../records/models.dart';
 import '../reminders/calendar_export.dart';
 import '../voice/face_mood.dart';
@@ -53,7 +53,7 @@ Future<bool> showConfirmationSheet(BuildContext context, WidgetRef ref, ParsedCo
 Future<CardResult> showProposalCard(BuildContext context, WidgetRef ref, ParsedCommand proposal, {bool allowVoiceCorrection = false, String? settleEntryId}) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = AppLocalizations.of(context);
-  if (!await ensureUnlocked(ref.read(deviceBridgeProvider))) {
+  if (!await ensureOwner(ref.read)) {
     messenger.showSnackBar(SnackBar(content: Text(l.needUnlock), persist: false));
     return const CardResult(CardOutcome.closed);
   }
@@ -72,11 +72,16 @@ Future<CardResult> showProposalCard(BuildContext context, WidgetRef ref, ParsedC
   ref.read(faceMoodProvider.notifier).flash(FaceExpression.success);
   if (ref.read(voiceRepliesProvider)) {
     final lang = ref.read(localeProvider).languageCode;
-    ref.read(voiceReplyProvider).speak(l.speakSaved, languageCode: lang);
+    ref.read(voiceReplyProvider).speak(saved.problem == null ? l.speakSaved : l.speakSavedProblem, languageCode: lang);
   }
   messenger.showSnackBar(SnackBar(
-    content: Text(l.saved),
-    duration: const Duration(seconds: 5),
+    content: Text(switch (saved.problem) {
+      null => l.saved,
+      SaveProblem.alarmNotSet => l.savedNoAlarm,
+      SaveProblem.historyNotSaved => l.savedNoHistory,
+      SaveProblem.calendarNotOpened => l.savedNoCalendar,
+    }),
+    duration: Duration(seconds: saved.problem == null ? 5 : 10),
     // Newer Flutter keeps snackbars with an action on screen forever unless
     // told otherwise; that hid the + button and never went away.
     persist: false,
@@ -145,6 +150,9 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
   late String? _settleId = widget.settleEntryId;
   bool _saving = false;
   bool _addToCalendar = false;
+
+  /// The last try ended with an error: said on the card, which stays open.
+  bool _uncertain = false;
 
   /// Opens the phone's own contact picker. No contacts permission is needed:
   /// Bolo only receives the one contact the user taps.
@@ -248,6 +256,9 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
   /// running must not save the record twice.
   bool _inSave = false;
 
+  /// One id for this card's record, however often Save is tapped.
+  String? _recordId;
+
   Future<void> _save() async {
     if (_inSave) return;
     _inSave = true;
@@ -292,10 +303,16 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
     setState(() => _saving = true);
     try {
       // userConfirmed is true ONLY because this runs from a button the user tapped.
-      final result = await saver.save(_draft, userConfirmed: true, settleEntryId: _settleId);
+      _recordId ??= saver.newRecordId();
+      var result = await saver.save(_draft, userConfirmed: true, settleEntryId: _settleId, recordId: _recordId);
       final at = _draft.instant;
       if (_addToCalendar && at != null) {
-        await addToPhoneCalendar(title: _draft.title.trim(), start: at, description: 'বলো · Bolo');
+        try {
+          await addToPhoneCalendar(title: _draft.title.trim(), start: at, description: 'বলো · Bolo');
+        } catch (e) {
+          debugPrint('Calendar not opened: ${e.runtimeType}');
+          result = result.withProblem(SaveProblem.calendarNotOpened);
+        }
       }
       if (mounted) Navigator.pop(context, (result, _draft.intent.isFinancial));
     } on DraftInvalid {
@@ -307,6 +324,10 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
           SnackBar(content: Text(AppLocalizations.of(context).needUnlock), persist: false),
         );
       }
+    } catch (e) {
+      // The database or Firestore failed: whether it was written isn't known.
+      debugPrint('Save failed: ${e.runtimeType}');
+      if (mounted) setState(() => _uncertain = true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -324,17 +345,23 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
         problems.isEmpty &&
         (_draft.intent != CommandIntent.settleLedger || _settleId != null) &&
         !_overpaid() &&
+        !(_uncertain && _draft.intent == CommandIntent.settleLedger) &&
         !_saving;
     final financial = _draft.intent.isFinancial;
     final ambiguityText = l.ambiguity(_draft.ambiguity);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.xxl),
+      // The fields scroll; Cancel and Save stay in view on short screens too.
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Semantics(header: true, child: Text(l.cardNotSaved, key: const ValueKey('cardNotSaved'), style: theme.textTheme.titleMedium)),
+            const SizedBox(height: Space.md),
             if (_draft.transcript.isNotEmpty) ...[
               // The user's own words, kept as they were said.
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -361,8 +388,6 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            if (_draft.onDevice)
-              _Banner(icon: Icons.phone_android_rounded, color: context.palette.sky, text: l.offlineParserNote),
             if (ambiguityText != null || _draft.clarification != null)
               _Banner(
                 icon: Icons.help_rounded,
@@ -386,8 +411,11 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
                       ]),
               ),
             ..._fields(l, lang),
+            // What needs an answer is above the fields; background notes are below.
+            const SizedBox(height: Space.md),
+            if (_draft.onDevice)
+              _Banner(icon: Icons.phone_android_rounded, color: context.palette.sky, text: l.offlineParserNote),
             if (financial) ...[
-              const SizedBox(height: 8),
               _Banner(icon: Icons.verified_user_rounded, color: context.palette.accent, text: l.financialNote),
             ],
             for (final p in problems)
@@ -395,7 +423,7 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text('• ${l.problem(p)}', style: TextStyle(color: theme.colorScheme.error)),
               ),
-            const SizedBox(height: 20),
+            if (_uncertain) _Banner(icon: Icons.error_outline_rounded, color: theme.colorScheme.error, text: _draft.intent == CommandIntent.settleLedger ? l.saveUncertainDebt : l.saveUncertain),
             if (widget.allowVoiceCorrection && supportsVoiceCorrection(_draft.intent)) ...[
               Align(
                 child: TextButton.icon(
@@ -411,9 +439,14 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
                   label: Text(l.correctByVoice),
                 ),
               ),
-              const SizedBox(height: 8),
             ],
-            Row(children: [
+          ],
+        ),
+      ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.screen, Space.sm, Space.screen, Space.xxl),
+          child: Row(children: [
               Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel))),
               const SizedBox(width: 12),
               Expanded(
@@ -425,9 +458,8 @@ class _ConfirmationSheetState extends ConsumerState<ConfirmationSheet> {
                 ),
               ),
             ]),
-          ],
         ),
-      ),
+      ]),
     );
   }
 

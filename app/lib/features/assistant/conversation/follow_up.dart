@@ -1,10 +1,13 @@
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
 import '../../../core/money.dart';
+import '../../command/date_words.dart';
 import '../../command/debt_direction.dart';
 import '../../command/on_device_parser.dart';
 import '../../command/parsed_command.dart';
 import '../../command/transcript_normalizer.dart';
+
+export '../../command/date_words.dart' show weekdayDate;
 
 /// Follow-ups to a record proposal, decided on the phone (no AI):
 ///
@@ -16,12 +19,19 @@ import '../../command/transcript_normalizer.dart';
 /// Both only *change the proposal*. Nothing is saved until the user taps
 /// Save on the card (CommandSaver(userConfirmed: true)), exactly as before.
 
+
 enum RecordSlot {
   due,
   time,
 
   /// Who owes whom, for a debt whose direction was unclear (never guessed).
   direction,
+
+  /// Money given to someone: lent, or spent? (v1.9.2)
+  loan,
+
+  /// "Remind me tomorrow at 8": of what?
+  what,
 }
 
 class RecordQuestion {
@@ -42,10 +52,11 @@ class RecordQuestion {
 /// Asked only for voice requests (typed ones open the card directly).
 RecordSlot? missingDetail(ParsedCommand p, String heard) {
   final t = toAsciiDigits(normalizeBangla(heard)).toLowerCase();
-  if (p.intent == CommandIntent.addLedger) return RecordSlot.direction;
+  if (p.intent == CommandIntent.addLedger) return gavePerson(normalizeBangla(heard), t) == null ? RecordSlot.direction : RecordSlot.loan;
+  if (p.intent == CommandIntent.createReminder && p.title.trim().isEmpty) return RecordSlot.what;
   if (p.intent == CommandIntent.createTask && p.date == null) return RecordSlot.due;
   if (p.intent == CommandIntent.createReminder) {
-    final saidTime = mentionsClockTime(heard) || relativeMinutes(t) != null || _dayPartHour(t) != null;
+    final saidTime = mentionsClockTime(heard) || relativeMinutes(t) != null || dayPartHour(t) != null;
     if (!saidTime) return RecordSlot.time;
   }
   return null;
@@ -181,6 +192,17 @@ ParsedCommand? fillRecordSlot(RecordQuestion q, String answer, DateTime now) {
       _ => null, // still unclear: ask once more, then the card (nothing chosen)
     };
   }
+  if (q.slot == RecordSlot.loan) {
+    return switch (answerLoan(toAsciiDigits(normalizeBangla(answer)).toLowerCase())) {
+      true => _with(q.draft, answer, intent: CommandIntent.addReceivable),
+      false => _with(q.draft, answer, intent: CommandIntent.addExpense),
+      null => null,
+    };
+  }
+  if (q.slot == RecordSlot.what) {
+    final said = answer.trim().replaceAll(RegExp(r'[\s.!।]+$'), '');
+    return said.isEmpty ? null : _with(q.draft, answer, title: said.length > 120 ? said.substring(0, 120) : said);
+  }
   final d = extractWhen(answer, now, previousTime: q.draft.time, dayPartDefaults: q.slot == RecordSlot.time);
   switch (q.slot) {
     case RecordSlot.due:
@@ -189,7 +211,7 @@ ParsedCommand? fillRecordSlot(RecordQuestion q, String answer, DateTime now) {
     case RecordSlot.time:
       if (d.time == null) return null;
       return _with(q.draft, answer, date: d.date ?? q.draft.date ?? DhakaTime.isoDate(now), time: d.time);
-    case RecordSlot.direction:
+    case RecordSlot.direction || RecordSlot.loan || RecordSlot.what:
       return null; // handled above
   }
 }
@@ -207,7 +229,8 @@ ParsedCommand _with(ParsedCommand p, String said, {String? date, String? time, i
   ambiguity: Ambiguity.none,
   reminderOffsetMinutes: p.reminderOffsetMinutes,
   repeat: p.repeat,
-  clarification: p.clarification,
+  // Answered: the card no longer needs its note.
+  clarification: null,
   transcript: '${p.transcript} → ${said.trim()}',
   source: p.source,
   onDevice: p.onDevice,
@@ -240,7 +263,7 @@ ParsedCommand _with(ParsedCommand p, String said, {String? date, String? time, i
       final h = int.parse(m.group(1)!), min = int.tryParse(m.group(2) ?? '') ?? 0;
       if (h <= 23 && min < 60) {
         final hm = '${h.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')}';
-        final dp = _dayPartHour(t);
+        final dp = dayPartHour(t);
         if (dp != null && h < 12 && dp >= 12) {
           time = '${(h + 12).toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')}';
         } else {
@@ -250,7 +273,7 @@ ParsedCommand _with(ParsedCommand p, String said, {String? date, String? time, i
     }
   }
   if (time == null && dayPartDefaults) {
-    final h = _dayPartHour(t);
+    final h = dayPartHour(t);
     if (h != null) time = '${h.toString().padLeft(2, '0')}:00';
   }
   return (date: date, time: time);
@@ -262,38 +285,6 @@ String _sameHalf(String hm, int prevHour) {
   if (prevHour >= 12 && h < 12) h += 12;
   if (prevHour < 12 && h > 12) h -= 12;
   return '${h.toString().padLeft(2, '0')}:${p.minute.toString().padLeft(2, '0')}';
-}
-
-/// "friday", "shukrobar", "শুক্রবার", "next monday" → the next such day
-/// (today if it is that day).
-String? weekdayDate(String t, DateTime now) {
-  const days = <int, String>{
-    DateTime.monday: r'monday|sombar|shombar|সোমবার',
-    DateTime.tuesday: r'tuesday|mongolbar|mongalbar|মঙ্গলবার',
-    DateTime.wednesday: r'wednesday|budhbar|budhbar|বুধবার',
-    DateTime.thursday: r'thursday|brihospotibar|brihoshpotibar|bishudbar|বৃহস্পতিবার',
-    DateTime.friday: r'friday|shukrobar|sukrobar|jummabar|শুক্রবার',
-    DateTime.saturday: r'saturday|shonibar|sonibar|শনিবার',
-    DateTime.sunday: r'sunday|robibar|rabibar|রবিবার|রোববার',
-  };
-  final today = DhakaTime.toDhaka(now);
-  for (final e in days.entries) {
-    if (!RegExp('(^|[^a-z])(${e.value})([^a-z]|\$)').hasMatch(t)) continue;
-    var ahead = (e.key - today.weekday) % 7;
-    if (ahead == 0 && RegExp(r'next|porer|পরের|agami|আগামী').hasMatch(t)) ahead = 7;
-    return DhakaTime.isoDate(DhakaTime.at(today.year, today.month, today.day + ahead, 12));
-  }
-  return null;
-}
-
-/// "sokal" → 9, "dupur" → 13, "bikal" → 16, "shondha" → 18, "rat" → 21.
-int? _dayPartHour(String t) {
-  if (RegExp(r'sokal|shokal|সকাল|morning|bhor|ভোর').hasMatch(t)) return 9;
-  if (RegExp(r'dupur|দুপুর|noon').hasMatch(t)) return 13;
-  if (RegExp(r'bikal|bikel|বিকাল|বিকেল|afternoon').hasMatch(t)) return 16;
-  if (RegExp(r'shondha|sondha|সন্ধ্যা|evening').hasMatch(t)) return 18;
-  if (RegExp(r'(^|[^a-z])rat|রাত|night|tonight').hasMatch(t)) return 21;
-  return null;
 }
 
 /// True when [text] says only *when* (a time, a day), nothing else.
@@ -347,10 +338,16 @@ class FollowUpPhrases {
     RecordSlot.direction when person.trim().isNotEmpty =>
       en ? 'Does ${person.trim()} owe you, or do you owe ${person.trim()}?' : '${person.trim()} আপনাকে দেবে, নাকি আপনি ${person.trim()}-কে দেবেন?',
     RecordSlot.direction => en ? "Who owes whom? Say 'they owe me' or 'I owe them'." : "কে কাকে দেবে? বলুন 'ও আমাকে দেবে' বা 'আমি দেব'।",
+    RecordSlot.loan => en
+        ? 'Will ${person.trim().isEmpty ? 'they' : person.trim()} pay it back, or was it spending?'
+        : 'টাকাটা কি ${person.trim().isEmpty ? '' : '${person.trim()} '}ফেরত দেবে, নাকি এটা খরচ?',
+    RecordSlot.what => en ? 'What should I remind you about?' : 'কী মনে করিয়ে দেব?',
     RecordSlot.due => en ? "When does it need to be done by? Say a day, or 'no deadline'." : "কবের মধ্যে করতে হবে? দিনটা বলুন, অথবা বলুন 'লাগবে না'।",
     RecordSlot.time => en ? 'What time should I remind you?' : 'কয়টায় মনে করিয়ে দেব?',
   };
-  String get askAgain => en ? "Sorry, I didn't catch the time. " : 'দুঃখিত, সময়টা বুঝিনি। ';
+  String askAgain(RecordSlot slot) => slot == RecordSlot.time || slot == RecordSlot.due
+      ? (en ? "Sorry, I didn't catch the time. " : 'দুঃখিত, সময়টা বুঝিনি। ')
+      : (en ? "Sorry, I didn't catch that. " : 'দুঃখিত, বুঝিনি। ');
   String get askCorrection => en
       ? "What should I change? For example: 'make it 11', 'Friday' or '300 taka'."
       : "কী বদলাব? যেমন: '১১টায়', 'শুক্রবার' বা '৩০০ টাকা'।";

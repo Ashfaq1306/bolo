@@ -23,7 +23,7 @@ class BoloCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
-    final border = accent == null ? scheme.outlineVariant : Color.lerp(scheme.outlineVariant, accent, dark ? 0.55 : 0.45)!;
+    final border = accent == null ? scheme.outlineVariant.withValues(alpha: dark ? 0.6 : 1) : Color.lerp(scheme.outlineVariant, accent, dark ? 0.55 : 0.45)!;
     return Material(
       color: color ?? (dark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest),
       clipBehavior: Clip.antiAlias,

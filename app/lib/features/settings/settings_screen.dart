@@ -19,10 +19,13 @@ import '../command/confirmation_sheet.dart';
 import '../communication/ai_keyboard_screen.dart';
 import '../migration/guest_migration.dart';
 import '../records/models.dart';
+import '../reminders/notification_privacy.dart';
+import '../security/lock_screen.dart';
 import '../shell/feature_registry.dart';
 import '../shell/feature_widgets.dart';
 import '../update/update_prompt.dart';
 import '../voice/voice_check_card.dart';
+import 'privacy_card.dart';
 
 /// You: who the user is to Bolo, then a short list of places (docs/32 § 32.9).
 /// Until v1.9 this was one page of twelve cards; each card is unchanged and
@@ -159,7 +162,7 @@ enum SettingsPage {
         assistant => const [AssistantSettingsCard(), _VoiceRepliesCard(), VoiceCheckCard()],
         look => const [_LanguageCard(), AppearanceCard()],
         notifications => const [_SummaryCard()],
-        privacy => const [_PrivacyCard(), _PhonePowersCard(), InboxCard()],
+        privacy => const [_PrivacyCard(), AppLockCard(), PrivacyFactsCard(), _PhonePowersCard(), InboxCard()],
         app => const [_VersionCard(), _AccountCard()],
       };
 }
@@ -275,6 +278,18 @@ class _SummaryCard extends ConsumerWidget {
             if (h == null) return;
             await ref.read(summaryHourProvider.notifier).set(h);
             if (h >= 0 && context.mounted) await ensureReminderPermissions(context, ref);
+          },
+        ),
+        SwitchListTile(
+          key: const ValueKey('hideNotificationText'),
+          contentPadding: EdgeInsets.zero,
+          title: Text(l.notifyHideTitle),
+          subtitle: Text(l.notifyHideBody),
+          value: ref.watch(hideNotificationTextProvider),
+          onChanged: (on) async {
+            await ref.read(hideNotificationTextProvider.notifier).set(on);
+            // Alarms already set carry the old text.
+            await ref.read(reminderSchedulerProvider).resync(reminders: await ref.read(remindersProvider.future), tasks: await ref.read(tasksProvider.future));
           },
         ),
       ]),

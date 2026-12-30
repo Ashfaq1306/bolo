@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../security/app_lock.dart' show OwnerCheck;
+
 /// Result of trying to place a call.
 enum CallOutcome { called, dialer, invalid, failed }
 
@@ -19,6 +21,17 @@ abstract class DeviceBridge {
 
   Future<bool> isLocked();
   Future<bool> requestUnlock();
+  /// Android's own fingerprint, face or PIN screen (app lock).
+  Future<OwnerCheck> confirmOwner();
+
+  /// Keeps Bolo's screen out of the recent-apps pictures.
+  Future<void> hideInRecents(bool on);
+
+  /// Asks Android to turn other sound down while Bolo speaks, and gives it back.
+  Future<void> speechFocus(bool on);
+
+  /// A call or another app took the sound over: Bolo should stop speaking.
+  set onSpeechFocusLost(void Function()? handler);
   Future<void> endWakeSession();
 
   /// Whether Bolo was opened by the wake word (and over the lock screen).
@@ -69,6 +82,8 @@ class ChannelDeviceBridge implements DeviceBridge {
         _onWake?.call(locked);
       } else if (call.method == 'onAction' && call.arguments is String) {
         _onAction?.call(call.arguments as String);
+      } else if (call.method == 'onSpeechFocusLost') {
+        _onSpeechFocusLost?.call();
       }
     });
   }
@@ -76,6 +91,10 @@ class ChannelDeviceBridge implements DeviceBridge {
   static const _channel = MethodChannel('bolo/device');
   void Function(bool locked)? _onWake;
   void Function(String action)? _onAction;
+  void Function()? _onSpeechFocusLost;
+
+  @override
+  set onSpeechFocusLost(void Function()? handler) => _onSpeechFocusLost = handler;
 
   @override
   set onAction(void Function(String action)? handler) => _onAction = handler;
@@ -120,6 +139,18 @@ class ChannelDeviceBridge implements DeviceBridge {
   Future<bool> isLocked() async => await _call<bool>('isLocked') ?? true;
   @override
   Future<bool> requestUnlock() async => await _call<bool>('requestUnlock') ?? false;
+  @override
+  // Anything but a clear answer confirms nobody.
+  Future<OwnerCheck> confirmOwner() async => switch (await _call<String>('confirmOwner')) {
+        'confirmed' => OwnerCheck.confirmed,
+        'cancelled' => OwnerCheck.cancelled,
+        'no_screen_lock' => OwnerCheck.noScreenLock,
+        _ => OwnerCheck.failed,
+      };
+  @override
+  Future<void> hideInRecents(bool on) => _call<void>('hideInRecents', {'on': on});
+  @override
+  Future<void> speechFocus(bool on) => _call<void>('speechFocus', {'on': on});
   @override
   Future<void> endWakeSession() => _call<void>('endWakeSession');
 
@@ -196,6 +227,20 @@ class FakeDeviceBridge implements DeviceBridge {
   Future<bool> isLocked() async => locked;
   @override
   Future<bool> requestUnlock() async => !locked;
+  OwnerCheck owner = OwnerCheck.confirmed;
+  @override
+  Future<OwnerCheck> confirmOwner() async {
+    calls.add('confirmOwner');
+    return owner;
+  }
+
+  @override
+  Future<void> hideInRecents(bool on) async => calls.add('hideInRecents:$on');
+  @override
+  Future<void> speechFocus(bool on) async => calls.add('speechFocus:$on');
+  void Function()? speechFocusLost;
+  @override
+  set onSpeechFocusLost(void Function()? handler) => speechFocusLost = handler;
   @override
   Future<void> endWakeSession() async => calls.add('endWake');
   @override

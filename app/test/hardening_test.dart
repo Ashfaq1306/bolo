@@ -290,16 +290,16 @@ void main() {
     const reminder = ParsedCommand(intent: CommandIntent.createReminder, title: 'call Dr. Karim about my test', date: '2026-12-01', time: '10:00');
 
     test('locked: only the generic unlock sentence, never the record', () async {
-      final gate = await announceProposal(_LockBridge()..locked = true, reminder, l, 'en');
+      final gate = await announceProposal(() => ensureUnlocked(_LockBridge()..locked = true), reminder, l, 'en');
       expect(gate.unlocked, isFalse);
       expect(gate.speech, l.needUnlock);
       expect(gate.speech, isNot(contains('Karim')));
-      final unknown = await announceProposal(_LockBridge(lockedAnswer: () => Future.error(StateError('x'))), reminder, l, 'en');
+      final unknown = await announceProposal(() => ensureUnlocked(_LockBridge(lockedAnswer: () => Future.error(StateError('x')))), reminder, l, 'en');
       expect(unknown.unlocked, isFalse, reason: 'unknown state = locked');
     });
 
     test('unlocked: the summary is said as before', () async {
-      final gate = await announceProposal(_LockBridge()..locked = false, reminder, l, 'en');
+      final gate = await announceProposal(() => ensureUnlocked(_LockBridge()..locked = false), reminder, l, 'en');
       expect(gate.unlocked, isTrue);
       expect(gate.speech, isNot(l.needUnlock));
     });

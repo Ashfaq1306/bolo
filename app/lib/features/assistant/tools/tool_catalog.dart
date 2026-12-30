@@ -134,7 +134,7 @@ const expenseCategoryWires = {'food', 'transport', 'bills', 'shopping', 'health'
 
 const chatKinds = {
   'greeting', 'salam', 'how_are_you', 'fine', 'who', 'help', 'thanks', 'bye', 'ok', 'compliment', 'joke', 'bored',
-  'screenshot', 'unclear', 'overwhelmed', 'debt_negated', 'creator', 'doing', 'story',
+  'screenshot', 'unclear', 'overwhelmed', 'debt_negated', 'reminder_negated', 'creator', 'doing', 'story',
   // "that's planned" (docs/16 § 16.6), with the capability in 'feature'.
   'planned',
   // v1.9: "start over" cleared the conversation (docs/20 Phase 3).

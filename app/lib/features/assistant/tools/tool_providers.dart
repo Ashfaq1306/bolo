@@ -7,7 +7,7 @@ import '../memory/contact_aliases.dart';
 import '../online/online_answers.dart';
 import '../profile/user_profile.dart';
 import '../routines/routines.dart';
-import '../unlock_gate.dart';
+import '../../security/app_lock.dart';
 import 'records_period.dart';
 import 'records_query.dart';
 import 'tool_bridge.dart';

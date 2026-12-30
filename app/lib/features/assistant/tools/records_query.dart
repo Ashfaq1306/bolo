@@ -20,6 +20,9 @@ abstract final class RecordQueries {
   static const spentMonth = 'spent_month';
   static const biggestExpense = 'biggest_expense';
   static const todayPlan = 'today_plan';
+
+  /// v1.9.2: "what do I have tomorrow?", "কালকে আমার কী কী কাজ আছে?"
+  static const tomorrowPlan = 'tomorrow_plan';
   static const tasks = 'tasks';
   static const reminders = 'reminders';
   static const prioritize = 'prioritize';
@@ -39,7 +42,7 @@ abstract final class RecordQueries {
   static const spendingInsights = 'spending_insights';
 
   static const all = {
-    spentToday, spentWeek, spentMonth, biggestExpense, todayPlan, tasks, reminders, prioritize, owedToMe, iOwe,
+    spentToday, spentWeek, spentMonth, biggestExpense, todayPlan, tomorrowPlan, tasks, reminders, prioritize, owedToMe, iOwe,
     incomeMonth, budgetStatus, savingsStatus, spendingInsights,
   };
 }
@@ -140,6 +143,13 @@ String? recordQuery(String raw) {
     return RecordQueries.iOwe;
   }
   final today = r'(^|[^a-z])(aj|aaj|ajke|aajke|today)([^a-z]|$)|আজ';
+  // One day's list. "What did I do yesterday" / "কাল কী কাজ ছিল" is the past: not this.
+  final asksDay = has(r'what (do|have) i (got |have )|what.?s (on |planned )?(for )?(today|tomorrow)|(my |the )(plan|schedule|agenda) (for )?(today|tomorrow)|plan for tomorrow|tomorrow.?s (plan|tasks|schedule|agenda)'
+      r'|(ki|kii|কী|কি) (ki |কী |কি )?(kaj|কাজ|plan|প্ল্যান|korte hobe|করতে হবে|korbo|ache|আছে)|(plan|schedule|routine|প্ল্যান|পরিকল্পনা|রুটিন) (ki|কী|কি|bolo|বলো|dekhao|দেখাও)');
+  if (asksDay && !has(r'chilo|silo|ছিল|did i|yesterday|gotokal|গতকাল|weather|abohawa|আবহাওয়া')) {
+    if (has(r'(^|[^a-z])(kal|kalke|kalker|agamikal|tomorrow)([^a-z]|$)|(?<![ঀ-৿])(আগামী ?)?কাল(কে|কের)?(?![ঀ-৿])')) return RecordQueries.tomorrowPlan;
+    if (has(today)) return RecordQueries.todayPlan;
+  }
   // "plan my day", "আমার দিনটা সাজিয়ে দাও", "aajker plan ta bolo" (Plan v2):
   // today's plan from the user's own records, never an invented schedule.
   if (has(
@@ -261,6 +271,22 @@ String answerRecordQuery(String what, RecordsSnapshot s, DateTime now, String la
       return en
           ? 'Your biggest expense this month was ${tk(top.amountPoisha)}$what on ${date(top.spentAt)}.'
           : 'এই মাসের সবচেয়ে বড় খরচ ${tk(top.amountPoisha)}$what, ${date(top.spentAt)}।';
+
+    case RecordQueries.tomorrowPlan:
+      final day = DhakaTime.startOfDay(dayEnd.add(const Duration(hours: 12)));
+      final after = DhakaTime.endOfDay(day);
+      final rem = [
+        for (final r in s.reminders)
+          if (!r.done && occurrenceOn(r, day) != null) (r, occurrenceOn(r, day)!),
+      ]..sort((a, b) => a.$2.compareTo(b.$2));
+      final due = s.tasks.where((t) => !t.done && t.dueAt != null && !t.dueAt!.isBefore(day) && t.dueAt!.isBefore(after)).toList();
+      if (rem.isEmpty && due.isEmpty) return en ? 'Nothing is planned for tomorrow in Bolo.' : 'আগামীকালের জন্য বলোতে কিছু লেখা নেই।';
+      final parts = <String>[
+        for (final (r, at) in rem.take(3)) en ? '${time(at)} ${r.title}' : '${time(at)}-এ ${r.title}',
+        for (final t in due.take(3)) t.title,
+      ];
+      final rest = rem.length + due.length - parts.length;
+      return en ? 'Tomorrow: ${parts.join('; ')}${more(rest)}.' : 'আগামীকাল: ${parts.join('; ')}${more(rest)}।';
 
     case RecordQueries.todayPlan:
       // Repeating reminders ring today too, at their own time (F7).

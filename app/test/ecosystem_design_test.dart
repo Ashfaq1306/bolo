@@ -15,7 +15,9 @@ import 'package:bolo_app/features/assistant/memory/memory_card.dart';
 import 'package:bolo_app/features/voice/voice_check_card.dart';
 import 'package:bolo_app/features/command/capture_controller.dart';
 import 'package:bolo_app/features/devices/bolo_home_screen.dart';
+import 'package:bolo_app/features/devices/device_preview_screens.dart';
 import 'package:bolo_app/features/devices/pairing_preview_screen.dart';
+import 'package:bolo_app/features/security/lock_screen.dart';
 import 'package:bolo_app/features/explore/explore_screen.dart';
 import 'package:bolo_app/features/explore/feature_search.dart';
 import 'package:bolo_app/features/home/home_screen.dart';
@@ -25,6 +27,7 @@ import 'package:bolo_app/features/plans/plans_screen.dart';
 import 'package:bolo_app/features/inbox/inbox_store.dart';
 import 'package:bolo_app/features/records/models.dart';
 import 'package:bolo_app/features/reminders/reminder_scheduler.dart';
+import 'package:bolo_app/features/settings/privacy_card.dart';
 import 'package:bolo_app/features/settings/settings_screen.dart';
 import 'package:bolo_app/features/shell/feature_registry.dart';
 import 'package:bolo_app/features/shell/feature_widgets.dart';
@@ -262,10 +265,10 @@ void main() {
     // shows on top while something waits).
     test('no setting was lost', () {
       final cards = [for (final p in SettingsPage.values) ...p.cards];
-      for (final t in [ProfileCard, MemoryCard, AssistantSettingsCard, VoiceCheckCard, AppearanceCard, InboxCard]) {
+      for (final t in [ProfileCard, MemoryCard, AssistantSettingsCard, VoiceCheckCard, AppearanceCard, InboxCard, AppLockCard, PrivacyFactsCard]) {
         expect(cards.where((c) => c.runtimeType == t), hasLength(1), reason: '$t');
       }
-      expect(cards, hasLength(13));
+      expect(cards, hasLength(15)); // v1.9.2: + app lock, + what is kept where
     });
 
     for (final page in SettingsPage.values) {
@@ -304,7 +307,7 @@ void main() {
     });
 
     testWidgets('no device, nothing can be pressed, no invented values', (tester) async {
-      await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2200));
+      await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2600));
       final l = lookupAppLocalizations(const Locale('en'));
       expect(find.text(l.homeDeviceNone), findsOneWidget);
       expect(find.text(l.homeDeviceConcept), findsOneWidget);
@@ -324,7 +327,7 @@ void main() {
 
     // v1.9.1: the steps can be read; nothing can be typed, chosen or connected.
     testWidgets('the pairing preview says so on every step and ends with no device', (tester) async {
-      final c = await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2200));
+      final c = await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2600));
       final l = lookupAppLocalizations(const Locale('en'));
       final before = c.read(sharedPreferencesProvider).getKeys().toSet();
       await tester.tap(find.byKey(const ValueKey('pairPreviewOpen')));
@@ -345,8 +348,29 @@ void main() {
       expect(c.read(sharedPreferencesProvider).getKeys().toSet(), before);
     });
 
+    // v1.9.2: the planned pages show words only, no invented device.
+    testWidgets('every planned page says it is a preview and does nothing', (tester) async {
+      final c = await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2400));
+      final l = lookupAppLocalizations(const Locale('en'));
+      final before = c.read(sharedPreferencesProvider).getKeys().toSet();
+      for (final p in DevicePreview.values) {
+        await tester.tap(find.byKey(ValueKey('preview-${p.name}')));
+        await tester.pumpAndSettle();
+        expect(find.text(l.devPreviewNotice), findsOneWidget, reason: p.name);
+        expect(find.text(l.homeDeviceNone), findsOneWidget, reason: p.name);
+        expect(tester.widget<FilledButton>(find.byKey(const ValueKey('devicePreviewAction'))).onPressed, isNull);
+        for (final t in [TextField, Switch, Slider, CircularProgressIndicator, LinearProgressIndicator]) {
+          expect(find.byType(t), findsNothing, reason: '$t on ${p.name}');
+        }
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+      expect((c.read(deviceBridgeProvider) as FakeDeviceBridge).calls, isEmpty);
+      expect(c.read(sharedPreferencesProvider).getKeys().toSet(), before);
+    });
+
     testWidgets('every sign is a still drawing with words, called a drawing', (tester) async {
-      await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2200));
+      await _pump(tester, const BoloHomeScreen(), size: const Size(400, 2600));
       final l = lookupAppLocalizations(const Locale('en'));
       expect(find.text(l.homeSignsNote), findsOneWidget);
       for (final s in DeviceSign.values) {
@@ -482,6 +506,8 @@ void main() {
         ('You', const SettingsScreen(footer: UpcomingFeatureStrip(FeatureGroup.you))),
         ('Bolo Home', const BoloHomeScreen()),
         ('Pairing preview', const PairingPreviewScreen()),
+        for (final p in DevicePreview.values) ('Device/${p.name}', DevicePreviewScreen(p)),
+        ('Lock screen', const LockScreen()),
         ('Plans', const PlansScreen()),
         ('Explore', const ExploreScreen()),
         ('Search', const FeatureSearchScreen()),

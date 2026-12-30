@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../data/bolo_database.dart';
 import '../../data/device_identity.dart';
 import '../assistant/unlock_gate.dart';
+import '../security/app_lock.dart';
 import '../records/models.dart';
 
 // Budgets and savings goals (schema 4, docs/16 § 16.12). Everything here is

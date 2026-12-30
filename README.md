@@ -2,7 +2,7 @@
 
 **A Bangla-first voice-to-action personal assistant for Bangladesh.**
 
-The app is organised as one assistant with five areas: **Home** (talk to Bolo), **Plan**, **Finance**, **Explore** and **You**. Every capability shown in the app carries an honest status (available, needs setup, coming soon). Today 29 of the 67 listed capabilities work (Plan v2 added a daily planner, notes and completed history; Finance v2 added income, part-payments of debts and monthly reports; then budgets and savings goals); the rest are clearly marked as planned ([docs/16](docs/16-product-structure-and-capabilities.md)).
+The app is organised as one assistant with five areas: **Home** (talk to Bolo), **Plan**, **Finance**, **Explore** and **You**. Every capability shown in the app carries an honest status (available, needs setup, coming soon). Today 45 of the 80 listed capabilities work, 2 need setup and 33 are planned (Plan v2 added a daily planner, notes and completed history; Finance v2 added income, part-payments of debts and monthly reports; then budgets and savings goals); the rest are clearly marked as planned ([docs/16](docs/16-product-structure-and-capabilities.md)).
 Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a reminder, task, expense, or money-owed record, checks it with you, and keeps working offline.
 
 > *"kal sokal 10 tay rent dite hobe mone koriye dio"* → ⏰ Reminder · Friday 21 Nov, 10:00 AM → **Save**
@@ -10,10 +10,10 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 
 | Status | |
 |---|---|
-| Stage | MVP scaffold (milestones M0–M4 first version, see [docs/10](docs/10-milestones.md)) |
+| Stage | v1.9.3 in development, not released ([docs/39](docs/39-bolo-v1.9.2-upgrade-report.md)); working roadmap: [docs/33](docs/33-bolo-ecosystem-development-roadmap.md) |
 | Platforms | Android (Flutter) |
 | Backend | Firebase (`bolo-bd`, region `asia-south1`): Auth, Firestore, Cloud Functions |
-| AI | Claude Haiku 5.5 via Cloud Functions (the key is never in the app) |
+| AI | None connected: requests are understood on the phone. The Cloud Function for Claude is written but not deployed |
 
 ## Features
 
@@ -26,6 +26,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 - 🤖 **Assistant features (v1.3.0):** "good morning" gives a daily briefing (date and Bangla date, weather, today's plan, yesterday's spending); weather for 33 cities; "who is…" answered from Wikipedia; it remembers your name; coin/dice; the conversation stays on screen as chat bubbles. Weather and Wikipedia work only after you allow online answers, and send only the city or the topic
 - 📱 **Phone access, with your permission (v1.4.0):** "ami ekhon kothay achi", "amar location share koro", "aaj calendar e ki ache", "ke call dicchilo" / "call back koro", "notification gula pore shonao", "shesh sms ta poro", **money SMS** (bKash/Nagad/Rocket/bank SMS become expense/income cards you confirm), **screen control** ("screenshot nao", "phone lock koro", "pichone jao", "scroll down", read the app in front, "tap on next"), "brightness komao". Everything is asked with Android's own screen first and listed in **You → Phone access**; it's read on the phone only when you ask, never uploaded; OTPs, banking apps and send/pay buttons are off-limits. **In the background:** hands-free keeps listening, comes back with one tap after a restart, optional transaction-SMS alerts, and an "Ask Bolo" quick-settings tile
 - 🚀 **New in v1.5.0:** **spending insights** ("taka kothay beshi jacche?", this month vs last month, month-end estimate), **conversions** ("৫ কাঠা কত বর্গফুট", "1 mon e koto kg", "১২৫০০ কথায় লেখো" for cheques), **routines** ("ঘুমাতে যাচ্ছি" → silent, dim, music paused; "class e dhukchi", "porte boshchi", "meeting sesh"), **several actions in one sentence** ("torch jalao tarpor volume barao"), **find my phone** ("amar phone kothay" rings loudly, even on silent), **type by voice** into any app ("ekhane likho ami aschi"; you press Send), and **backup & restore** to a file you keep (password optional)
+- 🔐 **New in v1.9.2:** an optional **app lock** with the phone's own fingerprint or PIN, a plain privacy page, named days and dates ("next monday", "৫ জানুয়ারি"), and honest results when an alarm can't be set
 - 💬 **Messages and email that ask first:** "আম্মুকে একটা মেসেজ দাও" → "কী লিখব?" → "WhatsApp-এ পাঠাব, নাকি SMS-এ?" → "ঠিক আছে?" Then WhatsApp/SMS/email opens with the text and **you tap Send**. Bolo remembers who "Mom" is if you want (Settings → Memory). Money transfers, passwords and OTPs are always refused
 - 📅 **Calendar, 🧾 receipt scan:** a calendar intent and on-device text recognition (the photo is deleted right after)
 - 🧠 **Intent and field extraction** for reminders, tasks/deadlines, expenses, receivables/payables, settling, and summaries
@@ -44,7 +45,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 
 (Very old 32-bit phones: `bolo-armv7.apk` from the same release page.) Open the file on the phone and tap **Install**. If Android asks, allow "Install unknown apps" for your browser.
 
-**Updates are automatic to offer:** every time Bolo opens, it checks Firebase Remote Config. If a newer build exists, it shows **Update available**; one tap downloads it, and Android asks you to install it. Your data is kept, because it lives in your account. Android never lets an app replace itself without that final tap.
+**Updates are automatic to offer:** every time Bolo opens, it checks Firebase Remote Config. If a newer build exists, it shows **Update available**; one tap downloads it, and Android asks you to install it. Your data is kept: it is stored on the phone and an update doesn't touch it. Uninstalling deletes it, so make a backup first (You → Backup). Android never lets an app replace itself without that final tap.
 
 **Without the AI server:** until the Cloud Function is deployed (Blaze plan plus an API key), Bolo understands commands with a free on-device rules parser (since the v1.3 work, without even trying the server; build with `--dart-define=BOLO_AI_BACKEND=true` once it is deployed). The card then says "Understood on your phone", so check it before saving.
 
@@ -81,6 +82,11 @@ The release key lives **outside git** (`app/android/key.properties` points to it
 | 15 | [Physical-device test checklist (v1.3)](docs/15-device-test-checklist.md) |
 | 16 | [Product structure, navigation and capability registry](docs/16-product-structure-and-capabilities.md) |
 | 17 | [AI keyboard, voice dictation and WhatsApp reply help](docs/17-ai-keyboard-and-replies.md) ([checklist](DEV_CHECKLIST.md), [PC server](server/README.md)) |
+| 30–37 | Ecosystem audit, Bolo Home, design system, roadmap, reliability fixes (`docs/`) |
+| 38 | [Bolo Home: multi-device foundation (design)](docs/38-bolo-home-multi-device-foundation.md) |
+| 39 | [v1.9.2 upgrade report](docs/39-bolo-v1.9.2-upgrade-report.md) |
+| 40 | [v1.9.2 security and privacy review](docs/40-bolo-v1.9.2-security-and-privacy-review.md) |
+| 41 | [v1.9.2 testing report and phone checklist](docs/41-bolo-v1.9.2-testing-report.md) |
 | ADR | [Architecture decision records (ADR-10+)](docs/adr/README.md) |
 
 ## Getting started (developers)
