@@ -498,7 +498,7 @@ export const TOOL_CONTRACT = [
   },
   {
     "id": "send_message",
-    "description": "Prepare a WhatsApp or SMS message to a contact; the user taps Send in that app.",
+    "description": "Prepare a WhatsApp or SMS message to a contact and, once the user confirmed it, send it (or leave Send to the user).",
     "needsUnlock": true,
     "confirm": "always",
     "args": {

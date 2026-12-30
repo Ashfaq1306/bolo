@@ -176,6 +176,10 @@ class MainActivity : FlutterActivity() {
                 return
             }
             when (call.method) {
+                "pressSend" -> pressSend(
+                    call.argument<String>("channel") ?: "", call.argument<String>("text") ?: "",
+                    call.argument<String>("name") ?: "", call.argument<String>("number") ?: "", result,
+                )
                 "consumeAction" -> {
                     result.success(pendingAction)
                     pendingAction = null
@@ -402,6 +406,17 @@ class MainActivity : FlutterActivity() {
     }
 
     // ---------------- screen control (accessibility, v1.4) ----------------
+
+    /** Presses Send for the message just confirmed and prepared (v1.9.4). */
+    private fun pressSend(channel: String, text: String, name: String, number: String, result: MethodChannel.Result) {
+        val service = BoloAccessibilityService.instance
+        val pkg = if (channel == "whatsapp") tools.whatsappPackage() else android.provider.Telephony.Sms.getDefaultSmsPackage(this)
+        when {
+            service == null -> result.success(if (BoloAccessibilityService.isEnabled(this)) "not_connected" else "needs_access")
+            pkg == null -> result.success("no_app")
+            else -> service.pressSend(pkg, text, name, number) { result.success(it) }
+        }
+    }
 
     /**
      * Back, scroll, tap, read and screenshot act on the app behind Bolo, so

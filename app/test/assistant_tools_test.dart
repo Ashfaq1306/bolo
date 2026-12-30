@@ -447,14 +447,14 @@ void main() {
       expect(b.calls, contains('openSettings:target=dnd_access'));
     });
 
-    test('WhatsApp message: confirmed, prepared with the international number, never auto-sent', () async {
+    test('WhatsApp message: confirmed, prepared with the international number, Send pressed only after that (v1.9.4)', () async {
       final b = FakeToolBridge({'whatsappInstalled': (_) => true, 'composeWhatsapp': (_) => 'opened'});
       final ui = FakeUi(contact: const ContactChoice(name: 'Ammu', phone: '01712-345678'));
       final call = const ToolCall(Tools.sendMessage, {'person': 'আম্মু', 'text': 'আমি বাসায় আসছি', 'channel': 'whatsapp'});
       final r = await executor(b).run(call, ui);
       expect(ui.asked.single, contains('আমি বাসায় আসছি'));
       expect(ui.asked.single, contains('WhatsApp'));
-      expect(b.calls.last, 'composeWhatsapp:number=8801712345678,body=আমি বাসায় আসছি');
+      expect(b.calls.where((c) => c.startsWith('compose')), ['composeWhatsapp:number=8801712345678,body=আমি বাসায় আসছি']);
       expect(r.status, ToolStatus.handedOff); // the user taps Send in WhatsApp
     });
 
@@ -474,7 +474,7 @@ void main() {
       final ui = FakeUi(contact: const ContactChoice(name: 'Ammu', phone: '01712345678'));
       await ex.run(const ToolCall(Tools.sendMessage, {'person': 'ammu', 'text': 'hi', 'channel': 'whatsapp'}), ui);
       expect(ui.asked.single, contains('WhatsApp নেই'));
-      expect(b.calls.last, startsWith('composeSms:number=01712345678'));
+      expect(b.calls.where((c) => c.startsWith('compose')).single, startsWith('composeSms:number=01712345678'));
     });
 
     test('the same call twice within seconds runs once', () async {

@@ -1,5 +1,30 @@
 # Progress
 
+## Unreleased: v1.9.4 "It does what you said" (2026-12-30) — not yet tried on a phone
+
+Version `1.9.4+18`. Two bugs reported by the founder, and what a sweep of about 100 everyday sentences found besides.
+
+| Said | Before | Now |
+|---|---|---|
+| "turn off the timer" | Asked how long the new timer should be | Bolo runs its own timers (`timers/bolo_timers.dart`), so it can stop them and say how long is left |
+| "yes" to "Send … on WhatsApp?" | Opened WhatsApp; the user tapped Send | Presses Send (needs Screen control); SMS too |
+| "turn off silent mode", "vibration off" | Switched it **on** | Ringer back on |
+| "turn off focus mode", "sleep mode off" | **Started** it, or not understood | Back to normal |
+| "cancel my reminder" | Proposed a **new** reminder | Says to delete it in Plan; adds nothing |
+| "don't call Rahim", "alarm dio na" | Did it | Doesn't |
+| "remind me to turn off the timer at 5" | Asked about a timer | A reminder |
+| "turn off the music", "unmute" | Not understood | Works |
+| "send hi to Rahim on whatsapp", "মেসেজ দাও আমি আসছি" | Asked for the words again | Understood |
+| A spoken "হাসান" at a yes/no question | Counted as "yes" | Whole words only; "ok… no" is no |
+
+**Timers** need notifications and exact alarms, like reminders. Without them the Clock app is used as before, and Bolo says that it can't stop that one: Android has no way to.
+
+**Sending** (`SendRules.kt`): only after the user confirmed the words and the person; only when the text box holds exactly those words, the open chat is that person's, and there is one Send button; pressed once. "Sent" is said only when the box was emptied afterwards. Any doubt: the user taps Send, as before. No new permission.
+
+**Checks:** `flutter analyze` no issues; `flutter test` **1013** passed; Kotlin 63 tests, 0 failed (3 skipped); `functions/` 29 passed; held-out sets as before; a debug APK builds. **Not run on a phone:** WhatsApp's and the SMS apps' real screens, and the timer's ringing.
+
+**Known limits:** alarms in the Clock app still can't be switched off by Bolo (it opens the list); a timer can't be paused; a reminder can't be deleted by voice.
+
 ## Unreleased: v1.9.3 "Answers sooner" (2026-12-30) — delay fixes not yet tried on a phone
 
 Version `1.9.3+17`. The founder ran v1.9.2 on a phone: everything looked right, but Bolo answered late when called. No timings or per-check results were recorded.

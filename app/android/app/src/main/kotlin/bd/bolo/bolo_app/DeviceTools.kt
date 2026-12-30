@@ -36,8 +36,9 @@ import android.view.KeyEvent
  *   volume, ringer); "opened" / "handed_off" when another app (Clock,
  *   WhatsApp, Gmail…) has to finish the job; "needs_access" or "unsupported"
  *   when Android doesn't allow it.
- * - Sending (SMS, WhatsApp, email) is never automatic: the message is
- *   prepared in the right app and the user taps Send there.
+ * - Messages are only prepared here. After the user confirmed one in Bolo,
+ *   BoloAccessibilityService.pressSend may press Send for it if the user
+ *   switched Screen control on; otherwise, and for email, the user taps Send.
  */
 class DeviceTools(private val activity: Activity) {
 
@@ -85,6 +86,8 @@ class DeviceTools(private val activity: Activity) {
         )
         "setTimer" -> setTimer((args["seconds"] as Number).toInt(), args["label"] as? String ?: "")
         // Apps can't delete or switch off the Clock app's alarms: show the list.
+        // The same for its timers (Bolo's own are in bolo_timers.dart).
+        "showTimers" -> showTimers()
         "showAlarms" -> start(Intent(AlarmClock.ACTION_SHOW_ALARMS))
         "openSettings" -> openSettings(args["target"] as? String ?: "")
         "navigate" -> navigate(args["query"] as? String ?: "")
@@ -233,6 +236,11 @@ class DeviceTools(private val activity: Activity) {
         return start(i, "handed_off")
     }
 
+    private fun showTimers(): String {
+        if (Build.VERSION.SDK_INT >= 26 && start(Intent(AlarmClock.ACTION_SHOW_TIMERS)) == "opened") return "opened"
+        return start(Intent(AlarmClock.ACTION_SHOW_ALARMS))
+    }
+
     /**
      * Android doesn't let normal apps switch Wi-Fi, Bluetooth, mobile data,
      * airplane mode or location on/off (Android 10+), so Bolo opens the
@@ -296,7 +304,7 @@ class DeviceTools(private val activity: Activity) {
         return start(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$clean")).putExtra("sms_body", body))
     }
 
-    private fun whatsappPackage(): String? = listOf("com.whatsapp", "com.whatsapp.w4b").firstOrNull {
+    fun whatsappPackage(): String? = listOf("com.whatsapp", "com.whatsapp.w4b").firstOrNull {
         try {
             activity.packageManager.getPackageInfo(it, 0)
             true
@@ -393,7 +401,7 @@ class DeviceTools(private val activity: Activity) {
     companion object {
         private val METHODS = setOf(
             "torch", "torchState", "volume", "ringerMode", "deviceStatus", "musicActive", "mediaKey",
-            "setAlarm", "setTimer", "showAlarms", "openSettings", "navigate", "webSearch", "openCamera",
+            "setAlarm", "setTimer", "showTimers", "showAlarms", "openSettings", "navigate", "webSearch", "openCamera",
             "composeSms", "whatsappInstalled", "composeWhatsapp", "composeEmail", "insertContact",
             "assistantRole", "openAssistantSettings", "brightness", "shareText",
         )

@@ -11,6 +11,7 @@ import 'router_extras.dart';
 import 'conversions.dart';
 import 'router_phone.dart';
 import 'router_v15.dart';
+import 'router_v194.dart';
 import 'tool_catalog.dart';
 import 'tool_types.dart';
 
@@ -36,6 +37,10 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   // ---- never: money transfers, passwords, OTPs (Level 3) ----
   if (_isSensitive(t)) return tool(Tools.sensitiveRequest);
 
+  // ---- "don't call Rahim", "cancel my reminder": never the opposite ----
+  if (isNegatedAction(t)) return tool(Tools.chat, {'kind': 'action_negated'});
+  if (isReminderRemoval(t)) return tool(Tools.chat, {'kind': 'reminder_off'});
+
   // ---- v1.5: several phone actions in one sentence ("torch jalao tarpor
   // volume barao"). Only when every part is a complete phone action on its own.
   if (split) {
@@ -54,7 +59,7 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   if (typed != null) return tool(Tools.screenControl, {'action': 'type', 'text': typed});
   final backup = backupRequest(clean);
   if (backup != null) return tool(Tools.dataBackup, {'action': backup});
-  final routine = routineRequest(clean);
+  final routine = isRoutineEnd(t) ? 'normal' : routineRequest(clean);
   if (routine != null) return tool(Tools.routine, {'name': routine});
 
   // ---- memory: "whenever I say Mom, I mean this contact" ----
@@ -103,7 +108,12 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
     // Clock intent can't express it, so it becomes a Bolo reminder instead.
     return null;
   }
-  if (has(r'timer|টাইমার|count ?down')) {
+  // Not when it is only mentioned: "text Rahim turn off the timer", "remind
+  // me to stop the timer", "timer er awaj komao", "what is a timer".
+  if (has(r'timer|টাইমার|count ?down') &&
+      !has(r"^(send|text|message|whatsapp|tell|what is|what.s) |(^|[^a-z])(remind|message|sms|volume|awaj|sound)([^a-z]|$)|mone kor|মনে কর|মেসেজ|এসএমএস|ভলিউম|আওয়াজ|আওয়াজ")) {
+    final what = timerRequest(t);
+    if (what != null) return tool(Tools.timerControl, {'action': what, 'seconds': ?durationSeconds(t)});
     return tool(Tools.setTimer, {'seconds': durationSeconds(t)});
   }
 
@@ -140,6 +150,7 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   }
 
   // ---- ringer mode ----
+  if (isRingerBack(t)) return tool(Tools.ringerMode, {'mode': 'normal'});
   if (has(r'silent|সাইলেন্ট|vibrat|ভাইব্রেট|ভাইব্রেশন|(ring|normal|general|sound) mode|রিং মোড|নরমাল মোড')) {
     if (has(r'(silent|সাইলেন্ট).{0,15}(off|bondho|বন্ধ|theke|থেকে|tule|তুলে|hatao|সরাও)|(ring|normal|general|sound) mode|রিং মোড|নরমাল মোড|unsilent')) {
       return tool(Tools.ringerMode, {'mode': 'normal'});
@@ -149,6 +160,8 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   }
 
   // ---- volume ----
+  final mute = muteRequest(t);
+  if (mute != null) return tool(Tools.volume, {'action': mute});
   if (has(r'volume|bhalium|valium|ভলিউম|ভল্যুম|(^|[^a-z])(sound|awaj|awaz|shobdo)([^a-z]|$)|সাউন্ড|আওয়াজ|আওয়াজ|শব্দ')) {
     final pct = RegExp(r'(\d{1,3})\s*(%|percent|parsent|পার্সেন্ট|শতাংশ)?').firstMatch(t);
     if (has(r'unmute|আনমিউট')) return tool(Tools.volume, {'action': 'unmute'});
@@ -211,7 +224,8 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   }
 
   // ---- directions ----
-  if (has(r'navigat|direction|rasta|রাস্তা|niye (jao|cholo|chalo)|নিয়ে চলো|নিয়ে যাও|kivabe jabo|kibhabe jabo|kemne jabo|কিভাবে যাব|কীভাবে যাব|কেমনে যাব|how (do i|to|can i) (get|go) to|take me to|(the )?way to |route to |map e |ম্যাপে|on the map')) {
+  if (!has(r'^(stop|end|cancel|exit) (the )?(navigat|direction)|(navigation|direction)s? (off|bondho|stop)') &&
+      has(r'navigat|direction|rasta|রাস্তা|niye (jao|cholo|chalo)|নিয়ে চলো|নিয়ে যাও|kivabe jabo|kibhabe jabo|kemne jabo|কিভাবে যাব|কীভাবে যাব|কেমনে যাব|how (do i|to|can i) (get|go) to|take me to|(the )?way to |route to |map e |ম্যাপে|on the map')) {
     return tool(Tools.navigate, {'query': _strip(clean, _navigateWords)});
   }
 
@@ -285,7 +299,9 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   final music = has(r'gaan|(^|[^a-z])gan([^a-z]|$)|song|music|গান|মিউজিক');
   switch (p['intent']) {
     case 'call_contact':
-      var person = (p['person'] as String?)?.replaceFirst(RegExp(r'^(my|amar)\s+', caseSensitive: false), '');
+      var person = (p['person'] as String?)
+          ?.replaceFirst(RegExp(r'^(my|amar)\s+', caseSensitive: false), '')
+          .replaceFirst(RegExp(r'\s+(on|via|by)$', caseSensitive: false), '');
       // "রহিম ভাইকে কল করো": keep both words of a Bangla name.
       final bn = RegExp(r'[ঀ-৿]').hasMatch(clean) ? recipientIn(clean) : null;
       if (person != null && bn != null && bn.endsWith(person)) person = bn;
@@ -514,6 +530,7 @@ double? evaluateExpression(String expr) {
 }
 
 String? _mediaAction(String t) {
+  if (isMusicOff(t)) return 'pause';
   const media = r'(gaan|gan|song|music|track|gana|গান|মিউজিক|video|ভিডিও|youtube|ইউটিউব)';
   if (RegExp('$media.{0,20}(thamao|thamaw|bondho|bondo|stop|pause|থামাও|থামান|বন্ধ)|^(pause|pause it)\$|^(pause|stop)( the| this)? (music|song|video|gaan)').hasMatch(t)) {
     return 'pause';
@@ -587,8 +604,9 @@ const _notNames = {
 String? recipientIn(String raw) {
   final t = toAsciiDigits(raw).toLowerCase().trim();
   final latin = [
-    RegExp(r'(?:^|\s)((?:[a-z]+\s)?[a-z]+)\s+(?:ke|k|re)\s'),
-    RegExp(r'(?:^|\s)(?:to|for)\s+(?:my\s+|the\s+)?([a-z]+(?:\s(?!that|saying|about|requesting|asking|because|on|via|in|by|using|je|and)[a-z]+)?)'),
+    RegExp(r'^(?:please\s+)?send\s+(?:my\s+)?([a-z]+)\s+(?:a|an)\s+(?:message|text|sms|whatsapp)'),
+    RegExp(r'(?:^|\s)((?:[a-z]+\s)?[a-z]+)\s+(?:ke|k|re)(?:\s|$)'),
+    RegExp(r'(?:^|\s)(?:to|for)\s+(?:my\s+|the\s+)?([a-z]+(?:\s(?!(?:i|we|you|he|she|it|do|don|please|not|today|tomorrow|hi|hello)\b|that|saying|about|requesting|asking|because|on|via|in|by|using|je|and)[a-z]+)?)'),
     RegExp(r'^(?:send\s+)?(?:a\s+)?(?:message|text|whatsapp|sms|email|mail|tell)\s+(?:to\s+)?(?:my\s+)?([a-z]+)'),
   ];
   for (final re in latin) {
@@ -608,7 +626,19 @@ String? _messageText(String raw) {
   final m = RegExp(r'(?:^|\s)(?:je|j|ye|that|saying|bolo je|likho je)\s+(.+)$|(?:যে|:)\s*(.+)$', caseSensitive: false).firstMatch(s) ??
       RegExp(r'\s(?:ke|k)\s+(?:bolo|janao|likho|lekho)\s+(.+)$|কে\s+(?:বলো|জানাও|লেখো|লিখো)\s+(.+)$', caseSensitive: false).firstMatch(s);
   final text = (m?.group(1) ?? m?.group(2))?.trim();
-  return text == null || text.isEmpty ? null : text;
+  if (text != null && text.isNotEmpty) return text;
+  // "send hi to Rahim on whatsapp", "… on whatsapp I reached",
+  // "মেসেজ দাও আমি আসছি": the words are there, without "that".
+  final loose = RegExp(r'^send\s+(?!(?:a|an|the|my)\s|message|text|sms|whatsapp)(.+?)\s+to\s+.+$', caseSensitive: false).firstMatch(s) ??
+      RegExp(r'\s(?:on|via|by)\s+(?:whats ?app|sms)\s+(.+)$', caseSensitive: false).firstMatch(s) ??
+      RegExp(r'(?:message|msg|sms)\s+(?:dao|daw|pathao|koro)\s+(.+)$|(?:মেসেজ|ম্যাসেজ|এসএমএস)\s+(?:দাও|দিন|পাঠাও|করো)\s+(.+)$', caseSensitive: false).firstMatch(s);
+  final words = (loose?.group(1) ?? (loose != null && loose.groupCount > 1 ? loose.group(2) : null))?.trim();
+  if (words == null || words.isEmpty) return null;
+  // Only how to send it, or politeness: not the message.
+  return RegExp(r'^(?:(?:on|via|by|e|te|whats ?app|sms|please|to|ke|ekta|ekhon|now)\s*)+$|^(?:হোয়াটসঅ্যাপে|এসএমএসে|এখন|প্লিজ)$', caseSensitive: false).hasMatch(words) ||
+          RegExp(r'(?:^|\s)(?:ke|to)$|কে$', caseSensitive: false).hasMatch(words)
+      ? null
+      : words;
 }
 
 /// The topic of an email: after "je"/"যে"/"that"/"about", or the request itself.

@@ -154,7 +154,7 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Calculator | "25 gun 4 koto", "15% of 200" | Local | ✅ Tested |
 | Alarm | "সকাল ৬টায় এলার্ম দাও" | Clock app (`ACTION_SET_ALARM`, no UI). Repeating or further-away alarms become Bolo reminders. After midnight, "kal sokal" means the coming morning | ✅ Tested (Clock scheduled 06:00) |
 | Turn off / see alarms | "alarm bondho koro" | Apps can't delete the Clock app's alarms: Bolo opens the alarm list (`ACTION_SHOW_ALARMS`) | ✅ Tested (unit + emulator) · ⛔ switching it off directly |
-| Timer | "5 minute er timer" | Clock app (`ACTION_SET_TIMER`) | ✅ Tested (it rang) |
+| Timer | "5 minute er timer", "timer bondho koro", "timer koto baki" | Bolo's own timer (v1.9.4), so it can be stopped; the Clock app when Bolo may not use exact alarms or notifications | 🧪 Automated tests; ringing not yet checked on a phone |
 | Wi-Fi, Bluetooth, data, location, airplane, hotspot, DND, brightness | "wifi on koro" | Opens the panel/screen; Android 10+ doesn't let apps switch these themselves | ✅ Tested (Wi-Fi panel) · ⛔ direct switching |
 | Directions | "dhanmondi kivabe jabo" | Google Maps navigation intent → geo: → web | ✅ Tested |
 | Web search / weather | "google e search koro …", "ajker weather" | Search intent; **asks for consent first** and sends only the question (v1.3 finalization); no weather provider configured | ✅ Tested (unit) · 📱 by voice · 🟡 weather = search |
@@ -163,8 +163,8 @@ All are in `app/lib/features/assistant/tools/tool_catalog.dart`. Accuracy of the
 | Open an app | "youtube kholo", "ফেসবুক খোলো", "facebook e jao" | Launcher search; ~60 popular apps said in Bangla are looked up by their English names (Android lists apps in English) | ✅ Tested |
 | Play music | "arijit singh er gaan bajao", "youtube e natok chalao" | Music apps' play-from-search, or YouTube search | ✅ Tested (app chooser) |
 | Call | "ammu ke call dao" | Contacts on the phone + memory; confirmed by tap or voice; `CALL_PHONE` or the dialer | ✅ Tested (number, memory) · 📱 real contacts |
-| SMS | "rahim ke sms koro je …" | Messages app opens with the text; **the user taps Send** | ✅ Tested |
-| WhatsApp message | "আম্মুকে WhatsApp-এ মেসেজ দাও" | Asks what to write and where; WhatsApp chat opens with the text (click-to-chat link); **the user taps Send**. No WhatsApp → SMS, and Bolo says so | ✅ Tested (fallback) · 📱 with WhatsApp |
+| SMS | "rahim ke sms koro je …" | Messages app opens with the text; after the user confirmed it Bolo presses Send with Screen control on (v1.9.4), otherwise **the user taps Send** | ✅ Tested (tapping Send) · 📱 pressing Send |
+| WhatsApp message | "আম্মুকে WhatsApp-এ মেসেজ দাও" | Asks what to write and where; WhatsApp chat opens with the text (click-to-chat link); after the user confirmed it Bolo presses Send with Screen control on (v1.9.4), otherwise **the user taps Send**. No WhatsApp → SMS, and Bolo says so | ✅ Tested (fallback) · 📱 with WhatsApp |
 | Send WhatsApp/SMS without the user's tap | — | No public WhatsApp API; `SEND_SMS` is Play-restricted | ⛔ Android/Play blocks |
 | Reply suggestions for WhatsApp messages, sent from the notification | NotificationListenerService + local LLM on the PC + RemoteInput after Send and a confirmation (opt-in, docs/17) | ✅ Tested (unit) · 📱 Needs phone with WhatsApp |
 | Read WhatsApp messages aloud | — | ⏳ Not yet |

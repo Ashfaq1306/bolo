@@ -332,7 +332,10 @@ void main() {
     a.install();
     final v = service();
     final r = v.speak('secret 4512', languageCode: 'en');
-    await tick();
+    // Until it really talks: 10 ms isn't enough on a busy computer.
+    for (var i = 0; i < 200 && !a.talking; i++) {
+      await tick();
+    }
     v.dispose();
     expect(await r, VoiceOutcome.interrupted);
     await tick();

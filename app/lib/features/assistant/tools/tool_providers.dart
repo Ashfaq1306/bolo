@@ -7,6 +7,7 @@ import '../memory/contact_aliases.dart';
 import '../online/online_answers.dart';
 import '../profile/user_profile.dart';
 import '../routines/routines.dart';
+import '../timers/bolo_timers.dart';
 import '../../security/app_lock.dart';
 import 'records_period.dart';
 import 'records_query.dart';
@@ -46,6 +47,10 @@ class ContactAliasesNotifier extends Notifier<Map<String, ContactChoice>> {
 /// The user's routines (v1.5, Plan → Routines); settings on this phone.
 final routineStoreProvider = Provider<RoutineStore>((ref) => RoutineStore(ref.watch(sharedPreferencesProvider)));
 
+final boloTimersProvider = Provider<BoloTimers>(
+  (ref) => BoloTimers(ref.watch(sharedPreferencesProvider), LocalTimerNotices(), clock: ref.watch(clockProvider)),
+);
+
 final toolExecutorProvider = Provider<ToolExecutor>(
   (ref) => ToolExecutor(
     bridge: ref.watch(toolBridgeProvider),
@@ -57,6 +62,7 @@ final toolExecutorProvider = Provider<ToolExecutor>(
     // Only text the user reviewed and saved in the note sheet arrives here.
     saveNote: (text) async => await ref.read(notesRepositoryProvider).add(text) != null,
     routines: ref.watch(routineStoreProvider),
+    timers: ref.watch(boloTimersProvider),
     unlockCheck: ref.watch(unlockCheckProvider),
     clock: ref.watch(clockProvider),
   ),
