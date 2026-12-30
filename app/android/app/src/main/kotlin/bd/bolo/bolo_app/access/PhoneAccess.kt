@@ -32,6 +32,16 @@ class AccessSettings(context: Context) {
     var handsFreeWanted: Boolean
         get() = prefs.getBoolean("hands_free_wanted", false)
         set(v) = prefs.edit().putBoolean("hands_free_wanted", v).apply()
+
+    /** Switched off from the notification; Flutter owns the setting and picks this up. */
+    fun turnHandsFreeOff() =
+        prefs.edit().putBoolean("hands_free_wanted", false).putBoolean("hands_free_turned_off", true).apply()
+
+    fun consumeHandsFreeOff(): Boolean {
+        val off = prefs.getBoolean("hands_free_turned_off", false)
+        if (off) prefs.edit().remove("hands_free_turned_off").apply()
+        return off
+    }
 }
 
 /**

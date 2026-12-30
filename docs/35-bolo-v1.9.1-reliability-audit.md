@@ -52,7 +52,7 @@ Read from the code. No permission, rule, schema or stored data was changed.
 
 | Area | What protects it | What remains |
 |---|---|---|
-| Microphone | Opens on a tap or the wake word, closes when the app is left; the wake word runs on the phone | V2 and V3 were real gaps, now closed |
+| Microphone | Opens on a tap or the wake word, closes when the app is left; the wake word runs on the phone | V2 and V3 were real gaps, now closed. **Incomplete: more were found and fixed the same day, docs/37** |
 | Voice data | Bolo stores no audio and logs codes only | Android's recognizer may use the internet (Google's terms) |
 | Data on the phone | Private app storage; Android backup is off | **The database isn't encrypted by Bolo.** It relies on Android's storage encryption and the screen lock |
 | Stolen phone | Records, contacts and actions need an unlocked phone; any doubt counts as locked | An unlocked phone in someone else's hands shows everything: Bolo has no lock of its own |

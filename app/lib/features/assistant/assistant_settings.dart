@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../core/providers.dart';
 import 'device_bridge.dart';
@@ -37,7 +39,14 @@ String? normalizeAssistantName(String input) {
 String assistantDisplayName(String name, String languageCode) =>
     languageCode == 'bn' && name.toLowerCase() == 'bolo' ? 'বলো' : name;
 
-/// Hands-free mode: listen for the name even when the screen is off.
+/// What to say to call Bolo hands-free ("Hey Bolo"). The name alone isn't
+/// enough: "bolo" is an everyday Bangla word (docs/37). [shown] is the
+/// displayed name. Same rule as WakePhrase in Kotlin.
+String wakeCall(String shown, String languageCode) => shown.toLowerCase().startsWith('hey ')
+    ? shown
+    : '${languageCode == 'bn' ? 'হেই' : 'Hey'} $shown';
+
+/// Hands-free mode: listen for the call even when the screen is off.
 class HandsFreeNotifier extends Notifier<bool> {
   static const _key = 'assistant.handsFree';
   @override
@@ -77,6 +86,7 @@ double wakeThreshold(int sensitivity) => switch (sensitivity) {
 /// Returns false if hands-free is on but the microphone isn't allowed.
 Future<bool> syncWakeService(Ref ref) async {
   final device = ref.read(deviceBridgeProvider);
+  await followHandsFreeOff(ref.read);
   if (!ref.read(handsFreeProvider)) {
     await device.wakeStop();
     return true;
@@ -86,6 +96,25 @@ Future<bool> syncWakeService(Ref ref) async {
   await device.wakeStart(name: name.toLowerCase(), label: name, threshold: wakeThreshold(ref.read(wakeSensitivityProvider)));
   return true;
 }
+
+/// "Stop listening" on the notification switches hands-free off for good, not
+/// only until Bolo is opened again.
+Future<void> followHandsFreeOff(T Function<T>(ProviderListenable<T>) read) async {
+  if (await read(deviceBridgeProvider).consumeHandsFreeOff()) await read(handsFreeProvider.notifier).set(false);
+}
+
+/// Whether Bolo is on screen. Unknown (before the first event, in tests)
+/// counts as yes; behind a permission dialog it still is.
+final onScreenProvider = Provider<bool Function()>((ref) => () => switch (WidgetsBinding.instance.lifecycleState) {
+      AppLifecycleState.hidden || AppLifecycleState.paused || AppLifecycleState.detached => false,
+      _ => true,
+    });
+
+/// The microphone may open: Bolo is on screen and the emergency stop is off.
+/// Every start of listening asks this right before it, because the user may
+/// have left while Bolo was still speaking or preparing.
+Future<bool> mayOpenMic(T Function<T>(ProviderListenable<T>) read) async =>
+    !await read(deviceBridgeProvider).emergencyStopped() && read(onScreenProvider)();
 
 final wakeSyncProvider = Provider<Future<bool> Function()>((ref) => () => syncWakeService(ref));
 

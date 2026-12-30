@@ -68,6 +68,7 @@ Future<void> _settle() async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized(); // the microphone asks whether Bolo is on screen
   group('classifySpeechError', () {
     test('maps every Android recognizer error to a distinct cause', () {
       expect(classifySpeechError('error_permission'), SpeechFailure.permissionDenied);

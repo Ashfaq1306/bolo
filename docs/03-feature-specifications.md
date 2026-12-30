@@ -232,6 +232,7 @@ Bolo asks for **purpose-specific** access only, at the moment of use, and prefer
 
 - **Engine:** [Vosk](https://alphacephei.com/vosk/) `vosk-model-small-en-us-0.15` (Apache 2.0), fully **offline** on the phone. Audio is processed in memory and dropped; nothing is recorded or sent.
 - **Grammar spotting:** the recogniser may only output the name, about 30 common "competitor" words, or `[unk]`, and the name must reach a confidence of 0.6 (Normal), 0.75 (Less) or 0.5 (More).
+- **Since 2026-12-30 (docs/37):** only "Hey <name>" said on its own wakes Bolo, because বলো and ভালো are everyday words. While the phone is in use Bolo shows a notification instead of opening. The next line describes the old rule.
 - **Measured on the PC** (synthetic voices David/Zira, 26 clips): 11/11 wake phrases detected ("Bolo", "Hey Bolo", "Okay Bolo, call mom"), **0/15 false alarms** ("hello", "below", "polo shirt", "bowl of rice", "hollow", "volume", ...). Real voices, accents and noise will differ: test on phones and adjust the sensitivity.
 - **Custom names:** any English word in the model's vocabulary works (Bolo, Robi, Mina, Rahim, Jarvis...). Unknown words are rejected in Settings, because they could never be heard.
 - **When it hears the name:** it vibrates, wakes the screen and opens Bolo (over the lock screen if locked, in a privacy mode that shows no data). Bolo says "জি, বলুন" and listens. Calls, music and apps require unlocking first. The session ends after 30 s idle, and the listener resumes.

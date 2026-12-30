@@ -1202,12 +1202,6 @@ abstract class AppLocalizations {
   /// **'Appear on the lock screen'**
   String get allowLockScreen;
 
-  /// No description provided for @allowOverApps.
-  ///
-  /// In en, this message translates to:
-  /// **'Appear over other apps'**
-  String get allowOverApps;
-
   /// No description provided for @allowButton.
   ///
   /// In en, this message translates to:
@@ -1223,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @handsFreeLimits.
   ///
   /// In en, this message translates to:
-  /// **'Works while the phone is on (screen off or locked is fine), not when it is switched off. Uses a little more battery and shows a permanent notification. After a restart or an update Bolo shows a notification: tap it to switch hands-free back on. For the most reliable listening, allow \"Keep running in the background\" in You → Phone access.'**
+  /// **'Say the call on its own, then wait for Bolo. While you use another app Bolo doesn\'t open by itself: it shows a notification, and the microphone opens only if you tap it. It stops listening during calls and while another app records. Works while the phone is on (screen off or locked is fine), not when it is switched off. Uses a little more battery and shows a permanent notification. After a restart or an update Bolo shows a notification: tap it to switch hands-free back on. For the most reliable listening, allow \"Keep running in the background\" in You → Phone access.'**
   String get handsFreeLimits;
 
   /// No description provided for @assistantCanDo.
@@ -1243,6 +1237,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The microphone is busy or silent. Close other apps using the mic (or disconnect Bluetooth) and try again.'**
   String get micBusy;
+
+  /// No description provided for @micStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The emergency stop is on, so the microphone stays off. Turn it back on in AI keyboard and replies.'**
+  String get micStopped;
 
   /// No description provided for @speechLanguageUnavailable.
   ///

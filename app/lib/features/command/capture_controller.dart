@@ -28,6 +28,9 @@ enum CaptureMessage {
   micUnavailable,
   micPermission,
   micBusy,
+
+  /// The emergency stop is on.
+  micStopped,
   speechLanguageUnavailable,
   speechNetwork,
   speechServiceError,
@@ -294,8 +297,9 @@ class CaptureController extends Notifier<CaptureState> {
     // The user (or the wake word) started this: a fresh follow-up budget.
     if (!followUp) _followUps.reset();
 
-    if (!await _speech.init()) {
-      final message = messageForSpeechFailure(_speech.initFailure ?? SpeechFailure.recognizerUnavailable);
+    final stopped = await ref.read(deviceBridgeProvider).emergencyStopped();
+    if (stopped || !await _speech.init()) {
+      final message = stopped ? CaptureMessage.micStopped : messageForSpeechFailure(_speech.initFailure ?? SpeechFailure.recognizerUnavailable);
       // An open question can't be answered by voice now: drop it, so it
       // can't swallow the next (typed) request (docs/14 F9). A record draft
       // is shown as a card instead of being lost.
@@ -313,6 +317,8 @@ class CaptureController extends Notifier<CaptureState> {
       }
       return;
     }
+    // The user left while Bolo was speaking or getting ready: stay quiet.
+    if (!ref.read(onScreenProvider)()) return;
     _handledFinal = false;
     _sub ??= _speech.states.listen(_onSpeech);
     state = CaptureState(
@@ -327,6 +333,7 @@ class CaptureController extends Notifier<CaptureState> {
     );
     await _releaseWakeMic();
     if (state.phase != CapturePhase.listening) return; // cancelled meanwhile
+    if (!ref.read(onScreenProvider)()) return cancelListening();
     await _speech.start(localeId: ref.read(speechLocaleProvider));
   }
 

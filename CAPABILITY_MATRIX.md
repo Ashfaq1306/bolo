@@ -101,8 +101,8 @@ Details: [docs/16 § 16.14](docs/16-product-structure-and-capabilities.md). Held
 | Capability | How | Status |
 |---|---|---|
 | Custom assistant name | Settings → সহকারী; checked against the offline model's vocabulary | ✅ Tested (name check) · 📱 real-voice detection |
-| Wake while the screen is off or locked | Vosk offline listener in a microphone foreground service (v1.1) | 📱 Needs phone (PC test with synthetic voices: 11/11 detected, 0/15 false alarms) |
-| "Hey Nova" / "Hello Nova" | The name is spotted inside the phrase ("hey", "hello" are in the grammar) | 📱 Needs phone |
+| Wake while the screen is off or locked | Vosk offline listener in a microphone foreground service (v1.1) | 📱 Needs phone. Only "Hey <name>" on its own; in another app it shows a notification instead of opening (PC test and limits: docs/37) |
+| "Hey Nova" / "Hello Nova" | Only "Hey <name>" wakes Bolo; the name alone or "Hello <name>" does not (docs/37) | 📱 Needs phone |
 | Name typed in Bangla script (নোভা) | The model is English; type the name in English letters (Nova). Saying it in Bangla is the same sound | 🟡 Partial |
 | Arbitrary or Bangla-only wake words (enrollment) | Needs a Bangla keyword-spotting model; none suitable found yet | ⏳ Not yet |
 | Doesn't wake itself from its own voice | The wake listener pauses while Bolo listens or speaks | ✅ Tested (unit) |

@@ -167,6 +167,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         CaptureMessage.heardNothing => l.heardNothing,
         CaptureMessage.micPermission => l.micPermission,
         CaptureMessage.micBusy => l.micBusy,
+        CaptureMessage.micStopped => l.micStopped,
         CaptureMessage.speechLanguageUnavailable => l.speechLanguageUnavailable,
         CaptureMessage.speechNetwork => l.speechNetwork,
         CaptureMessage.speechServiceError => l.speechServiceError,

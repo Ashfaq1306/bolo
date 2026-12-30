@@ -126,6 +126,7 @@ extension on ProviderContainer {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized(); // the microphone asks whether Bolo is on screen
   setUpAll(DhakaTime.ensureInitialized);
 
   group('F2: one account never sees another account\'s conversation', () {

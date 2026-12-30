@@ -387,7 +387,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     }
     final voice = ref.read(voiceReplyProvider);
     await voice.stop();
-    if (ref.read(voiceRepliesProvider)) {
+    // With the emergency stop on, no greeting: listening then says why not.
+    if (ref.read(voiceRepliesProvider) && await mayOpenMic(ref.read)) {
+      if (!mounted) return;
       if (await voice.speak(l.wakeGreeting, languageCode: lang) == VoiceOutcome.interrupted) return;
     }
     final capture = ref.read(captureControllerProvider);
@@ -436,11 +438,14 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // let go of the microphone: Bolo must not keep listening unseen.
     if (state == AppLifecycleState.paused) {
       ref.read(captureControllerProvider.notifier).cancelListening();
+      // Also "yes or no?" questions, which listen outside the controller.
+      unawaited(ref.read(speechServiceProvider).cancel());
       _refreshSummaryNotification();
     }
     // Back in the app: finish an interrupted migration or session (maybe
     // the phone is online now).
     if (state == AppLifecycleState.resumed) {
+      unawaited(followHandsFreeOff(ref.read));
       // A new day or month may have started while Bolo was in the background
       // (the timer runs late after the phone slept).
       ref.read(dhakaDayProvider.notifier).refresh();

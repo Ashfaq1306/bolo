@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wake_listening_title">Say “%1$s” to talk</string>
-    <string name="wake_listening_text">%1$s is listening for its name on this phone. Nothing is recorded or sent.</string>
+    <string name="wake_listening_text">%1$s is only waiting for that call, on this phone. Nothing is recorded or sent.</string>
     <string name="wake_stop">Stop listening</string>
     <string name="wake_heard_title">%1$s is here</string>
     <string name="wake_heard_text">Tap to talk</string>

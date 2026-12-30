@@ -332,6 +332,7 @@ Future<bool?> listenYesNo(WidgetRef ref) async {
   final speech = ref.read(speechServiceProvider);
   if (!await speech.init()) return null;
   if (await device.wakeMicInUse()) await device.wakePause();
+  if (!await mayOpenMic(ref.read)) return null;
   final done = Completer<bool?>();
   void finish(bool? v) {
     if (!done.isCompleted) done.complete(v);

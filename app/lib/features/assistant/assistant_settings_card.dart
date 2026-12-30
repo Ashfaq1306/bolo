@@ -9,7 +9,7 @@ import 'assistant_settings.dart';
 import 'tools/tool_providers.dart';
 
 /// Settings → Assistant: the assistant's name (= wake word), hands-free mode,
-/// sensitivity, and the two Android switches that let Bolo appear by itself.
+/// sensitivity, and the Android switch that lets Bolo appear when locked.
 class AssistantSettingsCard extends ConsumerStatefulWidget {
   const AssistantSettingsCard({super.key});
   @override
@@ -20,7 +20,6 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
   late final _name = TextEditingController(text: ref.read(assistantNameProvider));
   String? _nameError;
   bool _checking = false;
-  bool _overApps = true;
   bool _fullScreen = true;
 
   /// Null when Android has no assistant role (older versions).
@@ -48,12 +47,10 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
 
   Future<void> _refreshAccess() async {
     final device = ref.read(deviceBridgeProvider);
-    final over = await device.canAppearOverApps();
     final full = await device.canUseFullScreen();
     final role = await ref.read(toolBridgeProvider).invoke('assistantRole');
     if (mounted) {
       setState(() {
-        _overApps = over;
         _fullScreen = full;
         _isAssistant = role is Map && role['available'] == true ? role['held'] == true : null;
       });
@@ -89,6 +86,7 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
       if (!await device.requestPermission('microphone')) return;
       await device.requestPermission('notifications');
     }
+    await device.consumeHandsFreeOff(); // an older "Stop" must not undo this
     await ref.read(handsFreeProvider.notifier).set(on);
     await ref.read(wakeSyncProvider)();
     await _refreshAccess();
@@ -142,8 +140,8 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           secondary: const Icon(Icons.hearing_rounded),
-          title: Text(l.handsFree(shown)),
-          subtitle: Text(l.handsFreeBody(shown)),
+          title: Text(l.handsFree(wakeCall(shown, lang))),
+          subtitle: Text(l.handsFreeBody(wakeCall(shown, lang))),
           value: handsFree,
           onChanged: _toggleHandsFree,
         ),
@@ -163,20 +161,12 @@ class _AssistantSettingsCardState extends ConsumerState<AssistantSettingsCard> w
             },
           ),
           const SizedBox(height: 8),
-          // Android needs these two switches for Bolo to pop up by itself.
+          // Android needs this switch for Bolo to appear on the lock screen.
           _AccessRow(
             icon: Icons.lock_open_rounded,
             label: l.allowLockScreen,
             allowed: _fullScreen,
             onAllow: device.openFullScreenSettings,
-            allowText: l.allowButton,
-            allowedText: l.allowedLabel,
-          ),
-          _AccessRow(
-            icon: Icons.layers_rounded,
-            label: l.allowOverApps,
-            allowed: _overApps,
-            onAllow: device.openAppearOverAppsSettings,
             allowText: l.allowButton,
             allowedText: l.allowedLabel,
           ),

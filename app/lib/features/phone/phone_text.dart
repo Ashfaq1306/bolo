@@ -71,7 +71,7 @@ class PhoneText {
         'notification_access' => t('“নোটিফিকেশন পড়ে শোনাও”, “হোয়াটসঅ্যাপে কে মেসেজ দিয়েছে”। শুধু আপনি জিজ্ঞেস করলে পড়া হয়, কিছু রাখা হয় না।', '“Read my notifications”, “who messaged me on WhatsApp”. Read only when you ask; nothing is kept.'),
         'write_settings' => t('“ব্রাইটনেস বাড়াও/কমাও/৫০%”।', '“Brightness up/down/50%”.'),
         'dnd_access' => t('“ফোন সাইলেন্ট করো”।', '“Put the phone on silent”.'),
-        'overlay' => t('নাম ধরে ডাকলে অন্য অ্যাপের ওপরে চলে আসা।', 'Come forward over other apps when you call Bolo.'),
+        'overlay' => t('স্ক্রিন বন্ধ বা লক থাকলে ডাক শুনে বলোর খুলে আসা। অন্য অ্যাপ চালানোর সময় বলো নিজে থেকে আসে না, শুধু নোটিফিকেশন দেয়।', 'Lets Bolo open when you call it with the screen off or locked. While you use another app Bolo never opens by itself; it only shows a notification.'),
         'full_screen' => t('লক থাকা ফোনে ডাকলে স্ক্রিনে আসা (ব্যক্তিগত তথ্য লুকানো থাকে)।', 'Appear when the phone is locked (personal data stays hidden).'),
         'battery_unrestricted' => t('ব্যাটারি সেভার যেন হ্যান্ডস-ফ্রি আর লেনদেনের এসএমএস-এর খবর বন্ধ না করে।', 'So battery saving doesn’t stop hands-free and transaction alerts.'),
         'exact_alarms' => t('রিমাইন্ডার যেন এক মিনিটও দেরি না করে।', 'So reminders ring at the exact minute.'),
