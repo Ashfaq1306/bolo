@@ -41,7 +41,9 @@ Unchanged and checked by existing tests: AI and voice only propose; money needs 
 
 ## 40.4 Proposal: encrypt the database 🔑
 
-**Not implemented. It changes how every user's only copy is stored, so it needs your approval.**
+**Prototype done on test copies (2026-12-30): results and a simpler design in docs/42.**
+
+**Not in the app. It changes how every user's only copy is stored, so it needs your approval.**
 
 1. **Today.** Drift 2 on SQLite, schema 4, one file opened by `driftDatabase(name: 'bolo')`. No key. The file is never wiped automatically when it can't be opened.
 2. **What needs protecting.** Notes, debts with people's names, expenses, income, savings, reminders, inbox sentences. Also SQLite's `-wal`, `-shm` and temporary files, and preferences holding the user's name and memory (outside the database, so a separate step).
