@@ -2,7 +2,7 @@
 
 **Status: proposal.** Order and gates, **no dates and no costs**: team capacity, budget and measured speech quality aren't known. Complexity is relative: S, M, L, XL. 🔑 marks work that needs founder approval first.
 
-**This is the working roadmap** (founder's decision, 2026-12-30). `asset/bolo_ai_assistant_blueprint.pdf` is a vision document: it approves nothing, and where it differs from this file, `CLAUDE.md` or the ADRs, those win. Its prompts aren't to be run as written (they include saving records without a tap, private phone data for the cloud AI, and voice match for personal data).
+**This is the working roadmap** (founder's decision, 2026-12-30).
 
 ## 33.1 The short version
 
