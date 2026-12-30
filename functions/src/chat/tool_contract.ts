@@ -415,7 +415,8 @@ export const TOOL_CONTRACT = [
           "spent_today",
           "spent_week",
           "tasks",
-          "today_plan"
+          "today_plan",
+          "tomorrow_plan"
         ],
         "maxLength": 500
       }

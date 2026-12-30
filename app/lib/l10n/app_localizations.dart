@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverError.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong. Please try again.'**
+  /// **'Bolo\'s server didn\'t answer. Nothing was saved. Try again, or fill in the card yourself.'**
   String get serverError;
 
   /// No description provided for @tooLong.
@@ -767,7 +767,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBodyOnDevice.
   ///
   /// In en, this message translates to:
-  /// **'Bolo never records audio. What you say is understood on this phone; this version sends it to no AI service. Online answers (weather, Wikipedia), if you turn them on, send only a city or a topic. Your records, messages and calls stay on your phone and are visible only to you.'**
+  /// **'What you ask is understood on this phone, and no AI service is connected in this version. Bolo keeps no recordings. Details are below.'**
   String get privacyBodyOnDevice;
 
   /// No description provided for @inbox.
@@ -1061,7 +1061,7 @@ abstract class AppLocalizations {
   /// No description provided for @wakeGreeting.
   ///
   /// In en, this message translates to:
-  /// **'Yes? What can I do for you?'**
+  /// **'Yes?'**
   String get wakeGreeting;
 
   /// No description provided for @needUnlock.
@@ -3989,7 +3989,7 @@ abstract class AppLocalizations {
   /// No description provided for @youPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'What is kept where, phone abilities'**
+  /// **'Lock, what is kept where, backups, permissions'**
   String get youPrivacyBody;
 
   /// No description provided for @youAppTitle.
@@ -4615,6 +4615,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {step} of {total}'**
   String pairStepOf(String step, String total);
+
+  /// No description provided for @savedNoAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but Android didn\'t accept the alarm, so it may not ring. Check Bolo\'s notification and alarm permission.'**
+  String get savedNoAlarm;
+
+  /// No description provided for @savedNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'The debt was updated, but this payment couldn\'t be added to its history.'**
+  String get savedNoHistory;
+
+  /// No description provided for @savedNoCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in Bolo, but the calendar app couldn\'t be opened.'**
+  String get savedNoCalendar;
+
+  /// No description provided for @saveUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t confirm that this was saved. Tap Save again: it won\'t be added twice.'**
+  String get saveUncertain;
+
+  /// No description provided for @speakSavedProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but please look at the note on the screen.'**
+  String get speakSavedProblem;
+
+  /// No description provided for @saveUncertainDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not confirm this payment. Close this card and check the debt in Finance before trying again.'**
+  String get saveUncertainDebt;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo is locked'**
+  String get lockTitle;
+
+  /// No description provided for @lockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your phone\'s fingerprint, face or PIN.'**
+  String get lockBody;
+
+  /// No description provided for @lockOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockOpen;
+
+  /// No description provided for @lockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t confirm that it\'s you. Try again, or restart the phone if it keeps happening.'**
+  String get lockFailed;
+
+  /// No description provided for @lockSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Bolo'**
+  String get lockSetting;
+
+  /// No description provided for @lockSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Bolo asks for your phone\'s own fingerprint, face or PIN. Bolo never sees it. Bolo is also hidden in recent apps.'**
+  String get lockSettingBody;
+
+  /// No description provided for @lockWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock when I leave Bolo'**
+  String get lockWhen;
+
+  /// No description provided for @lockAfterNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Right away'**
+  String get lockAfterNow;
+
+  /// No description provided for @lockAfterOne.
+  ///
+  /// In en, this message translates to:
+  /// **'After 1 minute'**
+  String get lockAfterOne;
+
+  /// No description provided for @lockAfterFive.
+  ///
+  /// In en, this message translates to:
+  /// **'After 5 minutes'**
+  String get lockAfterFive;
+
+  /// No description provided for @lockAfterThirty.
+  ///
+  /// In en, this message translates to:
+  /// **'After 30 minutes'**
+  String get lockAfterThirty;
+
+  /// No description provided for @lockLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder notifications show their titles unless you hide them (You → Notifications). By voice, the torch, timer and similar still work while Bolo is locked; your records, messages and calls don\'t.'**
+  String get lockLimits;
+
+  /// No description provided for @lockIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo is now locked with your phone\'s lock.'**
+  String get lockIsOn;
+
+  /// No description provided for @lockIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo\'s lock is off.'**
+  String get lockIsOff;
+
+  /// No description provided for @lockNotChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed.'**
+  String get lockNotChanged;
+
+  /// No description provided for @lockNeedsScreenLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN, pattern or password for the phone first (Android Settings → Security).'**
+  String get lockNeedsScreenLock;
+
+  /// No description provided for @devPlannedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned screens'**
+  String get devPlannedTitle;
+
+  /// No description provided for @devPreviewNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. No Bolo device exists yet, so nothing here is real or connected.'**
+  String get devPreviewNotice;
+
+  /// No description provided for @devWouldShow.
+  ///
+  /// In en, this message translates to:
+  /// **'What this page would show'**
+  String get devWouldShow;
+
+  /// No description provided for @devActionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled: this isn\'t built yet.'**
+  String get devActionNote;
+
+  /// No description provided for @devDashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My devices'**
+  String get devDashTitle;
+
+  /// No description provided for @devDashList.
+  ///
+  /// In en, this message translates to:
+  /// **'Each device and its room'**
+  String get devDashList;
+
+  /// No description provided for @devDashListBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With its real status, read from the device itself.'**
+  String get devDashListBody;
+
+  /// No description provided for @devDashOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'When one can\'t be reached'**
+  String get devDashOffline;
+
+  /// No description provided for @devDashOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo would say when it was last seen and switch its controls off. It would never show an old state as live.'**
+  String get devDashOfflineBody;
+
+  /// No description provided for @devDashWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Things waiting for you'**
+  String get devDashWaiting;
+
+  /// No description provided for @devDashWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What someone asked for in a room waits here until you confirm it on the unlocked phone.'**
+  String get devDashWaitingBody;
+
+  /// No description provided for @devDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device details'**
+  String get devDetailsTitle;
+
+  /// No description provided for @devDetailsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change name and room'**
+  String get devDetailsAction;
+
+  /// No description provided for @devDetailsSharedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing personal at first. You would switch each item on yourself, and could take it back.'**
+  String get devDetailsSharedBody;
+
+  /// No description provided for @devDetailsActivityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The time and kind of each request, never the words.'**
+  String get devDetailsActivityBody;
+
+  /// No description provided for @devDetailsSoftwareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The installed version, and an honest \"couldn\'t check\" when that is so.'**
+  String get devDetailsSoftwareBody;
+
+  /// No description provided for @devMicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device microphone'**
+  String get devMicTitle;
+
+  /// No description provided for @devMicAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the microphone off'**
+  String get devMicAction;
+
+  /// No description provided for @devMicSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'A real switch on the device'**
+  String get devMicSwitch;
+
+  /// No description provided for @devMicSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It would cut the microphone\'s power and show a red mark. The app could show this but never undo it.'**
+  String get devMicSwitchBody;
+
+  /// No description provided for @devMicBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you call it'**
+  String get devMicBefore;
+
+  /// No description provided for @devMicBeforeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It would listen only for its name, on the device. That sound would not be kept or sent.'**
+  String get devMicBeforeBody;
+
+  /// No description provided for @devMicAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After you call it'**
+  String get devMicAfter;
+
+  /// No description provided for @devMicAfterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The light would come on for as long as it listens. Recordings would not be kept.'**
+  String get devMicAfterBody;
+
+  /// No description provided for @devRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a device'**
+  String get devRemoveTitle;
+
+  /// No description provided for @devRemoveOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner, on this phone'**
+  String get devRemoveOwner;
+
+  /// No description provided for @devRemoveOwnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo would ask for your phone\'s lock first.'**
+  String get devRemoveOwnerBody;
+
+  /// No description provided for @devRemoveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Its access would end at once'**
+  String get devRemoveNow;
+
+  /// No description provided for @devRemoveNowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone would refuse the device from that moment. Your records on the phone would not change.'**
+  String get devRemoveNowBody;
+
+  /// No description provided for @devRemoveOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is switched off'**
+  String get devRemoveOffline;
+
+  /// No description provided for @devRemoveOfflineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo would say that its shared items are erased only when it is next online, not that they are already gone.'**
+  String get devRemoveOfflineBody;
+
+  /// No description provided for @privPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'What stays on this phone'**
+  String get privPhone;
+
+  /// No description provided for @privPhoneGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you save: reminders, tasks, money, debts, budgets, savings, notes, your name and what Bolo remembers.'**
+  String get privPhoneGuest;
+
+  /// No description provided for @privPhoneAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, income, repayment history, budgets, savings, your name and what Bolo remembers.'**
+  String get privPhoneAccount;
+
+  /// No description provided for @privPhoneSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Android keeps other apps away from these. Bolo does not encrypt them a second time yet, so keep a lock on your phone.'**
+  String get privPhoneSafe;
+
+  /// No description provided for @privCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'What is in the cloud (Firebase)'**
+  String get privCloud;
+
+  /// No description provided for @privCloudGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your new records. If you used a very early version of Bolo, its records were copied to this phone; the old copy in Firebase has not been deleted.'**
+  String get privCloudGuest;
+
+  /// No description provided for @privCloudAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders, tasks, expenses and debts, in your account. Google\'s servers encrypt them, but this is not end-to-end encryption.'**
+  String get privCloudAccount;
+
+  /// No description provided for @privCloudId.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo also gets a random Firebase ID when it opens and asks Firebase whether a new version exists. Your records are not part of that.'**
+  String get privCloudId;
+
+  /// No description provided for @privLeaves.
+  ///
+  /// In en, this message translates to:
+  /// **'What leaves the phone, and when'**
+  String get privLeaves;
+
+  /// No description provided for @privLeavesSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice: Bolo uses the phone\'s own speech recognition, usually Google\'s. It may send the sound to its maker to turn it into text. Bolo itself keeps no recording.'**
+  String get privLeavesSpeech;
+
+  /// No description provided for @privLeavesOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather and Wikipedia, only if you turned online answers on: a city\'s location or a topic.'**
+  String get privLeavesOnline;
+
+  /// No description provided for @privLeavesNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI service is connected in this version.'**
+  String get privLeavesNoAi;
+
+  /// No description provided for @privLeavesAi.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of a request goes to Bolo\'s AI service so that it can be understood.'**
+  String get privLeavesAi;
+
+  /// No description provided for @privLeavesOther.
+  ///
+  /// In en, this message translates to:
+  /// **'What you send yourself: a web search, a message, a shared location, or text for the AI keyboard\'s PC.'**
+  String get privLeavesOther;
+
+  /// No description provided for @privMic.
+  ///
+  /// In en, this message translates to:
+  /// **'When the microphone is on'**
+  String get privMic;
+
+  /// No description provided for @privMicWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'After you tap the microphone, or for your answer to a question Bolo just asked. Bolo shows \"Microphone is on\" while it is.'**
+  String get privMicWhen;
+
+  /// No description provided for @privMicWake.
+  ///
+  /// In en, this message translates to:
+  /// **'With hands-free on, it also listens for \"Hey Bolo\". That happens on the phone, isn\'t recorded, and shows a notification you can stop it from.'**
+  String get privMicWake;
+
+  /// No description provided for @privPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get privPermissions;
+
+  /// No description provided for @privPermissionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one is optional and asked for when you first need it. Calls, messages, notifications, calendar and location are read only when you ask, and not kept.'**
+  String get privPermissionsBody;
+
+  /// No description provided for @privPermissionsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'See permissions'**
+  String get privPermissionsOpen;
+
+  /// No description provided for @privBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get privBackup;
+
+  /// No description provided for @privBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo makes a backup only when you ask, in a file and place you choose. With a password it is encrypted; without one, anyone with the file can read it. A lost password can\'t be recovered.'**
+  String get privBackupBody;
+
+  /// No description provided for @privBackupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup'**
+  String get privBackupOpen;
+
+  /// No description provided for @privLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'If you uninstall Bolo or change phones'**
+  String get privLeaving;
+
+  /// No description provided for @privLeavingGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no account here, so there is nothing to sign out of. Uninstalling Bolo or clearing its data deletes your records for good. Make a backup first.'**
+  String get privLeavingGuest;
+
+  /// No description provided for @privLeavingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This version has no sign-out button. Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. Make a backup first.'**
+  String get privLeavingAccount;
+
+  /// No description provided for @cardNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet. Check it first.'**
+  String get cardNotSaved;
+
+  /// No description provided for @notifyHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Bolo to see it'**
+  String get notifyHidden;
+
+  /// No description provided for @notifyHideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide text in notifications'**
+  String get notifyHideTitle;
+
+  /// No description provided for @notifyHideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders still ring, but show only \"Open Bolo to see it\".'**
+  String get notifyHideBody;
 }
 
 class _AppLocalizationsDelegate

@@ -66,7 +66,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notUnderstood => 'I didn\'t quite get that. Pick a type below.';
 
   @override
-  String get serverError => 'Something went wrong. Please try again.';
+  String get serverError =>
+      'Bolo\'s server didn\'t answer. Nothing was saved. Try again, or fill in the card yourself.';
 
   @override
   String get tooLong => 'That\'s too long (max 500 characters).';
@@ -361,7 +362,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBodyOnDevice =>
-      'Bolo never records audio. What you say is understood on this phone; this version sends it to no AI service. Online answers (weather, Wikipedia), if you turn them on, send only a city or a topic. Your records, messages and calls stay on your phone and are visible only to you.';
+      'What you ask is understood on this phone, and no AI service is connected in this version. Bolo keeps no recordings. Details are below.';
 
   @override
   String get inbox => 'Inbox';
@@ -544,7 +545,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wakeGreeting => 'Yes? What can I do for you?';
+  String get wakeGreeting => 'Yes?';
 
   @override
   String get needUnlock => 'Please unlock your phone first.';
@@ -2211,7 +2212,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youPrivacyTitle => 'Privacy and data';
 
   @override
-  String get youPrivacyBody => 'What is kept where, phone abilities';
+  String get youPrivacyBody => 'Lock, what is kept where, backups, permissions';
 
   @override
   String get youAppTitle => 'App and account';
@@ -2554,4 +2555,293 @@ class AppLocalizationsEn extends AppLocalizations {
   String pairStepOf(String step, String total) {
     return 'Step $step of $total';
   }
+
+  @override
+  String get savedNoAlarm =>
+      'Saved, but Android didn\'t accept the alarm, so it may not ring. Check Bolo\'s notification and alarm permission.';
+
+  @override
+  String get savedNoHistory =>
+      'The debt was updated, but this payment couldn\'t be added to its history.';
+
+  @override
+  String get savedNoCalendar =>
+      'Saved in Bolo, but the calendar app couldn\'t be opened.';
+
+  @override
+  String get saveUncertain =>
+      'I couldn\'t confirm that this was saved. Tap Save again: it won\'t be added twice.';
+
+  @override
+  String get speakSavedProblem =>
+      'Saved, but please look at the note on the screen.';
+
+  @override
+  String get saveUncertainDebt =>
+      'I could not confirm this payment. Close this card and check the debt in Finance before trying again.';
+
+  @override
+  String get lockTitle => 'Bolo is locked';
+
+  @override
+  String get lockBody => 'Unlock with your phone\'s fingerprint, face or PIN.';
+
+  @override
+  String get lockOpen => 'Unlock';
+
+  @override
+  String get lockFailed =>
+      'Android didn\'t confirm that it\'s you. Try again, or restart the phone if it keeps happening.';
+
+  @override
+  String get lockSetting => 'Lock Bolo';
+
+  @override
+  String get lockSettingBody =>
+      'Opening Bolo asks for your phone\'s own fingerprint, face or PIN. Bolo never sees it. Bolo is also hidden in recent apps.';
+
+  @override
+  String get lockWhen => 'Lock when I leave Bolo';
+
+  @override
+  String get lockAfterNow => 'Right away';
+
+  @override
+  String get lockAfterOne => 'After 1 minute';
+
+  @override
+  String get lockAfterFive => 'After 5 minutes';
+
+  @override
+  String get lockAfterThirty => 'After 30 minutes';
+
+  @override
+  String get lockLimits =>
+      'Reminder notifications show their titles unless you hide them (You → Notifications). By voice, the torch, timer and similar still work while Bolo is locked; your records, messages and calls don\'t.';
+
+  @override
+  String get lockIsOn => 'Bolo is now locked with your phone\'s lock.';
+
+  @override
+  String get lockIsOff => 'Bolo\'s lock is off.';
+
+  @override
+  String get lockNotChanged => 'Nothing was changed.';
+
+  @override
+  String get lockNeedsScreenLock =>
+      'Set a PIN, pattern or password for the phone first (Android Settings → Security).';
+
+  @override
+  String get devPlannedTitle => 'Planned screens';
+
+  @override
+  String get devPreviewNotice =>
+      'Preview only. No Bolo device exists yet, so nothing here is real or connected.';
+
+  @override
+  String get devWouldShow => 'What this page would show';
+
+  @override
+  String get devActionNote => 'Disabled: this isn\'t built yet.';
+
+  @override
+  String get devDashTitle => 'My devices';
+
+  @override
+  String get devDashList => 'Each device and its room';
+
+  @override
+  String get devDashListBody =>
+      'With its real status, read from the device itself.';
+
+  @override
+  String get devDashOffline => 'When one can\'t be reached';
+
+  @override
+  String get devDashOfflineBody =>
+      'Bolo would say when it was last seen and switch its controls off. It would never show an old state as live.';
+
+  @override
+  String get devDashWaiting => 'Things waiting for you';
+
+  @override
+  String get devDashWaitingBody =>
+      'What someone asked for in a room waits here until you confirm it on the unlocked phone.';
+
+  @override
+  String get devDetailsTitle => 'Device details';
+
+  @override
+  String get devDetailsAction => 'Change name and room';
+
+  @override
+  String get devDetailsSharedBody =>
+      'Nothing personal at first. You would switch each item on yourself, and could take it back.';
+
+  @override
+  String get devDetailsActivityBody =>
+      'The time and kind of each request, never the words.';
+
+  @override
+  String get devDetailsSoftwareBody =>
+      'The installed version, and an honest \"couldn\'t check\" when that is so.';
+
+  @override
+  String get devMicTitle => 'Device microphone';
+
+  @override
+  String get devMicAction => 'Turn the microphone off';
+
+  @override
+  String get devMicSwitch => 'A real switch on the device';
+
+  @override
+  String get devMicSwitchBody =>
+      'It would cut the microphone\'s power and show a red mark. The app could show this but never undo it.';
+
+  @override
+  String get devMicBefore => 'Before you call it';
+
+  @override
+  String get devMicBeforeBody =>
+      'It would listen only for its name, on the device. That sound would not be kept or sent.';
+
+  @override
+  String get devMicAfter => 'After you call it';
+
+  @override
+  String get devMicAfterBody =>
+      'The light would come on for as long as it listens. Recordings would not be kept.';
+
+  @override
+  String get devRemoveTitle => 'Remove a device';
+
+  @override
+  String get devRemoveOwner => 'Only the owner, on this phone';
+
+  @override
+  String get devRemoveOwnerBody =>
+      'Bolo would ask for your phone\'s lock first.';
+
+  @override
+  String get devRemoveNow => 'Its access would end at once';
+
+  @override
+  String get devRemoveNowBody =>
+      'Your phone would refuse the device from that moment. Your records on the phone would not change.';
+
+  @override
+  String get devRemoveOffline => 'If it is switched off';
+
+  @override
+  String get devRemoveOfflineBody =>
+      'Bolo would say that its shared items are erased only when it is next online, not that they are already gone.';
+
+  @override
+  String get privPhone => 'What stays on this phone';
+
+  @override
+  String get privPhoneGuest =>
+      'Everything you save: reminders, tasks, money, debts, budgets, savings, notes, your name and what Bolo remembers.';
+
+  @override
+  String get privPhoneAccount =>
+      'Notes, income, repayment history, budgets, savings, your name and what Bolo remembers.';
+
+  @override
+  String get privPhoneSafe =>
+      'Android keeps other apps away from these. Bolo does not encrypt them a second time yet, so keep a lock on your phone.';
+
+  @override
+  String get privCloud => 'What is in the cloud (Firebase)';
+
+  @override
+  String get privCloudGuest =>
+      'None of your new records. If you used a very early version of Bolo, its records were copied to this phone; the old copy in Firebase has not been deleted.';
+
+  @override
+  String get privCloudAccount =>
+      'Your reminders, tasks, expenses and debts, in your account. Google\'s servers encrypt them, but this is not end-to-end encryption.';
+
+  @override
+  String get privCloudId =>
+      'Bolo also gets a random Firebase ID when it opens and asks Firebase whether a new version exists. Your records are not part of that.';
+
+  @override
+  String get privLeaves => 'What leaves the phone, and when';
+
+  @override
+  String get privLeavesSpeech =>
+      'Your voice: Bolo uses the phone\'s own speech recognition, usually Google\'s. It may send the sound to its maker to turn it into text. Bolo itself keeps no recording.';
+
+  @override
+  String get privLeavesOnline =>
+      'Weather and Wikipedia, only if you turned online answers on: a city\'s location or a topic.';
+
+  @override
+  String get privLeavesNoAi => 'No AI service is connected in this version.';
+
+  @override
+  String get privLeavesAi =>
+      'The text of a request goes to Bolo\'s AI service so that it can be understood.';
+
+  @override
+  String get privLeavesOther =>
+      'What you send yourself: a web search, a message, a shared location, or text for the AI keyboard\'s PC.';
+
+  @override
+  String get privMic => 'When the microphone is on';
+
+  @override
+  String get privMicWhen =>
+      'After you tap the microphone, or for your answer to a question Bolo just asked. Bolo shows \"Microphone is on\" while it is.';
+
+  @override
+  String get privMicWake =>
+      'With hands-free on, it also listens for \"Hey Bolo\". That happens on the phone, isn\'t recorded, and shows a notification you can stop it from.';
+
+  @override
+  String get privPermissions => 'Permissions';
+
+  @override
+  String get privPermissionsBody =>
+      'Each one is optional and asked for when you first need it. Calls, messages, notifications, calendar and location are read only when you ask, and not kept.';
+
+  @override
+  String get privPermissionsOpen => 'See permissions';
+
+  @override
+  String get privBackup => 'Backups';
+
+  @override
+  String get privBackupBody =>
+      'Bolo makes a backup only when you ask, in a file and place you choose. With a password it is encrypted; without one, anyone with the file can read it. A lost password can\'t be recovered.';
+
+  @override
+  String get privBackupOpen => 'Open backup';
+
+  @override
+  String get privLeaving => 'If you uninstall Bolo or change phones';
+
+  @override
+  String get privLeavingGuest =>
+      'You have no account here, so there is nothing to sign out of. Uninstalling Bolo or clearing its data deletes your records for good. Make a backup first.';
+
+  @override
+  String get privLeavingAccount =>
+      'This version has no sign-out button. Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. Make a backup first.';
+
+  @override
+  String get cardNotSaved => 'Not saved yet. Check it first.';
+
+  @override
+  String get notifyHidden => 'Open Bolo to see it';
+
+  @override
+  String get notifyHideTitle => 'Hide text in notifications';
+
+  @override
+  String get notifyHideBody =>
+      'Reminders still ring, but show only \"Open Bolo to see it\".';
 }

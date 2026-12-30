@@ -1,5 +1,6 @@
 import '../../../core/bangla_digits.dart';
 import '../../../core/dhaka_time.dart';
+import '../../command/date_words.dart';
 import '../../command/debt_direction.dart';
 import '../../command/on_device_parser.dart';
 import '../../shell/planned_requests.dart';
@@ -105,6 +106,9 @@ ToolCall? routeCommand(String raw, DateTime now, {bool split = true}) {
   if (has(r'timer|টাইমার|count ?down')) {
     return tool(Tools.setTimer, {'seconds': durationSeconds(t)});
   }
+
+  // "don't remind me": nothing is set, and Bolo says so (v1.9.2).
+  if (isNegatedReminder(t)) return tool(Tools.chat, {'kind': 'reminder_negated'});
 
   // Reminders, tasks and money stay with the record parser.
   if (has(r'remind|reminder|mone kor|mone koriye|মনে কর|মনে করি|যেন ভুলে না|ভুলে না যাই')) return null;

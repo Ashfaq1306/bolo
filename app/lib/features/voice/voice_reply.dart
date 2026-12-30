@@ -64,6 +64,7 @@ class DeviceVoiceReplyService implements VoiceReplyService {
     this.startTimeout = const Duration(seconds: 8),
     this.callTimeout = const Duration(seconds: 10),
     this.retryAfter = const Duration(seconds: 30),
+    this.focus,
   }) {
     _tts.setStartHandler(() {
       final u = _current;
@@ -81,6 +82,18 @@ class DeviceVoiceReplyService implements VoiceReplyService {
       if (_current?.started.isCompleted ?? false) _current!.end('cancelled');
     });
     _tts.setErrorHandler((e) => _current?.end('$e'));
+  }
+
+  /// Asks for the sound before a reply and gives it back after it. The
+  /// plugin's own `focus: true` never gives it back after an engine error
+  /// (flutter_tts 4.2.5), which would leave the user's music turned down.
+  final Future<void> Function(bool on)? focus;
+  bool _hasFocus = false;
+
+  Future<void> _setFocus(bool on) async {
+    if (focus == null || on == _hasFocus) return;
+    _hasFocus = on;
+    await _call('sound focus', () async => focus!(on));
   }
 
   /// How long an accepted reply may take to make its first sound.
@@ -104,8 +117,16 @@ class DeviceVoiceReplyService implements VoiceReplyService {
   /// The engine in use; null: the phone's default one.
   String? _engine;
 
-  /// The engine that last worked for a language, tried first.
-  final _worked = <String, String?>{};
+  /// What last worked for a language. The next reply uses it at once
+  /// instead of asking every engine again (v1.9.3: replies came late).
+  final _worked = <String, ({String? engine, String locale, Map<String, String>? voice})>{};
+
+  /// A voice on the phone for a language, looked up while nobody waits.
+  final _local = <String, Map<String, String>?>{};
+
+  /// With a voice on the phone to fall back on, an engine gets only this long
+  /// to make a sound (an online voice without internet stays silent).
+  static const _impatient = Duration(seconds: 3);
   final _noVoiceAt = <String, DateTime>{};
   _Utterance? _current;
 
@@ -177,7 +198,7 @@ class DeviceVoiceReplyService implements VoiceReplyService {
     final installed = [for (final e in (await _call('engine list', () => _tts.getEngines)) as List? ?? const []) '$e'];
     final byDefault = await _call('default engine', () => _tts.getDefaultEngine) as String?;
     return <String?>{
-      if (_worked.containsKey(languageCode)) _worked[languageCode],
+      if (_worked[languageCode] case final w?) w.engine,
       _engine ?? byDefault,
       if (installed.contains(byDefault)) byDefault,
       if (installed.contains(_googleEngine)) _googleEngine,
@@ -223,7 +244,9 @@ class DeviceVoiceReplyService implements VoiceReplyService {
         }
         any = true;
         if (await use(locale)) {
-          _worked[languageCode] = engine;
+          // [use] may have found that only a certain voice works.
+          final w = _worked[languageCode];
+          if (w == null || w.engine != engine || w.locale != locale) _worked[languageCode] = (engine: engine, locale: locale, voice: _usedVoice);
           break;
         }
       }
@@ -242,11 +265,25 @@ class DeviceVoiceReplyService implements VoiceReplyService {
   Future<bool> isAvailable(String languageCode) async {
     // Never switch engines under a reply that is being spoken.
     if (_speaking.value) return await _findLocale(languageCode) != null;
-    return _withEngines(languageCode, (_) async => true);
+    // Also Bolo's warm-up: afterwards the first reply starts without a search.
+    _usedVoice = null;
+    final any = await _withEngines(languageCode, (_) async => true);
+    if (any && !_local.containsKey(languageCode)) _local[languageCode] = await _localVoice(languageCode);
+    return any;
   }
 
   @override
   Future<VoiceOutcome> speak(String text, {required String languageCode}) async {
+    final turn = _turn + 1;
+    try {
+      return await _speak(text, languageCode);
+    } finally {
+      // A newer reply keeps the sound it has already asked for.
+      if (turn == _turn) await _setFocus(false);
+    }
+  }
+
+  Future<VoiceOutcome> _speak(String text, String languageCode) async {
     final turn = ++_turn;
     _interrupt();
     if (text.trim().isEmpty) return VoiceOutcome.spoken;
@@ -255,14 +292,24 @@ class DeviceVoiceReplyService implements VoiceReplyService {
     await _call('stop', _tts.stop);
 
     VoiceOutcome? outcome;
+    final known = _worked[languageCode];
+    if (known != null && (known.engine == _engine || _engine == null)) {
+      outcome = await _utter(text, known.locale, known.voice, turn, languageCode);
+      if (outcome != VoiceOutcome.failed) return outcome;
+      _worked.remove(languageCode); // it no longer works: search again
+    }
     // Never read Bangla text with an English voice: it sounds like nonsense.
     final any = await _withEngines(languageCode, (locale) async {
       // First the engine's own choice of voice. If that stays silent (often an
       // online voice, or one that isn't downloaded), a voice on the phone.
-      outcome = await _utter(text, locale, null, turn);
+      _usedVoice = null;
+      outcome = await _utter(text, locale, null, turn, languageCode);
       if (outcome == VoiceOutcome.failed) {
         final voice = await _localVoice(languageCode);
-        if (voice != null) outcome = await _utter(text, voice['locale']!, voice, turn);
+        if (voice != null) {
+          _usedVoice = voice;
+          outcome = await _utter(text, voice['locale']!, voice, turn, languageCode);
+        }
       }
       return outcome != VoiceOutcome.failed;
     });
@@ -295,10 +342,20 @@ class DeviceVoiceReplyService implements VoiceReplyService {
     return local.isEmpty ? null : {'name': '${local.first['name']}', 'locale': '${local.first['locale']}'};
   }
 
-  Future<VoiceOutcome> _utter(String text, String locale, Map<String, String>? voice, int turn) async {
+  /// The voice the last search ended with; null: the engine's own choice.
+  Map<String, String>? _usedVoice;
+
+  Future<VoiceOutcome> _utter(String text, String locale, Map<String, String>? voice, int turn, String languageCode) async {
     bool old() => turn != _turn;
     if (old()) return VoiceOutcome.interrupted;
-    final set = _ok(await _call('set language', () => _tts.setLanguage(locale)));
+    final asked = Stopwatch()..start();
+    // Sent together: the engine takes them in this order.
+    final setUp = await Future.wait([
+      _call('set language', () => _tts.setLanguage(locale)),
+      _call('set rate', () => _tts.setSpeechRate(0.5)),
+      _call('set pitch', () => _tts.setPitch(1.18)), // a little higher: a cute robot voice
+    ]);
+    final set = _ok(setUp.first);
     if (old()) return VoiceOutcome.interrupted;
     if (!set) {
       _log('language refused: $locale');
@@ -306,9 +363,8 @@ class DeviceVoiceReplyService implements VoiceReplyService {
     }
     if (voice != null) await _call('set voice', () => _tts.setVoice(voice));
     if (old()) return VoiceOutcome.interrupted;
-    await _call('set rate', () => _tts.setSpeechRate(0.5));
-    if (old()) return VoiceOutcome.interrupted;
-    await _call('set pitch', () => _tts.setPitch(1.18)); // a little higher: a cute robot voice
+
+    await _setFocus(true);
     if (old()) return VoiceOutcome.interrupted;
 
     final u = _current = _Utterance();
@@ -318,9 +374,11 @@ class DeviceVoiceReplyService implements VoiceReplyService {
       if (!_ok(r)) u.end('rejected');
     }, onError: (Object e) => u.end('rejected: ${e.runtimeType}')));
 
+    final patience = voice == null && _local[languageCode] != null && _impatient < startTimeout ? _impatient : startTimeout;
     var error = await Future.any<String?>([u.started.future.then((_) => null), u.ended.future])
-        .timeout(startTimeout, onTimeout: () => 'no sound after ${startTimeout.inSeconds} s');
+        .timeout(patience, onTimeout: () => 'no sound after ${patience.inSeconds} s');
     if (error == null) {
+      _log('first sound after ${asked.elapsedMilliseconds} ms');
       final clock = Stopwatch()..start();
       final limit = Duration(seconds: 15, milliseconds: 200 * text.length);
       error = await u.ended.future.timeout(limit, onTimeout: () => 'did not finish');
@@ -358,6 +416,7 @@ class DeviceVoiceReplyService implements VoiceReplyService {
     _turn++;
     _interrupt();
     await _call('stop', _tts.stop);
+    await _setFocus(false);
   }
 
   void dispose() {

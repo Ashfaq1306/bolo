@@ -13,6 +13,7 @@ import 'core/startup.dart';
 import 'data/bolo_database.dart';
 import 'data/device_identity.dart';
 import 'features/inbox/inbox_store.dart';
+import 'features/reminders/notification_privacy.dart';
 import 'features/reminders/reminder_scheduler.dart';
 import 'features/settings/language_defaults.dart';
 
@@ -88,6 +89,7 @@ Future<void> main() async {
     return true;
   }
 
+  scheduler.hiddenText = () => HideNotificationText.replacement(prefs);
   await notifications;
   if (await openWith(await restoring)) return;
   runApp(AccountUnavailableApp(

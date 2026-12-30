@@ -132,6 +132,27 @@ void main() {
   Future<void> tick([int ms = 10]) => Future<void>.delayed(Duration(milliseconds: ms));
 
   group('speaking', () {
+    test('the sound is asked for before a reply and given back however it ends', () async {
+      final a = _Android()..install();
+      final focus = <bool>[];
+      final v = DeviceVoiceReplyService(startTimeout: const Duration(milliseconds: 60), focus: (on) async => focus.add(on));
+      await v.speak('Hello', languageCode: 'en');
+      expect(focus, [true, false]);
+      focus.clear();
+      a.script = List.filled(12, 'error', growable: true);
+      expect(await v.speak('Hello', languageCode: 'en'), VoiceOutcome.failed);
+      expect(focus.last, isFalse, reason: 'music must not stay turned down after an engine error');
+      focus.clear();
+      a.script = ['hold'];
+      final talking = v.speak('A long reply', languageCode: 'en');
+      while (!v.speaking.value) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      await v.stop();
+      expect(await talking, VoiceOutcome.interrupted);
+      expect(focus, [true, false]);
+    });
+
     test('a reply is spoken; the speaking sign is on only while it plays', () async {
       final a = _Android()..install();
       final v = service();
@@ -143,6 +164,32 @@ void main() {
       expect(seen, [true, false, true, false]);
       expect(v.problem.value, isNull);
       expect(a.log, isNot(contains('awaitSpeakCompletion')), reason: 'it hangs after an error');
+    });
+
+    test('after a warm-up a reply starts without searching the engines again', () async {
+      final a = _Android()..install();
+      final v = service();
+      expect(await v.isAvailable('bn'), isTrue);
+      a.log.clear();
+      expect(await v.speak('জি, বলুন।', languageCode: 'bn'), VoiceOutcome.spoken);
+      expect(a.log, isNot(anyOf(contains('getEngines'), contains('getDefaultEngine'), contains('isLanguageAvailable'), contains('getVoices'))));
+      expect(v.events.join(), contains('first sound after'));
+    });
+
+    test('the voice that worked is remembered: a silent online voice delays one reply, not every one', () async {
+      final a = _Android()
+        ..script = ['silence', 'ok', 'ok']
+        ..voices = [
+          {'name': 'bn-local', 'locale': 'bn-BD', 'network_required': '0', 'quality': 'normal', 'features': ''},
+        ]
+        ..install();
+      final v = service();
+      expect(await v.speak('এক', languageCode: 'bn'), VoiceOutcome.spoken);
+      expect(a.spoken, hasLength(2));
+      a.log.clear();
+      expect(await v.speak('দুই', languageCode: 'bn'), VoiceOutcome.spoken);
+      expect(a.spoken, hasLength(3), reason: 'no second silent try');
+      expect(a.log, contains('setVoice'));
     });
 
     test('a request before the engine is ready waits and is then spoken once', () async {

@@ -20,8 +20,10 @@ abstract class ReminderScheduler {
   /// Opens Android's "Alarms & reminders" page for Bolo (Android 12+).
   /// The UI explains why first; call [requestPermissions] after returning.
   Future<void> openExactAlarmSettings();
-  Future<void> scheduleReminder(Reminder reminder);
-  Future<void> scheduleTask(TaskItem task);
+  /// True when Android accepted the alarm (and nothing was wrong with it).
+  /// False means it won't ring: the caller must say so (v1.9.2).
+  Future<bool> scheduleReminder(Reminder reminder);
+  Future<bool> scheduleTask(TaskItem task);
   Future<void> scheduleDailySummary({required int hour, required String title, required String body});
   Future<void> cancel(int notificationId);
 
@@ -36,6 +38,10 @@ class LocalReminderScheduler implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin;
   bool _exactAllowed = false;
   bool _ready = false;
+
+  /// Shown instead of a notification's text when the user hides it
+  /// (`HideNotificationText`); null shows the text.
+  String? Function()? hiddenText;
 
   /// Fixed id so the daily summary is replaced, not duplicated.
   static const int dailySummaryId = 1;
@@ -99,10 +105,11 @@ class LocalReminderScheduler implements ReminderScheduler {
       ? AndroidScheduleMode.exactAllowWhileIdle
       : AndroidScheduleMode.inexactAllowWhileIdle;
 
-  Future<void> _schedule(int id, String title, String body, DateTime at,
+  Future<bool> _schedule(int id, String title, String body, DateTime at,
       {DateTimeComponents? repeat, AndroidNotificationDetails channel = _channel}) async {
     final when = tz.TZDateTime.from(at, DhakaTime.location);
-    if (repeat == null && !when.isAfter(DateTime.now())) return;
+    if (repeat == null && !when.isAfter(DateTime.now())) return false;
+    await _startAgainIfNeeded();
     try {
       await _plugin.zonedSchedule(
         id: id,
@@ -110,16 +117,20 @@ class LocalReminderScheduler implements ReminderScheduler {
         notificationDetails: NotificationDetails(android: channel),
         androidScheduleMode: _mode,
         title: title,
-        body: body,
+        body: hiddenText?.call() ?? body,
         matchDateTimeComponents: repeat,
       );
+      // Accepted, but silent when the user has Bolo's notifications off.
+      return await _android?.areNotificationsEnabled() ?? true;
     } catch (e) {
-      debugPrint('Scheduling notification failed: $e');
+      // The kind of error only: its message can hold the reminder's title.
+      debugPrint('Scheduling notification failed: ${e.runtimeType}');
+      return false;
     }
   }
 
   @override
-  Future<void> scheduleReminder(Reminder r) => _schedule(
+  Future<bool> scheduleReminder(Reminder r) => _schedule(
         r.notificationId,
         'বলো · Reminder',
         r.title,
@@ -132,9 +143,9 @@ class LocalReminderScheduler implements ReminderScheduler {
       );
 
   @override
-  Future<void> scheduleTask(TaskItem t) async {
-    if (t.remindAt == null) return;
-    await _schedule(t.notificationId, 'বলো · Deadline', t.title, t.remindAt!);
+  Future<bool> scheduleTask(TaskItem t) async {
+    if (t.remindAt == null) return true;
+    return _schedule(t.notificationId, 'বলো · Deadline', t.title, t.remindAt!);
   }
 
   @override
@@ -184,9 +195,17 @@ class NoopReminderScheduler implements ReminderScheduler {
   @override
   Future<void> openExactAlarmSettings() async {}
   @override
-  Future<void> scheduleReminder(Reminder r) async => scheduled.add(r.notificationId);
+  Future<bool> scheduleReminder(Reminder r) async {
+    scheduled.add(r.notificationId);
+    return true;
+  }
+
   @override
-  Future<void> scheduleTask(TaskItem t) async => scheduled.add(t.notificationId);
+  Future<bool> scheduleTask(TaskItem t) async {
+    scheduled.add(t.notificationId);
+    return true;
+  }
+
   @override
   Future<void> scheduleDailySummary({required int hour, required String title, required String body}) async {}
   @override

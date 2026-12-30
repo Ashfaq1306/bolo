@@ -1,6 +1,6 @@
 # Bolo capability matrix
 
-What Bolo can really do on an Android phone, and how sure we are. Updated **2026-12-04 (v1.4.0)**.
+What Bolo can really do on an Android phone, and how sure we are. Updated **2026-12-30 (v1.9.2)**; sections name the version they were written for.
 
 Status values (only these):
 
@@ -18,7 +18,7 @@ Status values (only these):
 
 ## Product areas (shell, Plan v2, Finance v2 on main; budgets and savings on branch `feature/budgets-savings`; unreleased)
 
-The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (29 available, 2 need setup, 36 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02-budgets-and-savings), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
+The app now has five areas: Home, Plan, Finance, Explore, You. Every capability listed in the app, with its status (45 available, 2 need setup, 33 coming soon), is in [docs/16 § 16.5](docs/16-product-structure-and-capabilities.md#165-capability-matrix-generated-from-the-registry-2026-12-02-budgets-and-savings), generated from the in-app registry. This matrix stays the detailed record of *how well* the working capabilities work on a phone.
 
 | Capability | How | Status |
 |---|---|---|
@@ -36,8 +36,19 @@ The app now has five areas: Home, Plan, Finance, Explore, You. Every capability 
 | Budgets (monthly limit per category or overall; near/over warning on Finance) | local `budgets`; progress from this month's expenses | ✅ Tested (unit + widget) · 📱 phone check pending |
 | Savings goals (put in / take out with Confirm, history) | local `savings_goals`, `savings_deposits` | ✅ Tested (unit + widget) · 📱 phone check pending |
 | "Set a food budget of 6000 taka", "am I over budget?", "I want to save for a laptop", "how much have I saved?" | `show_budgets` (pre-filled editor), `show_savings`, `query_records` budget/savings status | ✅ Tested (held-out set 8: 36/36) |
-| "Borrowed 5000 taka from Kamal" (no subject) | debt rules ask who owes whom (`add_ledger`) instead of "I owe Kamal" | 🟡 Partial (safe side; found by held-out set 7, not tuned) |
-| "What do I have today?" (English, this exact phrasing) | Router doesn't recognise it; offered as a web search. "What's my plan for today?" works | 🟡 Partial (router gap, not changed in this milestone) |
+| "Borrowed 5000 taka from Kamal" (no subject) | asks who owes whom (`add_ledger`), with the right name | ✅ Tested (practice set) |
+| "What do I have today / tomorrow?", "কালকে আমার কী কী কাজ আছে?" | `query_records` `today_plan`, `tomorrow_plan` | ✅ Tested (practice set) |
+
+## v1.9.2: trust and reliability (unreleased, docs/39)
+
+| Capability | How | Status |
+|---|---|---|
+| App lock, off by default, with the phone's fingerprint, face or PIN | You → Privacy and data; no new permission | ✅ Tested (unit + widget) · 📱 phone check pending |
+| Named days, dates, "at 10", "in the morning"; unclear ones asked or noted on the card | on the phone, `date_words.dart` | ✅ Tested (practice set, not an accuracy score) |
+| "Kamal ke 500 taka diyechilam": loan or spending? | asks, never guesses | ✅ Tested |
+| Says when Android refused a reminder's alarm | `SaveResult.problem` | ✅ Tested (fakes) · 📱 phone check pending |
+| Music turns down while Bolo speaks and comes back; a call stops Bolo | `SpeechFocus.kt` | 🟡 Partial: unit tests only · 📱 phone check pending |
+| What is kept where, in plain words | You → Privacy and data | ✅ Tested (widget) |
 
 ## Ecosystem (docs/30–33, unreleased)
 

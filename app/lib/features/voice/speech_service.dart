@@ -277,7 +277,7 @@ class PlatformSpeechService implements SpeechService {
   /// user stops. Recognizers that keep listening after speech (some phones
   /// run in continuous mode) are stopped here, which delivers what was heard.
   static const firstWordWait = Duration(seconds: 8);
-  static const afterSpeechWait = Duration(milliseconds: 2500);
+  static const afterSpeechWait = Duration(milliseconds: 1600);
 
   Timer? _silenceTimer;
   DateTime _lastChange = DateTime.now();
@@ -285,7 +285,7 @@ class PlatformSpeechService implements SpeechService {
 
   void _watchSilence() {
     _silenceTimer?.cancel();
-    _silenceTimer = Timer.periodic(const Duration(milliseconds: 250), (t) {
+    _silenceTimer = Timer.periodic(const Duration(milliseconds: 100), (t) {
       if (!_stt.isListening) {
         t.cancel();
         return;

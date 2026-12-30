@@ -2,7 +2,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
-import '../unlock_gate.dart';
+import '../../security/app_lock.dart';
 import 'cloud_conversational_ai.dart';
 
 import '../tools/tool_catalog.dart';

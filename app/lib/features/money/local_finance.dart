@@ -80,7 +80,7 @@ class LocalFinance {
   Future<String> addIncome(Income income) async {
     final id = income.id.isEmpty ? newRecordId() : income.id;
     final now = _nowMs;
-    await _db.into(_db.incomes).insert(IncomesCompanion.insert(
+    await _db.into(_db.incomes).insertOnConflictUpdate(IncomesCompanion.insert(
           id: id,
           ownerScope: ownerScope,
           createdAt: now,

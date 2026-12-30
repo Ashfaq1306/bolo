@@ -136,6 +136,9 @@ final _enUnit = RegExp(
   caseSensitive: false,
 );
 
+final _spent = RegExp(r'\b(?:spent|paid|bought|cost)\b', caseSensitive: false);
+final _big = RegExp(r'hundred|thousand|hajar|hazar|\d*sho\b', caseSensitive: false);
+
 /// Converts number words to digits where a unit follows, and adds up
 /// compounds so money is never read wrongly ("পাঁচশ পঞ্চাশ টাকা" = 550,
 /// "দেড় হাজার" = 1500, "সাড়ে দশটায়" = 10:30).
@@ -155,11 +158,13 @@ String _convert(String text, Map<String, num> words, Map<String, int> fractions,
   final boundary = bangla ? r'(?<![ঀ-৿])' : r'(?<![a-zA-Z])';
   // One number: [fraction] word [hundred] [thousand], repeated with spaces.
   final part = '(?:$numberWord)$hundred?$thousand?';
-  final run = RegExp('$boundary(?:($frac)\\s?)?((?:$part)(?:\\s(?:$part))*)', caseSensitive: false, unicode: true);
+  final and = bangla ? '' : '(?:and\\s)?';
+  final run = RegExp('$boundary(?:($frac)\\s?)?((?:$part)(?:\\s$and(?:$part))*)', caseSensitive: false, unicode: true);
   return text.replaceAllMapped(run, (m) {
     final rest = text.substring(m.end);
     final unitMatch = unit.firstMatch(rest.trimLeft());
-    if (unitMatch == null) return m[0]!;
+    // "spent two hundred fifty on lunch": no unit, but clearly money.
+    if (unitMatch == null && (bangla || !_spent.hasMatch(text) || !_big.hasMatch(m[2]!))) return m[0]!;
     // A word ending right before a unit that is itself a multiplier was
     // already folded in ("পাঁচশ" + "টাকা").
     final value = _value(m[2]!, words, bangla: bangla);

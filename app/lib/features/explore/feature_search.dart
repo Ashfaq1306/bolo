@@ -69,7 +69,7 @@ class FeatureSearch {
     FeatureId.speaking: 'voice mic microphone wake word hey bolo কণ্ঠ মাইক',
     FeatureId.memory: 'remember names মনে রাখা',
     FeatureId.notifications: 'daily summary alert নোটিফিকেশন',
-    FeatureId.securityPrivacy: 'privacy security gopon গোপনীয়তা নিরাপত্তা data',
+    FeatureId.securityPrivacy: 'privacy security gopon গোপনীয়তা নিরাপত্তা data app lock fingerprint pin লক তালা',
     FeatureId.account: 'login sign in account অ্যাকাউন্ট',
     FeatureId.about: 'version update আপডেট ভার্সন',
     FeatureId.phoneAccess: 'permission onumoti অনুমতি allow',

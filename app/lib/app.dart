@@ -14,13 +14,14 @@ import 'core/theme.dart';
 import 'features/voice/voice_reply.dart';
 import 'features/assistant/assistant_settings.dart';
 import 'features/assistant/conversation/conversation_context.dart';
-import 'features/assistant/unlock_gate.dart';
 import 'features/command/capture_controller.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/migration/guest_migration.dart';
 import 'features/money/money_screen.dart';
 import 'features/phone/money_sms_screen.dart';
+import 'features/security/app_lock.dart';
+import 'features/security/lock_screen.dart';
 import 'features/settings/language_defaults.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/app_shell.dart';
@@ -36,7 +37,8 @@ class BoloApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MaterialApp(
+    return AppLockObserver(
+      child: MaterialApp(
       onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
       debugShowCheckedModeBanner: false,
       theme: BoloTheme.light(),
@@ -54,9 +56,10 @@ class BoloApp extends ConsumerWidget {
       // phone's: dark icons on the light theme, light icons on the dark one.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsFor(Theme.of(context).brightness),
-        child: child!,
+        child: AppLockCover(child: child!),
       ),
       home: const HomeShell(),
+      ),
     );
   }
 }
@@ -352,11 +355,24 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     _speakingListener = () =>
         _wakeMicGuard(speaking.value || ref.read(captureControllerProvider).phase != CapturePhase.idle);
     speaking.addListener(_speakingListener!);
-    // (Re)start the listener if hands-free is on (e.g. after a reboot).
-    await ref.read(wakeSyncProvider)();
-    // Opened by the wake word from the background / lock screen?
+    // Opened by the wake word from the background / lock screen? First: the
+    // user is waiting, and starting the listener now would take the
+    // microphone Bolo needs. It is started when this conversation is over.
     final launch = await device.consumeWake();
-    if (launch.wake) await _onWake(locked: launch.locked);
+    if (launch.wake) {
+      late final ProviderSubscription<WakeSession> over;
+      over = ref.listenManual(wakeSessionProvider, (prev, next) {
+        if (prev?.active != true || next.active) return;
+        over.close();
+        unawaited(ref.read(wakeSyncProvider)());
+      });
+      await _onWake(locked: launch.locked);
+    } else {
+      // (Re)start the listener if hands-free is on (e.g. after a reboot).
+      await ref.read(wakeSyncProvider)();
+      if (!mounted) return;
+      unawaited(_getReadyToTalk());
+    }
     // Opened from one of Bolo's background notifications (v1.4)?
     device.onAction = _onAction;
     final action = await device.consumeAction();
@@ -367,13 +383,28 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   /// "Hands-free is off": opening Bolo already switched it back on (above).
   Future<void> _onAction(String action) async {
     if (!mounted || action != 'money_sms') return;
-    if (!await ensureUnlocked(ref.read(deviceBridgeProvider)) || !mounted) return;
+    if (!await ensureOwner(ref.read) || !mounted) return;
     unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MoneySmsScreen())));
+  }
+
+  /// Does the slow first steps of speaking and listening while nobody waits:
+  /// finding the voice, and preparing Android's recogniser. Opens no
+  /// microphone and asks for no permission.
+  Future<void> _getReadyToTalk() async {
+    if (ref.read(voiceRepliesProvider)) {
+      unawaited(ref.read(voiceReplyProvider).isAvailable(ref.read(localeProvider).languageCode));
+    }
+    final speech = ref.read(speechServiceProvider);
+    if (await ref.read(deviceBridgeProvider).hasPermission('microphone')) await speech.localeIds();
   }
 
   /// The user said the assistant's name: come forward, greet, and listen.
   Future<void> _onWake({required bool locked}) async {
     if (!mounted) return;
+    // Bolo's own lock counts like the phone's: whoever calls it gets no
+    // personal data until the owner unlocks.
+    ref.read(appLockProvider.notifier).returned();
+    locked = locked || ref.read(appLockProvider).locked;
     final l = AppLocalizations.of(context);
     final lang = ref.read(localeProvider).languageCode;
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -386,6 +417,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       ref.read(captureControllerProvider.notifier).resetConversation();
     }
     final voice = ref.read(voiceReplyProvider);
+    // The recogniser gets ready while Bolo says "Yes?", not after it.
+    final speech = ref.read(speechServiceProvider);
+    unawaited(ref.read(deviceBridgeProvider).hasPermission('microphone').then((ok) => ok ? speech.localeIds() : const <String>[]));
     await voice.stop();
     // With the emergency stop on, no greeting: listening then says why not.
     if (ref.read(voiceRepliesProvider) && await mayOpenMic(ref.read)) {

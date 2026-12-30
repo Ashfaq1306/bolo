@@ -1,5 +1,6 @@
 import '../../core/bangla_digits.dart';
 import '../../core/dhaka_time.dart';
+import 'date_words.dart';
 import 'debt_direction.dart';
 
 /// A free, offline, rule-based parser that runs on the phone.
@@ -29,7 +30,9 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
   final question = has(r'(^|[^a-z])(koto|how much|how many|who|kar|ke ke)([^a-z]|$)|(?<![ঀ-৿])(কত|কার|কে কে)(?![ঀ-৿])|\?');
   final debt = question ? null : classifyDebt(text, hasAmount: amount != null);
   var intent = 'unknown';
-  if (has(r'remind|mone kor|mone koriye|মনে কর|মনে করি|alarm|reminder|যেন ভুলে না')) {
+  if (isNegatedReminder(text)) {
+    // "don't remind me": the router answers it; nothing is proposed.
+  } else if (has(r'remind|mone kor|mone koriye|মনে কর|মনে করি|alarm|reminder|যেন ভুলে না')) {
     intent = 'create_reminder';
   } else if (has(_callPattern)) {
     // Assistant actions. ("Remind me to call X" stays a reminder: checked above.)
@@ -53,6 +56,9 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     // Finance v2: money received ("beton pelam 30000", "বোনাস পেয়েছি").
     // After debts, so "ferot dilo" / "dhar nilam" keep their meaning.
     intent = 'add_income';
+  } else if (amount != null && !question && gavePerson(raw, text) != null && _category(text) == 'other' && !_paidForSomething(text)) {
+    // "Kamal ke 500 taka diyechilam": lent or spent? The user says which.
+    intent = 'add_ledger';
   } else if (amount != null && has(r'khoroch|খরচ|spent|spend|kinlam|কিনলাম|kinsi|কিনেছি|dilam|দিলাম|bill|বিল|recharge|রিচার্জ|vara|ভাড়া|paid|kharach')) {
     intent = 'add_expense';
   } else if (has(r'summary|hisab|হিসাব|koto khoroch|কত খরচ|ajke ki|আজকে কী|আজ কী|koto (taka )?(pabo|dibo|debo|dite hobe|baki)|কত (টাকা )?(পাব|দেব|দিব|দিতে হবে|বাকি)')) {
@@ -63,6 +69,9 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     intent = 'create_task';
   } else if (amount != null && has(r'taka|টাকা|tk|৳')) {
     // "lunch 350 taka" with no verb: most likely an expense.
+    intent = 'add_expense';
+  } else if (amount != null && amount >= 10 && !question && _barePurchase(text)) {
+    // "lunch 250", "uber e 320 gelo": something bought and a number.
     intent = 'add_expense';
   }
 
@@ -81,18 +90,29 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
   } else if (has(r'(^|[^a-z])(aaj|aj|ajke|aajke|today|tonight)([^a-z]|$)|আজ')) {
     date = dayOffset(0);
   }
+  // A named day or date. One that doesn't exist stays empty: the card asks.
+  final past = intent == 'add_expense' || intent == 'add_income' || intent == 'settle_ledger';
+  final named = calendarDate(text, now, past: past);
+  if (named.found) {
+    date = named.iso;
+  } else {
+    date ??= weekdayDate(text, now, past: past);
+  }
+  final daySaid = date != null || named.found;
 
   // ---------- time ----------
   String? time;
   final alternatives = <Map<String, dynamic>>[];
-  final tm = RegExp(r'(?<![\d.])(\d{1,2})(?:[:.](\d{2}))?\s*(?:tay|tai|tar|ta(?!ka)|টায়|টায়|টার|টা(?!কা)|am(?![a-z])|pm(?![a-z])|baje|বাজে|o.?clock)').firstMatch(text);
+  final tm = RegExp(r'(?<![\d.])(\d{1,2})(?:[:.](\d{2}))?\s*(?:tay|tai|tar(?!ikh)|ta(?!ka|rikh)|টায়|টায়|টার|টা(?!কা)|am(?![a-z])|pm(?![a-z])|baje|বাজে|o.?clock)').firstMatch(text) ??
+      (intent == 'create_reminder' || intent == 'create_task' ? bareClock.firstMatch(text) : null);
   if (tm != null) {
-    var h = int.parse(tm.group(1)!);
-    final m = int.tryParse(tm.group(2) ?? '') ?? 0;
+    final bare = tm.groupCount > 2;
+    var h = int.parse(tm.group(1) ?? tm.group(3)!);
+    final m = int.tryParse(tm.group(2) ?? (bare ? tm.group(4) : null) ?? '') ?? 0;
     final after = text.substring(tm.start, (tm.end + 3).clamp(0, text.length));
     final pm = after.contains('pm') || has(r'bikal|bikel|বিকাল|বিকেল|shondha|sondha|সন্ধ্যা|evening|afternoon');
     final night = has(r'(^|[^a-z])rat|রাত|night|tonight');
-    final noon = has(r'dupur|দুপুর|noon');
+    final noon = has(r'dupur|দুপুর|(?<!after)noon');
     final morning = after.contains('am') || has(r'sokal|shokal|সকাল|morning|bhor|ভোর');
     if (h <= 23 && m < 60) {
       if (pm && h < 12) {
@@ -117,6 +137,20 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
       time = _hm(h, m);
     }
   }
+  // No day said and the time has passed today: the next time it comes. For
+  // "9 tay" that is tonight at 9, with the morning offered as well.
+  if (intent == 'create_reminder' && time != null && !daySaid && '${dayOffset(0)} $time'.compareTo('${dayOffset(0)} ${_hm(today.hour, today.minute)}') <= 0) {
+    final other = alternatives.isEmpty ? null : alternatives.first['time'] as String?;
+    if (other != null && other.compareTo(_hm(today.hour, today.minute)) > 0) {
+      alternatives
+        ..clear()
+        ..add({'date': dayOffset(1), 'time': time});
+      time = other;
+    } else {
+      date = dayOffset(1);
+      if (alternatives.isNotEmpty) alternatives.first['date'] = dayOffset(1);
+    }
+  }
 
   // "10 minute pore", "in 2 hours", "আধা ঘণ্টা পরে": relative to now.
   final rel = relativeMinutes(text);
@@ -128,11 +162,17 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     alternatives.clear();
   }
 
-  if (intent == 'create_reminder') {
+  var timeGuessed = false;
+  if (intent == 'create_reminder' && !(named.found && named.iso == null)) {
     date ??= dayOffset(0);
     if (time == null) {
-      // No time said: tomorrow/later -> 9 AM; today -> one hour from now.
-      if (date == dayOffset(0)) {
+      timeGuessed = true;
+      // No time said: the part of the day if one was ("kal rate" -> 9 PM),
+      // else tomorrow/later -> 9 AM and today -> one hour from now.
+      final part = dayPartHour(text);
+      if (part != null && (date != dayOffset(0) || part > today.hour)) {
+        time = _hm(part, 0);
+      } else if (date == dayOffset(0)) {
         final inAnHour = today.add(const Duration(hours: 1));
         time = _hm(inAnHour.hour, 0);
         if (inAnHour.day != today.day) date = dayOffset(1);
@@ -144,6 +184,19 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
   if (intent == 'add_expense' || intent == 'add_income') date ??= dayOffset(0);
 
   final language = _language(raw, text);
+  final rhythm = repeatSaid(text);
+  final en = language == 'en';
+  final clarification = named.found && named.iso == null
+      ? (en ? "That date doesn't exist. Please pick the day." : 'এই তারিখটা নেই। দিনটা বেছে দিন।')
+      : rhythm.unsupported && intent == 'create_reminder'
+          ? (en
+              ? 'Bolo can repeat a reminder daily or weekly only. This one will ring once unless you change it.'
+              : 'বলো শুধু প্রতিদিন বা প্রতি সপ্তাহে মনে করাতে পারে। না বদলালে এটা একবারই বাজবে।')
+          : intent == 'add_ledger' && gavePerson(raw, text) != null
+              ? (en ? 'Will they pay it back, or was it spending? Please choose above.' : 'টাকাটা ফেরত পাবেন, নাকি এটা খরচ? উপরে বেছে দিন।')
+              : timeGuessed
+                  ? (en ? "You didn't say a time, so I filled one in. Please check it." : 'সময় বলেননি, তাই একটা বসিয়ে দিয়েছি। দেখে নিন।')
+                  : null;
 
   return {
     'intent': intent,
@@ -159,7 +212,7 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     'person': switch (intent) {
       'call_contact' => _callee(raw, text),
       'add_expense' || 'add_income' || 'create_reminder' || 'create_task' || 'query_summary' || 'play_media' || 'open_app' => null,
-      'add_receivable' || 'add_payable' || 'settle_ledger' || 'add_ledger' => debtPerson(raw, text) ?? _person(raw, text),
+      'add_receivable' || 'add_payable' || 'settle_ledger' || 'add_ledger' => gavePerson(raw, text) ?? debtPerson(raw, text) ?? _person(raw, text),
       _ => _person(raw, text),
     },
     'category': intent == 'add_expense' ? _category(text) : null,
@@ -169,8 +222,8 @@ Map<String, dynamic> parseOnDevice(String input, DateTime now) {
     'ambiguity': ambiguity,
     'alternatives': alternatives,
     'reminderOffsetMinutes': null,
-    'repeat': has(r'roj|রোজ|protidin|প্রতিদিন|every ?day|daily') ? 'daily' : (has(r'protisoptah|প্রতি সপ্তাহে|every week|weekly') ? 'weekly' : 'none'),
-    'clarification': null,
+    'repeat': rhythm.repeat,
+    'clarification': clarification,
     'language': language,
   };
 }
@@ -186,7 +239,7 @@ double? _amount(String text) {
   double? plain;
   for (final m in number.allMatches(text)) {
     final rest = text.substring(m.end).trimLeft();
-    if (RegExp(r'^(tay|tai|tar|ta(?!ka)|টা(?!কা)|টায়|টায়|am(?![a-z])|pm(?![a-z])|baje|বাজে|[:.]\d)').hasMatch(rest) && m.group(2) == null) continue;
+    if (RegExp(r'^(tay|tai|tar(?!ikh)|ta(?!ka|rikh)|টা(?!কা)|টায়|টায়|am(?![a-z])|pm(?![a-z])|baje|বাজে|[:.]\d)').hasMatch(rest) && m.group(2) == null) continue;
     var value = double.parse(m.group(1)!);
     final mult = m.group(2);
     if (mult != null) value *= RegExp(r'lakh|lac|লাখ|লক্ষ').hasMatch(mult) ? 100000 : 1000;
@@ -207,7 +260,7 @@ double? _amount(String text) {
 
 /// "rahim ke 500 dite hobe" -> Rahim; "রহিমকে" -> রহিম; "karim er kache" -> Karim.
 String? _person(String raw, String text) {
-  const stop = {'ami', 'amake', 'amar', 'tomake', 'take', 'ke', 'kal', 'aaj', 'ajke', 'office', 'bari', 'basa', 'shob', 'sob', 'or', 'oke', 'ma', 'baba'};
+  const stop = {'borrowed', 'lent', 'loaned', 'owes', 'gave', 'ami', 'amake', 'amar', 'tomake', 'take', 'ke', 'kal', 'aaj', 'ajke', 'office', 'bari', 'basa', 'shob', 'sob', 'or', 'oke', 'ma', 'baba'};
   final latin = [
     RegExp(r'([a-z]{3,})\s+(?:ke|k)(?:\s|$)'),
     RegExp(r'([a-z]{3,})\s+(?:er|r)\s+(?:kache|kase|theke)'),
@@ -237,6 +290,18 @@ String? _person(String raw, String text) {
   }
   return null;
 }
+
+/// "beton", "vara", "bill": money that was paid for something, not lent.
+bool _paidForSomething(String text) => RegExp(
+      r'khoroch|kharach|খরচ|spent|spend|kinlam|kinsi|কিন|(^|[^a-z])(beton|betan|salary|tip|tips|bokshish|gift|upohar|eidi|salami|donation|dan|zakat|jakat|fee|tax|jonno|for|dam|bill|deposit|savings?|bksash|bkash|nagad)([^a-z]|$)|বেতন|বকশিশ|উপহার|সালামি|ঈদি|দান|যাকাত|জন্য|দাম|বাবদ',
+    ).hasMatch(text);
+
+/// A few words naming food, a ride, a bill or a recharge, and one number.
+bool _barePurchase(String text) =>
+    text.trim().split(RegExp(r'\s+')).length <= 5 &&
+    RegExp(r'\d+').allMatches(text).length == 1 &&
+    const {'food', 'transport', 'bills', 'mobile_recharge'}.contains(_category(text)) &&
+    !RegExp(r'\d\s*(%|am|pm|kg|km|gb|mb|minute|min|ta(?!ka|rikh)|ti|jon|টা|টি|জন|কেজি|মিনিট)|(^|[^a-z])(at|number|no|route|class|ache|asche|kobe|kokhon|na)([^a-z]|$)|নম্বর|(?<![ঀ-৿])না(?![ঀ-৿])').hasMatch(text);
 
 String _category(String text) {
   const rules = <String, String>{
@@ -272,12 +337,20 @@ String _title(String raw, String intent) {
     // relative times
     ci('\\b(in )?$d+ ?(minute|minutes|min|mins|ghonta|hour|hours)( pore| por| later)?\\b'),
     ci('$d+ ?(মিনিট|ঘণ্টা) ?(পরে|পর)?'),
-    ci(r'\b(adha|half an?) (ghonta|hour)( pore)?\b|আধা ঘণ্টা (পরে|পর)?'),
+    ci(r'\b(in )?(adha|half an?) (ghonta|hour)( pore)?\b|আধা ঘণ্টা (পরে|পর)?'),
+    // days and dates (v1.9.2)
+    if (intent == 'create_reminder' || intent == 'create_task') ...[
+      for (final p in dateWordPatterns) ci(p),
+      ci('\\b(at|by|around|about|before|after) $d{1,2}([:.]$d{2})?(?! ?(taka|tk|minute|min|hour|$d))\\b(?!\\s*(am|pm|tay|baje))'),
+      ci('$d{1,2}([:.]$d{2})?(?= (in the (morning|afternoon|evening)|at night))'),
+      ci(r'\b(in the (morning|afternoon|evening)|at night|this (morning|afternoon|evening))\b'),
+      ci(r"\b(please|plz|amake|amk|(don.?t|do not|never) forget to)\b|(আমাকে|প্লিজ)(?![ঀ-৿])"),
+    ],
     // clock times
-    ci('\\b(at )?$d{1,2}([:.]$d{2})? ?(tay|tai|tar|ta(?!ka)|am|pm|baje|o.?clock)\\b( e(?![a-z]))?'),
+    ci('\\b(at )?$d{1,2}([:.]$d{2})? ?(tay|tai|tar(?!ikh)|ta(?!ka|rikh)|am|pm|baje|o.?clock)\\b( e(?![a-z])| dike)?'),
     ci('$d{1,2}([:.]$d{2})? ?(টায়|টায়|টার|টা(?!কা)|বাজে)'),
     // day parts and dates
-    ci(r'\b(aaj|aj|ajke|aajke|today|tonight|kal|kalke|tomorrow|porshu|gotokal|yesterday|sokal|shokal|bikal|bikel|dupur|rat|shondha|sondha|bhor|morning|evening|afternoon|night)\b( e(?![a-z]))?'),
+    ci(r'\b(aaj|aj|ajke|aajke|today|tonight|kal|kalke|tomorrow|porshu|gotokal|yesterday|sokal|shokal|bikal|bikel|dupur|rate|rat|shondha|sondha|bhor|morning|evening|afternoon|night)\b( e(?![a-z]))?'),
     ci(r'(আজকে|আজ|আগামীকাল|গতকাল|পরশু|কাল|সকালে|সকাল|বিকালে|বিকাল|বিকেলে|দুপুরে|দুপুর|রাতে|রাত|সন্ধ্যায়|সন্ধ্যা|ভোরে)(?![ঀ-৿])'),
   ];
   if (intent == 'add_income') {
@@ -299,6 +372,11 @@ String _title(String raw, String intent) {
   t = t.replaceAll(RegExp(r'\s+'), ' ').trim();
   // Leftover particles at the edges ("e", "te", "-").
   t = t.replaceAll(RegExp(r'^(e|te|ke|-|,)\s+|\s+(e|te|-|,)$', caseSensitive: false), '').trim();
+  if (intent == 'create_reminder' || intent == 'create_task') {
+    t = t.replaceAll(RegExp(r'^[\s,.!?।-]+|[\s,.!?।-]+$'), '').replaceFirst(RegExp(r'^to (?=[a-z])', caseSensitive: false), '');
+    // "Remind me tomorrow at 8": of what? Left empty, so Bolo asks.
+    if (intent == 'create_reminder' && RegExp(r'^(to|for|about|on|at|and|me|it|this|that|kotha|er kotha|কথা|এর কথা)?$', caseSensitive: false).hasMatch(t)) return '';
+  }
   if (t.isEmpty) t = raw.trim();
   return t.length > 80 ? t.substring(0, 80) : t;
 }
@@ -403,8 +481,8 @@ String replyLanguage(String raw) {
 }
 
 /// True when the text names a clock time ("8 tay", "৮টায়", "7:30 pm", "6 am").
-bool mentionsClockTime(String raw) => RegExp(
-      r'(?<![\d.])(\d{1,2})(?:[:.](\d{2}))?\s*(?:tay|tai|tar|ta(?!ka)|টায়|টায়|টার|টা(?!কা)|am(?![a-z])|pm(?![a-z])|baje|বাজে|o.?clock)',
+bool mentionsClockTime(String raw) => bareClock.hasMatch(toAsciiDigits(raw).toLowerCase()) || RegExp(
+      r'(?<![\d.])(\d{1,2})(?:[:.](\d{2}))?\s*(?:tay|tai|tar(?!ikh)|ta(?!ka|rikh)|টায়|টায়|টার|টা(?!কা)|am(?![a-z])|pm(?![a-z])|baje|বাজে|o.?clock)',
     ).hasMatch(toAsciiDigits(raw).toLowerCase());
 
 /// "10 minute pore" / "in 2 hours" / "১০ মিনিট পরে" / "adha ghonta pore" -> minutes.

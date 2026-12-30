@@ -130,6 +130,28 @@ DebtKind? classifyDebt(String t, {required bool hasAmount}) {
   return debtWord ? DebtKind.unclear : null;
 }
 
+/// Who was given money when neither a loan nor a reason is said: "Kamal ke
+/// 500 taka diyechilam", "I gave Kamal 500", "কামালকে ৫০০ টাকা দিয়েছিলাম".
+/// It may be a loan or money spent, so Bolo asks (v1.9.2; before, it was
+/// filed as an expense). Null when it isn't that kind of sentence.
+String? gavePerson(String raw, String t) {
+  if (_has(t, _debtWords) || _has(t, _repayment) || _has(t, _negation)) return null;
+  String cap(String n) => n[0].toUpperCase() + n.substring(1);
+  final en = RegExp(r'^i gave ([a-z]{3,}) (?:৳ ?)?\d|^i gave (?:৳ ?)?\d+ ?(?:taka|tk)? to ([a-z]{3,})(?: |$)').firstMatch(t);
+  final latin = en?.group(1) ?? en?.group(2) ?? RegExp(r'(?:^|\s)([a-z]{3,}) (?:bhai |vai |apu )?ke \d+ ?(?:k |hajar |taka |tk )*(?:diyechilam|diyesilam|disilam|dichilam|diyechi)(?:[^a-z]|$)').firstMatch(t)?.group(1);
+  if (latin != null) return const {'him', 'her', 'them', 'the', 'take', 'oke', 'amma', 'ammu', 'abbu', 'mom', 'dad'}.contains(latin) ? null : cap(latin);
+  final bn = RegExp(r'(?:^|\s)([ঀ-৿]{2,}?)কে \d+ ?(?:হাজার |টাকা )*(?:দিয়েছিলাম|দিয়েছি|দিছিলাম|দিসিলাম)(?![ঀ-৿])').firstMatch(t)?.group(1);
+  return bn == null || const {'আমা', 'তা', 'ও', 'আম্মু', 'আব্বু', 'মা', 'বাবা'}.contains(bn) ? null : bn;
+}
+
+/// The answer to "will they pay it back, or was it spending?".
+/// True: a loan. False: spending. Null: neither was said.
+bool? answerLoan(String t) {
+  if (_has(t, r"(^|[^a-z])(no|na|nah|spent|spending|expense|khoroch|gift|upohar|won.?t)([^a-z]|$)|খরচ|উপহার|(?<![ঀ-৿])(না|নাহ)(?![ঀ-৿])")) return false;
+  if (_has(t, r'(^|[^a-z])(yes|yeah|loan|lent|dhar|ferot|back|ha|hae|hya|pabo|owes?)([^a-z]|$)|হ্যাঁ|হ্যা|ধার|ফেরত|পাব')) return true;
+  return null;
+}
+
 /// The amount repaid in a partial repayment: "200 of the 500" → 200,
 /// "1000 er moddhe 400" / "৫০০ টাকার মধ্যে ২০০" → 400 / 200. Null if not partial.
 double? partialRepaymentAmount(String t) {
@@ -159,6 +181,12 @@ DebtKind? answerDirection(String t) {
 /// "রিনার কাছে…", "rahim er kache…". Null when no name is found.
 String? debtPerson(String raw, String t) {
   const stop = {
+    'borrowed',
+    'lent',
+    'loaned',
+    'owes',
+    'got',
+    'received',
     'me',
     'the',
     'my',

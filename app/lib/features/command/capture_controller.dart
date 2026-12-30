@@ -18,6 +18,7 @@ import '../records/models.dart';
 import '../voice/speech_service.dart';
 import 'command_service.dart';
 import 'on_device_parser.dart';
+import 'debt_direction.dart';
 import 'parsed_command.dart';
 import 'transcript_normalizer.dart';
 
@@ -480,8 +481,17 @@ class CaptureController extends Notifier<CaptureState> {
   }
 
   void _answerRecordQuestion(RecordQuestion q, String answer, String heard) {
-    if (isSkipAnswer(answer) || isCancelWord(answer)) {
+    // "না" to "will he pay it back?" is an answer, not a skip.
+    final answersLoan = q.slot == RecordSlot.loan && answerLoan(answer.toLowerCase()) != null;
+    if (!answersLoan && (isSkipAnswer(answer) || isCancelWord(answer))) {
       _propose(q.draft, heard: heard, ask: false);
+      return;
+    }
+    // Any words can answer "remind you about what?", so there a clear new
+    // request ("battery koto?") wins.
+    final instead = q.slot == RecordSlot.what ? _newRequest(answer, heard) : null;
+    if (instead != null) {
+      _runTool(instead.withArg(droppedArg, true), heard);
       return;
     }
     final filled = fillRecordSlot(q, answer, ref.read(clockProvider)());

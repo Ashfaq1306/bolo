@@ -23,7 +23,7 @@ class BoloColors {
   static const lavender = Color(0xFFC4B5FD);
   static const magenta = Color(0xFFD946EF); // the ribbon's warm end, sparingly
   static const iris = Color(0xFF4F46E5); // the ribbon's cool end
-  static const iconBackground = Color(0xFF150B2A); // behind the launcher icon
+  static const iconBackground = Color(0xFF0C0230); // behind the launcher icon
   static const faceGlow = Color(0xFFA5ECFF); // Bolo's eyes and smile
   static const spark = Color(0xFFFFC857); // success marks only
   static const champagne = Color(0xFFE3C897); // the Premium plan only (dark theme)

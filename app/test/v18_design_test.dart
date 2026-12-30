@@ -38,6 +38,7 @@ void main() {
     });
 
     testWidgets('the icons are violet, not the old blue', (tester) async {
+      // (1.5 until v1.9.2: the founder's new robot has a cooler, lavender helmet.)
       // Average colour of the adaptive foreground. Violet has more red than
       // green; the v1.7 blue icon (background #011A62) had more green than red.
       final img = await tester.runAsync(() => _decode('$res/mipmap-xxxhdpi/ic_launcher_foreground.png'));
@@ -49,14 +50,14 @@ void main() {
         g += data.getUint8(i + 1);
         b += data.getUint8(i + 2);
       }
-      expect(r / n, greaterThan(1.5 * g / n), reason: 'avg R ${r ~/ n}, G ${g ~/ n}, B ${b ~/ n}');
+      expect(r / n, greaterThan(1.3 * g / n), reason: 'avg R ${r ~/ n}, G ${g ~/ n}, B ${b ~/ n}');
       expect(b / n, greaterThan(r / n), reason: 'still a deep violet, not pink');
     });
 
     test('the adaptive icon background matches the icon and the splash', () {
       final xml = File('$res/values/ic_launcher_background.xml').readAsStringSync();
-      expect(xml, contains('#150B2A'));
-      expect(BoloColors.iconBackground, const Color(0xFF150B2A));
+      expect(xml, contains('#0C0230'));
+      expect(BoloColors.iconBackground, const Color(0xFF0C0230));
       expect(File('$res/values-v31/styles.xml').readAsStringSync(), contains('@color/bolo_icon_background'));
     });
   });

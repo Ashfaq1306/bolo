@@ -57,6 +57,7 @@ class MainActivity : FlutterActivity() {
         private const val REQ_PERMISSION = 4100
         private const val REQ_SAVE_BACKUP = 4101
         private const val REQ_OPEN_BACKUP = 4102
+        private const val REQ_OWNER = 4103
 
         @Volatile private var visible: MainActivity? = null
 
@@ -79,6 +80,8 @@ class MainActivity : FlutterActivity() {
     private var aiChannel: AiChannel? = null
     private var pendingAction: String? = null
     private val phoneData by lazy { PhoneData(this) }
+    private val speechFocus by lazy { SpeechFocus(this) { channel?.invokeMethod("onSpeechFocusLost", null) } }
+    private var pendingOwner: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -91,6 +94,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        speechFocus.release()
         aiChannel?.dispose()
         aiChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
@@ -235,6 +239,16 @@ class MainActivity : FlutterActivity() {
                 "primaryAbi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
                 "isLocked" -> result.success(getSystemService(KeyguardManager::class.java).isKeyguardLocked)
                 "requestUnlock" -> requestUnlock(result)
+                // v1.9.2: Bolo's own lock, with the phone's fingerprint, face or PIN.
+                "confirmOwner" -> confirmOwner(result)
+                "hideInRecents" -> {
+                    hideInRecents(call.argument<Boolean>("on") == true)
+                    result.success(null)
+                }
+                "speechFocus" -> {
+                    if (call.argument<Boolean>("on") == true) speechFocus.ask() else speechFocus.release()
+                    result.success(null)
+                }
                 "endWakeSession" -> {
                     endWakeSession()
                     result.success(null)
@@ -321,6 +335,46 @@ class MainActivity : FlutterActivity() {
             override fun onDismissCancelled() = result.success(false)
             override fun onDismissError() = result.success(false)
         })
+    }
+
+    // ---------------- app lock (v1.9.2) ----------------
+
+    /**
+     * Android's own screen confirms the owner; Bolo only learns yes or no.
+     * "confirmed", "cancelled", "no_screen_lock" or "failed". No permission.
+     */
+    private fun confirmOwner(result: MethodChannel.Result) {
+        val km = getSystemService(KeyguardManager::class.java)
+        if (!km.isDeviceSecure) {
+            result.success("no_screen_lock")
+            return
+        }
+        @Suppress("DEPRECATION") // BiometricPrompt would need a permission and a second PIN path before Android 11.
+        val intent = km.createConfirmDeviceCredentialIntent(null, null)
+        if (intent == null) {
+            result.success("failed")
+            return
+        }
+        pendingOwner?.success("cancelled")
+        pendingOwner = result
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQ_OWNER)
+        } catch (e: Exception) {
+            pendingOwner = null
+            result.success("failed")
+        }
+    }
+
+    /** Android 13+ can hide only the recent-apps picture; before that, screenshots of Bolo are blocked too. */
+    private fun hideInRecents(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!on)
+        } else if (on) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     // ---------------- permissions ----------------
@@ -434,6 +488,11 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_OWNER) {
+            pendingOwner?.success(if (resultCode == RESULT_OK) "confirmed" else "cancelled")
+            pendingOwner = null
+            return
+        }
         if (requestCode != REQ_SAVE_BACKUP && requestCode != REQ_OPEN_BACKUP) return
         val result = pendingFile ?: return
         pendingFile = null

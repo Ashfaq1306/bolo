@@ -66,7 +66,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notUnderstood => 'ঠিক বুঝতে পারিনি। নিচ থেকে ধরন বেছে নিন।';
 
   @override
-  String get serverError => 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।';
+  String get serverError =>
+      'বলোর সার্ভার সাড়া দেয়নি। কিছু সেভ হয়নি। আবার চেষ্টা করুন, বা কার্ডটা নিজে লিখুন।';
 
   @override
   String get tooLong => 'লেখাটি অনেক বড় (সর্বোচ্চ ৫০০ অক্ষর)।';
@@ -361,7 +362,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get privacyBodyOnDevice =>
-      'বলো কখনও অডিও রেকর্ড করে না। আপনি যা বলেন তা এই ফোনেই বোঝা হয়; এই ভার্সন কোনো AI সেবায় কিছু পাঠায় না। অনলাইন উত্তর (আবহাওয়া, উইকিপিডিয়া) চালু করলে শুধু শহর বা প্রশ্নের বিষয়টা যায়। আপনার হিসাব, মেসেজ আর কল ফোনেই থাকে, শুধু আপনিই দেখতে পান।';
+      'আপনার অনুরোধ এই ফোনেই বোঝা হয়; এই ভার্সনে কোনো এআই সেবা যুক্ত নেই। বলো কোনো রেকর্ড রাখে না। বিস্তারিত নিচে।';
 
   @override
   String get inbox => 'ইনবক্স';
@@ -541,7 +542,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get wakeGreeting => 'জি, বলুন। কী করতে পারি?';
+  String get wakeGreeting => 'জি, বলুন।';
 
   @override
   String get needUnlock => 'আগে ফোনটা আনলক করুন।';
@@ -2191,7 +2192,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get youPrivacyTitle => 'গোপনীয়তা ও তথ্য';
 
   @override
-  String get youPrivacyBody => 'কী কোথায় থাকে, ফোনের ক্ষমতা';
+  String get youPrivacyBody => 'লক, কী কোথায় থাকে, ব্যাকআপ, অনুমতি';
 
   @override
   String get youAppTitle => 'অ্যাপ ও অ্যাকাউন্ট';
@@ -2532,4 +2533,291 @@ class AppLocalizationsBn extends AppLocalizations {
   String pairStepOf(String step, String total) {
     return 'ধাপ $step/$total';
   }
+
+  @override
+  String get savedNoAlarm =>
+      'সেভ হয়েছে, কিন্তু অ্যান্ড্রয়েড অ্যালার্মটা নেয়নি, তাই না-ও বাজতে পারে। বলোর নোটিফিকেশন ও অ্যালার্মের অনুমতি দেখুন।';
+
+  @override
+  String get savedNoHistory =>
+      'দেনা-পাওনা বদলেছে, কিন্তু এই লেনদেনটা ইতিহাসে লেখা যায়নি।';
+
+  @override
+  String get savedNoCalendar =>
+      'বলোতে সেভ হয়েছে, কিন্তু ক্যালেন্ডার অ্যাপ খোলা যায়নি।';
+
+  @override
+  String get saveUncertain =>
+      'সেভ হয়েছে কি না নিশ্চিত হতে পারিনি। আবার সেভ চাপুন, দুবার যোগ হবে না।';
+
+  @override
+  String get speakSavedProblem =>
+      'সেভ হয়েছে, তবে স্ক্রিনের লেখাটা একটু দেখুন।';
+
+  @override
+  String get saveUncertainDebt =>
+      'এই লেনদেনটা সেভ হয়েছে কি না নিশ্চিত নই। আবার করার আগে কার্ডটা বন্ধ করে ফাইন্যান্সে হিসাবটা দেখুন।';
+
+  @override
+  String get lockTitle => 'বলো লক করা আছে';
+
+  @override
+  String get lockBody => 'ফোনের ফিঙ্গারপ্রিন্ট, ফেস বা পিন দিয়ে খুলুন।';
+
+  @override
+  String get lockOpen => 'খুলুন';
+
+  @override
+  String get lockFailed =>
+      'অ্যান্ড্রয়েড নিশ্চিত করতে পারেনি যে এটা আপনি। আবার চেষ্টা করুন; বারবার হলে ফোন রিস্টার্ট করুন।';
+
+  @override
+  String get lockSetting => 'বলো লক রাখুন';
+
+  @override
+  String get lockSettingBody =>
+      'বলো খুলতে ফোনের নিজের ফিঙ্গারপ্রিন্ট, ফেস বা পিন লাগবে। বলো সেটা কখনো দেখে না। সাম্প্রতিক অ্যাপের তালিকাতেও বলোর পর্দা দেখা যাবে না।';
+
+  @override
+  String get lockWhen => 'বলো ছেড়ে গেলে কখন লক হবে';
+
+  @override
+  String get lockAfterNow => 'সঙ্গে সঙ্গে';
+
+  @override
+  String get lockAfterOne => '১ মিনিট পর';
+
+  @override
+  String get lockAfterFive => '৫ মিনিট পর';
+
+  @override
+  String get lockAfterThirty => '৩০ মিনিট পর';
+
+  @override
+  String get lockLimits =>
+      'রিমাইন্ডারের নোটিফিকেশনে শিরোনাম দেখা যায়; \"আপনি → নোটিফিকেশন\" থেকে লুকানো যায়। লক থাকলেও মুখে বলে টর্চ, টাইমার এসব চলবে; আপনার হিসাব, মেসেজ আর কল চলবে না।';
+
+  @override
+  String get lockIsOn => 'এখন থেকে ফোনের লক দিয়ে বলো খুলতে হবে।';
+
+  @override
+  String get lockIsOff => 'বলোর লক বন্ধ।';
+
+  @override
+  String get lockNotChanged => 'কিছু বদলানো হয়নি।';
+
+  @override
+  String get lockNeedsScreenLock =>
+      'আগে ফোনে পিন, প্যাটার্ন বা পাসওয়ার্ড দিন (অ্যান্ড্রয়েড সেটিংস → সিকিউরিটি)।';
+
+  @override
+  String get devPlannedTitle => 'পরিকল্পিত পর্দাগুলো';
+
+  @override
+  String get devPreviewNotice =>
+      'এটা শুধু নমুনা। বলোর কোনো ডিভাইস এখনো নেই, তাই এখানে কিছুই আসল বা সংযুক্ত নয়।';
+
+  @override
+  String get devWouldShow => 'এই পাতায় যা থাকবে';
+
+  @override
+  String get devActionNote => 'বন্ধ আছে: এটা এখনো তৈরি হয়নি।';
+
+  @override
+  String get devDashTitle => 'আমার ডিভাইস';
+
+  @override
+  String get devDashList => 'প্রতিটি ডিভাইস আর তার ঘর';
+
+  @override
+  String get devDashListBody => 'ডিভাইস থেকেই পাওয়া আসল অবস্থাসহ।';
+
+  @override
+  String get devDashOffline => 'কোনোটার নাগাল না পেলে';
+
+  @override
+  String get devDashOfflineBody =>
+      'শেষ কখন পাওয়া গেছে বলো সেটা বলবে আর বোতামগুলো বন্ধ রাখবে। পুরোনো অবস্থাকে কখনো এখনকার বলে দেখাবে না।';
+
+  @override
+  String get devDashWaiting => 'আপনার অপেক্ষায় যা আছে';
+
+  @override
+  String get devDashWaitingBody =>
+      'ঘরে কেউ কিছু বললে, খোলা ফোনে আপনি নিশ্চিত না করা পর্যন্ত সেটা এখানে অপেক্ষা করবে।';
+
+  @override
+  String get devDetailsTitle => 'ডিভাইসের বিবরণ';
+
+  @override
+  String get devDetailsAction => 'নাম ও ঘর বদলান';
+
+  @override
+  String get devDetailsSharedBody =>
+      'শুরুতে ব্যক্তিগত কিছুই না। প্রতিটি জিনিস আপনি নিজে চালু করবেন, আবার ফিরিয়েও নিতে পারবেন।';
+
+  @override
+  String get devDetailsActivityBody =>
+      'কখন আর কী ধরনের অনুরোধ, কথাগুলো কখনো নয়।';
+
+  @override
+  String get devDetailsSoftwareBody =>
+      'কোন ভার্সন আছে; জানা না গেলে সোজাসুজি সেটাই বলবে।';
+
+  @override
+  String get devMicTitle => 'ডিভাইসের মাইক্রোফোন';
+
+  @override
+  String get devMicAction => 'মাইক্রোফোন বন্ধ করুন';
+
+  @override
+  String get devMicSwitch => 'ডিভাইসে একটা আসল সুইচ';
+
+  @override
+  String get devMicSwitchBody =>
+      'এটা মাইক্রোফোনের বিদ্যুৎ কেটে দেবে আর লাল চিহ্ন দেখাবে। অ্যাপ সেটা দেখাতে পারবে, কিন্তু চালু করতে পারবে না।';
+
+  @override
+  String get devMicBefore => 'আপনি ডাকার আগে';
+
+  @override
+  String get devMicBeforeBody =>
+      'ডিভাইসেই শুধু নিজের নামটা শুনবে। সেই শব্দ রাখা বা পাঠানো হবে না।';
+
+  @override
+  String get devMicAfter => 'আপনি ডাকার পর';
+
+  @override
+  String get devMicAfterBody =>
+      'যতক্ষণ শুনবে, ততক্ষণ আলো জ্বলবে। কোনো রেকর্ড রাখা হবে না।';
+
+  @override
+  String get devRemoveTitle => 'ডিভাইস সরানো';
+
+  @override
+  String get devRemoveOwner => 'শুধু মালিক, এই ফোনে';
+
+  @override
+  String get devRemoveOwnerBody => 'আগে ফোনের লক খুলতে বলবে।';
+
+  @override
+  String get devRemoveNow => 'সঙ্গে সঙ্গে অনুমতি শেষ';
+
+  @override
+  String get devRemoveNowBody =>
+      'সেই মুহূর্ত থেকে ফোন ওই ডিভাইসকে আর মানবে না। ফোনের হিসাব যেমন ছিল তেমনই থাকবে।';
+
+  @override
+  String get devRemoveOffline => 'ডিভাইস বন্ধ থাকলে';
+
+  @override
+  String get devRemoveOfflineBody =>
+      'বলো জানাবে, শেয়ার করা জিনিস মুছবে ডিভাইসটা আবার অনলাইনে এলে; আগেই মুছে গেছে বলবে না।';
+
+  @override
+  String get privPhone => 'যা এই ফোনেই থাকে';
+
+  @override
+  String get privPhoneGuest =>
+      'আপনার সেভ করা সবকিছু: রিমাইন্ডার, কাজ, টাকার হিসাব, ধার, বাজেট, সঞ্চয়, নোট, আপনার নাম আর বলো যা মনে রাখে।';
+
+  @override
+  String get privPhoneAccount =>
+      'নোট, আয়, ধার শোধের ইতিহাস, বাজেট, সঞ্চয়, আপনার নাম আর বলো যা মনে রাখে।';
+
+  @override
+  String get privPhoneSafe =>
+      'অ্যান্ড্রয়েড অন্য অ্যাপকে এগুলো দেখতে দেয় না। বলো এখনো আলাদা করে এনক্রিপ্ট করে না, তাই ফোনে লক রাখুন।';
+
+  @override
+  String get privCloud => 'যা ক্লাউডে থাকে (ফায়ারবেস)';
+
+  @override
+  String get privCloudGuest =>
+      'নতুন কোনো হিসাব নয়। একদম শুরুর ভার্সন ব্যবহার করে থাকলে সেই হিসাব এই ফোনে কপি হয়েছে; ফায়ারবেসের পুরোনো কপি মোছা হয়নি।';
+
+  @override
+  String get privCloudAccount =>
+      'আপনার রিমাইন্ডার, কাজ, খরচ আর ধার, আপনার অ্যাকাউন্টে। গুগলের সার্ভার এনক্রিপ্ট করে রাখে, তবে এটা এন্ড-টু-এন্ড এনক্রিপশন নয়।';
+
+  @override
+  String get privCloudId =>
+      'বলো খোলার সময় ফায়ারবেস থেকে একটা এলোমেলো আইডি নেয় আর নতুন ভার্সন আছে কি না দেখে। এতে আপনার কোনো হিসাব যায় না।';
+
+  @override
+  String get privLeaves => 'কখন কী ফোনের বাইরে যায়';
+
+  @override
+  String get privLeavesSpeech =>
+      'আপনার কণ্ঠ: কথা লেখায় বদলাতে বলো ফোনের নিজের ব্যবস্থা ব্যবহার করে, সাধারণত গুগলের। সেটা শব্দ তাদের সার্ভারে পাঠাতে পারে। বলো নিজে কোনো রেকর্ড রাখে না।';
+
+  @override
+  String get privLeavesOnline =>
+      'আবহাওয়া আর উইকিপিডিয়া, শুধু অনলাইন উত্তর চালু করলে: একটা শহরের অবস্থান বা একটা বিষয়।';
+
+  @override
+  String get privLeavesNoAi => 'এই ভার্সনে কোনো এআই সেবা যুক্ত নেই।';
+
+  @override
+  String get privLeavesAi =>
+      'অনুরোধ বোঝার জন্য তার লেখাটা বলোর এআই সেবায় যায়।';
+
+  @override
+  String get privLeavesOther =>
+      'আপনি নিজে যা পাঠান: ওয়েব সার্চ, মেসেজ, শেয়ার করা অবস্থান, বা এআই কীবোর্ডের জন্য আপনার পিসিতে পাঠানো লেখা।';
+
+  @override
+  String get privMic => 'মাইক্রোফোন কখন চালু থাকে';
+
+  @override
+  String get privMicWhen =>
+      'মাইক্রোফোনে চাপলে, বা বলোর প্রশ্নের উত্তর শোনার সময়। তখন \"মাইক্রোফোন চালু\" লেখা দেখা যায়।';
+
+  @override
+  String get privMicWake =>
+      'হ্যান্ডস-ফ্রি চালু থাকলে \"Hey Bolo\" ডাকও শোনে। সেটা ফোনেই হয়, রেকর্ড হয় না, আর নোটিফিকেশন থেকে বন্ধ করা যায়।';
+
+  @override
+  String get privPermissions => 'অনুমতি';
+
+  @override
+  String get privPermissionsBody =>
+      'প্রতিটিই ঐচ্ছিক, প্রথম দরকারের সময় চাওয়া হয়। কল, মেসেজ, নোটিফিকেশন, ক্যালেন্ডার আর অবস্থান শুধু আপনি বললে পড়া হয়, রাখা হয় না।';
+
+  @override
+  String get privPermissionsOpen => 'অনুমতি দেখুন';
+
+  @override
+  String get privBackup => 'ব্যাকআপ';
+
+  @override
+  String get privBackupBody =>
+      'শুধু আপনি বললে, আপনার বেছে নেওয়া জায়গায় ব্যাকআপ হয়। পাসওয়ার্ড দিলে এনক্রিপ্ট হয়; না দিলে ফাইলটা যার কাছে থাকবে সে-ই পড়তে পারবে। পাসওয়ার্ড হারালে ফেরত পাওয়া যায় না।';
+
+  @override
+  String get privBackupOpen => 'ব্যাকআপ খুলুন';
+
+  @override
+  String get privLeaving => 'বলো মুছে ফেললে বা ফোন বদলালে';
+
+  @override
+  String get privLeavingGuest =>
+      'এখানে আপনার কোনো অ্যাকাউন্ট নেই, তাই সাইন আউটেরও কিছু নেই। বলো মুছলে বা ডেটা ক্লিয়ার করলে সব হিসাব চিরতরে মুছে যাবে। আগে ব্যাকআপ নিন।';
+
+  @override
+  String get privLeavingAccount =>
+      'এই ভার্সনে সাইন আউটের বোতাম নেই। বলো মুছলে শুধু এই ফোনে থাকা জিনিস মুছে যায় (উপরে দেখুন); অ্যাকাউন্টের হিসাব ফায়ারবেসে থেকে যায়। আগে ব্যাকআপ নিন।';
+
+  @override
+  String get cardNotSaved => 'এখনো সেভ হয়নি। আগে দেখে নিন।';
+
+  @override
+  String get notifyHidden => 'দেখতে বলো খুলুন';
+
+  @override
+  String get notifyHideTitle => 'নোটিফিকেশনে লেখা লুকান';
+
+  @override
+  String get notifyHideBody =>
+      'রিমাইন্ডার বাজবে, কিন্তু শুধু \"দেখতে বলো খুলুন\" দেখাবে।';
 }

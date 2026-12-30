@@ -6,5 +6,5 @@
     <color name="bolo_obsidian">#0B0912</color>
     <!-- Behind the launcher icon on the Android 12+ splash
          (BoloColors.iconBackground, the icon's own night). -->
-    <color name="bolo_icon_background">#150B2A</color>
+    <color name="bolo_icon_background">#0C0230</color>
 </resources>

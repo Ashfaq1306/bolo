@@ -200,17 +200,18 @@ These were read as search summaries, not full articles.
 
 Kept in `PROGRESS.md`, "Unreleased" sections.
 
-## 32.13 Logo and app icon (v1.9.1)
+## 32.13 Logo and app icon (v1.9.2)
 
-**A lowercase "b" that is a speech bubble**, because "বলো" means "say it". It is one ribbon, magenta to violet to indigo; the foot of the letter is the bubble's tail, and inside is Bolo's face on dark glass. It uses the same three parts as Bolo on Home: ribbon, glass, face.
+**The founder's robot in its speech ribbon** (`asset/Bolo_app_icon.png`). It replaces the "b" of v1.9.1 as app icon and logo. **Bolo on Home does not change** (founder's decision): there it is still `BoloOrb`.
 
 | Use | What |
 |---|---|
-| Launcher and store | The mark on a violet light rising from `#150B2A` (it was `#18025E`) |
-| Themed icon, status bar | The mark in one colour |
-| In the app | `BoloLogo`: the welcome screen (with the name) and the version card |
-| Not for | Bolo's place in a conversation: there it is the character |
+| Launcher, store, launch screen | The robot, lifted out of the picture's painted frame, on a dark indigo ground (`#0C0230`) so no phone's mask cuts it |
+| Themed icon, status bar | The same robot drawn in one colour: `ic_launcher_mono.xml`, `ic_stat_bolo.xml` (change both) |
+| In the app | `BoloLogo`: welcome, version card, lock screen |
 
-- **One source:** `BoloMark` in `core/widgets/bolo_logo.dart`. After changing it run `BOLO_WRITE_ICONS=1 flutter test test/brand_icon_test.dart`, and repeat the change by hand in `ic_stat_bolo.xml` and `ic_launcher_mono.xml`.
-- Don't tilt or recolour it, change the face, or put it on a busy picture. Keep free space of half the ring's width around it.
-- Files for other uses: `asset/bolo_mark_1024.png` (transparent) and `asset/bolo_logo_1024.png`. The earlier artwork stays in `asset/app icon.png`.
+- **One source:** after changing the artwork run `python3 scripts/make_icons.py`. `test/brand_icon_test.dart` checks that the robot stays inside the part every phone shows.
+
+## 32.14 Look (v1.9.2)
+
+From the violet references; the blue and gold ones were left out. A **horizon**, a rim of violet light at the bottom, appears while the microphone is on and on the lock screen (`BoloAurora(horizon: true)`). Card borders are quieter in the dark theme. The record card starts with "Not saved yet", asks its question above the fields, and keeps Cancel and Save in view while the fields scroll. Five tabs and the warm light theme are unchanged.
