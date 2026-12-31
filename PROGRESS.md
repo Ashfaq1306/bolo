@@ -1,5 +1,20 @@
 # Progress
 
+## v1.9.4 (2026-12-31): released — v1.9.1 to v1.9.4
+
+The founder asked to release the new version from `main`. It contains everything since v1.9.0 (the "Unreleased" sections below, down to v1.9.0). The database encryption prototype is not in the app. Only the APKs and the Remote Config update notice are published.
+
+**Version** `1.9.4+18` (split APKs: versionCode 2018 / 1018), over the published 2014 / 1014. Signed with the same release key (certificate SHA-256 `e7011608…d306eae9`, checked with `apksigner` on both APKs).
+
+**Checks (Flutter 3.47.7):** `flutter analyze` no issues; `flutter test` 1013 passed; CI on `main` (a015d5a) passed.
+
+**Emulator (Android 17, API 37), arm64 release APKs**
+- Installed the published v1.9.0, saved a ৳50 expense, then installed 1.9.4 over it. The expense, its category and the English setting were kept.
+- Home, Plan, Finance and You open. "set a timer for 1 minute" started a timer and "turn off the timer" stopped it, inside Bolo.
+- No crash, ANR or Flutter error in logcat.
+
+**Not verified for this build:** any physical phone, voice and "Hey Bolo", a timer ringing, pressing Send in WhatsApp or SMS, app lock, reminders across the update, the 32-bit APK on a device.
+
 ## Unreleased: v1.9.4 "It does what you said" (2026-12-30) — not yet tried on a phone
 
 Version `1.9.4+18`. Two bugs reported by the founder, and what a sweep of about 100 everyday sentences found besides.
