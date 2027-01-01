@@ -157,15 +157,19 @@ class ToolPhrases {
   String get calling => en ? 'Calling.' : 'কল করছি।';
   String get dialer => en ? "The number is in the dialer; tap call." : 'ডায়ালারে নম্বর দেওয়া আছে, কল বাটন চাপুন।';
   String get callCancelled => en ? "Okay, I won't call." : 'ঠিক আছে, কল করলাম না।';
-  String confirmMessage(String name, String channel, String text) => en
-      ? 'Send "$text" to $name on ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'}?'
-      : '$name-কে ${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS-এ'} "$text" পাঠাব। ঠিক আছে?';
+  /// The [number] is the last line: two contacts can share a name. It is
+  /// shown but not read aloud ([withoutNumberLine]).
+  String confirmMessage(String name, String channel, String text, String number) =>
+      '${en ? 'Send "$text" to $name on ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'}?' : '$name-কে ${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS-এ'} "$text" পাঠাব। ঠিক আছে?'}'
+      '\n${localDigits(number.trim(), lang)}';
   String messageReady(String channel) => en
       ? 'The message is ready in ${channel == 'whatsapp' ? 'WhatsApp' : 'your SMS app'}. Tap Send there.'
       : '${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS অ্যাপে'} লেখাটা তৈরি আছে, পাঠাতে Send চাপুন।';
+  /// What was seen, not more: the message is in the chat. Whether it was
+  /// delivered (or is still waiting for internet) Bolo can't know.
   String messageSent(String name, String channel) => en
-      ? 'Sent to $name on ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'}.'
-      : '$name-কে ${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS-এ'} পাঠিয়ে দিয়েছি।';
+      ? 'I pressed Send. Your message to $name is now in the ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'} chat.'
+      : 'Send চেপেছি। $name-কে লেখা মেসেজটা এখন ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'} চ্যাটে দেখা যাচ্ছে।';
   String messageUnsure(String channel) => en
       ? 'I pressed Send in ${channel == 'whatsapp' ? 'WhatsApp' : 'your SMS app'}, but couldn\'t see whether it went. Please check there.'
       : '${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS অ্যাপে'} Send চেপেছি, কিন্তু গেছে কি না বুঝতে পারিনি। একবার দেখে নিন।';

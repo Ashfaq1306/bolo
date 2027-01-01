@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/bangla_digits.dart';
+import 'core/dhaka_time.dart';
 import 'core/money.dart';
 import 'core/providers.dart';
 import 'core/startup.dart';
@@ -14,6 +15,7 @@ import 'core/theme.dart';
 import 'features/voice/voice_reply.dart';
 import 'features/assistant/assistant_settings.dart';
 import 'features/assistant/conversation/conversation_context.dart';
+import 'features/auth/account_session.dart';
 import 'features/command/capture_controller.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/home/home_screen.dart';
@@ -22,11 +24,13 @@ import 'features/money/money_screen.dart';
 import 'features/phone/money_sms_screen.dart';
 import 'features/security/app_lock.dart';
 import 'features/security/lock_screen.dart';
+import 'features/reminders/reminder_scheduler.dart';
 import 'features/settings/language_defaults.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/shell/feature_registry.dart';
 import 'features/shell/feature_widgets.dart';
+import 'features/summary/daily_summary.dart';
 import 'features/tasks/tasks_screen.dart';
 import 'features/update/app_updater.dart';
 import 'features/update/update_prompt.dart';
@@ -499,11 +503,34 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     await _refreshSummaryNotification();
   }
 
+  /// After an account change. Read straight from the records, because the
+  /// providers can still hold the previous owner's: their numbers must not
+  /// appear in the new owner's summary.
+  Future<void> _alarmsForNewOwner() async {
+    const limit = Duration(seconds: 8);
+    final scheduler = ref.read(reminderSchedulerProvider);
+    try {
+      await scheduler.cancel(LocalReminderScheduler.dailySummaryId);
+      final records = ref.read(recordsRepositoryProvider);
+      final now = ref.read(clockProvider)();
+      final reminders = await records.watchPendingReminders().first.timeout(limit);
+      final tasks = await records.watchOpenTasks().first.timeout(limit);
+      await scheduler.resync(reminders: reminders, tasks: tasks);
+      final expenses = await records.watchExpensesSince(DhakaTime.startOfMonth(now)).first.timeout(limit);
+      await _scheduleSummary(DailySummary.compute(now: now, reminders: reminders, tasks: tasks, monthExpenses: expenses, openLedger: const []));
+    } catch (e) {
+      debugPrint('Alarms after an account change: ${e.runtimeType}');
+    }
+  }
+
   Future<void> _refreshSummaryNotification() async {
+    if (mounted) await _scheduleSummary(ref.read(dailySummaryProvider));
+  }
+
+  Future<void> _scheduleSummary(DailySummary s) async {
     if (!mounted) return;
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
-    final s = ref.read(dailySummaryProvider);
     await ref.read(reminderSchedulerProvider).scheduleDailySummary(
           hour: ref.read(summaryHourProvider),
           title: l.summaryNotificationTitle,
@@ -522,7 +549,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // the previous owner's conversation may carry over (docs/14 F2).
     ref.listen(registeredUidProvider, (prev, next) {
       ref.read(captureControllerProvider.notifier).accountChanged(conversationOwner(next));
-      unawaited(LastOwner.save(ref.read(sharedPreferencesProvider), registered: next != null));
+      unawaited(LastOwner.save(ref.read(sharedPreferencesProvider), registered: next != null).then((_) {
+        if (mounted) ref.invalidate(accountLostProvider);
+      }));
+      // The alarms and the daily summary belong to whoever uses Bolo now.
+      unawaited(_alarmsForNewOwner());
     });
     // The daily-summary notification is text in the app language: rewrite it
     // when the language changes (after this frame, so the new strings load).

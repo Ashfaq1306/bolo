@@ -1,5 +1,16 @@
 # Progress
 
+## Unreleased: v1.9.5 "Safe, honest, yours" (2027-01-01) — not tried on a phone
+
+Version `1.9.5+19`. An audit of accounts, backups, messages and permissions, and fixes for what it found ([docs/45](docs/45-bolo-v1.9.5-release-readiness.md)).
+
+- **Backups:** an old account's backup left out its notes, income, budgets and savings; restoring could delete a record. Both fixed. Damaged files are refused before anything is written, and the user first sees what will be replaced.
+- **Messages:** the number is shown before the yes. "In the chat" is said only when the message was seen there; text in a message no longer counts as the chat's name or the Send button ([docs/44](docs/44-bolo-message-action-security-audit.md)).
+- **Accounts:** old accounts can sign out; nothing is deleted. There is still no sign-in, sign-up or deletion ([docs/47](docs/47-bolo-account-lifecycle-security-design.md)).
+- **Permissions:** what each one does, keeps and sends, and how to turn it off.
+- **Proposals only:** database encryption ([docs/43](docs/43-bolo-database-encryption-migration-proposal.md)), account deletion.
+
+**Checks:** analyze clean; `flutter test -j 3` **1033** passed (at default load one old, time-dependent voice test fails; it does in v1.9.4 too); Kotlin 66, 0 failed (3 skipped); `functions/` 29; held-out sets as before; debug APK builds. Details and phone checklist: [docs/46](docs/46-bolo-v1.9.5-testing-report.md).
 ## v1.9.4 (2026-12-31): released — v1.9.1 to v1.9.4
 
 The founder asked to release the new version from `main`. It contains everything since v1.9.0 (the "Unreleased" sections below, down to v1.9.0). The database encryption prototype is not in the app. Only the APKs and the Remote Config update notice are published.

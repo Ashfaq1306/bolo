@@ -755,7 +755,7 @@ class ToolExecutor {
       note = '${say.noWhatsapp} ';
     }
     final text = c.str('text')!;
-    if (!await ui.confirm('$note${say.confirmMessage(contact.name, channel, text)}', lang: c.lang)) {
+    if (!await ui.confirm('$note${say.confirmMessage(contact.name, channel, text, phone)}', lang: c.lang)) {
       return ToolResult(ToolStatus.cancelled, say.cancelled);
     }
     final r = channel == 'whatsapp'

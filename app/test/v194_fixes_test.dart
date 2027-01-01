@@ -171,7 +171,8 @@ void main() {
     test('after "yes" it is sent, once, to the confirmed person with the confirmed words', () async {
       final (r, b) = await send('sent');
       expect(b.calls.where((c) => c.startsWith('pressSend')), ['pressSend:channel=whatsapp,text=I am late,name=Rahim Bhai,number=01712345678']);
-      expect(r.message, 'Sent to Rahim Bhai on WhatsApp.');
+      // v1.9.5: says what was seen, never that it was delivered.
+      expect(r.message, 'I pressed Send. Your message to Rahim Bhai is now in the WhatsApp chat.');
     });
     test('after "no" nothing is opened or pressed', () async {
       final (r, b) = await send('sent', yes: false);
@@ -180,7 +181,7 @@ void main() {
     });
     test('"sent" is said only when it was', () async {
       for (final s in ['unsure', 'needs_access', 'other_chat', 'no_text', 'stopped', null]) {
-        expect((await send(s)).$1.message, isNot(contains('Sent')), reason: '$s');
+        expect((await send(s)).$1.message, isNot(contains('is now in')), reason: '$s');
       }
       expect((await send('needs_access')).$1.message, contains('Screen control'));
       expect((await send('other_chat')).$1.message, contains('Tap Send'));

@@ -462,7 +462,11 @@ class MainActivity : FlutterActivity() {
     private var pendingFile: MethodChannel.Result? = null
     private var pendingSave: ByteArray? = null
 
-    /** Android's "save as" screen; the user picks where. "saved", "cancelled" or "failed". */
+    /**
+     * Android's "save as" screen; the user picks where. "saved" (read back and
+     * the same), "unverified" (written, but couldn't be checked), "cancelled"
+     * or "failed" (the unfinished file is removed if possible).
+     */
     private fun saveBackupFile(name: String, bytes: ByteArray?, result: MethodChannel.Result) {
         if (bytes == null || bytes.isEmpty()) {
             result.success("failed")
@@ -520,12 +524,24 @@ class MainActivity : FlutterActivity() {
                 return
             }
             Thread {
-                val ok = try {
+                val written = try {
                     contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
                 } catch (e: Exception) {
                     false
                 }
-                runOnUiThread { result.success(if (ok) "saved" else "failed") }
+                val answer = if (written) {
+                    val same = try {
+                        contentResolver.openInputStream(uri)?.use { it.readBytes().contentEquals(bytes) } == true
+                    } catch (e: Exception) {
+                        false
+                    }
+                    if (same) "saved" else "unverified"
+                } else {
+                    // Half a backup must not look like one.
+                    runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
+                    "failed"
+                }
+                runOnUiThread { result.success(answer) }
             }.start()
         } else {
             if (resultCode != RESULT_OK || uri == null) {

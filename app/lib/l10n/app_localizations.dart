@@ -5045,7 +5045,7 @@ abstract class AppLocalizations {
   /// No description provided for @privPermissionsBody.
   ///
   /// In en, this message translates to:
-  /// **'Each one is optional and asked for when you first need it. Calls, messages, notifications, calendar and location are read only when you ask, and not kept.'**
+  /// **'Each one is optional and asked for when you first need it. Calls, SMS, calendar and location are read only when you ask, and not kept. Two things run in the background only if you switch them on: transaction SMS alerts and WhatsApp reply help, which can keep recent chats encrypted on this phone.'**
   String get privPermissionsBody;
 
   /// No description provided for @privPermissionsOpen.
@@ -5087,7 +5087,7 @@ abstract class AppLocalizations {
   /// No description provided for @privLeavingAccount.
   ///
   /// In en, this message translates to:
-  /// **'This version has no sign-out button. Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. Make a backup first.'**
+  /// **'Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. You can sign out under App and account, but this version can\'t sign in again. Make a backup first.'**
   String get privLeavingAccount;
 
   /// No description provided for @cardNotSaved.
@@ -5113,6 +5113,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders still ring, but show only \"Open Bolo to see it\".'**
   String get notifyHideBody;
+
+  /// No description provided for @accountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get accountType;
+
+  /// No description provided for @accountTypeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest (no account)'**
+  String get accountTypeGuest;
+
+  /// No description provided for @accountTypeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email account'**
+  String get accountTypeEmail;
+
+  /// No description provided for @accountStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get accountStatus;
+
+  /// No description provided for @accountStatusIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get accountStatusIn;
+
+  /// No description provided for @accountStatusGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to sign out of or delete online'**
+  String get accountStatusGuest;
+
+  /// No description provided for @accountWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders, tasks, expenses and debts are in your account (Firebase). Notes, income, repayment history, budgets and savings are only on this phone; a backup file covers those.'**
+  String get accountWhere;
+
+  /// No description provided for @accountUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get accountUnderstood;
+
+  /// No description provided for @accountLost.
+  ///
+  /// In en, this message translates to:
+  /// **'You are no longer signed in to your account, so Bolo shows this phone\'s guest records. Nothing was deleted: your account\'s records are still in Firebase. This version can\'t sign in again yet.'**
+  String get accountLost;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolo can\'t delete an account yet. It has to be done by a server so that nothing is left behind, and that part isn\'t running. Signing out or uninstalling does not delete your account.'**
+  String get accountDeleteNotYet;
+
+  /// No description provided for @accountDeleteCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'When it is ready, it will permanently delete your reminders, tasks, expenses and debts in Firebase, and the account itself. It will need the internet.'**
+  String get accountDeleteCloud;
+
+  /// No description provided for @accountDeletePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, income, budgets, savings, your name and what Bolo remembers are on this phone. You can remove those now by clearing Bolo\'s data or uninstalling it. That can\'t be undone.'**
+  String get accountDeletePhone;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @signOutBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out…'**
+  String get signOutBusy;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of your account?'**
+  String get signOutTitle;
+
+  /// No description provided for @signOutNoReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Bolo has no sign-in screen. After signing out you can\'t open your account again until an update adds one.'**
+  String get signOutNoReturn;
+
+  /// No description provided for @signOutCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders, tasks, expenses and debts stay in your account and are not deleted, but you won\'t see them here. Their alarms on this phone are switched off.'**
+  String get signOutCloud;
+
+  /// No description provided for @signOutPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, income, budgets and savings you made with this account stay on this phone but are hidden too. Your name, settings and what Bolo remembers stay visible.'**
+  String get signOutPhone;
+
+  /// No description provided for @signOutAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that I can\'t sign in again with this version'**
+  String get signOutAgree;
+
+  /// No description provided for @signOutBackupFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up first'**
+  String get signOutBackupFirst;
+
+  /// No description provided for @signOutDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out. Nothing was deleted.'**
+  String get signOutDone;
+
+  /// No description provided for @signOutNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in to an account.'**
+  String get signOutNoAccount;
+
+  /// No description provided for @signOutLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock first, then sign out. You are still signed in.'**
+  String get signOutLocked;
+
+  /// No description provided for @signOutUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes may not have reached your account yet. Connect to the internet and try again. You are still signed in.'**
+  String get signOutUnsaved;
+
+  /// No description provided for @signOutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign out. You are still signed in and nothing was deleted.'**
+  String get signOutFailed;
 }
 
 class _AppLocalizationsDelegate
