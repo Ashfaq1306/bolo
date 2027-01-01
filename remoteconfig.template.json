@@ -2,14 +2,14 @@
     "parameters":  {
                        "latest_build_code":  {
                                                  "defaultValue":  {
-                                                                      "value":  "14"
+                                                                      "value":  "18"
                                                                   },
                                                  "valueType":  "NUMBER",
                                                  "description":  "Build number (the +N in pubspec version) of the newest APK on GitHub Releases. Apps with a lower build number show \u0027Update available\u0027. Set by scripts/release.ps1."
                                              },
                        "latest_version_name":  {
                                                    "defaultValue":  {
-                                                                        "value":  "1.9.0"
+                                                                        "value":  "1.9.4"
                                                                     },
                                                    "valueType":  "STRING",
                                                    "description":  "Human-readable version shown in the update dialog."
@@ -30,14 +30,14 @@
                                    },
                        "update_notes_bn":  {
                                                "defaultValue":  {
-                                                                    "value":  "নতুন বলো: নতুন বেগুনি চেহারা, নতুন হোম আর সব ফাংশন খোঁজার সুবিধা। এখন গত মাস বা গত সপ্তাহের হিসাব জিজ্ঞেস করুন, পরপর প্রশ্ন করুন, মুখে বলেই কার্ড ঠিক করুন। আপনার সব তথ্য আগের মতোই থাকবে।"
+                                                                    "value":  "বলো এখন ঠিক যা বলেন তা-ই করে: টাইমার বন্ধ করুন, কত সময় বাকি জিজ্ঞেস করুন; \"বন্ধ করো\" বা \"কোরো না\" বললে উল্টোটা আর হবে না। উত্তর আসে আরও দ্রুত, কথা বলে উত্তর দেওয়া আরও নির্ভরযোগ্য, আর মাইক নিজে থেকে চালু হয় না: বলুন \"Hey Bolo\"। আপনি নিশ্চিত করলে বলো WhatsApp বা SMS-এ Send চাপতে পারে (Screen control চালু থাকতে হবে)। নতুন: ইচ্ছেমতো অ্যাপ লক আর নতুন আইকন। আপনার সব তথ্য আগের মতোই থাকবে।"
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (Bangla)."
                                            },
                        "update_notes_en":  {
                                                "defaultValue":  {
-                                                                    "value":  "New Bolo: a new violet look, a new Home with search for every function, and better conversation. Ask about last month or last week, ask follow-up questions, and fix a card by just saying it. All your records are kept."
+                                                                    "value":  "Bolo now does what you said: turn off a timer, ask how long is left, and \"turn off\" or \"don\u0027t\" is never done the other way round. Faster answers, more reliable spoken replies, and the microphone no longer opens by itself: say \"Hey Bolo\". After you confirm, Bolo can press Send in WhatsApp or SMS (needs Screen control). New: optional app lock and a new icon. All your records are kept."
                                                                 },
                                                "valueType":  "STRING",
                                                "description":  "What\u0027s new (English)."

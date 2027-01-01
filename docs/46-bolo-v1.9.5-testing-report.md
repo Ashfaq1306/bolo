@@ -18,7 +18,7 @@
 
 ## 46.2 One unstable test
 
-`voice_reply_test.dart`, "a newer reply replaces the one being spoken", failed in both full runs at default load. It passed alone three times and in the run with less load. The untouched v1.9.4 code fails the same way: 2 of 3 runs under load. The test waits a fixed 10 ms for speech to start, which looks like the cause. It was not changed.
+`voice_reply_test.dart`, "a newer reply replaces the one being spoken", failed in both full runs at default load. It passed alone three times and in the run with less load. After the v1.9.4 release commits were merged in, a second run with less load failed on this test only. The untouched v1.9.4 code fails the same way: 2 of 3 runs under load. The test waits a fixed 10 ms for speech to start, which looks like the cause. It was not changed.
 
 ## 46.3 New tests
 
@@ -41,7 +41,7 @@ No phone was connected and no emulator is installed. To do, with the result writ
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Update over v1.9.0 with real records | Everything still there |
+| 1 | Update over v1.9.4 with real records | Everything still there |
 | 2 | WhatsApp message to yourself or someone who knows, Screen control on | Number shown; Send pressed once; "in the WhatsApp chat" |
 | 3 | The same, but switch chat while Bolo waits | Nothing pressed |
 | 4 | The same, offline | No claim of delivery |

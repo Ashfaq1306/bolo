@@ -10,7 +10,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 
 | Status | |
 |---|---|
-| Stage | v1.9.5 in development, not released (public: v1.9.0). Readiness: [docs/45](docs/45-bolo-v1.9.5-release-readiness.md); working roadmap: [docs/33](docs/33-bolo-ecosystem-development-roadmap.md) |
+| Stage | v1.9.5 in development, not released (public: v1.9.4). Readiness: [docs/45](docs/45-bolo-v1.9.5-release-readiness.md); working roadmap: [docs/33](docs/33-bolo-ecosystem-development-roadmap.md) |
 | Platforms | Android (Flutter) |
 | Backend | Firebase (`bolo-bd`, region `asia-south1`): Auth, Firestore, Cloud Functions |
 | AI | None connected: requests are understood on the phone. The Cloud Function for Claude is written but not deployed |

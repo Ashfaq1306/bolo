@@ -76,7 +76,7 @@ The prototype's 32 tests passed on 2026-12-30 on Linux (docs/42; not run again f
 - Keystore: after a restart, an update, a changed PIN or fingerprint, and a removed screen lock.
 - Schemas 1–4 with realistic sizes; kill at every step; full storage; wrong and missing key; missing cipher.
 - Android 7, 10, 13 and 17, one slow phone. Limits set beforehand; suggested: under 2 s for 12,000 records, start-up under 100 ms slower.
-- Update over v1.9.0 and v1.9.5 with real-looking records; restore from old backups.
+- Update over v1.9.4 and v1.9.5 with real-looking records; restore from old backups.
 - Search the files for known text.
 
 ## 43.10 Steps, each with its own approval 🔑

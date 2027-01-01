@@ -2,17 +2,17 @@
 
 2026-12-31 to 2027-01-01. Version `1.9.5+19`, on top of `a015d5a`. Not committed, not released.
 
-**Verdict: not ready to release.** The code passes its automated checks, but nothing since v1.9.2 has written results from a real phone, and sending messages and sign-out have never run on one.
+**Verdict: not ready to release.** The code passes its automated checks, but nothing since v1.9.2 has written results from a real phone (v1.9.4 was checked on an emulator), and sending messages and sign-out have never run on one.
 
 ## 45.1 The brief against the repository
 
 | Reported | Found |
 |---|---|
-| 1.9.4+18, `main`, public 1.9.0 | Correct; the working tree was clean. The 1.9.0 tag exists |
+| 1.9.4+18, `main`, public 1.9.0 | Correct when the audit began. **v1.9.4 was released on 2026-12-31**, so F1–F10 affect the public version |
 | `bd.bolo.bolo_app`, Android 7+, schema 4 | Correct |
 | 80 capabilities: 45 / 2 / 33 | Correct, counted from the registry |
 | Older accounts have no sign-out or deletion | Correct. Also: **nobody can create an account or sign in** |
-| "Remote Config build 10" | The template in the repository says **14** (v1.9.0). Unchanged. The live value was not looked up |
+| "Remote Config build 10" | The template said 14 (v1.9.0), and **18** since the v1.9.4 release. Not changed by this work. The live value was not looked up |
 | Encryption prototype, 32 tests | Exists, not in the app (docs/42) |
 | README outdated | It was current for v1.9.4; updated for v1.9.5 |
 
@@ -75,7 +75,7 @@ All are optional and asked for when first used. **None was added.** To take one 
 |---|---|---|
 | 1 | Phone checklist (docs/46 § 46.4) on two phones, results written down | ❌ |
 | 2 | Decision A1, sign-out without sign-in (docs/47) | 🔑 |
-| 3 | Signed release build, update over 1.9.0 with real records | ❌ |
+| 3 | Signed release build, update over 1.9.4 with real records | ❌ |
 | 4 | Release notes and Remote Config notice | After approval |
 
 **Also before Google Play:** SMS, call log and accessibility declarations or a build without them (docs/22 C1); account deletion in the app and on a web page; a public privacy policy; the Play data form.
