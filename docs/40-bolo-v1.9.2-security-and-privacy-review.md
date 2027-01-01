@@ -13,7 +13,7 @@
 | S5 | A backup saved without a password can be read by anyone with the file | Medium | Said on the page; a password stays the user's choice |
 | S6 | Records of very early guests were copied to the phone; the old Firestore copy was never deleted | Medium | Said on the page. Deleting it is a founder decision (docs/13) |
 | S7 | Reminder notifications show titles on the lock screen, also with app lock on | Low | **Fixed in v1.9.3:** they can be hidden (You → Notifications) |
-| S8 | There is no sign-out or account-deletion control for the old registered accounts | Medium | Open: belongs to registered sync (Phase 2). Google Play requires account deletion for apps with accounts |
+| S8 | There is no sign-out or account-deletion control for the old registered accounts | Medium | Sign-out: **v1.9.5**. Deletion: designed, not built (docs/47). Google Play requires account deletion for apps with accounts |
 | S9 | The AI keyboard's PC link may use plain HTTP on the home network | Medium | Unchanged, known (docs/17) |
 
 Unchanged and checked by existing tests: AI and voice only propose; money needs Confirm; every save checks the lock again; OTP, PIN and card text is dropped; no user text in logs.

@@ -14,6 +14,7 @@ import '../assistant/assistant_settings_card.dart';
 import '../assistant/memory/memory_card.dart';
 import '../assistant/profile/profile_card.dart';
 import '../assistant/profile/user_profile.dart';
+import '../auth/account_session.dart';
 import '../command/capture_controller.dart';
 import '../command/confirmation_sheet.dart';
 import '../communication/ai_keyboard_screen.dart';
@@ -25,6 +26,7 @@ import '../shell/feature_registry.dart';
 import '../shell/feature_widgets.dart';
 import '../update/update_prompt.dart';
 import '../voice/voice_check_card.dart';
+import 'account_card.dart';
 import 'privacy_card.dart';
 
 /// You: who the user is to Bolo, then a short list of places (docs/32 § 32.9).
@@ -74,6 +76,11 @@ class SettingsScreen extends ConsumerWidget {
         const _YouCard(),
         const SizedBox(height: Space.md),
         ?header,
+        // The records look gone: say why, where the user first looks.
+        if (ref.watch(accountLostProvider) && ref.watch(registeredUidProvider) == null) ...[
+          const AccountLostBanner(),
+          const SizedBox(height: Space.md),
+        ],
         // Sentences saved while Bolo couldn't handle them: never buried.
         if (waiting.isNotEmpty) ...[const InboxCard(), const SizedBox(height: Space.md)],
         SectionHeader(l.youSettings, padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, 0, Space.sm)),
@@ -302,21 +309,8 @@ class _AccountCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final migration = ref.watch(migrationStatusProvider);
-    return BoloCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CardTitle(Icons.account_circle_outlined, l.account),
-        const SizedBox(height: Space.sm),
-        if (ref.watch(registeredUidProvider) == null)
-          // Account sign-up returns with registered sync (Phase 2). Linking
-          // now would hide the guest data, which lives only on this phone.
-          Text(l.guestLocalOnly)
-        else
-          Text(l.accountSecured(ref.watch(currentUserProvider)?.email ?? '')),
-        if (migration != null) _MigrationLine(migration),
-      ]),
-    );
+    return AccountCard(footer: migration == null ? null : _MigrationLine(migration));
   }
 }
 

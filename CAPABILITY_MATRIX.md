@@ -1,6 +1,6 @@
 # Bolo capability matrix
 
-What Bolo can really do on an Android phone, and how sure we are. Updated **2026-12-30 (v1.9.2)**; sections name the version they were written for.
+What Bolo can really do on an Android phone, and how sure we are. Updated **2027-01-01 (v1.9.5)**; sections name the version they were written for.
 
 Status values (only these):
 
@@ -38,6 +38,18 @@ The app now has five areas: Home, Plan, Finance, Explore, You. Every capability 
 | "Set a food budget of 6000 taka", "am I over budget?", "I want to save for a laptop", "how much have I saved?" | `show_budgets` (pre-filled editor), `show_savings`, `query_records` budget/savings status | ✅ Tested (held-out set 8: 36/36) |
 | "Borrowed 5000 taka from Kamal" (no subject) | asks who owes whom (`add_ledger`), with the right name | ✅ Tested (practice set) |
 | "What do I have today / tomorrow?", "কালকে আমার কী কী কাজ আছে?" | `query_records` `today_plan`, `tomorrow_plan` | ✅ Tested (practice set) |
+
+## v1.9.5: accounts, backup, messages (unreleased, docs/45)
+
+| Capability | How | Status |
+|---|---|---|
+| Sign out of an old account | You → App and account. Deletes nothing; no way to sign in again yet | ✅ Tested (fakes) · 📱 phone check pending |
+| Create an account, sign in, reset a password | docs/47 | ⏳ Not yet |
+| Delete an account | Explained in the app; needs a server function | ⏳ Not yet |
+| Backup of everything kept on the phone, accounts included | Written file is read back | ✅ Tested (unit + widget) · 📱 reading back pending |
+| Restore never deletes; says first what it replaces; refuses damaged files | `backup_service.dart` | ✅ Tested (unit + widget) |
+| Number shown before a message; result only as seen on screen | docs/44 | ✅ Tested (unit) · 📱 WhatsApp and SMS apps pending |
+| What each permission does, and how to turn it off | You → Phone access | ✅ Tested (widget) |
 
 ## v1.9.2: trust and reliability (unreleased, docs/39)
 

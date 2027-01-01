@@ -113,8 +113,17 @@ abstract final class LastOwner {
   static const guest = 'guest';
   static const account = 'account';
 
+  /// The account was here last time and isn't any more, without the user
+  /// signing out: its records look gone, so Bolo must say what happened.
+  static const lostKey = 'session.accountLost';
+
   static Future<void> save(SharedPreferences prefs, {required bool registered}) async {
     final value = registered ? account : guest;
+    if (registered) {
+      if (prefs.containsKey(lostKey)) await prefs.remove(lostKey);
+    } else if (prefs.getString(prefsKey) == account) {
+      await prefs.setBool(lostKey, true);
+    }
     if (prefs.getString(prefsKey) != value) await prefs.setString(prefsKey, value);
   }
 

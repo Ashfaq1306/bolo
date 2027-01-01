@@ -2806,7 +2806,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privPermissionsBody =>
-      'Each one is optional and asked for when you first need it. Calls, messages, notifications, calendar and location are read only when you ask, and not kept.';
+      'Each one is optional and asked for when you first need it. Calls, SMS, calendar and location are read only when you ask, and not kept. Two things run in the background only if you switch them on: transaction SMS alerts and WhatsApp reply help, which can keep recent chats encrypted on this phone.';
 
   @override
   String get privPermissionsOpen => 'See permissions';
@@ -2830,7 +2830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privLeavingAccount =>
-      'This version has no sign-out button. Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. Make a backup first.';
+      'Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. You can sign out under App and account, but this version can\'t sign in again. Make a backup first.';
 
   @override
   String get cardNotSaved => 'Not saved yet. Check it first.';
@@ -2844,4 +2844,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifyHideBody =>
       'Reminders still ring, but show only \"Open Bolo to see it\".';
+
+  @override
+  String get accountType => 'Type';
+
+  @override
+  String get accountTypeGuest => 'Guest (no account)';
+
+  @override
+  String get accountTypeEmail => 'Email account';
+
+  @override
+  String get accountStatus => 'Status';
+
+  @override
+  String get accountStatusIn => 'Signed in';
+
+  @override
+  String get accountStatusGuest => 'Nothing to sign out of or delete online';
+
+  @override
+  String get accountWhere =>
+      'Reminders, tasks, expenses and debts are in your account (Firebase). Notes, income, repayment history, budgets and savings are only on this phone; a backup file covers those.';
+
+  @override
+  String get accountUnderstood => 'OK';
+
+  @override
+  String get accountLost =>
+      'You are no longer signed in to your account, so Bolo shows this phone\'s guest records. Nothing was deleted: your account\'s records are still in Firebase. This version can\'t sign in again yet.';
+
+  @override
+  String get accountDeleteTitle => 'Deleting your account';
+
+  @override
+  String get accountDeleteNotYet =>
+      'Bolo can\'t delete an account yet. It has to be done by a server so that nothing is left behind, and that part isn\'t running. Signing out or uninstalling does not delete your account.';
+
+  @override
+  String get accountDeleteCloud =>
+      'When it is ready, it will permanently delete your reminders, tasks, expenses and debts in Firebase, and the account itself. It will need the internet.';
+
+  @override
+  String get accountDeletePhone =>
+      'Notes, income, budgets, savings, your name and what Bolo remembers are on this phone. You can remove those now by clearing Bolo\'s data or uninstalling it. That can\'t be undone.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get signOutBusy => 'Signing out…';
+
+  @override
+  String get signOutTitle => 'Sign out of your account?';
+
+  @override
+  String get signOutNoReturn =>
+      'This version of Bolo has no sign-in screen. After signing out you can\'t open your account again until an update adds one.';
+
+  @override
+  String get signOutCloud =>
+      'Your reminders, tasks, expenses and debts stay in your account and are not deleted, but you won\'t see them here. Their alarms on this phone are switched off.';
+
+  @override
+  String get signOutPhone =>
+      'Notes, income, budgets and savings you made with this account stay on this phone but are hidden too. Your name, settings and what Bolo remembers stay visible.';
+
+  @override
+  String get signOutAgree =>
+      'I understand that I can\'t sign in again with this version';
+
+  @override
+  String get signOutBackupFirst => 'Back up first';
+
+  @override
+  String get signOutDone => 'You are signed out. Nothing was deleted.';
+
+  @override
+  String get signOutNoAccount => 'You are not signed in to an account.';
+
+  @override
+  String get signOutLocked =>
+      'Unlock first, then sign out. You are still signed in.';
+
+  @override
+  String get signOutUnsaved =>
+      'Some changes may not have reached your account yet. Connect to the internet and try again. You are still signed in.';
+
+  @override
+  String get signOutFailed =>
+      'Couldn\'t sign out. You are still signed in and nothing was deleted.';
 }

@@ -2782,7 +2782,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get privPermissionsBody =>
-      'প্রতিটিই ঐচ্ছিক, প্রথম দরকারের সময় চাওয়া হয়। কল, মেসেজ, নোটিফিকেশন, ক্যালেন্ডার আর অবস্থান শুধু আপনি বললে পড়া হয়, রাখা হয় না।';
+      'প্রতিটিই ঐচ্ছিক, প্রথম দরকারের সময় চাওয়া হয়। কল, এসএমএস, ক্যালেন্ডার আর অবস্থান শুধু আপনি বললে পড়া হয়, রাখা হয় না। দুটো জিনিস ব্যাকগ্রাউন্ডে চলে, শুধু আপনি চালু করলে: লেনদেনের এসএমএসের খবর আর WhatsApp উত্তরের সাহায্য; দ্বিতীয়টা সাম্প্রতিক চ্যাট এই ফোনে এনক্রিপ্ট করে রাখতে পারে।';
 
   @override
   String get privPermissionsOpen => 'অনুমতি দেখুন';
@@ -2806,7 +2806,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get privLeavingAccount =>
-      'এই ভার্সনে সাইন আউটের বোতাম নেই। বলো মুছলে শুধু এই ফোনে থাকা জিনিস মুছে যায় (উপরে দেখুন); অ্যাকাউন্টের হিসাব ফায়ারবেসে থেকে যায়। আগে ব্যাকআপ নিন।';
+      'বলো মুছলে শুধু এই ফোনে থাকা জিনিস মুছে যায় (উপরে দেখুন); অ্যাকাউন্টের হিসাব ফায়ারবেসে থেকে যায়। \"অ্যাপ ও অ্যাকাউন্ট\" থেকে সাইন আউট করা যায়, তবে এই ভার্সনে আবার সাইন ইন করা যায় না। আগে ব্যাকআপ নিন।';
 
   @override
   String get cardNotSaved => 'এখনো সেভ হয়নি। আগে দেখে নিন।';
@@ -2820,4 +2820,93 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get notifyHideBody =>
       'রিমাইন্ডার বাজবে, কিন্তু শুধু \"দেখতে বলো খুলুন\" দেখাবে।';
+
+  @override
+  String get accountType => 'ধরন';
+
+  @override
+  String get accountTypeGuest => 'অতিথি (অ্যাকাউন্ট নেই)';
+
+  @override
+  String get accountTypeEmail => 'ইমেইল অ্যাকাউন্ট';
+
+  @override
+  String get accountStatus => 'অবস্থা';
+
+  @override
+  String get accountStatusIn => 'সাইন ইন করা আছে';
+
+  @override
+  String get accountStatusGuest => 'সাইন আউট বা অনলাইনে মোছার মতো কিছু নেই';
+
+  @override
+  String get accountWhere =>
+      'রিমাইন্ডার, কাজ, খরচ আর ধার আপনার অ্যাকাউন্টে (ফায়ারবেস) থাকে। নোট, আয়, ধার শোধের ইতিহাস, বাজেট আর সঞ্চয় শুধু এই ফোনে; ব্যাকআপ ফাইলে এগুলোই থাকে।';
+
+  @override
+  String get accountUnderstood => 'ঠিক আছে';
+
+  @override
+  String get accountLost =>
+      'আপনি আর অ্যাকাউন্টে সাইন ইন নেই, তাই বলো এই ফোনের অতিথি হিসাব দেখাচ্ছে। কিছুই মোছা হয়নি: অ্যাকাউন্টের হিসাব ফায়ারবেসেই আছে। এই ভার্সনে এখনো আবার সাইন ইন করা যায় না।';
+
+  @override
+  String get accountDeleteTitle => 'অ্যাকাউন্ট মুছে ফেলা';
+
+  @override
+  String get accountDeleteNotYet =>
+      'বলো এখনো অ্যাকাউন্ট মুছতে পারে না। কিছু যেন থেকে না যায়, সেজন্য কাজটা সার্ভারকে করতে হয়, আর সেই অংশ এখনো চালু নেই। সাইন আউট করলে বা বলো মুছে ফেললে অ্যাকাউন্ট মোছে না।';
+
+  @override
+  String get accountDeleteCloud =>
+      'চালু হলে ফায়ারবেসে থাকা আপনার রিমাইন্ডার, কাজ, খরচ, ধার আর অ্যাকাউন্টটা চিরতরে মুছে যাবে। তখন ইন্টারনেট লাগবে।';
+
+  @override
+  String get accountDeletePhone =>
+      'নোট, আয়, বাজেট, সঞ্চয়, আপনার নাম আর বলো যা মনে রাখে, সব এই ফোনে। বলোর ডেটা ক্লিয়ার করে বা অ্যাপ মুছে এগুলো এখনই সরাতে পারেন। তা আর ফেরানো যায় না।';
+
+  @override
+  String get signOut => 'সাইন আউট';
+
+  @override
+  String get signOutBusy => 'সাইন আউট হচ্ছে…';
+
+  @override
+  String get signOutTitle => 'অ্যাকাউন্ট থেকে সাইন আউট করবেন?';
+
+  @override
+  String get signOutNoReturn =>
+      'বলোর এই ভার্সনে সাইন ইন করার পাতা নেই। সাইন আউট করলে পরের কোনো আপডেটে সেটা না আসা পর্যন্ত অ্যাকাউন্ট আর খুলতে পারবেন না।';
+
+  @override
+  String get signOutCloud =>
+      'রিমাইন্ডার, কাজ, খরচ আর ধার অ্যাকাউন্টেই থাকবে, মুছবে না, কিন্তু এখানে আর দেখা যাবে না। এই ফোনে সেগুলোর অ্যালার্ম বন্ধ হবে।';
+
+  @override
+  String get signOutPhone =>
+      'এই অ্যাকাউন্টে করা নোট, আয়, বাজেট আর সঞ্চয় ফোনেই থাকবে, তবে সেগুলোও লুকানো থাকবে। আপনার নাম, সেটিংস আর বলো যা মনে রাখে তা দেখা যাবে।';
+
+  @override
+  String get signOutAgree => 'বুঝেছি, এই ভার্সনে আর সাইন ইন করতে পারব না';
+
+  @override
+  String get signOutBackupFirst => 'আগে ব্যাকআপ';
+
+  @override
+  String get signOutDone => 'সাইন আউট হয়েছে। কিছুই মোছা হয়নি।';
+
+  @override
+  String get signOutNoAccount => 'আপনি কোনো অ্যাকাউন্টে সাইন ইন নেই।';
+
+  @override
+  String get signOutLocked =>
+      'আগে আনলক করুন, তারপর সাইন আউট। আপনি এখনো সাইন ইন আছেন।';
+
+  @override
+  String get signOutUnsaved =>
+      'কিছু বদল হয়তো এখনো অ্যাকাউন্টে পৌঁছায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন। আপনি এখনো সাইন ইন আছেন।';
+
+  @override
+  String get signOutFailed =>
+      'সাইন আউট করা গেল না। আপনি এখনো সাইন ইন আছেন, কিছুই মোছা হয়নি।';
 }

@@ -31,6 +31,7 @@ const specialAccess = ['accessibility', 'notification_access', 'write_settings',
 class _PhoneAccessScreenState extends ConsumerState<PhoneAccessScreen> with WidgetsBindingObserver {
   Map<Object?, Object?> _status = const {};
   final _denied = <String>{};
+  final _opened = <String>{};
 
   @override
   void initState() {
@@ -121,6 +122,42 @@ class _PhoneAccessScreenState extends ConsumerState<PhoneAccessScreen> with Widg
                 icon: Icon(special || denied ? Icons.open_in_new_rounded : Icons.lock_open_rounded, size: 18),
                 label: Text(special || denied ? p.openSettings : p.allow),
                 onPressed: () => special ? _open(id) : (denied ? _open('app_details') : _ask(id)),
+              ),
+            ),
+          if (p.facts(id) case final f?) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: TextButton.icon(
+                key: ValueKey('details_$id'),
+                icon: Icon(_opened.contains(id) ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18),
+                label: Text(_opened.contains(id) ? p.hideDetails : p.details),
+                onPressed: () => setState(() => _opened.contains(id) ? _opened.remove(id) : _opened.add(id)),
+              ),
+            ),
+            if (_opened.contains(id))
+              Padding(
+                padding: const EdgeInsets.only(left: 36),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final (label, text) in [(p.factWhen, f.when), (p.factKept, f.kept), (p.factLeaves, f.leaves), (p.factWithout, f.without)])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.sm),
+                      child: Text.rich(
+                        TextSpan(children: [TextSpan(text: '$label: ', style: const TextStyle(fontWeight: FontWeight.w600)), TextSpan(text: text)]),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ),
+                ]),
+              ),
+          ],
+          // Taking it back is as easy to find as giving it.
+          if (on && (special ? specialAccess : runtimeAccess).contains(id))
+            Padding(
+              padding: const EdgeInsets.only(left: 28),
+              child: TextButton.icon(
+                key: ValueKey('turnOff_$id'),
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                label: Text(p.turnOff),
+                onPressed: () => _open(special ? id : 'app_details'),
               ),
             ),
         ]),

@@ -10,7 +10,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 
 | Status | |
 |---|---|
-| Stage | v1.9.4 in development, not released ([docs/39](docs/39-bolo-v1.9.2-upgrade-report.md)); working roadmap: [docs/33](docs/33-bolo-ecosystem-development-roadmap.md) |
+| Stage | v1.9.5 in development, not released (public: v1.9.0). Readiness: [docs/45](docs/45-bolo-v1.9.5-release-readiness.md); working roadmap: [docs/33](docs/33-bolo-ecosystem-development-roadmap.md) |
 | Platforms | Android (Flutter) |
 | Backend | Firebase (`bolo-bd`, region `asia-south1`): Auth, Firestore, Cloud Functions |
 | AI | None connected: requests are understood on the phone. The Cloud Function for Claude is written but not deployed |
@@ -27,6 +27,7 @@ Speak naturally in Bangla, English, or a mix. Bolo turns the sentence into a rem
 - 📱 **Phone access, with your permission (v1.4.0):** "ami ekhon kothay achi", "amar location share koro", "aaj calendar e ki ache", "ke call dicchilo" / "call back koro", "notification gula pore shonao", "shesh sms ta poro", **money SMS** (bKash/Nagad/Rocket/bank SMS become expense/income cards you confirm), **screen control** ("screenshot nao", "phone lock koro", "pichone jao", "scroll down", read the app in front, "tap on next"), "brightness komao". Everything is asked with Android's own screen first and listed in **You → Phone access**; it's read on the phone only when you ask, never uploaded; OTPs, banking apps and send/pay buttons are off-limits. **In the background:** hands-free keeps listening, comes back with one tap after a restart, optional transaction-SMS alerts, and an "Ask Bolo" quick-settings tile
 - 🚀 **New in v1.5.0:** **spending insights** ("taka kothay beshi jacche?", this month vs last month, month-end estimate), **conversions** ("৫ কাঠা কত বর্গফুট", "1 mon e koto kg", "১২৫০০ কথায় লেখো" for cheques), **routines** ("ঘুমাতে যাচ্ছি" → silent, dim, music paused; "class e dhukchi", "porte boshchi", "meeting sesh"), **several actions in one sentence** ("torch jalao tarpor volume barao"), **find my phone** ("amar phone kothay" rings loudly, even on silent), **type by voice** into any app ("ekhane likho ami aschi"; you press Send), and **backup & restore** to a file you keep (password optional)
 - 🔐 **New in v1.9.2:** an optional **app lock** with the phone's own fingerprint or PIN, a plain privacy page, named days and dates ("next monday", "৫ জানুয়ারি"), and honest results when an alarm can't be set
+- 🛡️ **New in v1.9.5:** backups that include everything kept on the phone, a restore that never deletes and says first what it replaces, details and an off switch for each permission, and sign-out for old accounts. Creating an account, signing in and deleting one are **not** possible yet ([docs/47](docs/47-bolo-account-lifecycle-security-design.md))
 - 💬 **Messages and email that ask first:** "আম্মুকে একটা মেসেজ দাও" → "কী লিখব?" → "WhatsApp-এ পাঠাব, নাকি SMS-এ?" → "ঠিক আছে?" Then WhatsApp or SMS opens with the text and, if you switched Screen control on, Bolo presses Send for the message you confirmed; otherwise, and for email, **you tap Send**. Bolo remembers who "Mom" is if you want (Settings → Memory). Money transfers, passwords and OTPs are always refused
 - 📅 **Calendar, 🧾 receipt scan:** a calendar intent and on-device text recognition (the photo is deleted right after)
 - 🧠 **Intent and field extraction** for reminders, tasks/deadlines, expenses, receivables/payables, settling, and summaries
@@ -87,6 +88,11 @@ The release key lives **outside git** (`app/android/key.properties` points to it
 | 39 | [v1.9.2 upgrade report](docs/39-bolo-v1.9.2-upgrade-report.md) |
 | 40 | [v1.9.2 security and privacy review](docs/40-bolo-v1.9.2-security-and-privacy-review.md) |
 | 41 | [v1.9.2 testing report and phone checklist](docs/41-bolo-v1.9.2-testing-report.md) |
+| 42–43 | Database encryption: [prototype](docs/42-database-encryption-prototype.md) and [migration proposal](docs/43-bolo-database-encryption-migration-proposal.md) (not in the app) |
+| 44 | [Sending messages: security audit](docs/44-bolo-message-action-security-audit.md) |
+| 45 | [v1.9.5 audit, permissions and release readiness](docs/45-bolo-v1.9.5-release-readiness.md) |
+| 46 | [v1.9.5 testing report and phone checklist](docs/46-bolo-v1.9.5-testing-report.md) |
+| 47 | [Accounts: sign-out, deletion, recovery](docs/47-bolo-account-lifecycle-security-design.md) |
 | ADR | [Architecture decision records (ADR-10+)](docs/adr/README.md) |
 
 ## Getting started (developers)

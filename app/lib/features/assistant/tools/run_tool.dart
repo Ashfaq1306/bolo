@@ -381,6 +381,10 @@ Future<bool?> listenYesNo(WidgetRef ref) async {
   return r;
 }
 
+/// A question without the phone number on its last line, for reading aloud.
+@visibleForTesting
+String withoutNumberLine(String question) => question.replaceFirst(RegExp(r'\n[+\d০-৯][\d০-৯\s()-]*$'), '');
+
 /// "…পাঠাব। ঠিক আছে?" with Yes/No buttons; also accepts a spoken answer.
 class VoiceConfirmSheet extends ConsumerStatefulWidget {
   const VoiceConfirmSheet({super.key, required this.question, required this.lang});
@@ -414,7 +418,7 @@ class _VoiceConfirmSheetState extends ConsumerState<VoiceConfirmSheet> {
 
   Future<void> _askByVoice() async {
     if (!ref.read(voiceRepliesProvider)) return;
-    await ref.read(voiceReplyProvider).speak(widget.question, languageCode: widget.lang);
+    await ref.read(voiceReplyProvider).speak(withoutNumberLine(widget.question), languageCode: widget.lang);
     if (_closed) return;
     setState(() => _listening = true);
     final answer = await listenYesNo(ref);

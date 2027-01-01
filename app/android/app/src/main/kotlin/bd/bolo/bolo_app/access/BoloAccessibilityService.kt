@@ -272,14 +272,18 @@ class BoloAccessibilityService : AccessibilityService() {
     }
 
     /** Everything visible in [root], or null when there is too much to be sure. */
-    private fun visibleNodes(root: AccessibilityNodeInfo, max: Int = 1500): List<AccessibilityNodeInfo>? {
-        val out = mutableListOf<AccessibilityNodeInfo>()
-        val queue = ArrayDeque<AccessibilityNodeInfo>().apply { add(root) }
+    private fun visibleNodes(root: AccessibilityNodeInfo, max: Int = 1500): List<Pair<AccessibilityNodeInfo, Boolean>>? {
+        val out = mutableListOf<Pair<AccessibilityNodeInfo, Boolean>>()
+        // The second value: inside a list (something above it scrolls).
+        val queue = ArrayDeque<Pair<AccessibilityNodeInfo, Boolean>>().apply { add(root to false) }
         while (queue.isNotEmpty()) {
             if (out.size >= max) return null
-            val n = queue.removeFirst()
-            if (n.isVisibleToUser && !n.isPassword) out += n
-            for (i in 0 until n.childCount) n.getChild(i)?.let(queue::add)
+            val (n, inList) = queue.removeFirst()
+            if (n.isVisibleToUser && !n.isPassword) out += n to inList
+            // Text boxes scroll too, but they are not lists.
+            // A short list doesn't scroll yet but still says that it is one.
+            val below = inList || (!n.isEditable && (n.isScrollable || n.collectionInfo != null))
+            for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it to below) }
         }
         return out
     }
@@ -290,9 +294,9 @@ class BoloAccessibilityService : AccessibilityService() {
     /**
      * Presses Send in [pkg] for the message Bolo just put there, after the
      * user confirmed [message] and the receiver. Waits for the chat to open;
-     * presses at most once. [done] gets "sent" only when the box was emptied
-     * afterwards, "unsure" when it was pressed but that can't be seen, and
-     * otherwise why nothing was pressed. The screen is looked at only for
+     * presses at most once. [done] gets "sent" only when the message is then
+     * seen in that chat ([SendRules.visiblySent]), "unsure" when Send was
+     * pressed but that can't be seen, and otherwise why nothing was pressed. The screen is looked at only for
      * this and nothing of it is kept.
      */
     fun pressSend(pkg: String, message: String, name: String, number: String, done: (String) -> Unit) {
@@ -311,16 +315,16 @@ class BoloAccessibilityService : AccessibilityService() {
             val root = rootInActiveWindow ?: return null
             if (root.packageName?.toString() != pkg) return null
             val nodes = visibleNodes(root) ?: return null
-            return nodes to nodes.map {
-                SendRules.Seen(it.viewIdResourceName, it.text?.toString(), it.contentDescription?.toString(), it.isEditable)
+            return nodes.map { it.first } to nodes.map { (n, inList) ->
+                SendRules.Seen(n.viewIdResourceName, n.text?.toString(), n.contentDescription?.toString(), n.isEditable, inList)
             }
         }
-        fun after(left: Int) {
+        fun after(left: Int, before: Int) {
             val seen = runCatching { look() }.getOrNull()?.second
             when {
-                seen != null && seen.any { it.editable } && SendRules.box(seen, message) == null -> finish("sent")
+                seen != null && SendRules.visiblySent(seen, message, name, number, before) -> finish("sent")
                 left <= 0 -> finish("unsure")
-                else -> main.postDelayed({ after(left - 1) }, 250)
+                else -> main.postDelayed({ after(left - 1, before) }, 250)
             }
         }
         fun attempt() {
@@ -347,8 +351,18 @@ class BoloAccessibilityService : AccessibilityService() {
                 hops++
             }
             if (target == null || !target.isClickable || !target.isEnabled) return finish("no_button")
+            // The button itself or its small wrapper, never a whole bar that
+            // happens to be clickable and holds more than Send.
+            if (hops > 0 && labelsUnder(
+                    target,
+                    children = { n -> (0 until n.childCount).map { n.getChild(it) } },
+                    labelsOf = { n -> listOf(n.text?.toString()) },
+                    maxNodes = 6,
+                ) == null
+            ) return finish("no_button")
+            val before = SendRules.bubbles(found.second, message)
             if (!target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return finish("no_button")
-            main.postDelayed({ after(12) }, 250)
+            main.postDelayed({ after(12, before) }, 250)
         }
         main.postDelayed({ attempt() }, 500)
     }
