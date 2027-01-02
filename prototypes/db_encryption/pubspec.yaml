@@ -9,8 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  bolo_app:
-    path: ../../app
   crypto: ^3.0.7
   drift: ^2.35.4
   path: ^1.9.0
@@ -19,6 +17,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Only the tests compare with Bolo's own code. Not a real dependency, so the
+  # phone test app (../encryption_test_app) contains nothing of Bolo.
+  bolo_app:
+    path: ../../app
 
 # The only switch: SQLite with encryption instead of plain SQLite.
 hooks:
