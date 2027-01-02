@@ -220,6 +220,10 @@ class CaptureController extends Notifier<CaptureState> {
   /// The source of the last command: voice conversations continue by voice.
   RecordSource lastSource = RecordSource.text;
 
+  /// The user is talking, not typing. Only then may Bolo open the microphone
+  /// for an answer: after a typed request it stays closed (v1.9.6).
+  bool get spoken => lastSource == RecordSource.voice;
+
   final _followUps = FollowUpBudget();
 
   /// After Bolo answered by voice: may it listen again by itself? Bounded

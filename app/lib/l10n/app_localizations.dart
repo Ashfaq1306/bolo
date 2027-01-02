@@ -5087,7 +5087,7 @@ abstract class AppLocalizations {
   /// No description provided for @privLeavingAccount.
   ///
   /// In en, this message translates to:
-  /// **'Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. You can sign out under App and account, but this version can\'t sign in again. Make a backup first.'**
+  /// **'Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. This version can\'t sign you in again afterwards. Make a backup first.'**
   String get privLeavingAccount;
 
   /// No description provided for @cardNotSaved.

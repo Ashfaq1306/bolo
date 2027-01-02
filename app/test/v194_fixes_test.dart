@@ -186,6 +186,15 @@ void main() {
       expect((await send('needs_access')).$1.message, contains('Screen control'));
       expect((await send('other_chat')).$1.message, contains('Tap Send'));
     });
+    test('the user pressed Send first: not "ready to send", and not "I pressed" (v1.9.6)', () async {
+      final (r, b) = await send('already_sent');
+      expect(r.message, 'Your message to Rahim Bhai is already in the WhatsApp chat. I didn\'t press Send.');
+      expect(r.message, isNot(contains('deliver')));
+      expect(b.calls.where((c) => c.startsWith('pressSend')), hasLength(1));
+      final gone = (await send('no_text')).$1;
+      expect(gone.message, allOf(contains('check there'), isNot(contains('is ready')), isNot(contains('Tap Send'))));
+      expect(gone.verified, isFalse);
+    });
   });
 
   test('yes and no are whole words', () {

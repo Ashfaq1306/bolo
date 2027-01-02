@@ -1,5 +1,16 @@
 # Progress
 
+## Unreleased: v1.9.6 validation (2027-01-02) — emulator only, no phone
+
+No features. Version number unchanged. Report: [docs/48](docs/48-bolo-v1.9.6-validation-report.md). **Not ready to release:** the phone matrix ([docs/49](docs/49-bolo-v1.9.6-phone-test-matrix.md)) is still to be run.
+
+- **Fixed:** Send in Google Messages on slow phones; honest words when the user presses Send first; the backup password and name dialogs broke while closing; the unstable voice test (the test was wrong, not the app).
+- **Tried in separate test apps or emulators:** encryption with the Android Keystore, account deletion, Firestore's offline copy (stays readable after sign-out).
+- **Founder's decisions, done:** sign-out is hidden until sign-in exists; after a typed request the microphone stays closed for Bolo's questions.
+- **Proposed, not done:** clear the offline copy, a separate Google Play build ([docs/50](docs/50-bolo-google-play-assessment.md)).
+
+**Checks:** analyze clean; `flutter test` **1045** passed at default load; Kotlin 68, 0 failed (3 skipped); `functions/` 29; rules 11; held-out sets as before; debug APK builds.
+
 ## Unreleased: v1.9.5 "Safe, honest, yours" (2027-01-01) — not tried on a phone
 
 Version `1.9.5+19`. An audit of accounts, backups, messages and permissions, and fixes for what it found ([docs/45](docs/45-bolo-v1.9.5-release-readiness.md)).

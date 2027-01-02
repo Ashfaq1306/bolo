@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/widgets/bolo_widgets.dart';
+import '../../core/widgets/with_text_controllers.dart';
 import '../../core/theme.dart';
 import '../../core/bangla_digits.dart';
 import '../../core/dhaka_time.dart';
@@ -60,13 +61,13 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   }
 
   /// Asks for a password (twice when [confirm]). Null = cancelled; '' = no password.
-  Future<String?> _askPassword({required bool confirm}) async {
-    final a = TextEditingController(), b = TextEditingController();
+  Future<String?> _askPassword({required bool confirm}) {
     String? problem;
-    final result = await showDialog<String>(
+    return showDialog<String>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setD) => AlertDialog(
+      builder: (_) => WithTextControllers(
+        texts: const ['', ''],
+        builder: (ctx, setD, fields) => AlertDialog(
           title: Text(confirm ? t('পাসওয়ার্ড দিয়ে সুরক্ষা', 'Protect with a password') : t('ব্যাকআপের পাসওয়ার্ড', 'Backup password')),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -77,7 +78,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('backupPassword'),
-                controller: a,
+                controller: fields[0],
                 obscureText: true,
                 autofocus: true,
                 enableSuggestions: false,
@@ -87,7 +88,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               if (confirm)
                 TextField(
                   key: const ValueKey('backupPassword2'),
-                  controller: b,
+                  controller: fields[1],
                   obscureText: true,
                   enableSuggestions: false,
                   autocorrect: false,
@@ -102,9 +103,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             FilledButton(
               key: const ValueKey('backupPasswordOk'),
               onPressed: () {
-                if (a.text.length < 6) return setD(() => problem = t('অন্তত ৬ অক্ষর দিন।', 'Use at least 6 characters.'));
-                if (confirm && a.text != b.text) return setD(() => problem = t('দুটো পাসওয়ার্ড মেলেনি।', 'The passwords don’t match.'));
-                Navigator.pop(ctx, a.text);
+                final password = fields[0].text;
+                if (password.length < 6) return setD(() => problem = t('অন্তত ৬ অক্ষর দিন।', 'Use at least 6 characters.'));
+                if (confirm && password != fields[1].text) return setD(() => problem = t('দুটো পাসওয়ার্ড মেলেনি।', 'The passwords don’t match.'));
+                Navigator.pop(ctx, password);
               },
               child: Text(t('ঠিক আছে', 'OK')),
             ),
@@ -112,9 +114,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ),
       ),
     );
-    a.dispose();
-    b.dispose();
-    return result;
   }
 
   Future<void> _backup() async {

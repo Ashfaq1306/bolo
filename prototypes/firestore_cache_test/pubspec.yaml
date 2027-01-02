@@ -1,0 +1,18 @@
+name: cachetest
+description: TEST APP (docs/48). What Firestore leaves on a phone after a sign-out. Talks only to the Firebase emulators, with a demo- project.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The same versions as the app.
+  cloud_firestore: ^7.2.0
+  firebase_auth: ^7.1.0
+  firebase_core: ^5.2.0
+
+flutter:
+  uses-material-design: true

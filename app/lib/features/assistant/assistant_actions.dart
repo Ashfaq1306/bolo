@@ -57,7 +57,10 @@ bool _isNumber(String s) => RegExp(r'^\+?[\d\s-]{6,}$').hasMatch(s.trim());
 
 /// Bottom sheet: find who to call, confirm (tap, or say "yes"), then call.
 class CallSheet extends ConsumerStatefulWidget {
-  const CallSheet({super.key, required this.person});
+  const CallSheet({super.key, required this.person, this.listen = false});
+
+  /// Open the microphone for "yes"/"no": only after a spoken request.
+  final bool listen;
   final String person;
   @override
   ConsumerState<CallSheet> createState() => _CallSheetState();
@@ -77,7 +80,10 @@ class _CallSheetState extends ConsumerState<CallSheet> {
   void initState() {
     super.initState();
     _speech; // resolve while mounted
-    _search();
+    // Not in here: a number is asked about at once, which needs the app's texts.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _search();
+    });
   }
 
   @override
@@ -143,6 +149,7 @@ class _CallSheetState extends ConsumerState<CallSheet> {
     final l = AppLocalizations.of(context);
     final lang = ref.read(localeProvider).languageCode;
     await ref.read(voiceReplyProvider).speak(l.callConfirmQuestion(c.name), languageCode: lang);
+    if (!widget.listen) return;
     // Don't ask for the microphone just to hear "yes": the buttons work too.
     if (!mounted || !await ref.read(deviceBridgeProvider).hasPermission('microphone')) return;
     if (!mounted) return;

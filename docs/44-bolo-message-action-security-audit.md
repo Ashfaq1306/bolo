@@ -1,6 +1,6 @@
 # 44. Sending messages: security audit (v1.9.5)
 
-Covers the v1.9.4 feature where Bolo presses Send for a WhatsApp message or SMS. Done by reading the code and with unit tests. **Never tried on a phone with real WhatsApp or SMS apps.**
+Covers the v1.9.4 feature where Bolo presses Send for a WhatsApp message or SMS. Done by reading the code and with unit tests. **v1.9.6 (2027-01-02): SMS works on an emulator with Google Messages, after four fixes (§ 44.7). WhatsApp and every real phone: still not tested.**
 
 ## 44.1 The path
 
@@ -9,7 +9,7 @@ Covers the v1.9.4 feature where Bolo presses Send for a WhatsApp message or SMS.
 | Who | `pickContact` | Remembered person, exact number, one match, or the user chooses |
 | Ask | `VoiceConfirmSheet` | Whole message, name, app and (new) number; tap or a clear "yes" |
 | Open | `composeWhatsapp` / `composeSms` | The chat is opened **by number**, not by name |
-| Look | `SendRules.kt` | The right app in front, exactly these words in the box, this chat's title, one Send button, twice in a row |
+| Look | `SendRules.kt` | The right app in front, exactly these words in the box, this chat's title, one Send button, twice in a row, and the words once more right before the press |
 | Press | `BoloAccessibilityService.pressSend` | Once |
 | Report | `tool_executor.dart` | Only what was seen |
 
@@ -19,7 +19,7 @@ Covers the v1.9.4 feature where Bolo presses Send for a WhatsApp message or SMS.
 |---|---|
 | Is the confirmation bound to the message? | Yes. The same values are shown, opened and checked on screen; nothing is stored in between |
 | Can the recipient change afterwards? | Not in Bolo. On screen, another chat is refused |
-| Can an old "yes" be used again? | No. It is the answer to one open question and lives for one call. Looking for Send stops after 9 s |
+| Can an old "yes" be used again? | No. It is the answer to one open question and lives for one call. Looking for Send stops after 9 s, or 15 s when the button was already found |
 | Can one approval send another message? | No: other words in the box are refused |
 | Can a retry send twice? | Bolo never presses twice or retries. The same request within 4 s is refused; later it asks again |
 | Wrong button? | "Send money", "Send payment" and two Send buttons are refused |
@@ -47,17 +47,39 @@ The new rules are stricter, so Bolo may more often leave Send to the user. That 
 | Prepared, not pressed | "The message is ready in WhatsApp. Tap Send there." |
 | Pressed and seen in the chat | "I pressed Send. Your message to … is now in the WhatsApp chat." |
 | Pressed, not seen | "I pressed Send …, but couldn't see whether it went. Please check there." |
+| The user pressed first (v1.9.6) | "Your message to … is already in the SMS chat. I didn't press Send." |
+| The words are no longer in the box (v1.9.6) | "I didn't press Send, and I can't see the message waiting …. Please check there whether it went before sending it again." |
 | Not opened | "That didn't work" |
 | Delivered, read | Never said: WhatsApp and SMS apps don't tell other apps |
 
 ## 44.5 Remaining risks
 
-- If the user taps Send themselves while Bolo is still looking, Bolo says the message is ready although it has gone. Nothing is sent twice by Bolo.
+- Between the last look and the press there is still a moment in which the screen can change.
 - "Yes" can be spoken by anyone near the unlocked phone.
 - Two chats with the same title can't be told apart on screen; opening by number protects here.
-- The screen rules are known from WhatsApp's and Google Messages' names, not from tests on phones.
+- The screen rules are known from WhatsApp's and Google Messages' names, not from tests on phones. Google Messages was checked on an emulator; other SMS apps were not.
 - Google Play may not allow this use of accessibility (docs/22 C1).
 
 ## 44.6 Unchanged limits
 
 No OTP, password, card or PIN text; no money transfers; no banking apps; no pay, buy, confirm or delete buttons.
+
+## 44.7 v1.9.6: tried with a real SMS app, on an emulator
+
+Android 15, offline, Google Messages, a made-up contact and number. Nothing could leave the computer.
+
+| Found | Fix |
+|---|---|
+| Bolo usually didn't press Send. Each look took 1 to 5 s there, and two in a row were needed within 9 s | 6 s more, only once the button was found |
+| It gave "no text" as the reason although the text was there | The last look counts |
+| After pressing it said "couldn't see whether it went", although the message was in the chat. Google Messages describes its rows in its own way | That form is recognised, and its title field too |
+| If the user pressed Send first, Bolo said the message was ready | Two new answers, § 44.4 |
+
+| Tried after the fixes | Result |
+|---|---|
+| Bolo sends | Pressed once, one SMS, "now in the SMS chat" |
+| The user presses first | "already in the SMS chat", one SMS |
+| The user deletes the text | "check there", no SMS |
+| The user leaves the chat | "check there", no SMS |
+
+For the last three, Bolo was made to wait longer in a throwaway build. Delivery is still never claimed.

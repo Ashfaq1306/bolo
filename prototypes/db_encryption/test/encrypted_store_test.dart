@@ -361,7 +361,9 @@ void main() {
       final db = _bolo(s);
       final service = BackupService(db, ownerScope: 'device:test');
       final r = await service.restore(service.decode(BackupService.encode(backup))!);
-      expect(r.added, 40 * BackupService.tables.length);
+      // Since v1.9.5 a restore leaves out deleted records: 6 of the 40 in
+      // each table are marked deleted (every 7th, see test_copies.dart).
+      expect(r.added, 34 * BackupService.tables.length);
       await db.close();
       d.deleteSync(recursive: true);
     }

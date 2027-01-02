@@ -34,12 +34,12 @@ packages:
     source: hosted
     version: "2.13.1"
   bolo_app:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       path: "../../app"
       relative: true
     source: path
-    version: "1.9.3+17"
+    version: "1.9.5+19"
   boolean_selector:
     dependency: transitive
     description:

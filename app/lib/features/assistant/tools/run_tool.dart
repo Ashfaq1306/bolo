@@ -112,8 +112,9 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   if (missing != null) {
     capture.ask(call, missing, attempts: retry ? 1 : 0);
     if (!await speak('${retry ? say.askAgain : ''}${say.ask(call.id, missing)}')) return;
-    // Answer by voice right away (or tap "type" and write it).
-    if (context.mounted && ref.read(captureControllerProvider).pending != null) {
+    // Answer by voice right away. After a typed request the question waits on
+    // the screen for a typed answer.
+    if (capture.spoken && context.mounted && ref.read(captureControllerProvider).pending != null) {
       await capture.toggleListening();
     }
     return;
@@ -134,7 +135,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   }
   if (!context.mounted) return;
 
-  final result = await ref.read(workingProvider.notifier).during(() => executor.run(call, FlutterToolUi(context, ref)));
+  final result = await ref.read(workingProvider.notifier).during(() => executor.run(call, FlutterToolUi(context, ref, spoken: capture.spoken)));
   mood.flash(switch (result.status) {
     ToolStatus.done || ToolStatus.handedOff => FaceExpression.success,
     ToolStatus.cancelled => FaceExpression.idle,
@@ -156,7 +157,7 @@ Future<void> runTool(BuildContext context, WidgetRef ref, ToolCall proposed) asy
   if (context.mounted &&
       stayed &&
       !goodbye &&
-      capture.lastSource == RecordSource.voice &&
+      capture.spoken &&
       ref.read(voiceRepliesProvider) &&
       capture.allowFollowUp(unclear: unclear)) {
     await capture.toggleListening(followUp: true);
@@ -172,9 +173,12 @@ String? pendingQuestionText(CaptureState s) {
 }
 
 class FlutterToolUi implements ToolUi {
-  FlutterToolUi(this.context, this.ref);
+  FlutterToolUi(this.context, this.ref, {this.spoken = false});
   final BuildContext context;
   final WidgetRef ref;
+
+  /// The request was spoken, so its questions may be answered by voice too.
+  final bool spoken;
 
   @override
   Future<bool> confirm(String question, {required String lang}) async {
@@ -183,7 +187,7 @@ class FlutterToolUi implements ToolUi {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => VoiceConfirmSheet(question: question, lang: lang),
+      builder: (_) => VoiceConfirmSheet(question: question, lang: lang, listen: spoken),
     );
     return ok ?? false;
   }
@@ -196,7 +200,7 @@ class FlutterToolUi implements ToolUi {
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      builder: (_) => CallSheet(person: person),
+      builder: (_) => CallSheet(person: person, listen: spoken),
     );
     return r ?? CallResult.cancelled;
   }
@@ -385,11 +389,15 @@ Future<bool?> listenYesNo(WidgetRef ref) async {
 @visibleForTesting
 String withoutNumberLine(String question) => question.replaceFirst(RegExp(r'\n[+\d০-৯][\d০-৯\s()-]*$'), '');
 
-/// "…পাঠাব। ঠিক আছে?" with Yes/No buttons; also accepts a spoken answer.
+/// "…পাঠাব। ঠিক আছে?" with Yes/No buttons; accepts a spoken answer too when
+/// [listen] is set.
 class VoiceConfirmSheet extends ConsumerStatefulWidget {
-  const VoiceConfirmSheet({super.key, required this.question, required this.lang});
+  const VoiceConfirmSheet({super.key, required this.question, required this.lang, this.listen = false});
   final String question;
   final String lang;
+
+  /// Open the microphone for the answer: only after a spoken request.
+  final bool listen;
   @override
   ConsumerState<VoiceConfirmSheet> createState() => _VoiceConfirmSheetState();
 }
@@ -419,7 +427,7 @@ class _VoiceConfirmSheetState extends ConsumerState<VoiceConfirmSheet> {
   Future<void> _askByVoice() async {
     if (!ref.read(voiceRepliesProvider)) return;
     await ref.read(voiceReplyProvider).speak(withoutNumberLine(widget.question), languageCode: widget.lang);
-    if (_closed) return;
+    if (_closed || !widget.listen) return;
     setState(() => _listening = true);
     final answer = await listenYesNo(ref);
     if (_closed || !mounted) return;

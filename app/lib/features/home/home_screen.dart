@@ -145,7 +145,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (ref.read(voiceRepliesProvider) && await ref.read(voiceReplyProvider).speak(text, languageCode: q.lang) == VoiceOutcome.interrupted) return;
     if (!mounted) return;
     final c = ref.read(captureControllerProvider);
-    if (c.recordQuestion != null && c.phase == CapturePhase.idle) {
+    if (c.recordQuestion != null && c.phase == CapturePhase.idle && ref.read(captureControllerProvider.notifier).spoken) {
       await ref.read(captureControllerProvider.notifier).toggleListening();
     }
   }

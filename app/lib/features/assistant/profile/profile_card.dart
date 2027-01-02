@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets/bolo_widgets.dart';
 import '../../../core/widgets/bolo_card.dart';
+import '../../../core/widgets/with_text_controllers.dart';
 import '../../../l10n/app_localizations.dart';
 import '../online/weather.dart';
 import 'user_profile.dart';
@@ -70,15 +71,15 @@ class ProfileCard extends ConsumerWidget {
 
   Future<void> _editName(BuildContext context, UserProfileStore store, String? current) async {
     final l = AppLocalizations.of(context);
-    final controller = TextEditingController(text: current ?? '');
     String? error;
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
+      builder: (_) => WithTextControllers(
+        texts: [current ?? ''],
+        builder: (ctx, setState, fields) => AlertDialog(
           title: Text(l.profileNameEdit),
           content: TextField(
-            controller: controller,
+            controller: fields.single,
             autofocus: true,
             maxLength: 30,
             decoration: InputDecoration(errorText: error),
@@ -87,7 +88,7 @@ class ProfileCard extends ConsumerWidget {
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
             FilledButton(
               onPressed: () {
-                final clean = normalizeUserName(controller.text);
+                final clean = normalizeUserName(fields.single.text);
                 if (clean == null) {
                   setState(() => error = l.profileNameInvalid);
                   return;
@@ -100,7 +101,6 @@ class ProfileCard extends ConsumerWidget {
         ),
       ),
     );
-    controller.dispose();
     if (name != null) await store.setUserName(name);
   }
 }

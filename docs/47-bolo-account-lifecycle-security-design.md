@@ -14,7 +14,9 @@ Nobody can create one or sign in with the current app. Three kinds of user exist
 
 How many old accounts exist was not checked: that means looking at production.
 
-## 47.2 Sign-out: implemented, not tried on a phone
+## 47.2 Sign-out: implemented, hidden since v1.9.6
+
+**The button is not shown** (A1). What follows is how it works when switched on.
 
 You → App and account. Code: `features/auth/account_session.dart`, `features/settings/account_card.dart`.
 
@@ -30,7 +32,7 @@ You → App and account. Code: `features/auth/account_session.dart`, `features/s
 
 ⚠️ **There is no way back in this version.** The project's rule (docs/13, ADR-11) keeps sign-in out until the guest migration is finished. Founder decision A1 below.
 
-**Left on the phone:** Firestore's own offline copy of the account (private storage, no screen shows it); the name, settings and people Bolo remembers, which belong to the phone.
+**Left on the phone** (tested in v1.9.6, docs/48 § 48.6)**:** Firestore's own offline copy of the account (private storage, no screen shows it); the name, settings and people Bolo remembers, which belong to the phone.
 
 ## 47.3 An account that disappears by itself
 
@@ -59,6 +61,11 @@ The app says plainly that it can't do this yet. Why the phone must not do it alo
 
 Google Play also asks for a web page where deletion can be requested.
 
+**Prototype (v1.9.6), emulator only:** `prototypes/account_deletion/`, 20 tests against the Firebase emulators with a `demo-` project. It is the deletion logic, **not a service**: no callable wrapper, App Check, app screen, scheduled job or web page. It changes the design in two places:
+
+- **The marker must keep the uid until everything is finished.** With only a hash the daily job can't continue a stopped deletion. Afterwards only the hash stays.
+- **A second sweep at least 65 minutes later is needed.** An old login token stays valid for up to an hour, and the present rules let another phone write again after the deletion.
+
 ## 47.5 Recovery
 
 | Situation | Now | Later 🔑 |
@@ -73,8 +80,8 @@ Google Play also asks for a web page where deletion can be requested.
 
 | # | Question | Recommendation |
 |---|---|---|
-| A1 | Ship sign-out before sign-in exists? | Yes, with the tick, if you accept that an old account is unreachable until then. Otherwise hide the button |
-| A2 | Build `deleteMyAccount` and test it in the emulator, without deploying? | Yes |
+| A1 | Ship sign-out before sign-in exists? | **Decided 2027-01-02: hidden** until sign-in exists (`signOutOffered`, docs/48 § 48.5) |
+| A2 | Build `deleteMyAccount` and test it in the emulator, without deploying? | Logic done in v1.9.6; the service around it is not |
 | A3 | Deploy it (needs Blaze)? | With registered sync |
 | A4 | Early guests' old Firestore copies | Decide a date after the migration is finished (docs/13) |
-| A5 | Clear Firestore's offline copy on sign-out? | Yes, after a test on a phone |
+| A5 | Clear Firestore's offline copy on sign-out? | Yes, at the next start and only if everything was saved first (docs/48 § 48.6) |

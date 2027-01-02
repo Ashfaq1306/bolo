@@ -72,4 +72,37 @@ class SendRulesTest {
         assertFalse("only the same message from earlier", sent(title, bubble, empty, before = 1))
         assertTrue(sent(title, bubble, bubble, empty, before = 1))
     }
+
+    // ---- v1.9.6 ----
+
+    @Test fun theUserPressedSendFirst() {
+        fun seen(vararg n: Seen, before: Int? = 0) = SendRules.withoutBolo(n.toList(), msg, "Rahim Bhai", "8801712345678", before)
+        assertEquals("already_sent", seen(title, bubble, empty))
+        assertEquals("already_sent", seen(title, bubble, bubble, empty, before = 1))
+        assertNull("still waiting in the box", seen(title, entry, send))
+        assertNull("deleted, not sent", seen(title, empty))
+        assertNull("only the same message from earlier", seen(title, bubble, empty, before = 1))
+        assertNull("another chat was opened", seen(title.copy(text = "Karim"), bubble, empty))
+        assertNull("never seen in the box: can't tell old from new", seen(title, bubble, empty, before = null))
+    }
+
+    /** As Google Messages really shows a short chat (Android 15 emulator, v1.9.6). */
+    @Test fun googleMessages() {
+        val g = "com.google.android.apps.messaging:id"
+        val top = Seen("$g/conversation_title", "Testperson", "Testperson")
+        val banner = Seen("$g/tombstone_message", "Texting with Testperson (SMS/MMS)", null, inList = true)
+        val button = Seen("$g/send_message_button_icon", null, "Send SMS")
+        val waiting = listOf(top, banner, Seen("$g/compose_message_text", "hello two", null, editable = true), button)
+        assertEquals(2, SendRules.box(waiting, "hello two"))
+        assertEquals(3, SendRules.sendButton(waiting))
+        assertTrue(SendRules.rightChat(waiting, "Testperson", "5551234567"))
+        assertFalse("a name elsewhere on the screen", SendRules.rightChat(waiting + Seen(null, "Karim", null), "Karim", "5550000000"))
+        val gone = listOf(
+            top, banner, Seen("$g/message_content", null, "You said  hello two  ., Now, SMS", inList = true),
+            Seen("$g/compose_message_text", "Text message", null, editable = true),
+        )
+        assertTrue(SendRules.visiblySent(gone, "hello two", "Testperson", "5551234567", 0))
+        assertFalse("only earlier", SendRules.visiblySent(gone, "hello two", "Testperson", "5551234567", 1))
+        assertEquals("a part of a message is not the message", 0, SendRules.bubbles(gone, "hello"))
+    }
 }

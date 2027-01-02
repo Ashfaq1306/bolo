@@ -1313,7 +1313,7 @@
   "privBackupOpen": "Open backup",
   "privLeaving": "If you uninstall Bolo or change phones",
   "privLeavingGuest": "You have no account here, so there is nothing to sign out of. Uninstalling Bolo or clearing its data deletes your records for good. Make a backup first.",
-  "privLeavingAccount": "Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. You can sign out under App and account, but this version can't sign in again. Make a backup first.",
+  "privLeavingAccount": "Uninstalling removes what is only on this phone (see above); what is in your account stays in Firebase. This version can't sign you in again afterwards. Make a backup first.",
   "cardNotSaved": "Not saved yet. Check it first.",
   "notifyHidden": "Open Bolo to see it",
   "notifyHideTitle": "Hide text in notifications",

@@ -174,9 +174,19 @@ void main() {
       expect(prefs.getBool(LastOwner.lostKey), isNull);
     });
 
+    testWidgets('signing out is not offered while nobody can sign in again (v1.9.6)', (tester) async {
+      final (c, _, _) = await _account();
+      await tester.pumpWidget(_app(c, const Scaffold(body: SingleChildScrollView(child: AccountCard()))));
+      await tester.pumpAndSettle();
+      expect(find.text('someone@example.com'), findsOneWidget);
+      expect(find.byKey(const ValueKey('signOut')), findsNothing);
+      expect(find.byKey(const ValueKey('accountBackup')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aboutDeleting')), findsOneWidget);
+    });
+
     testWidgets('the card: consequences must be ticked before signing out', (tester) async {
       final (c, _, log) = await _account();
-      await tester.pumpWidget(_app(c, const Scaffold(body: SingleChildScrollView(child: AccountCard()))));
+      await tester.pumpWidget(_app(c, const Scaffold(body: SingleChildScrollView(child: AccountCard(canSignOut: true)))));
       await tester.pumpAndSettle();
       expect(find.text('someone@example.com'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('signOut')));
@@ -217,7 +227,7 @@ void main() {
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final (c, _, _) = await _account();
-        await tester.pumpWidget(_app(c, const Scaffold(body: SingleChildScrollView(child: AccountCard())), lang: lang));
+        await tester.pumpWidget(_app(c, const Scaffold(body: SingleChildScrollView(child: AccountCard(canSignOut: true))), lang: lang));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.byKey(const ValueKey('signOut')));
         await tester.tap(find.byKey(const ValueKey('signOut')));
