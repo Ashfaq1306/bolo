@@ -43,7 +43,7 @@ The app now has five areas: Home, Plan, Finance, Explore, You. Every capability 
 
 | Capability | How | Status |
 |---|---|---|
-| Sign out of an old account | You → App and account. Deletes nothing; no way to sign in again yet | ✅ Tested (fakes) · 📱 phone check pending |
+| Sign out of an old account | Hidden since v1.9.6 until sign-in exists; the code is tested | ⛔ Not offered |
 | Create an account, sign in, reset a password | docs/47 | ⏳ Not yet |
 | Delete an account | Explained in the app; needs a server function | ⏳ Not yet |
 | Backup of everything kept on the phone, accounts included | Written file is read back | ✅ Tested (unit + widget) · 📱 reading back pending |

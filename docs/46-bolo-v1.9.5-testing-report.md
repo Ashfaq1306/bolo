@@ -1,6 +1,6 @@
 # 46. Bolo v1.9.5: testing report
 
-2026-12-31 to 2027-01-01, on Linux with Flutter 3.47.7, Java 21 and Node. Uncommitted work on top of `a015d5a`.
+2026-12-31 to 2027-01-01, on Linux with Flutter 3.47.7, Java 21 and Node. Since committed and merged (`c79e2f4`). **Newer results: docs/48. Phone list: docs/49.**
 
 ## 46.1 Automated checks
 
@@ -18,7 +18,9 @@
 
 ## 46.2 One unstable test
 
-`voice_reply_test.dart`, "a newer reply replaces the one being spoken", failed in both full runs at default load. It passed alone three times and in the run with less load. After the v1.9.4 release commits were merged in, a second run with less load failed on this test only. The untouched v1.9.4 code fails the same way: 2 of 3 runs under load. The test waits a fixed 10 ms for speech to start, which looks like the cause. It was not changed.
+`voice_reply_test.dart`, "a newer reply replaces the one being spoken", failed in both full runs at default load. It passed alone three times and in the run with less load. After the v1.9.4 release commits were merged in, a second run with less load failed on this test only. The untouched v1.9.4 code fails the same way: 2 of 3 runs under load. The test waits a fixed 10 ms for speech to start, which looks like the cause. It was not changed then.
+
+**v1.9.6:** cause confirmed and repaired (docs/48 § 48.3).
 
 ## 46.3 New tests
 
@@ -37,7 +39,7 @@ Writing them found two real bugs in the new code, both fixed: sign-out could wai
 
 ## 46.4 On a phone: nothing was run
 
-No phone was connected and no emulator is installed. To do, with the result written next to each line:
+**Replaced by the matrix in docs/49.** Kept as written for v1.9.5; no phone was connected and no emulator was installed.
 
 | # | Do | Expect |
 |---|---|---|

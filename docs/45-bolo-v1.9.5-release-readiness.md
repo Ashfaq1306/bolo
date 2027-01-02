@@ -1,6 +1,6 @@
 # 45. Bolo v1.9.5: audit and release readiness
 
-2026-12-31 to 2027-01-01. Version `1.9.5+19`, on top of `a015d5a`. Not committed, not released.
+2026-12-31 to 2027-01-01. Version `1.9.5+19`, on top of `a015d5a`. Since committed and merged into `main`, not released. **Newer: docs/48.**
 
 **Verdict: not ready to release.** The code passes its automated checks, but nothing since v1.9.2 has written results from a real phone (v1.9.4 was checked on an emulator), and sending messages and sign-out have never run on one.
 
@@ -30,13 +30,14 @@
 | F8 | After an account change, alarms and the daily summary stayed with the previous owner | Medium | Fixed |
 | F9 | An account that ended by itself looked like lost data | Medium | Fixed: explained |
 | F10 | The permission page said nothing is uploaded; speech, weather and reply help do send something | Medium (honesty) | Fixed: details for each permission |
-| F11 | No sign-out | Medium | Built; see docs/47 for its limit |
+| F11 | No sign-out | Medium | Built; hidden in v1.9.6 until sign-in exists (docs/47) |
 | F12 | No account deletion | High for Google Play | Design only 🔑 |
 | F13 | Database not encrypted | Medium | Proposal only 🔑 (docs/43) |
 | F14 | No sign-in, so a lost session can't be recovered in the app | High for old accounts | Open 🔑 |
 | F15 | Cloud Functions don't require App Check | Low now (not deployed) | Before any deployment |
 | F16 | Backups don't include the name, remembered people, settings or inbox | Low | Now said on the screen |
 | F17 | A backup made while the phone's date was in the future always counts as newer | Low | Open |
+| F18 | The dialog for a backup password used its text fields after throwing them away; in a debug build the page turned red. Since v1.5 | Medium | Fixed in v1.9.6 |
 
 ## 45.3 Capabilities
 
@@ -73,8 +74,8 @@ All are optional and asked for when first used. **None was added.** To take one 
 
 | # | Item | State |
 |---|---|---|
-| 1 | Phone checklist (docs/46 § 46.4) on two phones, results written down | ❌ |
-| 2 | Decision A1, sign-out without sign-in (docs/47) | 🔑 |
+| 1 | Phone matrix (docs/49) on two phones, results written down | ❌ |
+| 2 | Decision A1, sign-out without sign-in (docs/47) | ✅ Hidden |
 | 3 | Signed release build, update over 1.9.4 with real records | ❌ |
 | 4 | Release notes and Remote Config notice | After approval |
 
@@ -86,7 +87,6 @@ All are optional and asked for when first used. **None was added.** To take one 
 - Restoring never deletes, and tells you first what will be replaced.
 - Messages: you see the number before you confirm, and Bolo says exactly what it saw.
 - You can see what every permission does, and turn it off.
-- Older accounts can sign out.
 
 ## 45.7 Next
 

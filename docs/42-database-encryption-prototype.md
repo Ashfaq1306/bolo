@@ -77,3 +77,30 @@ build/measure/bundle/bin/measure ../../app/test/fixtures/schema_v3.sql
 ```
 
 CI doesn't run it.
+
+## 42.7 The test app, on an emulator (v1.9.6, step E1)
+
+`prototypes/encryption_test_app/`: a separate app (`bd.bolo.enctest`), made-up records, no internet permission, no Firebase, no Bolo code. A random key is wrapped by an AES-GCM key in the Android Keystore.
+
+**Android 15 emulator only. Its Keystore is software; no real phone was used.**
+
+| Question | Result |
+|---|---|
+| Encrypting, decrypting | Every record the same; no readable text in the files |
+| Key made, wrapped, read back | Yes |
+| App restart, app update, phone restart | Records still there, 5 starts |
+| Keystore key lost, key file lost or damaged, another key, start of the database damaged | Locked, file kept, no new key made |
+| One byte damaged in the middle | ⚠️ The database **opens**; the error comes only when that part is read. Bolo would have to handle it |
+| Reinstall | Database and key are gone; a saved backup restores every record |
+| Backup after the key was lost | Every record back, under a new key |
+
+| Records | Change to encrypted | Open and read, before → after | 20 saves, before → after |
+|---|---|---|---|
+| 1,200 | 149 ms | 6.1 → 7.8 ms | 226 → 226 ms |
+| 12,000 | 827 ms | 40 → 62 ms | 208 → 232 ms |
+
+First key 70 to 145 ms, later about 10 ms.
+
+**Prototype tests again:** the first two tries showed one outdated expectation (v1.9.5 ignores deletions in backups; corrected) and a 5-minute time limit on a busy computer. Without that limit, all 32 pass: killed at 60 random moments, no record lost.
+
+**Not tested:** real phones and their Keystores, Android 7 to 14, battery loss, changing the key, Bolo's present schema 4. The phone rows are K1 to K5 in docs/49.

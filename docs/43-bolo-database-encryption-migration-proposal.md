@@ -88,4 +88,6 @@ The prototype's 32 tests passed on 2026-12-30 on Linux (docs/42; not run again f
 | E3 | New installs only | New users only |
 | E4 | Existing users, a small share first, with a stop switch | Their only copy |
 
+**v1.9.6: the E1 app exists and passes on an emulator; phones are missing (docs/42 § 42.7).**
+
 **Recommended now: E1 only.** Decide E3 and E4 on its results.
