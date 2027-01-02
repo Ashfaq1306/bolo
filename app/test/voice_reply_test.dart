@@ -131,6 +131,14 @@ void main() {
   DeviceVoiceReplyService service() => DeviceVoiceReplyService(startTimeout: const Duration(milliseconds: 60));
   Future<void> tick([int ms = 10]) => Future<void>.delayed(Duration(milliseconds: ms));
 
+  /// Until it really talks: 10 ms isn't enough on a busy computer. Gives up
+  /// after a while; the caller's expectation then fails.
+  Future<void> untilTalking(_Android a) async {
+    for (var i = 0; i < 200 && !a.talking; i++) {
+      await tick();
+    }
+  }
+
   group('speaking', () {
     test('the sound is asked for before a reply and given back however it ends', () async {
       final a = _Android()..install();
@@ -221,7 +229,7 @@ void main() {
       a.install();
       final v = service();
       final first = v.speak('old', languageCode: 'en');
-      await tick();
+      await untilTalking(a);
       expect(v.speaking.value, isTrue);
       final second = v.speak('new', languageCode: 'en');
       expect(await first, VoiceOutcome.interrupted);
@@ -234,7 +242,8 @@ void main() {
       a.install();
       final v = service();
       final r = v.speak('Hello', languageCode: 'en');
-      await tick();
+      await untilTalking(a);
+      expect(v.speaking.value, isTrue);
       await v.stop();
       expect(await r, VoiceOutcome.interrupted);
       expect(v.speaking.value, isFalse);
@@ -332,10 +341,7 @@ void main() {
     a.install();
     final v = service();
     final r = v.speak('secret 4512', languageCode: 'en');
-    // Until it really talks: 10 ms isn't enough on a busy computer.
-    for (var i = 0; i < 200 && !a.talking; i++) {
-      await tick();
-    }
+    await untilTalking(a);
     v.dispose();
     expect(await r, VoiceOutcome.interrupted);
     await tick();

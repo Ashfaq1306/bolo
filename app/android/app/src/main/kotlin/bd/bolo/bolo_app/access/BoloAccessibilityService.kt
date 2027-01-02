@@ -296,7 +296,9 @@ class BoloAccessibilityService : AccessibilityService() {
      * user confirmed [message] and the receiver. Waits for the chat to open;
      * presses at most once. [done] gets "sent" only when the message is then
      * seen in that chat ([SendRules.visiblySent]), "unsure" when Send was
-     * pressed but that can't be seen, and otherwise why nothing was pressed. The screen is looked at only for
+     * pressed but that can't be seen, "already_sent" when it went
+     * without Bolo (the user pressed Send) and is seen in the chat, and
+     * otherwise why nothing was pressed. The screen is looked at only for
      * this and nothing of it is kept.
      */
     fun pressSend(pkg: String, message: String, name: String, number: String, done: (String) -> Unit) {
@@ -307,6 +309,9 @@ class BoloAccessibilityService : AccessibilityService() {
         val start = SystemClock.uptimeMillis()
         var steady = 0
         var why = "not_ready"
+        // Equal messages in the chat while the words were still in the box;
+        // null until Bolo has seen them there, in the right chat.
+        var waiting: Int? = null
         fun finish(r: String) {
             sending = false
             done(r)
@@ -329,8 +334,18 @@ class BoloAccessibilityService : AccessibilityService() {
         }
         fun attempt() {
             if (AiSettings(this).stopped) return finish("stopped")
-            if (SystemClock.uptimeMillis() - start > 9000) return finish(why)
+            // On a slow phone one look can take seconds: when the last one was
+            // right, the second look it needs may come a little later.
+            if (SystemClock.uptimeMillis() - start > if (steady > 0) 15000 else 9000) return finish(why)
             val found = runCatching { look() }.getOrNull()
+            found?.second?.let { seen ->
+                if (SendRules.box(seen, message) != null && SendRules.rightChat(seen, name, number)) {
+                    // The most ever seen: the chat may still be loading.
+                    waiting = maxOf(waiting ?: 0, SendRules.bubbles(seen, message))
+                } else {
+                    SendRules.withoutBolo(seen, message, name, number, waiting)?.let { return finish(it) }
+                }
+            }
             val button = found?.second?.let { seen ->
                 when {
                     SendRules.box(seen, message) == null -> null.also { why = "no_text" }
@@ -340,6 +355,7 @@ class BoloAccessibilityService : AccessibilityService() {
             }
             // Twice in a row, so an older chat still sliding away isn't used.
             steady = if (button == null) 0 else steady + 1
+            if (button != null) why = "not_ready" // no longer what an earlier look saw
             if (button == null || steady < 2) {
                 main.postDelayed({ attempt() }, 250)
                 return
@@ -360,7 +376,14 @@ class BoloAccessibilityService : AccessibilityService() {
                     maxNodes = 6,
                 ) == null
             ) return finish("no_button")
-            val before = SendRules.bubbles(found.second, message)
+            // The user may have sent or changed it a moment ago.
+            val box = SendRules.box(found.second, message)?.let { found.first[it] }
+            if (box == null || !box.refresh() || !SendRules.sameText(box.text?.toString(), message)) {
+                steady = 0
+                main.postDelayed({ attempt() }, 250)
+                return
+            }
+            val before = maxOf(waiting ?: 0, SendRules.bubbles(found.second, message))
             if (!target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return finish("no_button")
             main.postDelayed({ after(12, before) }, 250)
         }

@@ -767,7 +767,11 @@ class ToolExecutor {
     final sent = await _str('pressSend', {'channel': channel, 'text': text, 'name': contact.name, 'number': phone});
     return switch (sent) {
       'sent' => ToolResult(ToolStatus.handedOff, say.messageSent(contact.name, channel), verified: true),
+      // The user was quicker than Bolo.
+      'already_sent' => ToolResult(ToolStatus.handedOff, say.messageAlreadySent(contact.name, channel), verified: true),
       'unsure' => ToolResult(ToolStatus.handedOff, say.messageUnsure(channel)),
+      // Sent by the user, deleted or changed: "ready, tap Send" may be untrue.
+      'no_text' => ToolResult(ToolStatus.handedOff, say.messageNotInBox(channel)),
       'needs_access' => ToolResult(ToolStatus.handedOff, '${say.messageReady(channel)} ${say.sendNeedsAccess}'),
       _ => ToolResult(ToolStatus.handedOff, say.messageReady(channel)),
     };

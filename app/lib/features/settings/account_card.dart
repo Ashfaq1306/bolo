@@ -10,10 +10,17 @@ import '../auth/account_session.dart';
 import '../backup/backup_screen.dart';
 import '../security/app_lock.dart';
 
+/// Signing out is built and tested but not offered while there is no way to
+/// sign in again (v1.9.6, founder's decision; docs/47 A1).
+const signOutOffered = false;
+
 /// You → App and account → Account (v1.9.5, docs/47): who is using Bolo, where
 /// their records are, signing out, and the truth about deleting an account.
 class AccountCard extends ConsumerStatefulWidget {
-  const AccountCard({super.key, this.footer});
+  const AccountCard({super.key, this.footer, this.canSignOut = signOutOffered});
+
+  /// Tests switch it on.
+  final bool canSignOut;
 
   /// Shown last (the progress of the move of early guest data).
   final Widget? footer;
@@ -90,11 +97,12 @@ class _AccountCardState extends ConsumerState<AccountCard> {
         Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [
           OutlinedButton(key: const ValueKey('accountBackup'), onPressed: _busy ? null : _openBackup, child: Text(l.privBackupOpen)),
           if (registered) ...[
-            OutlinedButton(
-              key: const ValueKey('signOut'),
-              onPressed: _busy ? null : _signOut,
-              child: Text(_busy ? l.signOutBusy : l.signOut),
-            ),
+            if (widget.canSignOut)
+              OutlinedButton(
+                key: const ValueKey('signOut'),
+                onPressed: _busy ? null : _signOut,
+                child: Text(_busy ? l.signOutBusy : l.signOut),
+              ),
             TextButton(key: const ValueKey('aboutDeleting'), onPressed: _busy ? null : _aboutDeleting, child: Text(l.accountDeleteTitle)),
           ],
         ]),

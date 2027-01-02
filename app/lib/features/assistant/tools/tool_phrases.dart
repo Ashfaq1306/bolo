@@ -173,6 +173,16 @@ class ToolPhrases {
   String messageUnsure(String channel) => en
       ? 'I pressed Send in ${channel == 'whatsapp' ? 'WhatsApp' : 'your SMS app'}, but couldn\'t see whether it went. Please check there.'
       : '${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS অ্যাপে'} Send চেপেছি, কিন্তু গেছে কি না বুঝতে পারিনি। একবার দেখে নিন।';
+
+  /// The user pressed Send first (v1.9.6). Seen in the chat; not "delivered".
+  String messageAlreadySent(String name, String channel) => en
+      ? 'Your message to $name is already in the ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'} chat. I didn\'t press Send.'
+      : '$name-কে লেখা মেসেজটা ${channel == 'whatsapp' ? 'WhatsApp' : 'SMS'} চ্যাটে চলে এসেছে। আমি Send চাপিনি।';
+
+  /// Nothing was pressed and the words aren't waiting in the box (v1.9.6).
+  String messageNotInBox(String channel) => en
+      ? 'I didn\'t press Send, and I can\'t see the message waiting in ${channel == 'whatsapp' ? 'WhatsApp' : 'your SMS app'}. Please check there whether it went before sending it again.'
+      : 'আমি Send চাপিনি, আর ${channel == 'whatsapp' ? 'WhatsApp-এ' : 'SMS অ্যাপে'} লেখাটা অপেক্ষায় দেখছি না। আবার পাঠানোর আগে দেখে নিন গেছে কি না।';
   String get sendNeedsAccess => en
       ? 'To let me press Send for you, turn on Screen control in You, Phone access.'
       : 'আমি নিজে Send চাপতে পারি, যদি "আপনি → ফোনের অনুমতি" থেকে স্ক্রিন কন্ট্রোল চালু করেন।';
